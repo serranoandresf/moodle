@@ -44,6 +44,60 @@ if ($changed) {
     rebuild_course_cache(SITEID);
 }
 
+// Build the initial academic category tree using Moodle's category API.
+// This is idempotent: categories already present under the UMV root are preserved.
+$academicparentid = 1;
+$academiccategories = [
+    [
+        'name' => '01. Fundamentos e identidad masónica',
+        'description' => 'Esta categoría organiza cursos sobre fundamentos e identidad masónica.',
+    ],
+    [
+        'name' => '02. Historia, tradición y patrimonio',
+        'description' => 'Esta categoría organiza cursos sobre historia, tradición y patrimonio masónico.',
+    ],
+    [
+        'name' => '03. Filosofía, ética y pensamiento',
+        'description' => 'Esta categoría organiza cursos sobre filosofía, ética y pensamiento masónico.',
+    ],
+    [
+        'name' => '04. Simbolismo y cultura masónica',
+        'description' => 'Esta categoría organiza cursos sobre simbolismo y cultura masónica.',
+    ],
+    [
+        'name' => '05. Formación humana, liderazgo y servicio',
+        'description' => 'Esta categoría organiza cursos sobre formación humana, liderazgo y servicio.',
+    ],
+    [
+        'name' => '06. Investigación y producción académica',
+        'description' => 'Esta categoría organiza cursos sobre investigación y producción académica.',
+    ],
+    [
+        'name' => '07. Formación institucional y vida universitaria',
+        'description' => 'Esta categoría organiza cursos sobre formación institucional y vida universitaria.',
+    ],
+];
+
+$createdacademiccategories = 0;
+foreach ($academiccategories as $academiccategory) {
+    $exists = $DB->record_exists('course_categories', [
+        'name' => $academiccategory['name'],
+        'parent' => $academicparentid,
+    ]);
+
+    if (!$exists) {
+        core_course_category::create([
+            'name' => $academiccategory['name'],
+            'parent' => $academicparentid,
+            'description' => $academiccategory['description'],
+            'descriptionformat' => FORMAT_MOODLE,
+        ]);
+        $createdacademiccategories++;
+    }
+}
+
+echo "umv: academic categories ensured; created {$createdacademiccategories} missing categories.\\n";
+
 if (is_dir($languagepath)) {
     set_config('lang', 'es');
     // Respect the institutional default instead of a visitor's browser language.
