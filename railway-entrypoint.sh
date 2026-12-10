@@ -76,6 +76,8 @@ fi
 
 # Apply the UMV site identity, Spanish language and Bogota time zone after install/upgrade.
 moodle umv-configure
+# Refresh Moodle's cached language-pack list after the pack is installed manually.
+moodle purge_caches --lang
 
 [ -n "$maint" ] && rm -f "$data/climaintenance.html"
 echo "railway: Moodle is up at $MOODLE_URL"
