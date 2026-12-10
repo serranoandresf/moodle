@@ -1,2 +1,7 @@
 plugins/README.md
 .git
+.env
+.env.*
+!.env.local.example
+backups/
+*.tar.gz

@@ -1,0 +1,76 @@
+# Local self-hosting option; separate from Railway production.
+x-umv-image: &umv-image
+  image: umv-moodle:local
+  build:
+    context: .
+    dockerfile: Dockerfile
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-moodle}
+      POSTGRES_USER: ${POSTGRES_USER:-moodle}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgresdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U '${POSTGRES_USER:-moodle}' -d '${POSTGRES_DB:-moodle}'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  moodle:
+    <<: *umv-image
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      MOODLE_URL: ${MOODLE_URL:-http://localhost:8080}
+      MOODLE_ADMIN_PASSWORD: ${MOODLE_ADMIN_PASSWORD:?Set MOODLE_ADMIN_PASSWORD in .env}
+      MOODLE_ADMIN_EMAIL: ${MOODLE_ADMIN_EMAIL:-admin@localhost.invalid}
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:-moodle}
+      PGUSER: ${POSTGRES_USER:-moodle}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PGPORT: "5432"
+      PORT: "8080"
+    ports:
+      - "${MOODLE_BIND_IP:-127.0.0.1}:${MOODLE_HTTP_PORT:-8080}:8080"
+    volumes:
+      - moodledata:/var/moodledata
+      - ./backups:/backups:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/healthz >/dev/null"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+
+  backup:
+    <<: *umv-image
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      moodle:
+        condition: service_started
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:-moodle}
+      PGUSER: ${POSTGRES_USER:-moodle}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PGPORT: "5432"
+      UMV_BACKUP_DIR: /backups
+    entrypoint: ["/bin/bash", "/usr/local/bin/umv-local-backup-loop.sh"]
+    volumes:
+      - moodledata:/var/moodledata:ro
+      - ./backups:/backups
+      - ./scripts/umv-local-backup-loop.sh:/usr/local/bin/umv-local-backup-loop.sh:ro
+
+volumes:
+  postgresdata:
+  moodledata:
