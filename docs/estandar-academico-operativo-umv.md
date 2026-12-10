@@ -63,7 +63,8 @@ Se recomienda trabajar inicialmente con los roles estándar de Moodle y aplicar 
 
 | Perfil operativo | Rol estándar de Moodle | Alcance recomendado |
 |---|---|---|
-| Administración del campus | Manager / Administrador | Configuración y gestión institucional; acceso reservado. |
+| Administración técnica del sitio | Administrador del sitio (lista de administradores; no es un rol de curso) | Configuración global del campus; acceso muy restringido. |
+| Gestión de categorías y cursos | Manager | Gestionar las áreas y cursos que le hayan sido asignados; no requiere ser administrador del sitio. |
 | Creación de cursos | Course creator | Crear cursos en las categorías autorizadas; sin administrar todo el sitio. |
 | Docencia | Teacher (editing) | Gestionar contenidos, actividades y evaluación de sus cursos. |
 | Acompañamiento académico | Non-editing teacher | Consultar y acompañar el trabajo del curso sin modificar sus contenidos. |
