@@ -58,9 +58,10 @@ if [ "$(q "select to_regclass('mdl_config') is not null")" = t ] &&
 fi
 if [ "$(q "select to_regclass('mdl_config') is not null")" != t ]; then
   echo "railway: first boot, installing Moodle $MOODLE_VERSION (a minute or two)"
-  moodle install_database --agree-license --lang=en --adminuser=admin \
+  moodle install_database --agree-license --lang=es --adminuser=admin \
     --adminpass="${MOODLE_ADMIN_PASSWORD:?MOODLE_ADMIN_PASSWORD is not set}" \
-    --adminemail="${MOODLE_ADMIN_EMAIL:-admin@example.com}" --fullname=Moodle --shortname=Moodle \
+    --adminemail="${MOODLE_ADMIN_EMAIL:-admin@example.com}" \
+    --fullname="Universidad Masónica Virtual" --shortname=UMV \
     | { grep -v -e '^++ Success' -e '^-->' || true; }
 fi
 
@@ -72,6 +73,10 @@ if [ "$rc" = 2 ]; then
   moodle upgrade --non-interactive | { grep -v -e '^++ Success' -e '^-->' || true; }
   moodle purge_caches
 fi
+
+# Apply the UMV site identity, Spanish language and Bogota time zone after install/upgrade.
+moodle umv-configure
+
 [ -n "$maint" ] && rm -f "$data/climaintenance.html"
 echo "railway: Moodle is up at $MOODLE_URL"
 
