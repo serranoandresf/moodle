@@ -72,6 +72,8 @@ RUN printf '%s\n' 'RemoteIPHeader X-Real-IP' 'RemoteIPInternalProxy 100.64.0.0/1
 	a2enmod remoteip >/dev/null; a2enconf remoteip >/dev/null
 
 COPY --chmod=0755 moodle moodle-backup moodle-restore /usr/local/bin/
+COPY umv-configure.php /var/www/moodle/admin/cli/umv-configure.php
+RUN php -l /var/www/moodle/admin/cli/umv-configure.php
 COPY --chmod=0755 railway-entrypoint.sh /railway-entrypoint.sh
 WORKDIR /var/www/moodle
 ENTRYPOINT ["/railway-entrypoint.sh"]
