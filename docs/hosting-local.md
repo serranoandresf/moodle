@@ -15,28 +15,37 @@ La base de datos no publica el puerto 5432. Moodle se enlaza por defecto a `127.
 
 ## Requisitos
 
-Un equipo propio que pueda permanecer encendido, con espacio de disco, Docker Engine y Docker Compose v2. En Windows se puede usar Docker Desktop con WSL2. También se necesita conexión estable a Internet para que el campus sea accesible fuera de la red local.
+Un equipo propio dedicado que pueda permanecer encendido, con almacenamiento SSD, al menos 8 GB de RAM recomendados para comenzar, conexión estable a Internet y Ubuntu Server 24.04 LTS (o 22.04 LTS). Para evitar licencias de escritorio, la ruta institucional propuesta usa Docker Engine directamente en Linux y el complemento oficial Docker Compose; no requiere Docker Desktop. Docker Engine es un proyecto de código abierto bajo Apache 2.0. La documentación oficial contempla ambas versiones de Ubuntu indicadas.
 
 El alojamiento no tendría una factura de nube, pero no significa coste físico cero: el equipo consume electricidad y necesita Internet. Tampoco garantiza disponibilidad si se apaga, falla la conexión o se reinicia el router.
 
-## Preparación inicial
+## Preparación inicial en Ubuntu Server
 
-1. Clona el repositorio en el equipo que alojaría la plataforma.
-2. Copia `.env.local.example` como `.env`.
-3. Sustituye `POSTGRES_PASSWORD` y `MOODLE_ADMIN_PASSWORD` por contraseñas largas, distintas y privadas.
-4. Mantén `MOODLE_BIND_IP=127.0.0.1` para que el campus solo escuche localmente durante la prueba.
-5. Inicia los servicios:
+1. Instala Ubuntu Server 24.04 LTS en el equipo dedicado. No selecciones ni formatees un disco con información que necesites conservar.
+2. Clona este repositorio en el servidor y entra en la carpeta del proyecto.
+3. Instala Docker Engine y el complemento Compose desde el repositorio oficial:
 
 ```bash
-docker compose -f compose.local.yml --env-file .env up -d --build
+bash scripts/install-docker-engine-ubuntu.sh
 ```
 
-Abre `http://localhost:8080` en ese mismo equipo. La primera instalación puede tardar unos minutos. Consulta el estado con:
+4. Ejecuta el iniciador local. En la primera ejecución crea `.env` y se detiene para que completes las contraseñas:
 
 ```bash
-docker compose -f compose.local.yml --env-file .env ps
-docker compose -f compose.local.yml --env-file .env logs -f moodle
+bash scripts/start-umv-local.sh
 ```
+
+5. Edita `.env`, reemplaza las dos contraseñas de ejemplo por valores largos, diferentes y privados (mínimo 16 caracteres; letras, números, punto, guion o guion bajo). Mantén `MOODLE_BIND_IP=127.0.0.1`.
+6. Ejecuta de nuevo `bash scripts/start-umv-local.sh`.
+
+Abre `http://localhost:8080` desde el propio equipo. La primera instalación puede tardar unos minutos. Consulta el estado con:
+
+```bash
+sudo docker compose -f compose.local.yml --env-file .env ps
+sudo docker compose -f compose.local.yml --env-file .env logs -f moodle
+```
+
+El campus queda enlazado solo a la interfaz local. Todavía no admite conexiones externas; no abras el puerto 8080 del router.
 
 ### Inicio guiado en Windows
 
@@ -56,7 +65,7 @@ El servicio `backup` espera a que la instalación de Moodle esté completa. Desp
 Para restaurar una copia concreta:
 
 ```bash
-docker compose -f compose.local.yml --env-file .env exec moodle moodle-restore /backups/NOMBRE_DEL_ARCHIVO.tar.gz
+sudo docker compose -f compose.local.yml --env-file .env exec moodle moodle-restore /backups/NOMBRE_DEL_ARCHIVO.tar.gz
 ```
 
 La restauración reemplaza la base de datos y los datos actuales por el contenido de esa copia. Moodle coloca una página de mantenimiento mientras realiza el proceso. Antes de restaurar, conserva una copia adicional de la carpeta `backups` en otro disco.
