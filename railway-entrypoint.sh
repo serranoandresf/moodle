@@ -70,7 +70,7 @@ if [ "$(q "select to_regclass('mdl_config') is not null")" != t ]; then
   moodle install_database --agree-license --lang=es --adminuser=admin \
     --adminpass="${MOODLE_ADMIN_PASSWORD:?MOODLE_ADMIN_PASSWORD is not set}" \
     --adminemail="${MOODLE_ADMIN_EMAIL:-admin@example.com}" \
-    --fullname="Universidad Masónica Virtual" --shortname=UMV \
+    --fullname="Universidad del Oriente" --shortname=UDO \
     | { grep -v -e '^++ Success' -e '^-->' || true; }
 fi
 
@@ -83,8 +83,8 @@ if [ "$rc" = 2 ]; then
   moodle purge_caches
 fi
 
-# Apply the UMV site identity, Spanish language and Bogota time zone after install/upgrade.
-moodle umv-configure
+# Apply the UDO site identity, Spanish language and Bogota time zone after install/upgrade.
+moodle udo-configure
 # Refresh Moodle's cached language-pack list after the pack is installed manually.
 moodle purge_caches --lang
 

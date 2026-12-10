@@ -1,5 +1,5 @@
 <?php
-// Apply the Universidad Masónica Virtual site defaults without reinstalling Moodle.
+// Apply the Universidad del Oriente site defaults without reinstalling Moodle.
 // Run as the web server user from the Railway entrypoint.
 
 define('CLI_SCRIPT', true);
@@ -15,16 +15,16 @@ if (!is_dir($languagepath)) {
     $results = $installer->run();
 
     if (!is_dir($languagepath)) {
-        fwrite(STDERR, "umv: Spanish language pack could not be installed; keeping the current language for now.\n");
+        fwrite(STDERR, "udo: Spanish language pack could not be installed; keeping the current language for now.\n");
     }
 }
 
 $site = $DB->get_record('course', ['id' => 1], '*', MUST_EXIST);
 $changed = false;
 
-$fullname = 'Universidad Masónica Virtual';
-$shortname = 'UMV';
-$summary = 'Campus virtual de la Universidad Masónica Virtual. Espacio institucional para la formación, el estudio y el desarrollo de sus programas académicos.';
+$fullname = 'Universidad del Oriente';
+$shortname = 'UDO';
+$summary = 'Campus virtual de la Universidad del Oriente. Espacio institucional para la formación, el estudio y el desarrollo de sus programas académicos.';
 
 if ($site->fullname !== $fullname) {
     $site->fullname = $fullname;
@@ -45,7 +45,7 @@ if ($changed) {
 }
 
 // Build the initial academic category tree using Moodle's category API.
-// This is idempotent: categories already present under the UMV root are preserved.
+// This is idempotent: categories already present under the UDO root are preserved.
 $academicparentid = 1;
 $academiccategories = [
     [
@@ -114,7 +114,7 @@ foreach ($academiccategories as $academiccategory) {
     }
 }
 
-echo "umv: academic categories ensured; created {$createdacademiccategories} missing categories; updated {$updatedacademiccategorydescriptions} descriptions.\n";
+echo "udo: academic categories ensured; created {$createdacademiccategories} missing categories; updated {$updatedacademiccategorydescriptions} descriptions.\n";
 
 // Create the first institutional orientation course in its approved structural category.
 // This is idempotent: deployments reuse the course and preserve any content already edited
@@ -124,19 +124,25 @@ $inductioncategory = $DB->get_record('course_categories', [
     'parent' => $academicparentid,
 ], 'id', MUST_EXIST);
 
-$inductionidnumber = 'UMV-INDUCCION-001';
+$inductionidnumber = 'UDO-INDUCCION-001';
 $inductioncourse = $DB->get_record('course', [
     'idnumber' => $inductionidnumber,
 ], '*', IGNORE_MISSING);
+if (!$inductioncourse) {
+    // Find the first version by its old internal identifier and migrate it in place.
+    $inductioncourse = $DB->get_record('course', [
+        'idnumber' => 'UMV-INDUCCION-001',
+    ], '*', IGNORE_MISSING);
+}
 $inductioncoursecreated = false;
 
 if (!$inductioncourse) {
     $inductiondata = (object)[
         'category' => (int)$inductioncategory->id,
         'fullname' => 'Bienvenida e inducción institucional',
-        'shortname' => 'UMV-INDUCCION',
+        'shortname' => 'UDO-INDUCCION',
         'idnumber' => $inductionidnumber,
-        'summary' => '<p>Curso inicial de orientación para conocer el campus virtual de la Universidad Masónica Virtual y aprender a desenvolverse en Moodle.</p>'
+        'summary' => '<p>Curso inicial de orientación para conocer el campus virtual de la Universidad del Oriente y aprender a desenvolverse en Moodle.</p>'
             . '<p>El recorrido presenta la navegación básica, la organización del espacio académico y recomendaciones generales para estudiar y participar responsablemente.</p>'
             . '<p>La información específica sobre programas, admisiones, autoridades, reglamentos y certificaciones se publicará cuando exista documentación y aprobación institucional correspondiente.</p>',
         'summaryformat' => FORMAT_HTML,
@@ -156,7 +162,7 @@ $inductionsections = [
     1 => [
         'name' => 'Bienvenida',
         'summary' => <<<'HTML'
-<p>Te damos la bienvenida al campus virtual de la Universidad Masónica Virtual.</p>
+<p>Te damos la bienvenida al campus virtual de la Universidad del Oriente.</p>
 <p>Este curso es el punto de partida para familiarizarte con el entorno de aprendizaje. Recorre sus secciones en orden y utiliza el espacio para reconocer dónde se encuentran los cursos, recursos y actividades que se publiquen.</p>
 <p><strong>Objetivo de esta sección:</strong> identificar el propósito de la inducción y conocer la ruta general de navegación.</p>
 HTML,
@@ -216,6 +222,30 @@ HTML,
     ],
 ];
 
+// Migrate an existing course to the new university name and internal code without
+// replacing its learning content or creating a duplicate.
+$inductioncoursechanged = false;
+if ($inductioncourse->shortname !== 'UDO-INDUCCION') {
+    $inductioncourse->shortname = 'UDO-INDUCCION';
+    $inductioncoursechanged = true;
+}
+if ($inductioncourse->idnumber !== $inductionidnumber) {
+    $inductioncourse->idnumber = $inductionidnumber;
+    $inductioncoursechanged = true;
+}
+if (str_contains((string)$inductioncourse->summary, 'Universidad Masónica Virtual')) {
+    $inductioncourse->summary = str_replace(
+        'Universidad Masónica Virtual',
+        'Universidad del Oriente',
+        $inductioncourse->summary
+    );
+    $inductioncoursechanged = true;
+}
+if ($inductioncoursechanged) {
+    $inductioncourse->timemodified = time();
+    $DB->update_record('course', $inductioncourse);
+}
+
 $inductionsectionsupdated = 0;
 foreach ($inductionsections as $sectionnumber => $sectioncontent) {
     $section = $DB->get_record('course_sections', [
@@ -224,6 +254,14 @@ foreach ($inductionsections as $sectionnumber => $sectioncontent) {
     ], '*', MUST_EXIST);
 
     $sectionchanged = false;
+    if (str_contains((string)$section->summary, 'Universidad Masónica Virtual')) {
+        $section->summary = str_replace(
+            'Universidad Masónica Virtual',
+            'Universidad del Oriente',
+            $section->summary
+        );
+        $sectionchanged = true;
+    }
     if (trim((string)$section->name) === '') {
         $section->name = $sectioncontent['name'];
         $sectionchanged = true;
@@ -244,7 +282,7 @@ if ($inductionsectionsupdated > 0) {
     rebuild_course_cache($inductioncourse->id, true);
 }
 
-echo 'umv: induction course ' . ($inductioncoursecreated ? 'created' : 'already exists')
+echo 'udo: induction course ' . ($inductioncoursecreated ? 'created' : 'already exists')
     . '; id=' . $inductioncourse->id
     . '; sections updated=' . $inductionsectionsupdated . ".\n";
 
@@ -271,9 +309,9 @@ set_config('showcompletionconditions', 1, 'moodlecourse');
 set_config('timezone', 'America/Bogota');
 set_config('langmenu', 1);
 
-echo "umv: institutional site settings applied.\n";
-echo "umv: completion tracking enabled site-wide and by default for new courses.\n";
-echo "umv: public self-registration disabled; guest login hidden.\n";
-echo "umv: site name = {$fullname}; short name = {$shortname}.\n";
-echo "umv: Spanish language pack = " . (is_dir($languagepath) ? 'installed' : 'pending') . ".\n";
-echo "umv: default timezone = America/Bogota.\n";
+echo "udo: institutional site settings applied.\n";
+echo "udo: completion tracking enabled site-wide and by default for new courses.\n";
+echo "udo: public self-registration disabled; guest login hidden.\n";
+echo "udo: site name = {$fullname}; short name = {$shortname}.\n";
+echo "udo: Spanish language pack = " . (is_dir($languagepath) ? 'installed' : 'pending') . ".\n";
+echo "udo: default timezone = America/Bogota.\n";

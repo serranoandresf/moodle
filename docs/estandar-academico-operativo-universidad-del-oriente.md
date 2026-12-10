@@ -1,4 +1,4 @@
-# Estándar académico-operativo de la Universidad Masónica Virtual
+# Estándar académico-operativo de la Universidad del Oriente
 
 **Versión:** 0.1  
 **Estado:** documento de trabajo para revisión institucional  
