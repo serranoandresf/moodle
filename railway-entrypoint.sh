@@ -60,7 +60,7 @@ if [ "$(q "select to_regclass('mdl_config') is not null")" != t ]; then
   echo "railway: first boot, installing Moodle $MOODLE_VERSION (a minute or two)"
   moodle install_database --agree-license --lang=es --adminuser=admin \
     --adminpass="${MOODLE_ADMIN_PASSWORD:?MOODLE_ADMIN_PASSWORD is not set}" \
-    --adminemail="${MOODLE_ADMIN_EMAIL:-admin@example.com}" \\
+    --adminemail="${MOODLE_ADMIN_EMAIL:-admin@example.com}" \
     --fullname="Universidad Masónica Virtual" --shortname=UMV \
     | { grep -v -e '^++ Success' -e '^-->' || true; }
 fi
