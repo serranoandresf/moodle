@@ -114,7 +114,7 @@ foreach ($academiccategories as $academiccategory) {
     }
 }
 
-echo "umv: academic categories ensured; created {$createdacademiccategories} missing categories; updated {$updatedacademiccategorydescriptions} descriptions.\\n";
+echo "umv: academic categories ensured; created {$createdacademiccategories} missing categories; updated {$updatedacademiccategorydescriptions} descriptions.\n";
 
 if (is_dir($languagepath)) {
     set_config('lang', 'es');
