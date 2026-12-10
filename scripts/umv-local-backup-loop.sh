@@ -30,7 +30,7 @@ while true; do
   stamp="$(date -u +%Y%m%d-%H%M%S)"
   work="$(mktemp -d)"
   archive="$backup_dir/moodle-$stamp.tar.gz"
-  trap 'rm -rf "$work"' EXIT
+  trap 'rm -rf "$work"; rm -f "$archive" "$archive.sha256"' EXIT
 
   echo "umv-local-backup: creating $archive"
   pg_dump -Fc -f "$work/database.dump"
