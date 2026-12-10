@@ -5,6 +5,7 @@
 define('CLI_SCRIPT', true);
 
 require(__DIR__ . '/../../config.php');
+require_once($CFG->dirroot . '/course/lib.php');
 require_once($CFG->libdir . '/componentlib.class.php');
 
 $languagepath = $CFG->dataroot . '/lang/es';
