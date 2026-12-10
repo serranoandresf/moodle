@@ -38,6 +38,17 @@ docker compose -f compose.local.yml --env-file .env ps
 docker compose -f compose.local.yml --env-file .env logs -f moodle
 ```
 
+### Inicio guiado en Windows
+
+Con Docker Desktop instalado y abierto, ejecuta PowerShell desde la carpeta del repositorio. La primera ejecución crea el archivo privado `.env` y lo abre en el Bloc de notas:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\iniciar-umv-windows.ps1
+```
+
+Reemplaza las dos contraseñas de ejemplo por contraseñas largas, distintas (mínimo 16 caracteres), guarda `.env` y ejecuta el script otra vez. El script valida que Docker Compose funcione, que las contraseñas ya no sean valores de ejemplo y que el campus siga enlazado solo a `127.0.0.1`. Después valida la configuración y construye/inicia los servicios. No cambia la configuración de producción.
+
 ## Respaldos y restauración local
 
 El servicio `backup` espera a que la instalación de Moodle esté completa. Después genera una copia inmediata y repite cada 24 horas. Los archivos y checksums se guardan en la carpeta `backups` junto al repositorio; esa carpeta no se versiona.
