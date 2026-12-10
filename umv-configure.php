@@ -110,10 +110,19 @@ set_config('timezone', 'America/Bogota');
 set_config('registerauth', '');
 set_config('guestloginbutton', 0);
 
+// Make progress tracking available institution-wide and enable it by default for new courses.
+// Course activities and completion criteria remain the responsibility of each approved course.
+set_config('enablecompletion', 1);
+set_config('enablecompletion', 1, 'moodlecourse');
+set_config('showcompletionconditions', 1, 'moodlecourse');
+
+
 set_config('timezone', 'America/Bogota');
 set_config('langmenu', 1);
 
 echo "umv: institutional site settings applied.\n";
+echo "umv: completion tracking enabled site-wide and by default for new courses.\n";
+echo "umv: public self-registration disabled; guest login hidden.\n";
 echo "umv: site name = {$fullname}; short name = {$shortname}.\n";
 echo "umv: Spanish language pack = " . (is_dir($languagepath) ? 'installed' : 'pending') . ".\n";
 echo "umv: default timezone = America/Bogota.\n";
