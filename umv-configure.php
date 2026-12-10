@@ -38,7 +38,9 @@ if ($site->summary !== $summary) {
     $changed = true;
 }
 if ($changed) {
+    $site->timemodified = time();
     $DB->update_record('course', $site);
+    rebuild_course_cache(SITEID);
 }
 
 if (is_dir($languagepath)) {
