@@ -19,7 +19,7 @@ if (-not (Test-Path $envFile)) {
     Copy-Item $templateFile $envFile
     Write-Host "Se creó .env a partir de .env.local.example."
     Write-Host "Abre .env, reemplaza ambas contraseñas por valores largos y diferentes, guarda el archivo y vuelve a ejecutar este script."
-    Start-Process notepad.exe -ArgumentList $envFile
+    Start-Process -FilePath notepad.exe -ArgumentList "`"$envFile`""
     exit 2
 }
 
@@ -33,8 +33,18 @@ if ($envContent -notmatch "(?m)^POSTGRES_PASSWORD=.{16,}$") {
 if ($envContent -notmatch "(?m)^MOODLE_ADMIN_PASSWORD=.{16,}$") {
     throw "MOODLE_ADMIN_PASSWORD debe tener al menos 16 caracteres y no puede estar vacío."
 }
-if ($envContent -match "(?m)^POSTGRES_PASSWORD=(.+)$" -and $Matches[1] -eq ($envContent -replace '(?s).*?^MOODLE_ADMIN_PASSWORD=([^\r\n]*).*$','$1')) {
+$postgresMatch = [regex]::Match($envContent, "(?m)^POSTGRES_PASSWORD=([^\r\n]+)$")
+$adminMatch = [regex]::Match($envContent, "(?m)^MOODLE_ADMIN_PASSWORD=([^\r\n]+)$")
+if (-not $postgresMatch.Success -or -not $adminMatch.Success) {
+    throw "No se encontraron ambas contraseñas en .env."
+}
+$postgresPassword = $postgresMatch.Groups[1].Value
+$adminPassword = $adminMatch.Groups[1].Value
+if ($postgresPassword -eq $adminPassword) {
     throw "La contraseña de PostgreSQL y la contraseña del administrador deben ser diferentes."
+}
+if ($postgresPassword -notmatch "^[A-Za-z0-9._-]{16,}$" -or $adminPassword -notmatch "^[A-Za-z0-9._-]{16,}$") {
+    throw "Usa al menos 16 caracteres por contraseña, con letras, números, punto, guion o guion bajo."
 }
 if ($envContent -notmatch "(?m)^MOODLE_BIND_IP=127\.0\.0\.1\s*$") {
     throw "Para la primera instalación, MOODLE_BIND_IP debe permanecer en 127.0.0.1. No expongas el campus a Internet todavía."
