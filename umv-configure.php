@@ -105,7 +105,7 @@ foreach ($academiccategories as $academiccategory) {
 
     if ($categoryrecord->description !== $academiccategory['description']
             || (int)$categoryrecord->descriptionformat !== FORMAT_MOODLE) {
-        $category = core_course_category::get($categoryrecord->id, MUST_EXIST);
+        $category = core_course_category::get($categoryrecord->id, MUST_EXIST, true);
         $category->update([
             'description' => $academiccategory['description'],
             'descriptionformat' => FORMAT_MOODLE,
