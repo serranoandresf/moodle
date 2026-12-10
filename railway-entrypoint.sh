@@ -30,7 +30,16 @@ chown www-data: "$data"  # Railway mounts the volume owned by root
 # that is already there means an admin turned maintenance on (moodle maintenance
 # --enable): leave that one alone.
 maint=
-if [ ! -e "$data/climaintenance.html" ]; then
+if [ -e "$data/climaintenance.html" ]; then
+  # A deploy can be interrupted after writing our startup page but before removing
+  # it. The volume survives the next deploy, so recognise our exact template and
+  # remove it after the next successful install/upgrade. A different file belongs
+  # to an administrator and is deliberately left untouched.
+  if cmp -s "$data/climaintenance.html" /usr/local/share/railway/maintenance.html; then
+    maint=1
+    echo "railway: found a previous startup page; it will be cleared after setup"
+  fi
+else
   install -o www-data -m 644 /usr/local/share/railway/maintenance.html "$data/climaintenance.html"
   maint=1
 fi
