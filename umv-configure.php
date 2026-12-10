@@ -104,6 +104,13 @@ if (is_dir($languagepath)) {
     set_config('autolang', 0);
 }
 set_config('timezone', 'America/Bogota');
+
+// Keep account creation under institutional control until the admissions workflow is approved.
+// The public home page remains accessible; anonymous guest login and public self-registration stay off.
+set_config('registerauth', '');
+set_config('guestloginbutton', 0);
+
+set_config('timezone', 'America/Bogota');
 set_config('langmenu', 1);
 
 echo "umv: institutional site settings applied.\n";
