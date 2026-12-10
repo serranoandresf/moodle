@@ -22,7 +22,13 @@ El alojamiento no tendría una factura de nube, pero no significa coste físico 
 ## Preparación inicial en Ubuntu Server
 
 1. Instala Ubuntu Server 24.04 LTS en el equipo dedicado. No selecciones ni formatees un disco con información que necesites conservar.
-2. Clona este repositorio en el servidor y entra en la carpeta del proyecto.
+2. Clona la rama preparada de este repositorio y entra en la carpeta del proyecto:
+
+```bash
+git clone --branch feature/local-selfhosted-compose https://github.com/serranoandresf/moodle.git
+cd moodle
+```
+
 3. Instala Docker Engine y el complemento Compose desde el repositorio oficial:
 
 ```bash
@@ -46,17 +52,6 @@ sudo docker compose -f compose.local.yml --env-file .env logs -f moodle
 ```
 
 El campus queda enlazado solo a la interfaz local. Todavía no admite conexiones externas; no abras el puerto 8080 del router.
-
-### Inicio guiado en Windows
-
-Con Docker Desktop instalado y abierto, ejecuta PowerShell desde la carpeta del repositorio. La primera ejecución crea el archivo privado `.env` y lo abre en el Bloc de notas:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\iniciar-umv-windows.ps1
-```
-
-Reemplaza las dos contraseñas de ejemplo por contraseñas largas, distintas (mínimo 16 caracteres), guarda `.env` y ejecuta el script otra vez. El script valida que Docker Compose funcione, que las contraseñas ya no sean valores de ejemplo y que el campus siga enlazado solo a `127.0.0.1`. Después valida la configuración y construye/inicia los servicios. No cambia la configuración de producción.
 
 ## Respaldos y restauración local
 
