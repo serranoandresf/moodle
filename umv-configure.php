@@ -50,31 +50,31 @@ $academicparentid = 1;
 $academiccategories = [
     [
         'name' => '01. Fundamentos e identidad masónica',
-        'description' => 'Esta categoría organiza cursos sobre fundamentos e identidad masónica.',
+        'description' => 'Espacio para cursos introductorios sobre conceptos, identidad, principios, lenguaje y organización masónica. Cada curso delimitará el enfoque, las fuentes y el nivel de profundidad aprobados.',
     ],
     [
         'name' => '02. Historia, tradición y patrimonio',
-        'description' => 'Esta categoría organiza cursos sobre historia, tradición y patrimonio masónico.',
+        'description' => 'Espacio para el estudio histórico y documental: cronologías, procesos, fuentes, archivos y patrimonio material o inmaterial. Cada curso distinguirá las fuentes primarias de las interpretaciones.',
     ],
     [
         'name' => '03. Filosofía, ética y pensamiento',
-        'description' => 'Esta categoría organiza cursos sobre filosofía, ética y pensamiento masónico.',
+        'description' => 'Espacio para el análisis de ideas filosóficas, preguntas éticas y pensamiento crítico relacionados con la tradición y el estudio masónico. Los cursos explicitarán autores, lecturas y perspectivas.',
     ],
     [
         'name' => '04. Simbolismo y cultura masónica',
-        'description' => 'Esta categoría organiza cursos sobre simbolismo y cultura masónica.',
+        'description' => 'Espacio para analizar símbolos, iconografía, arquitectura, expresiones rituales como objeto de estudio, lenguaje y manifestaciones culturales. Cada curso señalará su enfoque y límites de contenido.',
     ],
     [
         'name' => '05. Formación humana, liderazgo y servicio',
-        'description' => 'Esta categoría organiza cursos sobre formación humana, liderazgo y servicio.',
+        'description' => 'Espacio para cursos de desarrollo humano, liderazgo responsable, comunicación, colaboración, resolución de conflictos y servicio. Las actividades se ajustarán a los objetivos y al público de cada curso.',
     ],
     [
         'name' => '06. Investigación y producción académica',
-        'description' => 'Esta categoría organiza cursos sobre investigación y producción académica.',
+        'description' => 'Espacio para metodología de investigación, lectura crítica, uso de fuentes, escritura académica, proyectos y divulgación. Se promoverá trazabilidad bibliográfica y ética de investigación.',
     ],
     [
         'name' => '07. Formación institucional y vida universitaria',
-        'description' => 'Esta categoría organiza cursos sobre formación institucional y vida universitaria.',
+        'description' => 'Espacio para orientación en la vida del campus, procesos académicos, convivencia, integridad, estructura institucional y actividades universitarias. Los procedimientos oficiales se publicarán una vez aprobados.',
     ],
 ];
 
@@ -96,7 +96,25 @@ foreach ($academiccategories as $academiccategory) {
     }
 }
 
-echo "umv: academic categories ensured; created {$createdacademiccategories} missing categories.\n";
+$updatedacademiccategorydescriptions = 0;
+foreach ($academiccategories as $academiccategory) {
+    $categoryrecord = $DB->get_record('course_categories', [
+        'name' => $academiccategory['name'],
+        'parent' => $academicparentid,
+    ], '*', MUST_EXIST);
+
+    if ($categoryrecord->description !== $academiccategory['description']
+            || (int)$categoryrecord->descriptionformat !== FORMAT_MOODLE) {
+        $category = core_course_category::get($categoryrecord->id, MUST_EXIST);
+        $category->update([
+            'description' => $academiccategory['description'],
+            'descriptionformat' => FORMAT_MOODLE,
+        ]);
+        $updatedacademiccategorydescriptions++;
+    }
+}
+
+echo "umv: academic categories ensured; created {$createdacademiccategories} missing categories; updated {$updatedacademiccategorydescriptions} descriptions.\n";
 
 if (is_dir($languagepath)) {
     set_config('lang', 'es');
