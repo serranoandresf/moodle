@@ -46,6 +46,8 @@ if ($changed) {
 
 if (is_dir($languagepath)) {
     set_config('lang', 'es');
+    // Respect the institutional default instead of a visitor's browser language.
+    set_config('autolang', 0);
 }
 set_config('timezone', 'America/Bogota');
 set_config('langmenu', 1);
