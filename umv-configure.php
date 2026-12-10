@@ -116,6 +116,139 @@ foreach ($academiccategories as $academiccategory) {
 
 echo "umv: academic categories ensured; created {$createdacademiccategories} missing categories; updated {$updatedacademiccategorydescriptions} descriptions.\n";
 
+// Create the first institutional orientation course in its approved structural category.
+// This is idempotent: deployments reuse the course and preserve any content already edited
+// by an administrator. An identifier, not the visible title, is used as the stable key.
+$inductioncategory = $DB->get_record('course_categories', [
+    'name' => '07. Formación institucional y vida universitaria',
+    'parent' => $academicparentid,
+], 'id', MUST_EXIST);
+
+$inductionidnumber = 'UMV-INDUCCION-001';
+$inductioncourse = $DB->get_record('course', [
+    'idnumber' => $inductionidnumber,
+], '*', IGNORE_MISSING);
+$inductioncoursecreated = false;
+
+if (!$inductioncourse) {
+    $inductiondata = (object)[
+        'category' => (int)$inductioncategory->id,
+        'fullname' => 'Bienvenida e inducción institucional',
+        'shortname' => 'UMV-INDUCCION',
+        'idnumber' => $inductionidnumber,
+        'summary' => '<p>Curso inicial de orientación para conocer el campus virtual de la Universidad Masónica Virtual y aprender a desenvolverse en Moodle.</p>'
+            . '<p>El recorrido presenta la navegación básica, la organización del espacio académico y recomendaciones generales para estudiar y participar responsablemente.</p>'
+            . '<p>La información específica sobre programas, admisiones, autoridades, reglamentos y certificaciones se publicará cuando exista documentación y aprobación institucional correspondiente.</p>',
+        'summaryformat' => FORMAT_HTML,
+        'format' => 'topics',
+        'numsections' => 5,
+        'visible' => 1,
+        'enablecompletion' => 1,
+    ];
+    $inductioncourse = create_course($inductiondata);
+    $inductioncoursecreated = true;
+}
+
+// Ensure the five orientation sections exist. Existing section content is preserved.
+course_create_sections_if_missing($inductioncourse->id, [1, 2, 3, 4, 5]);
+
+$inductionsections = [
+    1 => [
+        'name' => 'Bienvenida',
+        'summary' => <<<'HTML'
+<p>Te damos la bienvenida al campus virtual de la Universidad Masónica Virtual.</p>
+<p>Este curso es el punto de partida para familiarizarte con el entorno de aprendizaje. Recorre sus secciones en orden y utiliza el espacio para reconocer dónde se encuentran los cursos, recursos y actividades que se publiquen.</p>
+<p><strong>Objetivo de esta sección:</strong> identificar el propósito de la inducción y conocer la ruta general de navegación.</p>
+HTML,
+    ],
+    2 => [
+        'name' => 'Conocer el campus virtual',
+        'summary' => <<<'HTML'
+<p>Moodle organiza la experiencia académica mediante cursos, secciones, recursos y actividades.</p>
+<ul>
+<li><strong>Área personal:</strong> punto de entrada para consultar los cursos y la actividad académica asociada a tu cuenta.</li>
+<li><strong>Categorías de cursos:</strong> agrupan la oferta formativa por áreas temáticas.</li>
+<li><strong>Dentro de cada curso:</strong> encontrarás sus temas, materiales, indicaciones y actividades.</li>
+<li><strong>Perfil:</strong> permite revisar la información básica de tu cuenta y tus preferencias personales.</li>
+</ul>
+<p>La oferta de cursos y los espacios de participación se irán habilitando conforme sean preparados y publicados por la Universidad.</p>
+HTML,
+    ],
+    3 => [
+        'name' => 'Cómo avanzar en un curso',
+        'summary' => <<<'HTML'
+<ol>
+<li>Lee primero la presentación y los objetivos del curso.</li>
+<li>Avanza por las secciones en el orden indicado por el docente o responsable académico.</li>
+<li>Abre los recursos y revisa las instrucciones antes de iniciar una actividad.</li>
+<li>Entrega las actividades únicamente mediante el espacio indicado en el curso.</li>
+<li>Consulta tu progreso cuando el curso tenga criterios de finalización configurados.</li>
+</ol>
+<p>Las fechas, evaluaciones, actividades obligatorias y criterios de aprobación serán los que se indiquen expresamente en cada curso publicado.</p>
+HTML,
+    ],
+    4 => [
+        'name' => 'Participación y estudio responsable',
+        'summary' => <<<'HTML'
+<p>Como recomendaciones generales para el trabajo académico en línea:</p>
+<ul>
+<li>Comunica tus ideas con respeto y claridad.</li>
+<li>Distingue los hechos, las interpretaciones y las opiniones.</li>
+<li>Identifica las fuentes consultadas y reconoce la autoría de otras personas.</li>
+<li>Cuida tus credenciales de acceso y no compartas tu contraseña.</li>
+<li>Formula preguntas concretas cuando una instrucción o un contenido no esté claro.</li>
+</ul>
+<p>Estas orientaciones son recomendaciones formativas generales; no sustituyen un reglamento institucional aprobado.</p>
+HTML,
+    ],
+    5 => [
+        'name' => 'Tu ruta de inicio',
+        'summary' => <<<'HTML'
+<p>Para completar esta inducción:</p>
+<ol>
+<li>Revisa todas las secciones de este curso.</li>
+<li>Explora las categorías académicas disponibles en el campus.</li>
+<li>Lee la presentación y las condiciones de cada curso antes de solicitar o aceptar una matrícula.</li>
+<li>Consulta los canales institucionales de orientación cuando sean publicados.</li>
+</ol>
+<p>Los procedimientos de admisión, matrícula, reconocimiento de estudios, evaluación y certificación se incorporarán aquí cuando hayan sido definidos y aprobados por la Universidad. No se presume que exista un procedimiento que todavía no haya sido publicado.</p>
+HTML,
+    ],
+];
+
+$inductionsectionsupdated = 0;
+foreach ($inductionsections as $sectionnumber => $sectioncontent) {
+    $section = $DB->get_record('course_sections', [
+        'course' => $inductioncourse->id,
+        'section' => $sectionnumber,
+    ], '*', MUST_EXIST);
+
+    $sectionchanged = false;
+    if (trim((string)$section->name) === '') {
+        $section->name = $sectioncontent['name'];
+        $sectionchanged = true;
+    }
+    if (trim(strip_tags((string)$section->summary)) === '') {
+        $section->summary = $sectioncontent['summary'];
+        $section->summaryformat = FORMAT_HTML;
+        $sectionchanged = true;
+    }
+    if ($sectionchanged) {
+        $section->timemodified = time();
+        $DB->update_record('course_sections', $section);
+        $inductionsectionsupdated++;
+    }
+}
+
+if ($inductionsectionsupdated > 0) {
+    rebuild_course_cache($inductioncourse->id, true);
+}
+
+echo 'umv: induction course ' . ($inductioncoursecreated ? 'created' : 'already exists')
+    . '; id=' . $inductioncourse->id
+    . '; sections updated=' . $inductionsectionsupdated . ".\n";
+
+
 if (is_dir($languagepath)) {
     set_config('lang', 'es');
     // Respect the institutional default instead of a visitor's browser language.
