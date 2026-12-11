@@ -214,10 +214,17 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
     $quiz->cmid = (int)$cm->id;
     $context = context_module::instance($cm->id);
     $category = question_get_default_category($context->id, true);
-    $existingquestions = $DB->count_records('question', [
-        'category' => $category->id,
-        'qtype' => 'multichoice',
-    ]);
+    // Moodle 5.x stores category ownership on question_bank_entries, not question.category.
+    $existingquestions = $DB->count_records_sql(
+        "SELECT COUNT(1)
+           FROM {question} q
+           JOIN {question_versions} qv ON qv.questionid = q.id
+           JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
+          WHERE qbe.questioncategoryid = :categoryid
+            AND qv.version = 1
+            AND q.qtype = :qtype",
+        ['categoryid' => $category->id, 'qtype' => 'multichoice']
+    );
     $expectedquestions = count($questions);
 
     if ($existingquestions === 0) {
@@ -252,10 +259,17 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
         }
     }
 
-    $questionrecords = $DB->get_records('question', [
-        'category' => $category->id,
-        'qtype' => 'multichoice',
-    ], 'name ASC');
+    $questionrecords = $DB->get_records_sql(
+        "SELECT q.*
+           FROM {question} q
+           JOIN {question_versions} qv ON qv.questionid = q.id
+           JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
+          WHERE qbe.questioncategoryid = :categoryid
+            AND qv.version = 1
+            AND q.qtype = :qtype
+       ORDER BY q.name ASC",
+        ['categoryid' => $category->id, 'qtype' => 'multichoice']
+    );
 
     foreach ($questionrecords as $questionrecord) {
         quiz_add_quiz_question($questionrecord->id, $quiz, 0);
