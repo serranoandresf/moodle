@@ -579,3 +579,8 @@ mtrace('udo: English A1 pilot ' . ($englishcreated ? 'created' : ($englishmigrat
     . '; section updates=' . $englishsectionupdates
     . '; page errors=' . $englishpageerrors
     . '; admin enrolled=' . ($englishadminenrolled ? 'yes' : 'no') . '.');
+
+
+// Make A1 a measurable self-study course with graded progression.
+require_once(__DIR__ . '/udo-english-a1-assessments.php');
+udo_english_build_a1_assessments($englishcourse);
