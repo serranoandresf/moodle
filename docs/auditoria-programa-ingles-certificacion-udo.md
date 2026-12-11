@@ -172,3 +172,41 @@ Hasta entonces, Moodle puede servir para estudiar y practicar, pero el documento
 - Council of Europe — [CEFR descriptors and Companion Volume](https://www.coe.int/en/web/common-european-framework-reference-languages/cefr-descriptors).
 - IELTS — [IELTS and the CEFR](https://ielts.org/organisations/ielts-for-organisations/compare-ielts/ielts-and-the-cefr).
 - ETS — [TOEFL iBT score scale 1–6](https://www.ets.org/toefl/institutions/ibt/score-scale-update.html.html).
+
+
+## 9. Actualización jurídica y curricular — 11 de diciembre de 2026
+
+Esta sección complementa la revisión previa con el Decreto 923 de 2024, la Resolución MEN 015177 de 2022 y fuentes oficiales adicionales.
+
+### 9.1 Denominación, registro y certificado
+- Para programas ETDH de formación académica, el Decreto 923 de 2024 fija una duración mínima de 160 horas por cada programa que se registre.
+- La denominación debe anteponer «Conocimientos Académicos en ...».
+- La Guía 29 identifica el Certificado de Conocimientos Académicos como el que se otorga al culminar satisfactoriamente un programa de formación académica debidamente registrado.
+- El certificado no es título universitario ni resultado IELTS, TOEFL o Cambridge.
+
+### 9.2 Seis programas independientes propuestos
+La matriz previa UMI_Matriz_Intensidad_ETDH_v1.csv propone ENG-A1 a ENG-C2 como programas independientes de 180, 180, 180, 200, 200 y 220 horas, todos PENDIENTES. La suma es 1.160 horas. Es una propuesta, no aprobación, licencia o registro.
+
+Si se adopta ETDH a distancia con estrategia virtual, 80% de esas intensidades equivaldría aritméticamente a 144, 144, 144, 160, 160 y 176 horas virtuales. No prueba que se impartieran ni que la Secretaría acepte el plan.
+
+### 9.3 Incompatibilidad temporal
+La ruta fuente de 41 semanas, cinco días por semana y 30–60 minutos diarios equivale a 102,5–205 horas. No es compatible con 1.160 horas en 41 semanas: se requerirían unas 28,3 horas por semana. Debe recalcularse la duración y la distribución.
+
+Cambridge English publica horas acumuladas orientativas desde principiante: A1 90–100, A2 180–200, B1 350–400, B2 500–600, C1 700–800 y C2 1.000–1.200. Son referencias pedagógicas, no mínimos legales.
+
+### 9.4 Nombre institucional y ruta IES/ETDH
+El MEN establece que el nombre propuesto para una IETDH no puede usar nombres o siglas de educación superior. «Universidad del Oriente» requiere verificación jurídica antes de escoger la ruta ETDH. Si el titular ya es una IES reconocida, debe acreditarse con código SNIES, acto de reconocimiento y estatutos. El Decreto 923 permite a las IES ofrecer ETDH conforme a sus estatutos, con registro previo de cada programa.
+
+No se ha aportado esa documentación al expediente; el reconocimiento o licencia sigue No verificado. Tampoco se concluye que no exista por falta de documentos en el repositorio.
+
+### 9.5 Estado Moodle actualizado
+El 11 de diciembre de 2026 se verificó en UDO el piloto A1 y seis cuestionarios de unidad más una prueba integradora de opción múltiple. No cierra la brecha de cuatro habilidades ni reemplaza audios, Writing/Speaking calificados o moderación.
+
+### 9.6 Fuentes oficiales añadidas
+- Decreto 923 de 2024: https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=245116
+- Resolución MEN 015177 de 2022: https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/8_RESOLUCIONES/RESOLUCIONES%202022/MEN%20Resolución%20015177%20de%202022%20(Programas%20del%20Servicio%20de%20Educacion%20para%20el%20Trabajo%20y%20el%20Desarrollo%20Humano).pdf
+- MEN — creación ETDH: https://www.mineducacion.gov.co/portal/micrositios-superior/Educacion-para-el-Trabajo-y-el-Desarrollo-Humano/Educacion-para-el-Trabajo-y-el-Desarrollo-Humano/410733:Creacion-de-instituciones-y-programas
+- MEN — Sistema de Calidad ETDH: https://www.mineducacion.gov.co/portal/micrositios-superior/Educacion-para-el-Trabajo-y-el-Desarrollo-Humano/Sistema-de-Calidad/
+- MEN — Guía 29: https://www.mineducacion.gov.co/1621/articles-237704_Guia29.pdf
+- Cambridge English — horas guiadas: https://support.cambridgeenglish.org/hc/es-419/articles/202838506-Horas-de-aprendizaje-guiado
+- Secretaría de Educación de Medellín — registro ETDH: https://www.medellin.edu.co/wp-content/uploads/2025/06/REGISTRO-O-RENOVACION-DE-PROGRAMAS-EDUCACION-PARA-EL-TRABAJO-Y-EL-DESARROLLO-HUMANO.pdf
