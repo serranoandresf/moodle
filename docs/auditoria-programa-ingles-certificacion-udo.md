@@ -230,3 +230,10 @@ Se analizaron los GIFT consolidados: práctica 270 (235 MCQ y 35 respuestas cort
 Se hallaron dos discrepancias de paquete: A1.1 CSV indica 40 mientras LEEME/GIFT confirman 50; A1.3 LEEME pide un cuestionario de práctica de 30 preguntas pero el CSV no incluye actividad explícita. Los LEEME sugieren 80% para algunos objetivos de unidad, mientras que la fuente curricular/QA tiene 70% cerrado + tareas abiertas; requiere conciliación académica. Los 120 reactivos finales son pruebas objetivas por unidad, no el examen de logro A1 de cuatro destrezas. Los ZIP individuales no contienen MP3/WAV/video/imagen. El banco consolidado debe importarse una sola vez; no junto con los GIFT individuales.
 
 El informe detallado está en `docs/auditoria-bancos-gift-a1-udo.md`; las solicitudes de corrección están en `docs/solicitudes-correccion-paquetes-a1-udo.csv`. Los bancos no se modificaron ni importaron a producción.
+## 12. Validación GIFT multilínea y categorías A1 — 11 de diciembre de 2026
+
+Una segunda lectura de los bancos GIFT comprobó los bloques completos en formato multilínea: 270 de práctica y 120 de evaluación; cero IDs duplicados y cero anomalías en apertura/cierre de llaves. Se verificó que las 12 categorías existen y contienen las cantidades por unidad esperadas: práctica 50/60/30/50/40/40 y evaluación final 20 por cada unidad.
+
+Un recuento bruto del carácter '=' no es equivalente a contar respuestas correctas, ya que GIFT permite alternativas aceptadas en preguntas cortas y el texto de retroalimentación puede incluir ese signo. Los reactivos MCQ presentan un único marcador de respuesta correcta en la estructura revisada. La revisión semántica humana y la importación real siguen pendientes.
+
+Informe técnico: `docs/auditoria-bancos-gift-a1-udo.md`.
