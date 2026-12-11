@@ -583,4 +583,9 @@ mtrace('udo: English A1 pilot ' . ($englishcreated ? 'created' : ($englishmigrat
 
 // Make A1 a measurable self-study course with graded progression.
 require_once(__DIR__ . '/udo-english-a1-assessments.php');
-udo_english_build_a1_assessments($englishcourse);
+try {
+    udo_english_build_a1_assessments($englishcourse);
+} catch (Throwable $e) {
+    mtrace('udo: A1 assessment builder failed safely: ' . get_class($e) . ': ' . $e->getMessage());
+    mtrace($e->getTraceAsString());
+}
