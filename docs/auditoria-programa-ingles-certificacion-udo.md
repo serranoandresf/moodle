@@ -22,9 +22,12 @@ En producción existe:
 - Una prueba integradora con 20 preguntas autocorregibles.
 - Umbral técnico configurado de 70% por unidad y 75% para la prueba integradora.
 - Restricciones de disponibilidad que ordenan las unidades.
-- Cuenta `admin` matriculada en el curso.
+- Seguimiento de finalización por cuestionario y nota de aprobación.
+- Cuenta `admin` matriculada en el curso; sigue siendo una cuenta con privilegios de administrador del sitio.
 
-Los cuestionarios instalados son de selección múltiple. El código configura intentos ilimitados y muestra retroalimentación después de cada intento; son parámetros apropiados para práctica, no para una prueba de alto impacto que sustente por sí sola una certificación.
+Los cuestionarios instalados son de selección múltiple. El código configura intentos ilimitados y muestra retroalimentación después de cada intento; son parámetros apropiados para práctica, no para una prueba de alto impacto que sustente por sí sola una certificación. La cuenta global `admin` no sustituye una prueba de experiencia con una cuenta estudiante normal.
+
+El código configura seguimiento por actividad, pero no define un criterio global de finalización del curso que certifique que un estudiante ha completado todas las unidades y la evaluación integradora como un único resultado académico.
 
 **No se encontró en los scripts del proyecto un flujo de emisión, firma, numeración, revocación o verificación pública de certificados.** El progreso de Moodle no se convierte automáticamente en una credencial reconocida.
 
