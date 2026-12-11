@@ -291,6 +291,7 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
     // Moodle activity completion now requires the defined pass grade.
     $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
     $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $cm->id]);
+    $DB->set_field('course_modules', 'completionusegrade', 1, ['id' => $cm->id]);
     $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $cm->id]);
     rebuild_course_cache($course->id, true);
 
