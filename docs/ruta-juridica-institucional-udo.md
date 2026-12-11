@@ -95,3 +95,37 @@ Hasta cerrar esas puertas, puede continuar el trabajo y el piloto de aprendizaje
 - MEN, [Guía 29](https://www.mineducacion.gov.co/1621/articles-237704_Guia29.pdf).
 - Secretaría de Educación de Medellín, [registro ETDH](https://www.medellin.edu.co/wp-content/uploads/2025/06/REGISTRO-O-RENOVACION-DE-PROGRAMAS-EDUCACION-PARA-EL-TRABAJO-Y-EL-DESARROLLO-HUMANO.pdf).
 - Cambridge English, [horas de aprendizaje guiado](https://support.cambridgeenglish.org/hc/es-419/articles/202838506-Horas-de-aprendizaje-guiado).
+
+## 9. Anexo condicional: trámite ETDH en Medellín
+
+**Aplicabilidad:** solo si se acredita que la sede legal y la oferta ETDH de la persona jurídica titular corresponden a la jurisdicción de la Secretaría de Educación de Medellín. El domicilio o ubicación estimada del usuario no prueba la sede legal de UDO.
+
+La Secretaría de Educación de Medellín publica una guía de licencia ETDH (archivo de junio de 2025) que indica:
+- solicitud firmada por representante legal o propietario;
+- documentos en PDF;
+- recepción en `acreditacion.edu@medellin.gov.co`;
+- asignación de número de radicado después de verificación;
+- seguimiento y carga de documentos por Mercurio.
+
+La guía menciona, entre otros, PEI, licencia de construcción apta para la destinación educativa, planos sellados vinculados al inmueble y uso, seguridad, propiedad/tenencia, paz y salvo de Predial e Industria y Comercio, RUT y documentación sanitaria aplicable.
+
+La Circular Distrital 2020600000240 (2020, archivo oficial publicado en 2025) detalla:
+- certificado de tradición y libertad con vigencia no mayor a tres meses si el inmueble es propio, o contrato de arrendamiento vigente;
+- proyección de estudiantes para cinco años;
+- identificación del propietario, NIT y persona que será rector/director;
+- PEI foliado y estructurado según la norma;
+- licencia de construcción y uso conforme al POT;
+- factura por concepto de solicitud de licencia;
+- para registro de programas, licencia ETDH, PEI y, para programas de idiomas de instituciones existentes, certificación de calidad de la institución y del programa conforme a la Ley 1651 de 2013.
+
+La Circular indica que la solicitud de licencia debe tramitarse simultáneamente con el registro de al menos un programa y que se expiden dos actos co-requisitos. Como es una circular anterior al Decreto 923 de 2024, el procedimiento debe confirmarse con la Secretaría antes de radicar.
+
+La Secretaría indica que solo se puede iniciar publicidad, ofrecimiento y desarrollo de un programa después de la notificación del acto administrativo que concede su registro.
+
+El trámite implica documentos de sede, impuestos y una factura de solicitud, entre otros. No se ha calculado un costo total; no se debe suponer que la ruta es gratuita. No se ha enviado solicitud, documento personal ni pago.
+
+Fuentes oficiales:
+- Licencia ETDH: https://www.medellin.edu.co/wp-content/uploads/2025/06/LICENCIA-DE-FUNCIONAMIENTO-EDUCACION-PARA-EL-TRABAJO-Y-EL-DESARROLLO-HUMANO.pdf
+- Circular ETDH: https://www.medellin.edu.co/wp-content/uploads/2025/07/CIRCULAR-NUMERO-202060000240-ETDH-1.pdf
+- Trámites y servicios: https://www.medellin.edu.co/secretaria/atencion-al-ciudadano/tramites-y-servicios/
+- Decreto 923 de 2024: https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=245116
