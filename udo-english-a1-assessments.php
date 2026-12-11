@@ -334,7 +334,7 @@ function udo_english_a1_ensure_course_completion(stdClass $course, array $quizcm
 
     $quizcmids = array_values(array_unique(array_map('intval', $quizcmids)));
     if (count($quizcmids) !== 7) {
-        throw new \\coding_exception('A1 course completion expects six unit quizzes and one final quiz.');
+        throw new \coding_exception('A1 course completion expects six unit quizzes and one final quiz.');
     }
 
     $createdcriteria = 0;
@@ -345,7 +345,7 @@ function udo_english_a1_ensure_course_completion(stdClass $course, array $quizcm
         ], 'id, module, completion, completiongradeitemnumber, completionusegrade, completionpassgrade', IGNORE_MISSING);
 
         if (!$cm) {
-            throw new \\coding_exception('Missing A1 quiz activity for course completion: ' . $cmid);
+            throw new \coding_exception('Missing A1 quiz activity for course completion: ' . $cmid);
         }
 
         if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC
@@ -353,7 +353,7 @@ function udo_english_a1_ensure_course_completion(stdClass $course, array $quizcm
                 || (int)$cm->completionpassgrade !== 1) {
             // Fail closed: a course is never marked complete unless its assessments
             // have automatic grade-based completion enabled.
-            throw new \\coding_exception('A1 quiz does not have pass-grade completion enabled: ' . $cmid);
+            throw new \coding_exception('A1 quiz does not have pass-grade completion enabled: ' . $cmid);
         }
 
         $criterion = completion_criteria_activity::fetch([
