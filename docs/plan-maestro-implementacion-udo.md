@@ -62,7 +62,7 @@ No se marca como cumplido un requisito solo porque se creó un archivo o una pá
 | QA-05 | Diseñar recuperación y apelación con revisión independiente | Flujo, plazos, formatos, responsables y pruebas | Consejo Académico / Calidad | GOV-03, QA-04 | No verificado |
 | TI-01 | Crear entorno de pruebas y copia restaurable | Registro de backup y restore probados | Administrador Moodle | Infraestructura disponible | No verificado |
 | TI-02 | Crear cuentas de prueba por rol sin usar admin como estudiante | Matriz de roles y usuarios de prueba | Administrador Moodle | TI-01, GOV-04 | No ejecutado |
-| TI-03 | Probar matrícula, acceso, secuencia, notas y finalización | Casos de prueba con capturas/logs | QA técnico / docente de prueba | TI-02, QA-01 | No ejecutado |
+| TI-03 | Probar matrícula, acceso, secuencia, notas y finalización | Casos de prueba con capturas/logs; siete criterios globales ya configurados, comportamiento con estudiante aún no probado | QA técnico / docente de prueba | TI-02, QA-01 | No ejecutado |
 | TI-04 | Probar accesibilidad, móvil, teclado, lector de pantalla y audio | Informe de accesibilidad y remediación | Accesibilidad / QA técnico | TI-01, ACAD-05 | No ejecutado |
 | TI-05 | Acreditar portal, dominio e infraestructura según modalidad autorizada | Dominio y pruebas técnicas aceptadas | Titular / TI | LEG-05, infraestructura | Bloqueado |
 | LIB-01 | Superar gates G0–G6 del manual de calidad por programa | Actas de diseño, contenido, evaluación, accesibilidad, staging y aprobación | Dirección Académica / Calidad | Todos los frentes anteriores | Bloqueado |
