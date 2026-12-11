@@ -116,6 +116,10 @@ foreach ($academiccategories as $academiccategory) {
 
 echo "udo: academic categories ensured; created {$createdacademiccategories} missing categories; updated {$updatedacademiccategorydescriptions} descriptions.\n";
 
+// Ensure the initial English A1 pilot exists and the administrator can study it.
+require_once(__DIR__ . '/udo-english-a1.php');
+
+
 // Create the first institutional orientation course in its approved structural category.
 // This is idempotent: deployments reuse the course and preserve any content already edited
 // by an administrator. An identifier, not the visible title, is used as the stable key.
