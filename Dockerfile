@@ -73,7 +73,8 @@ RUN printf '%s\n' 'RemoteIPHeader X-Real-IP' 'RemoteIPInternalProxy 100.64.0.0/1
 
 COPY --chmod=0755 moodle moodle-backup moodle-restore /usr/local/bin/
 COPY udo-configure.php /var/www/moodle/admin/cli/udo-configure.php
-RUN php -l /var/www/moodle/admin/cli/udo-configure.php
+COPY udo-english-a1.php /var/www/moodle/admin/cli/udo-english-a1.php
+RUN php -l /var/www/moodle/admin/cli/udo-configure.php && php -l /var/www/moodle/admin/cli/udo-english-a1.php
 COPY --chmod=0755 railway-entrypoint.sh /railway-entrypoint.sh
 WORKDIR /var/www/moodle
 ENTRYPOINT ["/railway-entrypoint.sh"]
