@@ -325,6 +325,70 @@ function udo_english_a1_apply_completion_restriction(int $cmid, array $requiredc
     $DB->set_field('course_modules', 'availability', json_encode($availability), ['id' => $cmid]);
 }
 
+function udo_english_a1_ensure_course_completion(stdClass $course, array $quizcmids): void {
+    global $CFG, $DB;
+
+    require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
+    require_once($CFG->dirroot . '/completion/completion_aggregation.php');
+
+    $quizcmids = array_values(array_unique(array_map('intval', $quizcmids)));
+    if (count($quizcmids) !== 7) {
+        throw new moodle_exception('A1 course completion expects six unit quizzes and one final quiz.');
+    }
+
+    $createdcriteria = 0;
+    foreach ($quizcmids as $cmid) {
+        $cm = $DB->get_record('course_modules', [
+            'id' => $cmid,
+            'course' => $course->id,
+        ], 'id, module, completion, completiongradeitemnumber, completionpassgrade', IGNORE_MISSING);
+
+        if (!$cm) {
+            throw new moodle_exception('Missing A1 quiz activity for course completion: ' . $cmid);
+        }
+
+        if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                || (int)$cm->completionusegrade !== 1
+                || (int)$cm->completionpassgrade !== 1) {
+            // Fail closed: a course is never marked complete unless its assessments
+            // have automatic grade-based completion enabled.
+            throw new moodle_exception('A1 quiz does not have pass-grade completion enabled: ' . $cmid);
+        }
+
+        $criterion = completion_criteria_activity::fetch([
+            'course' => $course->id,
+            'moduleinstance' => $cmid,
+        ]);
+
+        if (!$criterion) {
+            $criterion = new completion_criteria_activity();
+            $criterion->course = $course->id;
+            $criterion->module = 'quiz';
+            $criterion->moduleinstance = $cmid;
+            $criterion->insert();
+            $createdcriteria++;
+        }
+    }
+
+    // All seven passed quizzes are required. This reports course progress only;
+    // it is not a CEFR attainment decision or a certificate of competence.
+    $aggregationdata = [
+        'course' => $course->id,
+        'criteriatype' => null,
+    ];
+    $overall = new completion_aggregation($aggregationdata);
+    $overall->setMethod(COMPLETION_AGGREGATION_ALL);
+    $overall->save();
+
+    $aggregationdata['criteriatype'] = COMPLETION_CRITERIA_TYPE_ACTIVITY;
+    $activityaggregation = new completion_aggregation($aggregationdata);
+    $activityaggregation->setMethod(COMPLETION_AGGREGATION_ALL);
+    $activityaggregation->save();
+
+    mtrace('udo: A1 course completion criteria ensured; seven graded quiz activities required; new criteria='
+        . $createdcriteria . '; finalization is formative only, not certification.');
+}
+
 function udo_english_build_a1_assessments(stdClass $course): void {
     global $CFG, $DB, $USER;
 
@@ -410,6 +474,10 @@ function udo_english_build_a1_assessments(stdClass $course): void {
         mtrace('udo: A1 final assessment ready; questions=' . $finalinfo['questions']
             . '; expected=' . $finalinfo['expected'] . '; pass=' . $finalinfo['passmark'] . '%.');
         mtrace('udo: A1 progression configured; each unit requires 70%; final level check requires 75%.');
+        udo_english_a1_ensure_course_completion(
+            $course,
+            array_merge(array_values($quizcmids), [(int)$finalinfo['cmid']])
+        );
     } finally {
         $USER = $previoususer;
     }
