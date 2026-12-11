@@ -291,7 +291,6 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
     // Moodle activity completion now requires the defined pass grade.
     $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
     $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'completionusegrade', 1, ['id' => $cm->id]);
     $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $cm->id]);
     rebuild_course_cache($course->id, true);
 
@@ -342,14 +341,13 @@ function udo_english_a1_ensure_course_completion(stdClass $course, array $quizcm
         $cm = $DB->get_record('course_modules', [
             'id' => $cmid,
             'course' => $course->id,
-        ], 'id, module, completion, completiongradeitemnumber, completionusegrade, completionpassgrade', IGNORE_MISSING);
+        ], 'id, module, completion, completiongradeitemnumber, completionpassgrade', IGNORE_MISSING);
 
         if (!$cm) {
             throw new \coding_exception('Missing A1 quiz activity for course completion: ' . $cmid);
         }
 
         if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC
-                || (int)$cm->completionusegrade !== 1
                 || (int)$cm->completionpassgrade !== 1) {
             // Fail closed: a course is never marked complete unless its assessments
             // have automatic grade-based completion enabled.
