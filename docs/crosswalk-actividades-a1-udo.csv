@@ -1,0 +1,145 @@
+source_unit,unit_title,source_activity_id,source_type,source_skill,source_mode,points_source,linked_resource,moodle_equivalent_status,next_action
+A1.1,Hello! Nice to meet you,U01-Q01,mcq,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.1,Hello! Nice to meet you,U01-Q02,mcq,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.1,Hello! Nice to meet you,U01-Q03,fill,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.1,Hello! Nice to meet you,U01-Q04,order,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.1,Hello! Nice to meet you,U01-Q05,fillbank,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.1,Hello! Nice to meet you,U01-Q06,match,vocab,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.1,Hello! Nice to meet you,U01-Q07,tfng,listening,practice,1,U01-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.1,Hello! Nice to meet you,U01-Q08,tfng,listening,practice,1,U01-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.1,Hello! Nice to meet you,U01-Q09,tfng,listening,practice,1,U01-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.1,Hello! Nice to meet you,U01-Q10,fill,listening,practice,1,U01-AU02,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.1,Hello! Nice to meet you,U01-Q11,fill,listening,practice,1,U01-AU02,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.1,Hello! Nice to meet you,U01-Q12,short,listening,practice,1,U01-AU02,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.1,Hello! Nice to meet you,U01-Q13,speak,speaking,practice,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.1,Hello! Nice to meet you,U01-Q14,mcq,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.1,Hello! Nice to meet you,U01-Q15,mcq,vocab,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.1,Hello! Nice to meet you,U01-Q16,fill,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.1,Hello! Nice to meet you,U01-Q17,order,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.1,Hello! Nice to meet you,U01-Q18,tfng,reading,graded,1,U01-PS01,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.1,Hello! Nice to meet you,U01-Q19,short,reading,graded,1,U01-PS01,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.1,Hello! Nice to meet you,U01-Q20,fillbank,reading,graded,1,U01-PS01,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.1,Hello! Nice to meet you,U01-Q21,mcq,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.1,Hello! Nice to meet you,U01-Q22,open,writing,graded,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.1,Hello! Nice to meet you,U01-Q23,speak,speaking,graded,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.1,Hello! Nice to meet you,U01-Q24,write,writing,graded,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.2,My family,U02-Q01,mcq,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.2,My family,U02-Q02,mcq,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.2,My family,U02-Q03,fill,vocab,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.2,My family,U02-Q04,fill,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.2,My family,U02-Q05,mcq,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.2,My family,U02-Q06,order,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.2,My family,U02-Q07,fillbank,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.2,My family,U02-Q08,label,vocab,practice,1,U02-IM01,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.2,My family,U02-Q09,mcq,listening,practice,1,U02-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.2,My family,U02-Q10,fill,listening,practice,1,U02-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.2,My family,U02-Q11,short,listening,practice,1,U02-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.2,My family,U02-Q12,tfng,listening,practice,1,U02-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.2,My family,U02-Q13,write,writing,practice,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.2,My family,U02-Q14,mcq,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.2,My family,U02-Q15,mcq,vocab,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.2,My family,U02-Q16,fill,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.2,My family,U02-Q17,order,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.2,My family,U02-Q18,tfng,reading,graded,1,U02-PS01,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.2,My family,U02-Q19,tfng,reading,graded,1,U02-PS01,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.2,My family,U02-Q20,short,reading,graded,1,U02-PS01,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.2,My family,U02-Q21,mcq,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.2,My family,U02-Q22,open,writing,graded,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.2,My family,U02-Q23,speak,speaking,graded,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.2,My family,U02-Q24,write,writing,graded,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.3,My day,U03-Q01,mcq,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.3,My day,U03-Q02,mcq,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.3,My day,U03-Q03,fill,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.3,My day,U03-Q04,fill,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.3,My day,U03-Q05,mcq,vocab,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.3,My day,U03-Q06,order,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.3,My day,U03-Q07,fillbank,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.3,My day,U03-Q08,match,vocab,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.3,My day,U03-Q09,mcq,listening,practice,1,U03-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.3,My day,U03-Q10,fill,listening,practice,1,U03-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.3,My day,U03-Q11,tfng,listening,practice,1,U03-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.3,My day,U03-Q12,tfng,listening,practice,1,U03-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.3,My day,U03-Q13,speak,speaking,practice,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.3,My day,U03-Q14,mcq,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.3,My day,U03-Q15,mcq,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.3,My day,U03-Q16,fill,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.3,My day,U03-Q17,order,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.3,My day,U03-Q18,tfng,reading,graded,1,U03-PS01,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.3,My day,U03-Q19,short,reading,graded,1,U03-PS01,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.3,My day,U03-Q20,tfng,reading,graded,1,U03-PS01,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.3,My day,U03-Q21,mcq,vocab,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.3,My day,U03-Q22,open,writing,graded,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.3,My day,U03-Q23,speak,speaking,graded,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.3,My day,U03-Q24,write,writing,graded,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.4,Food and shopping,U04-Q01,mcq,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.4,Food and shopping,U04-Q02,mcq,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.4,Food and shopping,U04-Q03,fill,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.4,Food and shopping,U04-Q04,order,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.4,Food and shopping,U04-Q05,fillbank,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.4,Food and shopping,U04-Q06,mcq,vocab,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.4,Food and shopping,U04-Q07,mcq,pronunciation,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.4,Food and shopping,U04-Q08,short,vocab,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.4,Food and shopping,U04-Q09,mcq,listening,practice,1,U04-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.4,Food and shopping,U04-Q10,fill,listening,practice,1,U04-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.4,Food and shopping,U04-Q11,short,listening,practice,1,U04-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.4,Food and shopping,U04-Q12,tfng,listening,practice,1,U04-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.4,Food and shopping,U04-Q13,write,writing,practice,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.4,Food and shopping,U04-Q14,mcq,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.4,Food and shopping,U04-Q15,mcq,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.4,Food and shopping,U04-Q16,fill,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.4,Food and shopping,U04-Q17,order,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.4,Food and shopping,U04-Q18,tfng,reading,graded,1,U04-PS01,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.4,Food and shopping,U04-Q19,short,reading,graded,1,U04-PS01,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.4,Food and shopping,U04-Q20,tfng,reading,graded,1,U04-PS01,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.4,Food and shopping,U04-Q21,mcq,listening,graded,1,,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.4,Food and shopping,U04-Q22,open,writing,graded,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.4,Food and shopping,U04-Q23,speak,speaking,graded,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.4,Food and shopping,U04-Q24,write,writing,graded,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.5,Places and directions,U05-Q01,mcq,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.5,Places and directions,U05-Q02,mcq,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.5,Places and directions,U05-Q03,fill,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.5,Places and directions,U05-Q04,order,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.5,Places and directions,U05-Q05,fillbank,vocab,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.5,Places and directions,U05-Q06,match,vocab,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.5,Places and directions,U05-Q07,mcq,vocab,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.5,Places and directions,U05-Q08,label,listening,practice,1,U05-IM01|U05-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.5,Places and directions,U05-Q09,mcq,listening,practice,1,U05-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.5,Places and directions,U05-Q10,short,listening,practice,1,U05-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.5,Places and directions,U05-Q11,tfng,listening,practice,1,U05-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.5,Places and directions,U05-Q12,tfng,listening,practice,1,U05-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.5,Places and directions,U05-Q13,speak,speaking,practice,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.5,Places and directions,U05-Q14,mcq,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.5,Places and directions,U05-Q15,mcq,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.5,Places and directions,U05-Q16,fill,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.5,Places and directions,U05-Q17,order,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.5,Places and directions,U05-Q18,tfng,reading,graded,1,U05-PS01,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.5,Places and directions,U05-Q19,short,reading,graded,1,U05-PS01,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.5,Places and directions,U05-Q20,tfng,reading,graded,1,U05-PS01,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.5,Places and directions,U05-Q21,mcq,vocab,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.5,Places and directions,U05-Q22,open,writing,graded,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.5,Places and directions,U05-Q23,speak,speaking,graded,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.5,Places and directions,U05-Q24,write,writing,graded,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.6,I can… and my free time,U06-Q01,mcq,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.6,I can… and my free time,U06-Q02,mcq,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.6,I can… and my free time,U06-Q03,fill,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.6,I can… and my free time,U06-Q04,order,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.6,I can… and my free time,U06-Q05,fillbank,grammar,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.6,I can… and my free time,U06-Q06,mcq,vocab,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.6,I can… and my free time,U06-Q07,mcq,pronunciation,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.6,I can… and my free time,U06-Q08,match,vocab,practice,1,,No exact source-ID mapping verified in Moodle,Import/map as formative Moodle activity after rights and QA review
+A1.6,I can… and my free time,U06-Q09,mcq,listening,practice,1,U06-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.6,I can… and my free time,U06-Q10,fill,listening,practice,1,U06-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.6,I can… and my free time,U06-Q11,short,listening,practice,1,U06-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.6,I can… and my free time,U06-Q12,tfng,listening,practice,1,U06-AU01,No exact source-ID mapping verified in Moodle,Link approved audio and validate listening evidence
+A1.6,I can… and my free time,U06-Q13,write,writing,practice,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.6,I can… and my free time,U06-Q14,mcq,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.6,I can… and my free time,U06-Q15,mcq,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.6,I can… and my free time,U06-Q16,fill,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.6,I can… and my free time,U06-Q17,order,grammar,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.6,I can… and my free time,U06-Q18,tfng,reading,graded,1,U06-PS01,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.6,I can… and my free time,U06-Q19,short,reading,graded,1,U06-PS01,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.6,I can… and my free time,U06-Q20,tfng,reading,graded,1,U06-PS01,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.6,I can… and my free time,U06-Q21,mcq,vocab,graded,1,,No exact source-ID mapping verified in Moodle,Validate original answer key/rubric and implement as secure level-appropriate assessment
+A1.6,I can… and my free time,U06-Q22,open,writing,graded,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.6,I can… and my free time,U06-Q23,speak,speaking,graded,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
+A1.6,I can… and my free time,U06-Q24,write,writing,graded,1,,No exact source-ID mapping verified in Moodle,"Create authenticated submission/recording, rubric and human assessment"
