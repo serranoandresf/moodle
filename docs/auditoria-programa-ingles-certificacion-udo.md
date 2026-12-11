@@ -210,3 +210,14 @@ El 11 de diciembre de 2026 se verificó en UDO el piloto A1 y seis cuestionarios
 - MEN — Guía 29: https://www.mineducacion.gov.co/1621/articles-237704_Guia29.pdf
 - Cambridge English — horas guiadas: https://support.cambridgeenglish.org/hc/es-419/articles/202838506-Horas-de-aprendizaje-guiado
 - Secretaría de Educación de Medellín — registro ETDH: https://www.medellin.edu.co/wp-content/uploads/2025/06/REGISTRO-O-RENOVACION-DE-PROGRAMAS-EDUCACION-PARA-EL-TRABAJO-Y-EL-DESARROLLO-HUMANO.pdf
+
+
+## 10. Actualización técnica Moodle — 11 de diciembre de 2026, 10:47 UTC
+
+Se ajustó la configuración de finalización global del curso piloto Inglés A1. Los registros del despliegue con ID `b42298f8-5d20-4446-ba67-94995d4a1b70` informaron que Moodle creó siete criterios de actividad calificada y guardó agregación ALL: las seis evaluaciones de unidad y la prueba integradora. El despliegue terminó SUCCESS y el healthcheck /healthz pasó.
+
+Esta evidencia acredita que la configuración fue guardada y que Moodle arrancó. **No acredita que la conducta haya sido probada con un estudiante ordinario**. Los casos de prueba TC-01 a TC-11 permanecen sin ejecutar hasta generar evidencia reproducible con cuentas de prueba de rol estudiante y docente. La cuenta admin matriculada continúa siendo administradora del sitio.
+
+La finalización global es un control técnico de progreso del piloto. No mide por sí sola las cuatro destrezas, no sustituye Writing/Speaking calificados, ni habilita certificado o acreditación.
+
+Fuente de evidencia: registros del despliegue Railway y scripts `udo-english-a1-assessments.php` / `udo-english-a1.php` en la rama principal.
