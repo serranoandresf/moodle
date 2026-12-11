@@ -221,3 +221,12 @@ Esta evidencia acredita que la configuración fue guardada y que Moodle arrancó
 La finalización global es un control técnico de progreso del piloto. No mide por sí sola las cuatro destrezas, no sustituye Writing/Speaking calificados, ni habilita certificado o acreditación.
 
 Fuente de evidencia: registros del despliegue Railway y scripts `udo-english-a1-assessments.php` / `udo-english-a1.php` en la rama principal.
+
+
+## 11. Resultado de auditoría estructural de los bancos GIFT A1 — 11 de diciembre de 2026
+
+Se analizaron los GIFT consolidados: práctica 270 (235 MCQ y 35 respuestas cortas) y evaluación objetiva 120 (20 por unidad). Se identificaron 390 IDs únicos, sin colisiones entre bancos. Las 235 preguntas MCQ de práctica y las 120 del banco final tienen exactamente una opción marcada como correcta. Esto es una comprobación estructural, no una revisión semántica ni importación de Moodle.
+
+Se hallaron dos discrepancias de paquete: A1.1 CSV indica 40 mientras LEEME/GIFT confirman 50; A1.3 LEEME pide un cuestionario de práctica de 30 preguntas pero el CSV no incluye actividad explícita. Los LEEME sugieren 80% para algunos objetivos de unidad, mientras que la fuente curricular/QA tiene 70% cerrado + tareas abiertas; requiere conciliación académica. Los 120 reactivos finales son pruebas objetivas por unidad, no el examen de logro A1 de cuatro destrezas. Los ZIP individuales no contienen MP3/WAV/video/imagen. El banco consolidado debe importarse una sola vez; no junto con los GIFT individuales.
+
+El informe detallado está en `docs/auditoria-bancos-gift-a1-udo.md`; las solicitudes de corrección están en `docs/solicitudes-correccion-paquetes-a1-udo.csv`. Los bancos no se modificaron ni importaron a producción.
