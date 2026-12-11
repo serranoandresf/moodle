@@ -1,0 +1,95 @@
+# Especificación preliminar de credenciales — UDO
+
+**Versión:** 0.1 · **Estado:** diseño conceptual bloqueado.  
+**No se debe instalar ni activar un emisor de certificados en producción con esta especificación.**
+
+## 1. Propósito
+
+Describir controles mínimos para una credencial verificable cuando exista autorización legal, registro del programa, evaluación aprobada y política académica vigente. La especificación no habilita a UDO a emitir certificados actualmente.
+
+## 2. Tipo de documento según ruta
+
+- Para formación académica ETDH debidamente autorizada y registrada, se debe usar la denominación del certificado que corresponda al acto de registro y a la norma vigente (por ejemplo, Certificado de Conocimientos Académicos). El formato debe coincidir con la denominación del programa autorizado.
+- Si la ruta es IES, el tipo de documento dependerá de la naturaleza del programa y de los actos de autorización que correspondan.
+- No llamar a la credencial título universitario, licencia profesional, certificado IELTS/TOEFL/Cambridge ni certificación internacional si no lo es.
+- No poner el nivel A1–C2 en el certificado si ese nivel no fue evaluado de forma válida y explícita.
+
+## 3. Condiciones de elegibilidad
+
+La plataforma solo debería permitir crear una propuesta de credencial cuando se verifiquen todos los siguientes puntos:
+
+1. Identidad del estudiante verificada para la evaluación final.
+2. Matrícula válida en el programa registrado.
+3. Requisitos de asistencia, participación y horas demostrados según el plan aprobado.
+4. Todas las unidades obligatorias y actividades aprobadas.
+5. Cuatro habilidades evaluadas con evidencia auténtica.
+6. Writing/Speaking calificados por personas autorizadas y moderados conforme a la política.
+7. Prueba final de nivel superada, incluido cada umbral por habilidad que haya aprobado la institución.
+8. Apelaciones o reclamaciones cerradas o resueltas según el reglamento.
+9. Revisión de expediente por una segunda persona autorizada.
+10. Autorización final del firmante competente.
+11. Programa y registro vigentes para la cohorte y fechas pertinentes.
+
+La finalización técnica de Moodle no puede cumplir por sí sola estas condiciones.
+
+## 4. Datos mínimos de la credencial
+
+- Identificador único, no reutilizable.
+- Nombre legal del titular autorizado.
+- Nombre del estudiante conforme al sistema de identidad.
+- Denominación exacta del programa y código.
+- Nivel realmente alcanzado, con referencia MCER cuando proceda y su alcance.
+- Intensidad horaria registrada y horas efectivamente acreditadas según expediente.
+- Modalidad y sede autorizadas.
+- Fecha de inicio y terminación.
+- Resultado académico, si la política permite reportarlo.
+- Número y fecha del acto de registro del programa y autoridad competente, cuando aplique.
+- Nombre, cargo y firma del funcionario autorizado.
+- QR o URL de verificación pública.
+- Versión del formato y hash/registro de emisión.
+
+No recopilar ni imprimir datos sensibles, domicilio, teléfono, documento completo u otros datos que no sean necesarios.
+
+## 5. Servicio público de verificación
+
+La página de verificación debe permitir consultar únicamente datos mínimos:
+- válido / revocado / sustituido;
+- identificador;
+- nombre del titular o parte enmascarada según política;
+- programa, nivel, fechas y autoridad emisora;
+- fecha de emisión y última actualización.
+
+No debe revelar notas, tareas, documentos personales ni grabaciones del estudiante.
+
+## 6. Revocación y corrección
+
+Debe existir procedimiento para:
+- suspender una credencial ante sospecha fundada;
+- revocar cuando haya fraude, error material o decisión competente;
+- reemplazar una credencial corregida manteniendo la trazabilidad;
+- registrar el motivo, fecha, autor y aprobador;
+- conservar una bitácora inalterable y limitar quién puede cambiar el estado.
+
+## 7. Controles técnicos y de seguridad
+
+- Permisos separados para solicitar, revisar, aprobar, firmar y revocar.
+- Doble aprobación en la emisión.
+- Identificador criptográficamente impredecible o secuencia con control contra enumeración.
+- Firma digital o mecanismo de autenticidad definido por la institución y revisado jurídicamente.
+- Log de auditoría, backups y prueba de restauración.
+- Endpoint público con tasa limitada y sin datos sensibles.
+- Pruebas para QR falsos, certificados duplicados, documentos revocados y manipulación de PDF.
+- Conservación y retención alineadas con la política institucional de datos.
+
+## 8. Bloqueo de liberación
+
+No instalar un plugin de certificados ni publicar un botón de «Descargar certificado» hasta que:
+- la ruta institucional y tipo de certificado estén validados;
+- el acto de licencia/registro esté vigente;
+- el formato coincida con la denominación aprobada;
+- el modelo de evaluación de cuatro destrezas se haya validado;
+- el personal y autoridades firmantes estén designados;
+- el registro de evidencia, verificación y revocación haya superado pruebas;
+- exista autorización escrita de liberación.
+
+Mientras tanto, Moodle puede mantener un registro interno de finalización del piloto A1, descrito de forma explícita como progreso formativo sin reconocimiento oficial.
