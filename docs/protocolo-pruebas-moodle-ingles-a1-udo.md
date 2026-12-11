@@ -157,3 +157,17 @@ El curso A1 no se podrá considerar «certificable» por superar estos casos té
 ## 7. Base técnica consultada
 
 La estructura usa los mecanismos de finalización de Moodle 5.2: finalización automática por nota, criterios de actividad y agregación ALL. La implementación debe probarse en una cuenta estudiante normal y conservar evidencia de aceptación. Los intentos y la retroalimentación actuales mantienen el curso en uso formativo.
+
+
+## 8. Estado de implementación registrado — 11 de diciembre de 2026
+
+La última ejecución de configuración en Railway registró:
+- seis evaluaciones de unidad disponibles, con 12 preguntas y 70% de nota mínima cada una;
+- prueba integradora disponible, con 20 preguntas y 75% de nota mínima;
+- siete criterios de finalización global creados (seis evaluaciones de unidad y evaluación integradora);
+- agregación global configurada como ALL;
+- despliegue Moodle con estado SUCCESS y healthcheck HTTP correcto.
+
+**Esto confirma configuración y arranque, pero no ejecución de los casos TC-01 a TC-11.** En particular, todavía no se ha aportado una sesión probada con usuario estudiante ordinario que demuestre que el curso no termina con seis de siete actividades y sí termina cuando se aprueban las siete. Ese caso sigue en estado Not run.
+
+La cuenta admin matriculada conserva privilegios de administración; no sustituye al usuario de prueba estudiante. No usar el estado de finalización global como certificado ni como prueba de dominio MCER.
