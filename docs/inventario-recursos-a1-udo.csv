@@ -1,0 +1,18 @@
+resource_id,unit,resource_type,source_title_or_description,source_specification,moodle_file_status,rights_status,qa_status,planned_action
+U01-AU01,A1.1,audio,Meeting a new classmate,2 plays; mixed accent; slow,No verified audio file,Not verified,Not run,Confirm rights; generate/obtain; editorial review; checksum; playback test
+U01-AU02,A1.1,audio,Registration form,1 play; British accent; slow,No verified audio file,Not verified,Not run,Confirm rights; generate/obtain; editorial review; checksum; playback test
+U02-AU01,A1.2,audio,Daniel's family photo,2 plays; American accent; slow,No verified audio file,Not verified,Not run,Confirm rights; generate/obtain; editorial review; checksum; playback test
+U03-AU01,A1.3,audio,A normal day,2 plays; British accent; slow,No verified audio file,Not verified,Not run,Confirm rights; generate/obtain; editorial review; checksum; playback test
+U04-AU01,A1.4,audio,At the café,2 plays; American accent; slow,No verified audio file,Not verified,Not run,Confirm rights; generate/obtain; editorial review; checksum; playback test
+U05-AU01,A1.5,audio,Asking for directions,1 play; British accent; slow,No verified audio file,Not verified,Not run,Confirm rights; generate/obtain; editorial review; checksum; playback test
+U06-AU01,A1.6,audio,Weekend plans,2 plays; mixed accent; slow,No verified audio file,Not verified,Not run,Confirm rights; generate/obtain; editorial review; checksum; playback test
+EX-A1-AU01,A1 final,audio,A phone call,1 play; mixed accent; slow,No verified audio file,Not verified,Not run,Confirm rights; generate/obtain; editorial review; checksum; playback test
+U01-PS01,A1.1,reading,Lena's profile,50 words; exam=both,Text partly represented; exact crosswalk pending,Not verified,Not run,"Compare passage, rights and question coverage"
+U02-PS01,A1.2,reading,My family,60 words; exam=both,Text partly represented; exact crosswalk pending,Not verified,Not run,"Compare passage, rights and question coverage"
+U03-PS01,A1.3,reading,Ben's Monday,55 words; exam=general,Text partly represented; exact crosswalk pending,Not verified,Not run,"Compare passage, rights and question coverage"
+U04-PS01,A1.4,reading,Café Sol menu,45 words; exam=general,Text partly represented; exact crosswalk pending,Not verified,Not run,"Compare passage, rights and question coverage"
+U05-PS01,A1.5,reading,My town,50 words; exam=general,Text partly represented; exact crosswalk pending,Not verified,Not run,"Compare passage, rights and question coverage"
+U06-PS01,A1.6,reading,A message from Sam,55 words; exam=general,Text partly represented; exact crosswalk pending,Not verified,Not run,"Compare passage, rights and question coverage"
+EX-A1-PS01,A1 final,reading,A message from Tom,60 words; exam=both,No exact final-passage mapping verified,Not verified,Not run,Add only after adoption/licence; validate exam blueprint
+U02-IM01,A1.2,image,A family photo,"Five numbered people: grandfather, mother, father, daughter, son",Not imported from source,Not verified,Not run,Create/locate licensed image; accessibility and label activity QA
+U05-IM01,A1.5,image/map,A town map,"Five numbered places: library, bank, park, station, supermarket",Not imported from source,Not verified,Not run,Create/locate licensed map; accessibility and listening label QA
