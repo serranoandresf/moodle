@@ -93,7 +93,7 @@ function udo_english_a1_question_sets(): array {
 }
 
 function udo_english_a1_to_gift(array $questions, string $prefix): string {
-    $gift = "// UDO A1 autocorrected assessment\\n";
+    $gift = "// UDO A1 autocorrected assessment\n";
     foreach ($questions as $index => $question) {
         [$stem, $options, $correct, $explanation] = $question;
         $gift .= '::' . $prefix . '_Q' . sprintf('%02d', $index + 1) . ':: ' . $stem . ' {';
@@ -101,7 +101,7 @@ function udo_english_a1_to_gift(array $questions, string $prefix): string {
             $marker = ($optionindex === $correct) ? '=' : '~';
             $gift .= $marker . $option . '#' . $explanation . ' ';
         }
-        $gift .= "}\\n\\n";
+        $gift .= "}\n\n";
     }
     return $gift;
 }
@@ -158,7 +158,7 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
             'correctnessduring' => 0,
             'marksduring' => 0,
             'specificfeedbackduring' => 0,
-            'gener alfeedbackduring' => 0,
+            'generalfeedbackduring' => 0,
             'rightanswerduring' => 0,
             'overallfeedbackduring' => 0,
             'attemptimmediately' => 1,
@@ -401,4 +401,3 @@ function udo_english_build_a1_assessments(stdClass $course): void {
     }
 }
 
-udo_english_build_a1_assessments($englishcourse);
