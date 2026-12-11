@@ -1,0 +1,171 @@
+# Auditoría de preparación para certificación — Programa de Inglés UDO
+
+**Fecha de revisión:** 11 de diciembre de 2026  
+**Alcance:** revisión técnica del Moodle desplegado, materiales curriculares disponibles en la biblioteca del proyecto y requisitos oficiales colombianos consultados.  
+**Naturaleza:** auditoría de preparación; no constituye concepto jurídico ni acredita a la institución o al programa.
+
+## Dictamen ejecutivo
+
+**NO APTO, por ahora, para emitir certificados de competencia lingüística ni certificados académicos con reconocimiento oficial.**
+
+El campus está operativo y el piloto A1 permite estudiar contenidos y realizar práctica autocorregida. Eso no equivale a un programa integral evaluado en las cuatro habilidades, ni demuestra que el titular de la oferta esté autorizado para expedir un certificado reconocido.
+
+No debe habilitarse ningún generador de certificados hasta superar los bloqueos institucionales, académicos, de evaluación y de seguridad descritos abajo.
+
+## 1. Estado técnico comprobado en Moodle
+
+En producción existe:
+
+- Curso «Inglés A1 — Nivel inicial (piloto)», dentro de la ruta de Idiomas.
+- Guía, seis páginas de unidad y una página de autoevaluación: ocho páginas en total.
+- Seis cuestionarios de unidad con 12 preguntas autocorregibles cada uno (72 preguntas).
+- Una prueba integradora con 20 preguntas autocorregibles.
+- Umbral técnico configurado de 70% por unidad y 75% para la prueba integradora.
+- Restricciones de disponibilidad que ordenan las unidades.
+- Cuenta `admin` matriculada en el curso.
+
+Los cuestionarios instalados son de selección múltiple. El código configura intentos ilimitados y muestra retroalimentación después de cada intento; son parámetros apropiados para práctica, no para una prueba de alto impacto que sustente por sí sola una certificación.
+
+**No se encontró en los scripts del proyecto un flujo de emisión, firma, numeración, revocación o verificación pública de certificados.** El progreso de Moodle no se convierte automáticamente en una credencial reconocida.
+
+El curso está marcado como piloto de autoestudio y no como programa certificado.
+
+## 2. Diferencia entre currículo fuente y lo que está publicado
+
+El manual maestro disponible contiene 36 unidades (A1–C2) y 1.050 actividades estructuradas de distintos tipos. Incluye tareas de listening, reading, writing y speaking, actividades abiertas y evaluaciones por nivel. También existen dos bancos GIFT A1 con 270 preguntas de práctica y 120 preguntas de evaluación.
+
+La versión actual de Moodle no ha trasladado íntegramente ese material:
+
+| Elemento | Material de origen | Publicación Moodle actual |
+|---|---:|---:|
+| Unidades curriculares | 36 (A1–C2) | 6 de A1 |
+| Actividades estructuradas | 1.050 | No importadas como conjunto |
+| Banco GIFT A1 práctica | 270 | No importado |
+| Banco GIFT A1 evaluación | 120 | No importado |
+| Cuestionarios instalados | Evaluaciones con distintos tipos de respuesta | 72 preguntas de unidad + 20 finales, todas de opción múltiple |
+| Listening | Guiones y tareas asociados a audio | Sin archivos de audio reproducibles validados |
+| Writing | Producciones abiertas y rúbricas | Sin flujo de entrega y calificación docente |
+| Speaking | Producciones orales y rúbricas | Sin grabación/evidencia evaluada por examinador |
+
+La prueba de logro A1 definida en el manual fuente dura 35 minutos y contempla cuatro secciones: listening, reading/grammar, writing y speaking. La implementación actual de Moodle la sustituyó por una prueba de 20 preguntas objetivas. Por tanto, **no es la misma evaluación ni mide las mismas competencias**.
+
+El manual de preparación también contiene tareas de escritura y conversación con rúbricas. Estas deben convertirse en actividades de entrega y valoración, con criterios definidos, evidencia conservada y evaluadores preparados; no basta con mostrar una respuesta modelo al estudiante.
+
+## 3. Horas y alcance de aprendizaje
+
+El manual asigna entre 35 y 40 minutos de contenido guiado por unidad. La suma de las 36 unidades es aproximadamente **22,4 horas** de contenido central. La ruta sugerida propone 41 semanas, cinco días por semana y 30–60 minutos diarios; eso representa aproximadamente 102,5–205 horas de dedicación total si se cumple íntegramente, pero el sistema aún no registra ni acredita esas horas de estudio.
+
+Como referencia pedagógica (no como requisito legal), Cambridge English publica estas horas acumuladas orientativas desde principiante: A1 90–100; A2 180–200; B1 350–400; B2 500–600; C1 700–800; C2 1.000–1.200. La ruta actual de 41 semanas está muy por debajo del rango orientativo para alcanzar C2 y no debe promocionarse como garantía de llevar a una persona desde cero hasta C2 en ese plazo.
+
+Antes de certificar se requiere un plan de horas por nivel, actividades guiadas y autónomas, evidencias de participación, tutorías, tareas y criterios de reconocimiento de horas. Las horas no se pueden inferir de haber abierto una página o de dejar una pestaña activa.
+
+## 4. Readiness de los seis niveles
+
+El propio catálogo de readiness del proyecto registra:
+
+- **A1:** QA académico en curso; requiere cierre de contenidos, multimedia y aprobación formal.
+- **A2 y B1:** preparación parcial; no publicar.
+- **B2:** hold académico y multimedia; hay paquetes núcleo pero queda trabajo de correspondencia, rúbricas y audio.
+- **C1 y C2:** validación documental y hold de publicación; quedan revisiones de ponderación, audio, aprobación e importación/probado real.
+
+No debe crearse un certificado de nivel completo para A2–C2 hasta terminar y probar sus cursos, bancos, medios, evaluaciones y procesos.
+
+## 5. Requisitos colombianos que condicionan un certificado
+
+La ruta depende de la naturaleza jurídica y educativa real del proveedor:
+
+### A. Si se ofrece como programa de Educación para el Trabajo y el Desarrollo Humano (ETDH)
+
+1. La institución debe tener licencia de funcionamiento expedida por la Secretaría de Educación competente.
+2. El programa académico de idiomas debe estar estructurado y registrado ante esa Secretaría. La Resolución 015177 de 2022 recoge el mínimo de 160 horas para registrar un programa de formación académica ETDH.
+3. La Ley 1651 de 2013 exige a las IETDH que ofrecen programas de idiomas certificación de gestión de calidad de la institución y del programa.
+4. El MEN identifica como normas técnicas relevantes la NTC 5555 (sistema de gestión de calidad institucional) y la NTC 5580 (programas de idiomas), con verificación por un organismo de tercera parte.
+5. La formación académica ETDH conduce, cuando se cumplen los requisitos y el programa está autorizado, a un **certificado de conocimientos académicos**; no es un título universitario ni un resultado IELTS/TOEFL.
+
+Los cursos de educación informal de menos de 160 horas conducen únicamente a constancia de asistencia y no a certificado de aptitud ocupacional. No se debe anunciar una constancia informal como certificación de competencia.
+
+### B. Si se pretende operar como institución de educación superior/universidad
+
+La denominación «universidad» no nace de cambiar el nombre del sitio web. La Ley 30 de 1992 define las universidades dentro de las instituciones de educación superior reconocidas conforme a esa ley. Es necesario comprobar el reconocimiento y la inscripción que correspondan en SNIES antes de presentar a UDO como una universidad reconocida.
+
+Además, la guía del MEN para creación de IETDH dice que el nombre propuesto para una institución ETDH no puede utilizar nombres o siglas de educación superior. Si la ruta elegida es ETDH, el nombre legal «Universidad del Oriente» debe revisarse antes de presentar una solicitud. No debe asumirse que el nombre de marca ya está autorizado como denominación legal de la institución.
+
+### C. Requisitos adicionales para metodología virtual ETDH
+
+La Resolución 015177 de 2022 permite metodología a distancia con estrategia virtual, pero impone condiciones adicionales, entre ellas:
+
+- Al menos 80% del contenido del plan de estudios en modalidad virtual.
+- Modelo pedagógico, ruta instruccional, tutorías y sesiones de trabajo en grupo.
+- Docentes con perfil, idoneidad y competencia demostrables, con seguimiento de desempeño.
+- Portal institucional propio en dominio `.edu.co`.
+- Plataforma estable, interacción con docentes y entre estudiantes, y sin publicidad de terceros.
+- Recursos digitales, biblioteca/repositorios, licencias de uso y actualización de contenidos.
+- Verificación de identidad y participación del estudiante.
+- Políticas de propiedad intelectual, seguridad de la información y protección de datos.
+- Reglamento estudiantil y soporte técnico, académico y administrativo.
+- Publicidad del programa solo después de obtener el registro, identificando la Secretaría que lo aprobó y el número del acto administrativo.
+
+El dominio actual `up.railway.app` no satisface el requisito de portal institucional propio `.edu.co`. Tampoco están acreditados en el proyecto el PEI, la licencia, el registro del programa, las certificaciones NTC, el equipo docente, las tutorías, el sistema de verificación de identidad ni los apoyos exigidos.
+
+## 6. Evaluación válida de competencia y seguridad
+
+Para poder sustentar un nivel CEFR, el sistema debe evaluar de forma coherente y trazable, como mínimo:
+
+- Comprensión auditiva con audios reales/validados, distintos acentos y controles de reproducción cuando corresponda.
+- Comprensión lectora con textos, tareas y dificultad alineados a los descriptores del nivel.
+- Escritura con tareas auténticas, rúbricas por nivel, muestras, calificación y moderación.
+- Expresión oral e interacción con evidencia de audio/video o sesión oral, rúbrica, evaluador identificado y registro de la decisión.
+- Criterios de promoción por habilidad y reglas para resultados desiguales; no solo una media que oculte una destreza insuficiente.
+- Pruebas de ubicación, diagnóstico, formación, evaluaciones de unidad y prueba final independientes.
+- Banco amplio y aleatorizado, versiones, seguridad de preguntas, intentos limitados para exámenes finales y retroalimentación no reveladora durante pruebas de alto impacto.
+- Verificación de identidad, control de suplantación, auditoría de intentos, ajustes razonables, apelaciones y conservación de evidencias.
+- Aprobación de rúbricas, consistencia entre calificadores y revisión periódica de validez y dificultad.
+
+Los descriptores del MCER se actualizaron en el Companion Volume 2020 y abarcan más que gramática: recepción, producción, interacción, mediación e interacción en línea. La evaluación debe basarse en descriptores y evidencias, no solo en una equivalencia aproximada con puntajes de exámenes comerciales.
+
+La preparación para IELTS/TOEFL no equivale a rendir ni aprobar esos exámenes. IELTS advierte que no existe correspondencia exacta uno a uno entre sus bandas y niveles MCER. ETS actualizó la escala TOEFL iBT a 1–6 para pruebas desde el 21 de enero de 2026; los materiales que usen la escala anterior deben revisarse antes de publicarse.
+
+## 7. Bloqueos para activar una certificación
+
+| Bloqueo | Estado |
+|---|---|
+| Naturaleza jurídica y reconocimiento del titular de la oferta | No verificado |
+| Licencia de funcionamiento IETDH o reconocimiento IES, según ruta | No aportado/verificado |
+| Registro vigente del programa de idiomas | No aportado/verificado |
+| Certificación de calidad institucional y del programa (cuando aplique ETDH) | No aportada/verificada |
+| Denominación legal compatible con la ruta elegida | Pendiente de revisión |
+| Plan de horas y evidencias suficiente | No cumple todavía |
+| Contenido A1–C2 integrado y aprobado | Parcial |
+| Audios validados y tareas de listening funcionales | Pendiente |
+| Writing y speaking con valoración auténtica | Pendiente |
+| Evaluaciones seguras y cubriendo todas las habilidades | No cumple todavía |
+| Identidad, participación y trazabilidad para exámenes | Pendiente |
+| Dominio institucional .edu.co y condiciones virtuales ETDH | No cumple actualmente |
+| Flujo de emisión, verificación y revocación de certificados | No implementado |
+
+## 8. Condición de liberación
+
+No se activará la emisión automática de certificados hasta que:
+
+1. Se verifique formalmente la entidad titular y su ruta legal (IES o IETDH).
+2. Se comprueben licencia/reconocimiento, registro del programa y certificación de calidad exigibles.
+3. El plan de estudios, duración, personal, evaluación y modalidad virtual sean aprobados por la autoridad competente.
+4. Los seis niveles estén completos, revisados y probados con las cuatro habilidades y evidencias calificadas.
+5. Se pruebe el flujo completo de estudiante: ingreso, matrícula, diagnóstico, estudio, tutoría, evaluación, apelación, aprobación y cierre.
+6. La credencial tenga identificador único, datos legales del proveedor y programa, nivel MCER realmente evaluado, intensidad horaria demostrable, fechas, firmante autorizado, QR/verificación pública y mecanismo de revocación.
+
+Hasta entonces, Moodle puede servir para estudiar y practicar, pero el documento que genere no se presentará como certificado oficial, acreditación universitaria, certificación IELTS/TOEFL ni prueba externa de dominio.
+
+## Fuentes oficiales y técnicas consultadas
+
+- MEN — [Creación de instituciones y programas ETDH](https://www.mineducacion.gov.co/portal/micrositios-superior/Educacion-para-el-Trabajo-y-el-Desarrollo-Humano/Educacion-para-el-Trabajo-y-el-Desarrollo-Humano/410733:Creacion-de-instituciones-y-programas).
+- MEN — [Resolución 015177 de 2022, metodología a distancia/virtual ETDH](https://www.mineducacion.gov.co/1780/articles-411575_pdf.pdf).
+- MEN — [Sistema de Calidad ETDH y normas NTC 5555/5580](https://www.mineducacion.gov.co/portal/micrositios-superior/Educacion-para-el-Trabajo-y-el-Desarrollo-Humano/Sistema-de-Calidad/).
+- Función Pública — [Ley 1651 de 2013, artículo 6](https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=53770).
+- Función Pública — [Ley 30 de 1992](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=253).
+- MEN — [SNIES, consulta de instituciones de educación superior](https://hecaa.mineducacion.gov.co/consultaspublicas/ies).
+- MEN — [SIET, consulta de instituciones ETDH](https://siet.mineducacion.gov.co/consultasiet/institucion/index.jsp).
+- Cambridge English — [Horas de aprendizaje guiado (actualización 9 de diciembre de 2026)](https://support.cambridgeenglish.org/hc/es-419/articles/202838506-Horas-de-aprendizaje-guiado).
+- Council of Europe — [CEFR descriptors and Companion Volume](https://www.coe.int/en/web/common-european-framework-reference-languages/cefr-descriptors).
+- IELTS — [IELTS and the CEFR](https://ielts.org/organisations/ielts-for-organisations/compare-ielts/ielts-and-the-cefr).
+- ETS — [TOEFL iBT score scale 1–6](https://www.ets.org/toefl/institutions/ibt/score-scale-update.html.html).
