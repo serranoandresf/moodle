@@ -105,3 +105,24 @@ Los ZIP de los seis paquetes se conservaron y se calcularon sus hashes en la aud
 ## 9. Dictamen
 
 **Estructura GIFT: conforme en conteo, unicidad de IDs y existencia de una sola opción correcta por reactivo MCQ. Validación académica: pendiente. Importación en Moodle: no verificada. Certificación: no apta.** El siguiente paso legítimo es conciliar mapas, umbrales y tareas abiertas, obtener autorización de uso del material y después ejecutar una importación de prueba en un curso aislado.
+## 10. Validación de bloques GIFT multilínea y categorías
+
+Se ejecutó una segunda lectura consciente de GIFT multilínea, de forma que una pregunta pueda abarcar varias líneas y el bloque se cierre en una línea posterior. Resultado:
+
+| Control adicional | Práctica | Evaluación final |
+|---|---:|---:|
+| Bloques completos detectados | 270 | 120 |
+| IDs repetidos | 0 | 0 |
+| Bloques con apertura/cierre de llaves anómalo | 0 | 0 |
+| Categorías A1.1 | 50 | 20 |
+| Categorías A1.2 | 60 | 20 |
+| Categorías A1.3 | 30 | 20 |
+| Categorías A1.4 | 50 | 20 |
+| Categorías A1.5 | 40 | 20 |
+| Categorías A1.6 | 40 | 20 |
+
+Esto confirma que las preguntas A1.3 son multilínea y no deben clasificarse como registros dañados por un analizador que espere una sola línea por reactivo.
+
+Una cuenta bruta de caracteres '=' puede contar signos que aparecen en el feedback explicativo o varias respuestas aceptadas de una pregunta corta (por ejemplo, variantes ortográficas de una contracción). Por ello no debe interpretarse como número de opciones correctas de una pregunta MCQ. El examen estructural de opciones identifica un solo marcador de respuesta correcta en los reactivos de selección múltiple; una revisión semántica humana de sus claves sigue pendiente.
+
+El GIFT consolida exactamente las seis categorías de práctica y las seis de evaluación final descritas en la tabla de recuento. No se encontró pérdida de la categoría A1.3 ni del resto de las preguntas.
