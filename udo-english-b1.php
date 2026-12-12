@@ -388,72 +388,74 @@ function udo_english_b1_ensure_speaking_practice(stdClass $course, int $unit, ar
 
 function udo_english_b1_final_questions(): array {
     return [
-        ["What is the destination in the phone call?", ["London", "Leeds", "Lima", "Rome"], 0, "The caller says she wants to book a trip to London."],
-        ["The caller wants to travel on Friday the ______.", ["fourteenth", "14th"], 0, "The date is Friday the fourteenth.", "shortanswer"],
-        ["What time does the train leave?", ["9:20", "10:20", "10:40", "11:20"], 1, "The train leaves at ten twenty."],
-        ["The caller asks for a return ticket.", [], 1, "The caller says yes to a return ticket.", "truefalse"],
-        ["How much is the ticket before discount?", ["£38", "£40", "£48", "£58"], 2, "The ticket costs forty-eight pounds."],
-        ["Where is Emma staying?", ["At a hotel near the station", "At her cousin's home", "At a hotel by the beach", "At a hostel in the city"], 0, "The message says she is staying at a hotel near the station."],
-        ["Why is Emma travelling?", ["For a job interview", "For a holiday", "To visit a hospital", "For a wedding"], 1, "Emma says she is visiting the city for a short holiday."],
-        ["Emma has already booked the room.", [], 1, "The reading says she has already booked a room.", "truefalse"],
-        ["How many nights is Emma staying?", ["Two", "Three", "Four", "Five"], 1, "The message says three nights."],
-        ["What time does Emma plan to check out?", ["Before 8:00", "At 9:00", "Before 11:00", "After 12:00"], 2, "The passage says she plans to check out before eleven."],
-        ["Yesterday I ___ to the station.", ["go", "went", "gone", "going"], 1, "Use past simple with yesterday."],
-        ["We ___ visit our friends next month.", ["are going to", "going", "will to", "are go"], 0, "Use be going to + base verb for a plan."],
-        ["A train is usually ___ than a plane.", ["slow", "slower", "the slowest", "more slow"], 1, "Use slower than for a comparison."],
-        ["You ___ drink water when you have a fever.", ["should", "should to", "has", "are"], 0, "Use should + base verb for advice."],
-        ["Have you ever ___ to Peru?", ["go", "went", "been", "being"], 2, "Present perfect uses have + past participle."]
+        ["What is the volunteer's first name?", ["Camila"], 0, "The caller spells C-A-M-I-L-A.", "shortanswer"],
+        ["On which day will the volunteer come?", ["Friday","Saturday","Sunday","Monday"], 1, "She can only come on Saturday."],
+        ["What will the charity give the volunteers?", ["A sandwich","Gloves","A bottle of water","A T-shirt"], 0, "Volunteers bring gloves and water; the charity gives a sandwich."],
+        ["What changed in January?", ["The tickets became free.","The buses stopped at the park.","The old route closed on Sunday.","A new bus route was introduced."], 3, "The speaker says the new route was introduced in January."],
+        ["The buses are cleaned every ______.", ["night"], 0, "The announcement says every night.", "shortanswer"],
+        ["What did the neighbours create?", ["A community garden"], 0, "The passage says they created a community garden.", "shortanswer"],
+        ["How many people have joined so far?", ["40","forty"], 0, "The passage says about forty people.", "shortanswer"],
+        ["The volunteers meet on Sundays.", [], 1, "The reading says they meet on Sundays.", "truefalse"],
+        ["If more people come, what will the group build?", ["A small greenhouse"], 0, "The text says a small greenhouse.", "shortanswer"],
+        ["How many volunteers were there in 2025?", ["15","25","30","40"], 3, "The chart gives 40 in 2025."],
+        ["I ___ in this town since 2020.", ["lived","have lived","was living","am living"], 1, "Since 2020 requires present perfect."],
+        ["When I was a child, I ___ play in the river.", ["was playing","have played","used to","am used to"], 2, "Used to describes a former habit."],
+        ["If I ___ more free time, I would do volunteer work.", ["have","will have","would have","had"], 3, "Second conditional: if + past simple."],
+        ["Choose the correct passive sentence.", ["Coffee is grown in many countries.","Coffee grows by farmers.","Coffee is grow in many countries.","Coffee were grown in many countries."], 0, "Present passive uses be + past participle."],
+        ["Build the reported sentence.", ["she told me that she was late","she told that me she was late","she said me that she was late","she told me she is late yesterday"], 0, "Tell + person + that + backshifted clause."]
     ];
 }
-
-function udo_english_b1_attach_final_audio(int $cmid, int $questionid): void {
+function udo_english_b1_attach_question_audio(
+    int $cmid,
+    int $questionid,
+    string $filename,
+    string $marker,
+    string $heading
+): void {
     global $CFG, $DB;
     require_once($CFG->dirroot . '/lib/filelib.php');
-    $source = '/usr/local/share/udo-audio/udo_b1_achievement_travel_booking.mp3';
+    $source = '/usr/local/share/udo-audio/' . $filename;
     if (!is_readable($source) || filesize($source) < 1000) {
-        throw new moodle_exception('B1 achievement listening audio is missing or invalid.');
+        throw new moodle_exception('B1 listening audio is missing or invalid: ' . $filename);
     }
     $context = context_module::instance($cmid);
-    $filename = basename($source);
     $fs = get_file_storage();
     if (!$fs->get_file($context->id, 'question', 'questiontext', $questionid, '/', $filename)) {
         $fs->create_file_from_pathname([
-            'contextid' => $context->id,
-            'component' => 'question',
-            'filearea' => 'questiontext',
-            'itemid' => $questionid,
-            'filepath' => '/',
-            'filename' => $filename,
+            'contextid'=>$context->id,'component'=>'question','filearea'=>'questiontext',
+            'itemid'=>$questionid,'filepath'=>'/','filename'=>$filename,
         ], $source);
     }
-    $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
-    $marker = '<!-- UDO_B1_ACHIEVEMENT_LISTENING -->';
+    $question = $DB->get_record('question', ['id'=>$questionid], '*', MUST_EXIST);
     if (!str_contains((string)$question->questiontext, $marker)) {
-        $html = $marker . '<section><h3>Listening — travel booking phone call</h3>'
-            . '<p>Escucha el diálogo y responde las preguntas 1–5. En este cuestionario de autoestudio puedes volver a reproducir el audio.</p>'
+        $html = $marker . '<section><h3>' . s($heading) . '</h3>'
+            . '<p>Escucha el audio y responde las preguntas relacionadas. Puedes reproducirlo de nuevo en este cuestionario de autoestudio.</p>'
             . '<audio controls preload="none" style="width:100%;max-width:640px"><source src="@@PLUGINFILE@@/' . s($filename)
             . '" type="audio/mpeg">Tu navegador no admite audio HTML5.</audio>'
-            . '<p><small>Audio sintético para práctica formativa; no representa una grabación de examen externo ni distintos acentos.</small></p></section><hr>';
+            . '<p><small>Audio de práctica generado con voz sintética; no es una grabación externa estandarizada ni sustituye voces y acentos auténticos.</small></p>'
+            . '</section><hr>';
         $question->questiontext = $html . (string)$question->questiontext;
         $question->questiontextformat = FORMAT_HTML;
         $DB->update_record('question', $question);
     }
 }
-
 function udo_english_b1_attach_final_reading(int $questionid): void {
     global $DB;
-    $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
+    $question = $DB->get_record('question', ['id'=>$questionid], '*', MUST_EXIST);
     $marker = '<!-- UDO_B1_ACHIEVEMENT_READING -->';
     if (!str_contains((string)$question->questiontext, $marker)) {
-        $html = $marker . '<section><h3>Reading — Emma\'s travel message</h3>'
-            . '<blockquote><p>Hi! I am in London for a short holiday. I am staying at a hotel near the station. I have already booked a room for three nights. Yesterday I visited two museums and tried a new restaurant. I have never travelled alone before, but I am enjoying the trip. Tomorrow I am going to visit my cousin. I plan to check out before eleven on Friday.</p></blockquote>'
-            . '<p>Read the message and answer questions 6–10.</p></section><hr>';
+        $html = $marker
+            . '<section><h3>Reading — A garden for everyone</h3>'
+            . '<blockquote><p>In Brookfield, a group of neighbours has turned an empty piece of land into a community garden. They started the project in March, and about forty people have joined so far. The garden is managed by volunteers, who meet on Sundays. Vegetables are grown there and given to families who need help. The group has not asked the council for money yet, but they plan to do so next year. If more people come, they will build a small greenhouse. According to a local survey, most residents think the garden has improved the neighbourhood.</p></blockquote>'
+            . '<p><strong>Fictional chart data — Number of volunteers in Brookfield</strong></p>'
+            . '<table><thead><tr><th>Year</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th></tr></thead>'
+            . '<tbody><tr><th>Volunteers</th><td>15</td><td>25</td><td>25</td><td>40</td></tr></tbody></table>'
+            . '<p>Read the passage and use the chart to answer questions 6–10.</p></section><hr>';
         $question->questiontext = $html . (string)$question->questiontext;
         $question->questiontextformat = FORMAT_HTML;
         $DB->update_record('question', $question);
     }
 }
-
 function udo_english_b1_attach_final_language_heading(int $questionid): void {
     global $DB;
 
