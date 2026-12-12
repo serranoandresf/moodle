@@ -483,3 +483,22 @@ A1 examen de logro Q02 (“Where is Café Sol?”) define como respuesta alterna
 | DEC-68 | Definir criterio editorial para formas enfáticas y adjetivos no graduables en selección única | Pendiente | A2 U11 y C2 U01 dependen del registro/uso; los distractores pueden ser aceptables bajo interpretaciones legítimas | Definir house style por nivel y reescribir el enunciado/distractor para que haya una única respuesta inequívoca | Abierto |
 | R-70 | A2 U11 puede aceptar “I never am late” como forma enfática en un contexto no especificado | Medio | Cambridge describe el orden antes de be como posible en cláusulas enfáticas; el reactivo no delimita tono/registro | Añadir “neutral statement” o contexto; doble revisión lingüística y comprobar clave en E2E-36 | Abierto |
 | R-71 | C2 U01 puede aceptar “quite unique” como intensificador | Medio | Cambridge permite quite con no-graduables con sentido completo; la guía de uso admite “quite unique” como intensificador en ciertos registros | Definir registro formal esperado y reemplazar por distractor inequívocamente incorrecto o explicitar el criterio | Abierto |
+
+
+## 30. Compensación de rúbrica y mínimos por criterio — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-69 | Aprobar modelo compensatorio o pisos mínimos por criterio en Writing/Speaking | Pendiente | Cuatro criterios 0–4, suma máxima 16 y corte nominal 11,2; 4+4+4+0=12 pasa aunque un criterio tenga cero | Comité debe aprobar pisos por criterio o justificar modelo compensatorio, criterios esenciales, no-evidencia, recuperación y apelación | Bloqueado |
+| R-72 | Rúbrica compensatoria puede aprobar un desempeño sin evidencia en una dimensión esencial | Alto/crítico | El total 12/16 puede lograrse con 4+4+4+0; la capa común solo comprueba gradepass agregado, no mínimos por descriptor | Definir y probar condición por criterio en todas las rúbricas, especialmente inteligibilidad, task fulfilment y evidencia oral/escrita | Abierto |
+
+**Evidencia:** las seis rúbricas A1–C2 definen cuatro criterios con niveles 0–4; `umi_english_quality_writing()` y `umi_english_quality_final_skill()` asignan gradepass 11.2/16 al total. No se encontró regla de mínimo por criterio.
+
+## 31. Diferenciación de evaluación abierta C1 y C2 — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-70 | Aprobar si C1/C2 comparten estímulo ancla o requieren consignas/procedimientos diferenciados | Pendiente | Writing final y Speaking final tienen el mismo enunciado textual en C1 y C2, mientras rúbricas exigen niveles diferentes | Aprobar blueprint con demanda observable por nivel, estímulos/seguimientos C2 y criterios claros para demostrar síntesis, matiz e interacción avanzada | Abierto |
+| R-73 | Consignas C1/C2 idénticas pueden no provocar evidencia suficiente para diferenciar C2 | Alto | La rúbrica C2 exige mayor sutileza, síntesis, idiomaticidad y retórica, pero el prompt repite el mismo tema, longitud y preguntas básicas de C1 | Definir tareas/seguimientos de mayor complejidad para C2 o justificar el estímulo ancla con pilotaje y muestras calibradas; verificar E2E-38 | Abierto |
+
+**Evidencia:** udo-english-c1.php y udo-english-c2.php contienen iguales consignas de Writing final (bibliotecas públicas, 200 palabras, hedging/nominalización/cleft) y Speaking final (servicio público local, preguntas de gasto/impuestos). Las rúbricas difieren, pero no documentan por sí solas la demanda específica del estímulo.
