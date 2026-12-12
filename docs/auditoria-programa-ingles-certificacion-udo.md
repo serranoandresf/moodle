@@ -519,3 +519,8 @@ Los cuestionarios finales A1–C2 incluyen audio pregrabado sin transcripción v
 
 
 El configurador activa también el selector de idioma (langmenu=1), por lo que el usuario puede tener interfaz inglesa. El marcado de idioma ausente afecta a las dos direcciones: inglés no marcado bajo contexto español y español no marcado bajo contexto inglés. La solución debe etiquetar ambas partes y probar perfiles es/en.
+
+
+## 35. Accesibilidad del mapa de Listening B2 — 12 de diciembre de 2026
+
+La pregunta Q03 del examen B2 utiliza un mapa espacial Northbridge insertado como tabla HTML con celdas td y posiciones visuales, sin encabezados, caption o descripción lineal. El audio aporta las funciones de cada habitación; el mapa aporta su ubicación. No se encontró una alternativa textual que exponga la geometría. Se recomienda describir solo la posición de Room 1–Room 5 y la entrada, sin indicar qué función corresponde a cada número; así se conserva el propósito del Listening. Se añade DEC-86/R-89 y E2E-50 para validar lector de pantalla, teclado y ausencia de revelación de respuestas.
