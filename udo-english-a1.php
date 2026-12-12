@@ -151,14 +151,14 @@ $unitpages = [
 <ol>
 <li>Lee los objetivos y el vocabulario.</li>
 <li>Estudia las estructuras gramaticales y lee en voz alta los ejemplos.</li>
-<li>Lee los diálogos y textos modelo. Los diálogos de esta versión son guiones de práctica, no reproductores de audio.</li>
+<li>Lee los diálogos y escucha los seis audios de práctica integrados. Primero escucha sin mirar el texto; después repite las frases en voz alta.</li>
 <li>Resuelve los ejercicios antes de abrir la clave de respuestas.</li>
 <li>Revisa tus errores y completa la tarea personal de escritura o pronunciación.</li>
 </ol>
 <h3>Ruta sugerida</h3>
 <p>El índice curricular organiza seis unidades para A1. Puedes recorrer una unidad por semana y distribuir el trabajo entre vocabulario/gramática, lectura, práctica oral y escrita y repaso.</p>
 <h3>Alcance del piloto</h3>
-<p><strong>Este es un curso piloto de autoestudio.</strong> Los contenidos escritos y las prácticas de lectura están disponibles. Los guiones sirven como apoyo textual, pero no hay audios reproducibles validados en esta versión. Las tareas de speaking son ejercicios personales, no evaluaciones orales verificadas. El banco de preguntas y la prueba final curricular requieren validación e importación técnica. Este curso no concede por sí mismo un certificado, título ni acreditación.</p>
+<p><strong>Este es un curso piloto de autoestudio.</strong> Las seis unidades incluyen lecciones escritas, diálogos de lectura y seis audios de práctica con voz sintética lenta. Cada unidad dispone de un cuestionario autocorregible y de dos actividades de entrega: Writing (texto) y Speaking (grabación de voz), revisadas por un docente mediante rúbricas formativas. La entrega registra evidencia, pero no equivale por sí sola a una aprobación académica; los criterios PASS, la validación CEFR y las reglas de acreditación requieren aprobación institucional. La prueba integradora actual es formativa y no es un examen IELTS/TOEFL ni una certificación externa. Este curso piloto no concede por sí mismo un certificado, título ni acreditación.</p>
 HTML,
     ],
     1 => [
@@ -200,7 +200,7 @@ HTML,
 <ol><li>Complete: We ___ friends. (is / am / are)</li><li>Complete: He ___ a doctor. (is / am / are)</li><li>Put in order: from / I / Colombia / am.</li><li>Write three sentences: your name, where you are from, and whether you are a student or work.</li><li>Spell your first name in English.</li></ol>
 <details><summary><strong>Check your answers</strong></summary><ol><li>are</li><li>is</li><li>I am from Colombia.</li><li>Respuesta personal; revisa que uses “I am…”.</li><li>Respuesta personal, letra por letra.</li></ol></details>
 <h3>Speaking and writing task</h3>
-<p>Grábate presentándote durante 30 segundos y escribe una presentación de tres frases. Usa un saludo, tu nombre, tu país y una despedida. En este piloto la grabación es para tu práctica personal, no para una calificación oral.</p>
+<p>Entrega tu texto de presentación en la actividad <strong>Writing — Unit 1: My introduction</strong> y sube una grabación de 30–45 segundos en <strong>Speaking — Unit 1: Meet me</strong>. El docente revisará ambas evidencias con rúbricas formativas y comentarios. La entrega no se convierte automáticamente en una calificación aprobatoria.</p>
 HTML,
     ],
     2 => [
@@ -398,7 +398,7 @@ HTML,
 <h3>Practice</h3>
 <ol><li>She ___ swim very well. (can / cans / can to)</li><li>I ___ drive. I don't have a licence. (can / can't)</li><li>Complete: ___ you cook? Yes, I can.</li><li>Put in order: swimming / likes / she.</li><li>Which word means “invitar”: invite / weekend / read?</li><li>Write an invitation of 3–5 sentences. Include greeting, activity, day/time and farewell.</li></ol>
 <details><summary><strong>Check your answers</strong></summary><ol><li>can</li><li>can't</li><li>Can</li><li>She likes swimming.</li><li>invite</li><li>Respuesta personal; usa can/Let's de manera correcta.</li></ol></details>
-<p><strong>Speaking and writing task:</strong> di tres cosas que puedes hacer y dos que no puedes hacer. Luego escribe una invitación para un amigo. La grabación oral es práctica personal; aún no se registra como calificación de speaking.</p>
+<p><strong>Writing and Speaking:</strong> entrega una invitación escrita en <strong>Writing — Unit 6: An invitation</strong> y una grabación de 45–60 segundos en <strong>Speaking — Unit 6: My free time</strong>. El docente revisará las evidencias con rúbricas formativas y comentarios. No se asigna un PASS institucional automático.</p>
 HTML,
     ],
     7 => [
@@ -432,7 +432,7 @@ HTML,
 <p>El currículo A1 dispone de un banco de práctica y un banco de evaluación final en archivos de trabajo. No se han importado aquí como cuestionarios Moodle ni se ha completado su revisión y aceptación en la instancia UDO. Por eso, esta sección es una autoevaluación formativa y no una prueba oficial de logro.</p>
 <p>El umbral curricular de referencia y las condiciones para la prueba A1 necesitan cierre de control de calidad y aprobación institucional antes de usarse como evaluación final. Esta página no asigna nota final ni emite certificados.</p>
 <h3>Listening y Speaking</h3>
-<p>El diseño curricular contempla las cuatro destrezas. En esta instalación, los diálogos se presentan como guiones de lectura y pronunciación. Para calificar Listening se necesitan audios accesibles y probados; para calificar Speaking se necesita grabación o interacción oral auténtica con criterio de revisión. Hasta entonces son prácticas personales.</p>
+<p>El curso contiene seis audios de práctica con voz sintética en inglés estadounidense lento, alojados en Moodle y probados en vista de estudiante. Son recursos de entrenamiento auditivo, no una prueba estandarizada ni una medición validada de Listening. Las entregas Speaking aceptan grabaciones de voz auténticas del estudiante y requieren revisión humana con la rúbrica formativa; no se califican automáticamente.</p>
 HTML,
     ],
 ];
