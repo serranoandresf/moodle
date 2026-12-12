@@ -695,3 +695,6 @@ Ejecutar en staging con cuentas ficticias/escenarios autorizados y revisión de 
 **Aprobado cuando:** existe política de acceso y ajuste razonable firmada, el audio es operable, las contingencias preservan el intento y existe una alternativa válida aprobada sin revelar el contenido evaluado.
 
 **Estado:** Not run. No cambiar el examen ni registrar datos sensibles reales.
+
+
+**Extensión E2E-48:** repetir el recorrido con dos perfiles ficticios (preferencia de interfaz es y en). Comprobar que el HTML conserva el idioma de cada fragmento independientemente del idioma de la interfaz: instrucciones y traducciones en lang=es; diálogos, lecturas, opciones y ejemplos en lang=en. El cambio de idioma de interfaz no debe alterar el idioma programático de los contenidos.
