@@ -618,3 +618,20 @@ try {
     mtrace('udo: A1 open evidence builder failed safely: ' . get_class($e) . ': ' . $e->getMessage());
     mtrace($e->getTraceAsString());
 }
+
+
+// Build the source-aligned four-skills A1 achievement assessment after the
+// formative unit quizzes and the six unit Writing activities have been ensured.
+require_once(__DIR__ . '/udo-english-a1-final-assessment.php');
+try {
+    $finalskillresult = udo_english_a1_build_final_skill_assessment($englishcourse);
+    mtrace('udo: A1 four-skills achievement assessment ensured; objective questions='
+        . $finalskillresult['questions']
+        . '; writing assignment=' . $finalskillresult['writingcmid']
+        . '; speaking observation=' . $finalskillresult['speakingcmid']
+        . '; new course completion criteria=' . $finalskillresult['criteriaadded']
+        . '; no voice upload; teacher grading required for open skills.');
+} catch (Throwable $e) {
+    mtrace('udo: A1 four-skills achievement assessment failed safely: ' . get_class($e) . ': ' . $e->getMessage());
+    mtrace($e->getTraceAsString());
+}
