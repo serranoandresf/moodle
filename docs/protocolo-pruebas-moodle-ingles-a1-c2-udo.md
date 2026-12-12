@@ -295,3 +295,20 @@ Ejecutar para cada una de las 36 actividades de quiz unitario A1–C2, después 
 **Aprobado cuando:** el blueprint, los encabezados visibles, los pasajes y las tareas evalúan y etiquetan la misma habilidad en ambos niveles, con decisión académica documentada.
 
 **Estado:** Not run. No modificar los exámenes activos.
+
+
+### E2E-27 — Consistencia de duración y distribución del examen de nivel
+
+Ejecutar en entorno aislado con una cuenta de estudiante ficticia para cada nivel A1–C2.
+
+1. Registrar duración en el blueprint, resumen del curso, intro de prueba objetiva, límite timelimit de Moodle, consigna Writing y tiempo de observación Speaking.
+2. Confirmar matriz prevista: A1 20+10+5=35; A2 20+15+5–7=40–42; B1 25+25+5–7=55–57; B2 28+12+5=45; C1 28+12+5=45; C2 28+12+5=45.
+3. En C2, comparar específicamente el resumen vigente (Listening 8, Writing 14) con el quiz (Listening10, Reading10, Language8; límite 28 min), Writing12 y Speaking5.
+4. Verificar que los límites de tiempo se aplican en el cuestionario y que el texto no prometa un tiempo distinto.
+5. Hacer un piloto cronometrado con usuarios representativos y registrar mediana/rango por sección, pausas, problemas de audio/lectura y duración oral real.
+6. Revisar accesibilidad, tiempo adicional y fallas técnicas conforme a política; no aplicar ajustes que sustituyan la habilidad medida.
+7. Si se modifica el resumen o las actividades, ejecutar una regresión visual y funcional de la prueba completa por nivel.
+
+**Aprobado cuando:** la autoridad académica firma la tabla de tiempos, el contenido visible coincide con el temporizador y consignas, y el piloto demuestra factibilidad razonable en los seis niveles.
+
+**Estado:** Not run. No cambiar temporizadores ni actividades en producción.
