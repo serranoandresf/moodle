@@ -17,7 +17,8 @@ rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker
 mem=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)
 [ "$mem" = max ] && mem=$((8 << 30))
 workers=$(( (mem / 1048576 - 384) / 96 ))
-workers=${MOODLE_APACHE_WORKERS:-$(( workers < 4 ? 4 : workers > 64 ? 64 : workers ))}
+# On a 512 MiB Free instance the memory budget permits one worker; never force four.
+workers=${MOODLE_APACHE_WORKERS:-$(( workers < 1 ? 1 : workers > 64 ? 64 : workers ))}
 printf '<IfModule mpm_prefork_module>\n\tMaxRequestWorkers %s\n</IfModule>\n' "$workers" \
   > /etc/apache2/conf-enabled/zz-workers.conf
 
