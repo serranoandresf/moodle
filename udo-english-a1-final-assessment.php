@@ -90,6 +90,23 @@ function udo_english_a1_attach_final_reading_passage(int $questionid): void {
     }
 }
 
+function udo_english_a1_attach_final_language_heading(int $questionid): void {
+    global $DB;
+
+    $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
+    $marker = '<!-- UDO_A1_ACHIEVEMENT_LANGUAGE_SECTION -->';
+    if (!str_contains((string)$question->questiontext, $marker)) {
+        $heading = $marker
+            . '<section class="udo-a1-achievement-language">'
+            . '<h3>Language use — Grammar and everyday expressions</h3>'
+            . '<p>Answer questions 11–15.</p>'
+            . '</section><hr>';
+        $question->questiontext = $heading . (string)$question->questiontext;
+        $question->questiontextformat = FORMAT_HTML;
+        $DB->update_record('question', $question);
+    }
+}
+
 function udo_english_a1_set_assignment_plugin(
     int $assignmentid,
     string $plugin,
@@ -397,6 +414,21 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
         MUST_EXIST
     );
     udo_english_a1_attach_final_reading_passage((int)$readingquestion->id);
+    $languagequestion = $DB->get_record_sql(
+        "SELECT q.*
+           FROM {question} q
+           JOIN {question_versions} qv ON qv.questionid = q.id
+           JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
+          WHERE qbe.questioncategoryid = :categoryid
+            AND qv.version = 1
+            AND q.name = :questionname",
+        [
+            'categoryid' => $quizinfo['categoryid'],
+            'questionname' => 'UDO-ENG-A1-Q-ACHIEVEMENT_Q11',
+        ],
+        MUST_EXIST
+    );
+    udo_english_a1_attach_final_language_heading((int)$languagequestion->id);
     $quiz = $DB->get_record('quiz', ['id' => $quizinfo['quizid']], '*', MUST_EXIST);
     $quiz->questionsperpage = 0;
     $quiz->timelimit = 20 * 60;
@@ -436,7 +468,7 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
 
     $speakingintro = '<h2>Speaking — A1 live oral assessment</h2>'
         . '<p><strong>Tiempo de referencia:</strong> 5 minutos (aprox. 60 segundos de producción oral más preguntas breves del docente).</p>'
-        . '<p>En una sesión en directo con un docente, preséntate e indica tu edad (opcional), país o ciudad (puedes usar datos ficticios), y si estudias o trabajas. Después, describe tu rutina diaria con dos frases en presente simple. El docente podrá hacer dos preguntas sencillas de seguimiento.</p>'
+        . '<p>En una sesión en directo con un docente, di un nombre (puedes inventarlo), tu edad (opcional), país o ciudad (puedes usar datos ficticios), y si estudias o trabajas. Después, describe tu rutina diaria con dos frases en presente simple. El docente podrá hacer dos preguntas sencillas de seguimiento.</p>'
         . '<p><strong>Importante:</strong> esta actividad requiere observación oral por parte de un docente. Acuerda la sesión mediante la mensajería de Moodle o el canal institucional que indique el curso. El docente registrará la rúbrica y la retroalimentación directamente aquí.</p>'
         . '<p>No se solicitan ni se aceptan archivos de voz en esta actividad. No compartas datos personales sensibles. La rúbrica es de uso piloto y no equivale a una certificación oficial.</p>';
     $speaking = udo_english_a1_ensure_final_skill_assignment(
