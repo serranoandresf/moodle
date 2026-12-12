@@ -456,3 +456,8 @@ También hay una pregunta idéntica sobre el uso de told en B1 U18 y B2 U23. Pod
 ### Desajuste adicional B1 U15 Q10
 
 El reactivo True/False B1 U15 Q10 afirma que la propiedad de computadores cayó de 2010 a 2025; la clave es True y el feedback indica 55%→45%. La página solo tiene ejemplos genéricos de tendencia y no presenta esa serie numérica; el diálogo de Listening trata de un teléfono. El alumno no puede comprobar el periodo/valores que justifican la explicación. Se añade DEC-78/R-81 a E2E-44: restaurar la tabla/gráfico si existe en la fuente aprobada o reescribir el reactivo con datos visibles.
+
+
+## 29. La lección de la unidad no está aplicada como prerrequisito del quiz — 12 de diciembre de 2026
+
+Los constructores crean las páginas de unidad con finalización “vista”, y la guía del alumno indica leer objetivos/gramática y escuchar/leer el material antes del quiz. Sin embargo, el helper de creación de cuestionarios no añade una condición de disponibilidad que exija haber visto la página de la misma unidad. Por tanto, un alumno puede abrir el quiz directamente; la página no cuenta como requisito en ALL. La institución debe decidir si el contenido es obligatorio o una ruta recomendada y alinear guía/controles. Se añade DEC-79/R-82 y E2E-45.
