@@ -151,3 +151,20 @@ Fuentes verificadas:
 - Gobernación de Antioquia, Circular K 2026090000265 (9 de noviembre de 2026; municipios no certificados): https://www.seduca.gov.co/wp-content/uploads/2026/11/Circular-K2026090000265-orientaciones-y-procedimiento-para-la-obtencion-o-modificacion-de-la-licencia-de-funcionamiento-de-las-instituciones-de-educacion-para-el-trabajo-1.pdf
 
 **Estado:** sede y jurisdicción del titular UDO continúan sin acreditación documental. Esta ruta es condicional; no se ha iniciado radicación ni se ha autorizado gasto.
+
+
+## 11. Consulta pública de identidad institucional — 12 de diciembre de 2026
+
+Se realizó una comprobación adicional del directorio público SNIES del Ministerio usando la denominación exacta visible en el certificado, “Universidad del Oriente”. La consulta textual del listado público recuperado no mostró una coincidencia exacta con ese nombre. Sí aparecen entidades con nombres parecidos, pero jurídicamente distintas, por ejemplo Corporación Educativa del Oriente (inactiva, Cúcuta) y Corporación Escuela Tecnológica del Oriente (activa, Bucaramanga). No deben confundirse con el titular de UDO.
+
+**Alcance y límite:** SNIES registra instituciones de educación superior. La ausencia de coincidencia en esta consulta no demuestra que la marca no exista ni descarta que una persona jurídica tenga licencia ETDH bajo otra razón social. Para ETDH el MEN tiene un registro separado, SIET, que consulta instituciones y programas aprobados por las Secretarías de Educación. La interfaz SIET permite búsquedas por nombre y por datos de institución; no se pudo confirmar una coincidencia bajo “Universidad del Oriente” sin razón social exacta, NIT y jurisdicción del titular.
+
+**Acción necesaria:** obtener certificado de existencia y representación legal, NIT, estatutos y sede principal del titular real. Con esos datos, buscar el mismo titular en SNIES si se afirma ser IES, o en SIET y en el registro de la Secretaría competente si se declara IETDH. Después cotejar el registro del programa de idiomas específico, su modalidad, sede y alcance. El nombre de marca “Universidad del Oriente” no debe usarse como prueba de la personalidad jurídica ni del registro educativo.
+
+**Decisión:** se mantiene L0/L1/L2 en “No verificado”. La impresión del emisor en el certificado debe esperar a identificar la razón social y confirmar que el nombre y el tipo de certificado corresponden a la ruta autorizada.
+
+Fuentes oficiales:
+- MEN, consulta pública SNIES de instituciones de educación superior: https://hecaa.mineducacion.gov.co/consultaspublicas/ies
+- MEN, consulta pública SIET de instituciones ETDH: https://siet.mineducacion.gov.co/consultasiet/institucion/index.jsp
+- MEN, consulta pública SIET de programas ETDH: https://siet.mineducacion.gov.co/consultasiet/programa/index.jsp
+- MEN, explicación de que SIET consulta instituciones y programas ETDH aprobados por Secretarías certificadas: https://www.mineducacion.gov.co/portal/SISTEMAS-DE-INFORMACION/
