@@ -471,3 +471,8 @@ La capa común de calidad fija un solo intento para el examen objetivo final de 
 ## 31. Resultado estructural de los 522 reactivos — 12 de diciembre de 2026
 
 El análisis estático parseó los 432 reactivos de unidad y los 90 reactivos objetivos finales de A1–C2. No se encontraron errores sintácticos de arrays, índices de clave fuera de rango, stems vacíos ni explicaciones vacías. Los tipos MCQ/shortanswer/truefalse presentan estructuras compatibles con los constructores. Este resultado es favorable a la integridad del código, pero no valida la calidad semántica: continúan defectos de shortanswer, ambigüedad C1, preguntas fuera de contexto C1/B1 y la falta de importación round-trip. E2E-33/E2E-34/E2E-42 siguen Not run.
+
+
+### Clasificación preliminar de los 58 shortanswer
+
+La revisión individual de las variantes múltiples confirma que muchas son legítimas: numerales en cifra/palabra, forma contraída/no contraída, respuesta breve/cláusula causal y ordinal escrito/abreviado. La variante beach/shore necesita decisión editorial por equivalencia contextual. Dos casos requieren corrección: A1 final Q02 acepta “next to library” sin artículo y A2 U11 marca tres distractores gramaticalmente incorrectos como respuestas. No se deben eliminar las variantes legítimas al reparar el exportador; E2E-33 exige clasificar los 58 reactivos y separar accepted_answers de distractors.
