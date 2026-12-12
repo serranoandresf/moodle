@@ -617,3 +617,22 @@ Ejecutar con cuentas estudiante ficticias en staging para los seis niveles y las
 **Aprobado cuando:** política y configuración coinciden, la vista alumno informa exactamente los requisitos, y el recorrido funciona en los seis niveles y 36 unidades.
 
 **Estado:** Not run. No modificar availability ni finalización de producción.
+
+
+### E2E-46 — Intento único y recuperación extraordinaria del examen
+
+Ejecutar en staging con estudiante, docente, soporte y coordinador académicos ficticios.
+
+1. Confirmar que el examen objetivo final tiene un solo intento, nota máxima 100, corte 75/100 y feedback diferido sin mostrar respuestas/claves.
+2. Completar un primer intento ficticio y comprobar que el estudiante no puede iniciar un segundo intento ordinario.
+3. Simular una incidencia autorizada (interrupción de plataforma/conectividad o ajuste razonable) y presentar el reporte conforme al procedimiento.
+4. Confirmar qué roles/capacidades pueden conceder un override o extensión; comprobar que solo el responsable designado puede autorizar la excepción.
+5. Registrar causa, evidencia, persona que reporta, aprobador, fecha/hora, versión/forma del examen y tratamiento del intento anterior.
+6. Conceder el reintento extraordinario autorizado en staging y comprobar que queda trazable, que usa una forma equivalente/segura y que la calificación/finalización se actualizan de acuerdo con la política.
+7. Intentar el mismo override con roles no autorizados y comprobar rechazo.
+8. Comprobar el tratamiento de apelación por calificación y que no se confunde con reintento.
+9. Revisar que el mensaje al estudiante informe previamente del intento único y del proceso de contingencia.
+
+**Aprobado cuando:** existe política firmada, el único intento se mantiene como regla general, las excepciones tienen autoridad/motivo/registro, los permisos se limitan y el resultado afecta al gradebook y progresión de forma reproducible.
+
+**Estado:** Not run. No conceder overrides ni cambiar el número de intentos en producción.
