@@ -595,7 +595,8 @@ Ejecutar en staging con cuentas ficticias de admisiones, estudiante, docente y c
 7. Completar una matriz para los 432 reactivos: ID/nivel/unidad, objetivo, tipo de fuente, texto/medio exacto, clave, justificación y feedback.
 8. Revisar que ninguna pregunta dependa de un audio/texto de otra unidad/nivel; probar el quiz con cuenta estudiante ficticia y verificar las claves en revisión.
 9. Añadir B1 U15 Q10: confirmar que el banco declara True y feedback 55%→45%, pero la unidad solo muestra ejemplos genéricos de tendencia sin años ni valores; incluir la serie si existe en la fuente aprobada o reescribir el reactivo con datos visibles. No dejar el dato del feedback sin respaldo.
-10. Ejecutar tras E2E-33 y E2E-42 para evitar confundir una discrepancia de contenido con errores de importación/escape GIFT.
+10. Añadir C2 U32 Q06–Q08: comprobar que “Most students trusted a story shared by friends”, “More than 70 per cent rarely look for the original source” y “first-year students only” son datos del audio C1 U27, no del audio/reading C2 U32 sobre bienestar e aislamiento. Retirar o reescribir las tres preguntas para usar evidencia del contenido C2 aprobado.
+11. Ejecutar tras E2E-33 y E2E-42 para evitar confundir una discrepancia de contenido con errores de importación/escape GIFT.
 
 **Aprobado cuando:** cada pregunta está vinculada a un objetivo y fuente presentes en su unidad, la clave/feedback son verificables, no hay reactivos huérfanos o copiados de otro nivel sin justificación y las 36 unidades tienen matriz completa.
 
