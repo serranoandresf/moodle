@@ -569,3 +569,11 @@ A1 examen de logro Q02 (“Where is Café Sol?”) define como respuesta alterna
 | R-80 | B2 U23 no eleva la demanda del reactivo de reported speech que ya se usó en B1 U18 | Bajo/medio | Duplicación exacta puede reducir discriminación entre niveles y aportar poca evidencia nueva; no es error si es repaso deliberado | Decisión curricular y reemplazo/compensación con reporting verbs o reporte de preguntas en B2 | Abierto |
 
 **Evidencia complementaria:** seis grupos de stem repetido normalizado fueron identificados entre los 432 reactivos; cuatro grupos corresponden a enunciados genéricos reutilizados con opciones/contenidos distintos, no a duplicados de pregunta. El único desajuste fuente claro entre los duplicados contextuales examinados es C1 U25 Q09/Q10.
+
+
+## 39. Datos faltantes en B1 U15 Q10 — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-78 | Restaurar la serie de datos de propiedad de computadores o reescribir B1 U15 Q10 | Pendiente | El reactivo afirma caída 2010–2025 y feedback cita 55%→45%, pero la página solo muestra ejemplos genéricos de tendencias y el audio trata de un teléfono | Adjuntar una tabla/gráfico con años/valores o limitar el reactivo a evidencia visible; verificar desde alumno | Abierto |
+| R-81 | B1 U15 Q10 requiere datos no entregados al estudiante | Alto | El True/False se marca True y feedback dice 55%→45%; no aparece esa serie en la página ni en audio. La dirección genérica está mencionada pero no el periodo ni valores | Corregir fuente/ítem/feedback en nueva versión y verificar en E2E-44; no alterar intentos existentes | Abierto |
