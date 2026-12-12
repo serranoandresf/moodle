@@ -1,0 +1,66 @@
+# Auditoría de duplicación y correspondencia de reactivos con sus unidades
+
+**Corte:** 12 de diciembre de 2026  
+**Alcance:** comparación normalizada de los 432 reactivos de unidad de los seis niveles, cotejo de duplicados entre unidades y contraste de reactivos con el pasaje/audio específico. No se importaron bancos ni se ejecutaron intentos de estudiantes.
+
+## 1. Resultado del análisis de duplicados exactos de enunciado
+
+La comparación normalizada detectó seis grupos de enunciados repetidos. La mayoría son encabezados genéricos usados para estructuras distintas (por ejemplo, “Choose the correct sentence” o “Choose the correct question”) y no deben calificarse como duplicación de contenido solo por compartir la frase del enunciado.
+
+Dos casos requieren distinción:
+
+### 1.1 B1 U18 y B2 U23 — mismo reactivo de reported speech
+
+Ambas unidades incluyen exactamente:
+- Enunciado: “He ___ me that he was busy.”
+- Opciones: said / spoke / talked / told.
+- Clave: told.
+- Feedback: “Tell is followed by a person.”
+
+La reutilización puede ser una repetición deliberada de una colocación básica en espiral: B1 U18 introduce say/tell y relative clauses; B2 U23 también trabaja reported speech completo. Sin embargo, el reactivo es idéntico y no eleva la demanda en el nivel B2. Se recomienda conservarlo solo si está justificado como repaso de prerrequisito y acompañarlo de un reactivo B2 más complejo (reporting verbs, cambio de tiempo/deícticos o reporte de preguntas/instrucciones). No se clasifica como defecto automático sin decisión del comité curricular.
+
+### 1.2 B2 U19 y C1 U25 — preguntas de mapa repetidas en contexto distinto
+
+B2 U19 trabaja el mapa de Greenfield Eco-Park. Su audio de unidad dice explícitamente que el visitor centre está a la izquierda del camino y que el recycling workshop está opposite el visitor centre. La pregunta “What is opposite the visitor centre?” tiene sustento en ese audio y su respuesta “The recycling workshop” es correcta.
+
+C1 U25, en cambio, trabaja “Cities and the built environment”. La página de C1 presenta el diálogo “Closing Harbour Street to traffic” y la lectura sobre la retirada de una autopista elevada en Corvane. Su guion MP3 de C1 U25 contiene únicamente el diálogo de Harbour Street. Ni la página, ni la lectura, ni el audio de C1 U25 mencionan Greenfield Eco-Park, un visitor centre ni un recycling workshop.
+
+A pesar de ello, el cuestionario de C1 U25 contiene:
+- **Q09:** “The visitor centre is on the left of the path.” (True)
+- **Q10:** “What is opposite the visitor centre?”; opción correcta “The recycling workshop”.
+
+La retroalimentación de Q09/Q10 también menciona el audio/guía del mapa, no el diálogo sobre Harbour Street. Estas preguntas no tienen base en los materiales de C1 U25; Q10 es además una copia exacta de B2 U19 Q06.
+
+**Clasificación:** discrepancia de contenido confirmada para C1 U25 Q09 y Q10. No es una diferencia menor de redacción: el estudiante debe responder datos que no aparecen en el Listening/Reading de esa unidad. La corrección debe usar preguntas que evalúen el audio/pasaje C1 aprobados, sin trasladar preguntas B2 a C1 ni modificar claves sin evidencia.
+
+## 2. Riesgo pedagógico
+
+Una pregunta fuera de contexto penaliza al estudiante aunque comprenda correctamente todos los materiales asignados. Además:
+- el feedback puede conducir al alumno a un audio que no escuchó;
+- el banco pierde trazabilidad entre objetivo de unidad, medio, pregunta y clave;
+- el nivel C1 puede estar evaluando recuerdo de un mapa B2 en una unidad de planificación urbana, en lugar de comprensión del diálogo sobre movilidad y consulta pública.
+
+El mismo problema puede aparecer en otras unidades si se reutilizan arrays sin actualizar el medio o el texto de referencia. Se requiere una matriz pregunta→objetivo→pasaje/audio→clave para los 432 reactivos, no solo un cotejo por coincidencia de enunciados.
+
+## 3. Corrección propuesta
+
+1. Poner en cuarentena C1 U25 Q09/Q10 para la siguiente versión de release; no eliminar ni alterar intentos existentes.
+2. Preparar dos reactivos sustitutos basados exclusivamente en el diálogo Harbour Street y/o en la lectura de Corvane, con evidencia literal suficiente para que la clave sea verificable.
+3. Comprobar que Q09 y Q10 de C1 tengan nuevo ID/versionado, feedback alineado y no se reutilice el feedback de Greenfield.
+4. Conservar B2 U19 Q06/Q09 si se verifica que coinciden con su audio Greenfield; no alterar ese contenido válido al corregir C1.
+5. Revisar B1 U18/B2 U23 “He ___ me...” y documentar si se mantiene como refuerzo espiral; si sí, añadir al B2 un reactivo de mayor complejidad que demuestre progreso.
+6. Ejecutar una matriz automatizada/semiautomática para las 36 unidades: cada pregunta debe apuntar a fuente específica (gramática, reading, listening o vocabulario) y a su respuesta justificable.
+7. Actualizar GIFT solo después de corregir el esquema shortanswer (E2E-33) y validar el escape del formato (E2E-42).
+
+## 4. Prueba añadida
+
+**E2E-44** comprueba C1 U25 Q09/Q10 contra el material fuente, prueba las preguntas sustitutas en staging, confirma que B2 U19 se conserva y revisa la reutilización B1/B2. También exige una matriz pregunta→objetivo→medio/pasaje→clave en las 36 unidades.
+
+## 5. Estado
+
+- 432 reactivos unitarios parseados y comparados.
+- Seis grupos de enunciados repetidos: la mayoría son estructuras genéricas con contenido distinto.
+- B1 U18/B2 U23 “He ___ me that he was busy”: duplicado exacto; posible refuerzo espiral, pendiente de aprobación.
+- B2 U19 Q06 mapa Greenfield: coincide con su audio; correcto según texto fuente.
+- C1 U25 Q09/Q10 mapa Greenfield: no corresponde al diálogo ni a la lectura C1 U25; defecto de correspondencia confirmado.
+- No se modificó el banco de preguntas ni el curso en producción.
