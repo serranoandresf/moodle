@@ -86,3 +86,31 @@ Ambas quedan **Not run** hasta ejecutarse en entorno aislado. No se recomienda c
 - C1 U02 Q12: dos respuestas gramaticalmente válidas con una sola clave: **ambigüedad confirmada por lectura experta de la estructura**.
 - Retroalimentación A2 U12/B1 U17: requiere corrección editorial.
 - No se importó ni modificó ningún cuestionario de producción.
+
+
+## 8. Reactivos adicionales que requieren decisión de estilo académico
+
+Además del caso confirmado C1 U02 Q12, se detectaron dos reactivos donde la opción distractora puede considerarse correcta en un contexto o registro reconocido. No se clasifican como error definitivo hasta que el responsable académico defina el registro esperado.
+
+### 8.1 A2 U11 — “I am never late” frente a “I never am late”
+
+La pregunta “Choose the correct sentence” presenta como opciones “I am never late.” (clave) y “I never am late.” (distractor). Cambridge English Grammar señala que los adverbios normalmente van después de be, pero añade una excepción para cláusulas enfáticas y ofrece “I never was a fan of hers” como ejemplo. Sin un contexto que excluya énfasis, la segunda oración puede ser gramatical en un uso enfático, aunque sea menos neutral. Se recomienda especificar “Choose the most natural word order in a neutral statement” o añadir un contexto que requiera el orden estándar.
+
+### 8.2 C2 U01 — “absolutely unique” frente a “quite unique”
+
+El reactivo “The painting is ___ unique” presenta “absolutely unique” como clave y “quite unique” como distractor. Cambridge Grammar explica que quite puede modificar adjetivos no graduables con sentido de “completamente”; Cambridge’s Guide to English Usage además reconoce que “quite unique” puede ser posible cuando quite se usa como intensificador, aunque la convención varía por dialecto y guía de estilo. Por ello, en una evaluación C2, el distractor no es inequívocamente incorrecto en todos los usos estándar. Se recomienda definir el registro/house style y sustituir el distractor por una forma claramente inválida, o formular la pregunta de modo que evalúe explícitamente el uso formal prescrito por la unidad.
+
+### 8.3 Clasificación actual
+
+| Reactivo | Tipo de evidencia | Estado |
+|---|---|---|
+| C1 U02 Q12, dos it-clefts | Dos opciones claramente gramaticales | Ambigüedad confirmada |
+| A2 U11, posición de never con be | Segunda forma es posible en cláusula enfática, sin contexto de énfasis | Revisión de estilo requerida |
+| C2 U01, quite unique | Puede ser intensificador de un adjetivo no graduable en un uso reconocido; depende del sentido/estilo | Revisión de estilo requerida |
+
+Fuentes de criterio:
+- Cambridge Grammar, posición de adverbios y excepción enfática: https://dictionary.cambridge.org/us/grammar/british-grammar/adverbs-and-adverb-phrases-position
+- Cambridge Grammar, quite con adjetivos no graduables: https://dictionary.cambridge.org/grammar/british-grammar/quite
+- Cambridge Guide to English Usage, nota sobre la posibilidad de “quite unique” como intensificador: https://content.fimsschools.com/ebooks/English%2001/The%20Cambridge%20Guide%20to%20English%20Usage.pdf
+
+Se añade E2E-36 para la revisión de distractores y registro esperado de las preguntas de selección única.
