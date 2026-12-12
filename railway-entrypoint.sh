@@ -112,7 +112,7 @@ if [ "$(q "select to_regclass('public.mdl_config') is not null")" = t ] &&
   fi
   echo "railway: an earlier install did not finish; clearing it and starting over"
   q "select format('drop table %I cascade;', tablename) from pg_tables
-     where schemaname = 'public' and tablename like 'mdl\\_%'" | psql -q -v ON_ERROR_STOP=1 >/dev/null
+     where schemaname = 'public' and tablename like 'mdl\_%'" | psql -q -v ON_ERROR_STOP=1 >/dev/null
 fi
 if [ "$(q "select to_regclass('mdl_config') is not null")" != t ]; then
   echo "railway: first boot, installing Moodle $MOODLE_VERSION (a minute or two)"
