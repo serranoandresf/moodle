@@ -439,3 +439,8 @@ La lectura del exportador personalizado confirma que construye GIFT mediante con
 ### Inventario completo de respuestas cortas — 12 de diciembre de 2026
 
 Se listaron 58 reactivos shortanswer: A1 unidades 0, A1 final 4, A2 15, B1 11, B2 11, C1 10 y C2 7. De ellos, 14 contienen múltiples cadenas en options. Varias son variantes válidas (nine/9, eighteen/18, twelve/12, sixty/60, fourteenth/14th, 3/three, 8/eight, 40/forty e isn't/is not); otras requieren evaluación de contexto. Dos grupos están claramente mal especificados: A2 U11 mezcla la clave “am not working” con tres distractores gramaticalmente incorrectos y A1 final Q02 incluye “next to library” como respuesta válida. El exportador GIFT marca cada entrada como correcta. E2E-33 se actualiza para inventariar y clasificar los 58 reactivos uno por uno, conservando equivalencias legítimas y retirando distractores.
+
+
+## 27. Diagnóstico de entrada y progresión entre cursos — 12 de diciembre de 2026
+
+El código mantiene matrícula manual, autorregistro deshabilitado y seis cursos visibles; no se encontró un placement test ni restricciones técnicas que encadenen la matrícula A1→A2→B1→B2→C1→C2. El procedimiento piloto sí indica que A1 es recomendado para principiantes y que la matrícula A2–C2 requiere decisión académica basada en evidencia del nivel previo. Ese procedimiento aún requiere aprobación institucional y no está validado con roles reales. E2E-43 comprobará diagnóstico/ubicación, evidencia, responsable, registro de decisión y ausencia de saltos arbitrarios. La matrícula del administrador en rol estudiante no constituye prueba de este flujo.
