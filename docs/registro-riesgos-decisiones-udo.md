@@ -639,3 +639,13 @@ Además de Q10, la tarea Writing B1 U15 dice “Describe the fictional trend dat
 | R-87 | Los lectores de pantalla pueden pronunciar texto inglés con reglas de español | Alto | No hay lang="en" en diálogos, lecturas, vocabulario, preguntas/opciones/feedback ni tareas en los constructores revisados; WCAG 2.2 SC 3.1.2 exige idioma de partes determinable programáticamente | Marcar idioma por fragmento y probar HTML servido con lector de pantalla/árbol accesible en E2E-48 | Abierto |
 
 **Evidencia:** udo-configure.php fija lang=es; no se encontraron atributos lang en HTML de seis niveles/bancos y tareas. Fuente normativa: W3C WCAG 2.2 SC 3.1.2 (Language of Parts).
+
+
+## 46. Ajustes razonables para Listening de alto impacto — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-85 | Aprobar una vía de acceso equivalente para quien no pueda percibir el audio del examen | Pendiente | El final Listening usa audio pregrabado sin transcript en el intento, porque revelar el contenido invalida la comprensión auditiva; no se documenta un flujo de ajuste razonable o evaluación equivalente | Diseñar política con especialistas, ruta de solicitud, alternativa equivalente, registro, apelación y decisión académica | Bloqueado para aceptación accesible |
+| R-88 | Estudiantes con barreras de acceso auditivo/técnico pueden no tener una alternativa de evaluación autorizada | Alto | El código no contiene flujo de ajuste o sustitución del examen de audio; una transcripción durante el intento revelaría la información medida | Definir alternativa válida que no revele respuestas, soporte técnico y ajuste razonable; probar en E2E-49 | Abierto |
+
+**Criterio:** WCAG/W3C reconoce que algunas pruebas requieren una modalidad sensorial para conservar validez; las alternativas no deben incluir la información necesaria para aprobar. Esto no elimina la necesidad de una política institucional de acceso razonable y evaluación equivalente.
