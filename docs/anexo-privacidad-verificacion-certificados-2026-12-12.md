@@ -1,0 +1,81 @@
+# Revisión de privacidad del verificador público de certificados
+
+**Corte:** 12 de diciembre de 2026  
+**Alcance:** lectura estática del constructor de certificados UDO, Dockerfile y versión exacta del plugin Custom Certificate fijado en la imagen. No se ha accedido al verificador público en producción con un certificado real ni se han cambiado sus ajustes.
+
+## 1. Dictamen
+
+**Bloqueo de privacidad previo a la liberación pública de certificados/QR.**
+
+El constructor UDO fija explícitamente `verifyany = 1` al crear y actualizar la actividad Custom Certificate, habilitando la verificación por cualquier persona que tenga el enlace o QR, incluso sin iniciar sesión. No se ha probado qué muestra la instancia real con una visita anónima, pero el código fuente de la versión exacta del plugin instalada muestra que su resultado estándar expone:
+
+- nombre completo de la persona titular del certificado;
+- enlace a su perfil Moodle;
+- nombre completo del curso;
+- enlace al curso;
+- denominación de la actividad/certificado;
+- fecha de expedición;
+- fecha de vencimiento, cuando el elemento de expiración está instalado/configurado.
+
+La consulta pública usa el código único del certificado y no selecciona nota, puntaje, respuestas, entregas, correo electrónico ni intentos. Sin embargo, nombre completo + curso + fecha + URL a perfil/curso siguen siendo datos personales y revelan una relación educativa. El hecho de que no se muestre la nota no elimina el riesgo.
+
+## 2. Evidencia exacta en el repositorio
+
+El Dockerfile fija el plugin `mdjnelson/moodle-mod_customcert` en el commit:
+
+`0bb261441e65cb020e2361aea234482f0850409e`
+
+El `version.php` de ese commit identifica release **5.2.14** y requiere Moodle **5.2**. La revisión de privacidad usa ese commit fijado, no una versión flotante de la rama `main`.
+
+En `udo-english-certificates.php`:
+- `issueautomatically = 1`: la emisión está automatizada cuando se satisfacen los requisitos del curso y la aprobación académica manual;
+- `verifyany = 1`: el enlace de verificación es público para cada certificado;
+- se crea un elemento de código único y un elemento QR;
+- el texto de la actividad anuncia que el PDF incluye nombre, nivel, fecha, código y QR;
+- email de estudiantes/docentes está deshabilitado.
+
+En el plugin fijado:
+- `verify_certificate.php` no exige login cuando la verificación está permitida para invitados;
+- con el código, consulta `customcert_issues`, `user`, `course` y `customcert`;
+- `verify_certificate_result.php` prepara el nombre completo y las URL del perfil/curso, los nombres de curso y certificado, la fecha de emisión y expiración opcional;
+- la plantilla `verify_certificate_result.mustache` muestra esos campos como resultado de validación.
+
+## 3. Controles que faltan antes de liberar
+
+| Control | Evidencia requerida | Estado |
+|---|---|---|
+| Visita anónima de prueba | Navegador sin sesión y certificado ficticio, registro de cada dato visible | Not run |
+| Verificación positiva | Código válido corresponde al certificado de prueba correcto | Not run |
+| Verificación negativa | Código inexistente/revocado responde sin datos ni filtración de registros | Not run |
+| Exposición mínima | Decisión institucional sobre mostrar nombre completo, curso, fecha, perfil y enlace del curso | No aprobada |
+| Acceso al perfil | El enlace no debe permitir ver datos privados sin autenticación/permiso | Not run |
+| Enumeración/abuso | Revisar longitud/aleatoriedad del código, rate limiting, límites de intentos y registros | Not run |
+| Indexación/caché | Confirmar que los resultados no se indexan ni se guardan en cachés públicas inadecuadas | Not run |
+| Aviso y base jurídica | Aviso de privacidad y base/autorización aplicable para divulgación pública de la constancia | No aportada |
+| Revocación/corrección | Procedimiento para revocar código erróneo, rectificar nombre/fecha y conservar trazabilidad | No aprobado |
+| Retención | Política de conservación de expedientes, logs, códigos y certificados | No aprobada |
+
+## 4. Diseño recomendado para decisión, no implementado
+
+Antes de permitir certificados reales, la autoridad institucional y el responsable de datos deben elegir una política explícita:
+
+1. **Verificación pública mínima:** devolver únicamente “válido/no válido”, denominación general de la credencial, emisor, fecha y estado; evitar nombre completo y enlaces de perfil/curso salvo justificación y autorización aplicable.
+2. **Verificación con atributos:** mostrar solo atributos expresamente aprobados (por ejemplo, nombre abreviado o identificador de certificado), con aviso claro de privacidad y mecanismo de revocación.
+3. **Verificación autenticada:** exigir inicio de sesión o un flujo seguro para consultar datos identificables, cuando la verificación pública no sea necesaria.
+
+Cualquiera que sea la ruta, el código debe ser impredecible, no debe permitir enumeración de certificados, la consulta debe registrar eventos de abuso sin capturar datos excesivos y la interfaz no debe mostrar notas, resultados de exámenes ni datos de terceros.
+
+**No se recomienda liberar códigos/QR de estudiantes reales con la configuración pública actual hasta cerrar esta decisión.** La revisión actual no modifica `verifyany`, no cambia la generación de certificados ni abre/cierra la verificación en producción. Es una condición documental y de aceptación, no una autorización de cambio técnico.
+
+## 5. Prueba E2E necesaria
+
+El caso E2E-13 del protocolo común A1–C2 debe ejecutarse con un certificado de estudiante ficticio:
+- sin iniciar sesión, abrir la ruta de verificación;
+- validar un código válido, código inválido y un código revocado;
+- capturar exactamente los campos y enlaces visibles;
+- probar que la URL de perfil y curso no evita permisos de Moodle;
+- repetir con el QR;
+- revisar indexación HTTP, caché, límite de solicitudes y registros;
+- confirmar que el resultado coincide con la política institucional aprobada y el aviso entregado al estudiante.
+
+**Estado actual:** E2E-13 permanece **Not run**. No hay evidencia de certificados reales emitidos en el despliegue revisado. Hasta que el conjunto E2E y el gobierno de datos estén aprobados, mantener la oferta como piloto interno y no expedir credenciales a estudiantes reales.
