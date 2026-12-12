@@ -296,7 +296,7 @@ function udo_english_a1_ensure_open_assignment(
             'blindmarking' => 0,
             'markingworkflow' => 0,
             'markingallocation' => 0,
-            'attemptreopenmethod' => 'none',
+            'attemptreopenmethod' => 'manual',
             'maxattempts' => -1,
             'grade' => 16,
             'assignsubmission_onlinetext_enabled' => $iswriting ? 1 : 0,
