@@ -250,7 +250,7 @@ function udo_english_b2_question_sets(): array {
             ["Despite ___ expensive, the course is popular.",["be","being","is","to be"],1,"Despite + gerund or noun."],
             ["What is the standard fee for the digital skills course?",["£75","£80","£90","£95"],2,"The standard fee is ninety pounds."],
             ["What fee do students pay?",["£70","£75","£85","£90"],1,"Students pay seventy-five pounds."],
-            ["Which paragraph describes a graduate tax?",["A","B","C","D"],3,"Paragraph D describes payment after students begin earning."],
+            ["Which paragraph describes a graduate tax?",["A","B","C","D"],2,"The final paragraph describes the graduate tax, so the answer is paragraph C."],
             ["What is one criticism of student loans?",["They are too easy to obtain.","They discourage students from poor families.","They make tuition free.","They reduce salaries."],1,"Critics say debt discourages students from poor families."],
             ["Public universities in Norway and Germany charge little or no tuition fees.",[],1,"The passage states this.","truefalse"],
             ["A graduate tax is easy to administer.",[],0,"The text says it is difficult to administer.","truefalse"],
@@ -518,6 +518,26 @@ function udo_english_b2_attach_question_audio(
         $DB->update_record('question', $question);
     }
 }
+function udo_english_b2_attach_final_map(int $questionid): void {
+    global $DB;
+    $question=$DB->get_record('question',['id'=>$questionid],'*',MUST_EXIST);
+    $marker='<!-- UDO_B2_ACHIEVEMENT_MAP -->';
+    if(!str_contains((string)$question->questiontext,$marker)) {
+        $html=$marker
+            . '<section><h3>Listening map — Northbridge Language Centre</h3>'
+            . '<p>Use the audio to identify the rooms. The map is schematic and not to scale.</p>'
+            . '<table class="generaltable" style="max-width:520px;text-align:center">'
+            . '<tbody><tr><td colspan="3"><strong>End of corridor</strong></td></tr>'
+            . '<tr><td></td><td style="border:1px solid;padding:14px"><strong>Room 3</strong></td><td></td></tr>'
+            . '<tr><td style="border:1px solid;padding:14px"><strong>Room 4</strong></td><td><strong>Corridor</strong></td><td style="border:1px solid;padding:14px"><strong>Room 5</strong></td></tr>'
+            . '<tr><td style="border:1px solid;padding:14px"><strong>Room 1</strong></td><td style="border:1px solid;padding:14px"><strong>Main entrance</strong></td><td style="border:1px solid;padding:14px"><strong>Room 2</strong></td></tr>'
+            . '</tbody></table></section><hr>';
+        $question->questiontext=$html.(string)$question->questiontext;
+        $question->questiontextformat=FORMAT_HTML;
+        $DB->update_record('question',$question);
+    }
+}
+
 function udo_english_b2_attach_final_reading(int $questionid): void {
     global $DB;
     $question=$DB->get_record('question',['id'=>$questionid],'*',MUST_EXIST);
@@ -669,6 +689,12 @@ function udo_english_b2_verify_integrity(stdClass $course, array $build): array 
         $assert('final '.$number.' contains Listening audio',
             (bool)$file && str_contains((string)$q->questiontext,$marker));
     }
+    $mapquestion=$question('UDO-ENG-B2-Q-ACHIEVEMENT_Q03');
+    $assert('final Listening map is embedded in question 3',
+        str_contains((string)$mapquestion->questiontext,'UDO_B2_ACHIEVEMENT_MAP'));
+    $languagequestion=$question('UDO-ENG-B2-Q-ACHIEVEMENT_Q09');
+    $assert('final Language section is embedded in question 9',
+        str_contains((string)$languagequestion->questiontext,'UDO_B2_ACHIEVEMENT_LANGUAGE'));
     $q06=$question('UDO-ENG-B2-Q-ACHIEVEMENT_Q06');
     $assert('final Reading passage is embedded in question 6',
         str_contains((string)$q06->questiontext,'UDO_B2_ACHIEVEMENT_READING'));
@@ -856,6 +882,12 @@ function udo_english_b2_build_course(): void {
              WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
             ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-B2-Q-ACHIEVEMENT_Q06'],MUST_EXIST);
         udo_english_b2_attach_final_reading((int)$readingquestion->id);
+        $mapquestion=$DB->get_record_sql(
+            "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
+             JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
+             WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
+            ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-B2-Q-ACHIEVEMENT_Q03'],MUST_EXIST);
+        udo_english_b2_attach_final_map((int)$mapquestion->id);
         $languagequestion=$DB->get_record_sql(
             "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
              JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
