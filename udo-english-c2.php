@@ -440,9 +440,9 @@ function udo_english_c2_ensure_speaking_practice(stdClass $course, int $unit, ar
 
 function udo_english_c2_final_questions(): array {
     return [
-        ["When the train leaves just as the speaker reaches the platform, what does the phrase 'Great timing' express?",["Genuine praise","Sarcasm","An apology","A euphemism"],1,"The positive phrase contrasts with the unfortunate situation and is sarcastic."],
-        ["The application must be submitted before the ______ of September.",["seventh"],0,"The speaker repeats the date: before the seventh of September.","shortanswer"],
-        ["What does the second speaker recommend instead of making a decision immediately?",["Publishing the findings","Consulting an independent panel","Cancelling the project","Increasing the fee"],1,"The speaker recommends an independent review before a decision."],
+        ["What is implied when the speaker describes his timing as 'the most wonderful' after missing the train?",["Genuine praise","Sarcasm","An apology","A euphemism"],1,"The positive phrase contrasts with the unfortunate situation and is sarcastic."],
+        ["The next service will be delayed by ______ minutes.",["forty"],0,"The station manager says the next service will be delayed by forty minutes.","shortanswer"],
+        ["What do the reviewers recommend before reaching a decision?",["Publishing the report immediately","A further study and an independent review","Cancelling the project","Increasing the fee"],1,"The final speaker says the panel recommended a further study and independent review."],
         ["The participants were asked to complete a ______ questionnaire.",["confidential"],0,"The speaker says the questionnaire is confidential.","shortanswer"],
         ["According to the reading, the museum's new policy was intended primarily to:",["increase visitor numbers at any cost","make the collection accessible while protecting fragile works","replace curators with digital displays","reduce the number of exhibitions"],1,"The text says the policy balances access with conservation."],
         ["The author believes digital access can replace every in-person museum experience.",[],0,"The text argues that digital access complements but does not fully replace the physical experience.","truefalse"],
