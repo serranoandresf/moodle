@@ -141,3 +141,18 @@ El resultado confirma que el problema no consiste en que todas las respuestas m�
 
 **Control recomendado:** revisar individualmente los 58 shortanswer y clasificar cada cadena como accepted answer, distractor, alias de escritura o variante regional/contextual. En los casos sin respuesta múltiple, confirmar igualmente la normalización, espacios, mayúsculas/minúsculas y equivalencias numéricas. El inventario por fuente debe adjuntarse al acta de aprobación del banco.
 
+
+
+## 10. Validación estructural de los seis exámenes objetivos finales
+
+Se parsearon las seis funciones de preguntas finales A1–C2:
+- A1: 15 reactivos (9 MCQ, 4 shortanswer, 2 true/false);
+- A2: 15 (12 MCQ, 1 shortanswer, 2 true/false);
+- B1: 15 (9 MCQ, 5 shortanswer, 1 true/false);
+- B2: 15 (12 MCQ, 2 shortanswer, 1 true/false);
+- C1: 15 (10 MCQ, 4 shortanswer, 1 true/false);
+- C2: 15 (11 MCQ, 3 shortanswer, 1 true/false).
+
+Las seis estructuras se parsearon sin errores; no se encontraron índices de respuesta fuera de rango, opciones insuficientes para una pregunta MCQ, respuestas shortanswer sin candidato ni stems/feedback vacíos.
+
+**Cobertura estática conjunta:** 432 preguntas de unidad + 90 preguntas de exámenes finales = 522 preguntas objetivas estructuralmente legibles. Esto no valida que la respuesta sea semánticamente correcta, que el GIFT se importe sin alterar el contenido ni que Moodle muestre/califique cada pregunta igual al array fuente. E2E-33/E2E-34/E2E-42 continúan obligatorias.
