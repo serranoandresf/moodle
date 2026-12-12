@@ -198,3 +198,22 @@ Ejecutar en entorno aislado para los seis niveles y comparar al menos dos cuenta
 **Aprobado cuando:** el archivo tiene checksum verificado, el par DB/moodledata corresponde a una captura coordinada, la restauración completa funciona en entorno aislado y se conservan evidencias de integridad y recuperación parcial.
 
 **Estado:** Not run. No invocar moodle-restore en producción.
+
+
+### E2E-21 — Revisión de controles de seguridad de Moodle
+
+Ejecutar con cuenta administradora autorizada y conservar resultados redactando secretos y datos personales.
+
+1. Ejecutar Site administration > Reports > Security checks en la versión Moodle desplegada; exportar el resultado y clasificar cada advertencia como corregida, justificada o pendiente.
+2. Comprobar cookies de sesión sobre HTTPS con una sesión de prueba: Secure, HttpOnly y SameSite según la configuración aprobada. Registrar la configuración efectiva cookiesecure y la confirmación de sslproxy.
+3. Revisar password policy, salting, recuperación/cambio de correo, usuarios privilegiados y cuentas inactivas.
+4. Revisar roles de administrador, manager, docente, estudiante, invitado, rol autenticado por defecto y rol de portada. Verificar que el estudiante no pueda ver claves, calificar ni administrar usuarios; y que el docente pueda ver solo los cursos y participantes autorizados.
+5. Verificar capacidades de backup/restore de datos de usuario y administración de matrícula.
+6. Revisar cURL blocked hosts/ports, incluyendo localhost, rangos privados y endpoint de metadatos de nube; justificar excepciones.
+7. Verificar que config.php no sea escribible por www-data y que las rutas internas/dev no se sirven desde DocumentRoot.
+8. Confirmar que /healthz responde de manera estática y no tratarlo como sustituto del test de login, DB, curso y actividades.
+9. Ejecutar estas verificaciones tras un reinicio y registrar versión, deployment y hora, sin cambiar settings sin autorización.
+
+**Aprobado cuando:** el reporte de seguridad no tenga riesgos críticos abiertos, cookies/roles/cURL estén acreditados en valores reales, la matriz de permisos cumpla mínimo privilegio y la disponibilidad Moodle se compruebe por una ruta funcional separada del healthcheck estático.
+
+**Estado:** Not run. No cambiar permisos, roles, ajustes ni contraseñas durante esta prueba sin autorización expresa.
