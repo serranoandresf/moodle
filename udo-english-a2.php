@@ -211,21 +211,21 @@ function udo_english_a2_question_sets(): array {
         1 => [
             ["Yesterday I ___ to the park.", ["go", "goed", "went", "gone"], 2, "The past of go is went."],
             ["She ___ TV last night.", ["didn't watched", "didn't watch", "not watch", "wasn't watch"], 1, "After didn't, use the base verb."],
-            ["We ___ at home yesterday.", ["was", "were"], 0, "We takes were.", "shortanswer"],
+            ["We ___ at home yesterday.", ["were"], 0, "Use were with we.", "shortanswer"],
             ["Choose the correct question.", ["Where did you go?", "Where you did go?", "Where went you?", "Did where you go?"], 0, "Wh-word + did + subject + base verb."],
             ["Which word ends with /ɪd/?", ["walked", "played", "wanted", "cooked"], 2, "Wanted has /ɪd/ after a /d/ sound."],
             ["Who did Lucy visit on Saturday?", ["Her sister", "Her grandmother", "Her teacher", "A friend"], 1, "Lucy says she visited her grandmother."],
             ["On Sunday Lucy went to the ______.", ["beach", "shore"], 0, "The dialogue says she went to the beach.", "shortanswer"],
             ["The water was warm.", [], 0, "The water was cold.", "truefalse"],
             ["They stayed in a big hotel.", [], 0, "The reading says small hotel.", "truefalse"],
-            ["Why did Sofia go to a museum on Sunday?", ["it rained", "because it rained", "rain"], 0, "It rained, so they went to a museum.", "shortanswer"],
+            ["Why did Sofia go to a museum on Sunday?", ["it rained", "because it rained"], 0, "It rained, so they went to a museum.", "shortanswer"],
             ["The past of write is:", ["writed", "wrote", "written", "writen"], 1, "Write → wrote; written is the past participle."],
             ["Sofia travelled by plane.", ["True", "False", "Not Given"], 2, "The text does not mention the transport."]
         ],
         2 => [
             ["Look! It ___.", ["rains", "is raining", "will rains", "rained"], 1, "Present continuous describes what is happening now."],
             ["We ___ visit Rome next summer.", ["are going to", "will to", "going", "are go"], 0, "A plan uses be going to + base verb."],
-            ["She ___ today.", ["isn't working", "doesn't working", "not working"], 0, "The negative present continuous is isn't working.", "shortanswer"],
+            ["She ___ today.", ["isn't working", "is not working"], 0, "The negative present continuous is isn't working.", "shortanswer"],
             ["Choose the correct sentence.", ["It will rain tomorrow.", "It rain will tomorrow.", "It will rains tomorrow.", "It is will rain tomorrow."], 0, "Use subject + will + base verb."],
             ["I'm cold. — I ___ close the window.", ["will", "am going to", "closing", "am"], 0, "Will can express an immediate decision."],
             ["Which pair has a different final sound?", ["sing / sin", "thing / thing", "king / king", "long / long"], 0, "Sing ends in /ŋ/; sin ends in /n/."],
@@ -257,7 +257,7 @@ function udo_english_a2_question_sets(): array {
             ["You ___ drink coffee late at night.", ["shouldn't", "should to", "don't should", "aren't"], 0, "Shouldn't gives negative advice."],
             ["What symptoms does Mark have?", ["A cough and a sore throat", "A headache and a fever", "A stomach ache only", "A broken arm"], 1, "Mark says he has a headache and a fever."],
             ["When is Mark's appointment?", ["Tuesday at 3:30", "Wednesday at 10:15", "Wednesday at 3:30", "Thursday at 10:15"], 1, "The clinic offers Wednesday at ten fifteen."],
-            ["Mark's surname is ______.", ["Hill", "Hillman"], 0, "He spells H-I-L-L.", "shortanswer"],
+            ["Mark's surname is ______.", ["Hill"], 0, "He spells H-I-L-L.", "shortanswer"],
             ["Adults should sleep seven to nine hours every night.", [], 1, "The reading gives seven to nine hours.", "truefalse"],
             ["You should drink coffee after six o'clock.", [], 0, "The passage says you shouldn't drink coffee after six.", "truefalse"],
             ["Adults have to keep a regular time.", [], 1, "The reading says you have to keep a regular time.", "truefalse"],
@@ -281,13 +281,13 @@ function udo_english_a2_question_sets(): array {
         6 => [
             ["I have ___ to Japan.", ["go", "went", "been", "being"], 2, "Present perfect uses have + past participle."],
             ["She ___ seen that film.", ["has", "have", "is", "did"], 0, "Use has with she."],
-            ["They ___ three countries.", ["have visited", "has visited", "visited have"], 0, "They takes have + past participle.", "shortanswer"],
+            ["They ___ three countries.", ["have visited"], 0, "They takes have + past participle.", "shortanswer"],
             ["Choose the correct question.", ["Have you ever been to Peru?", "Have ever you been to Peru?", "Did you ever been to Peru?", "Have you ever went to Peru?"], 0, "Use have + subject + ever + past participle."],
             ["I ___ eaten ceviche. I love it.", ["have", "has", "did", "am"], 0, "Use have with I."],
             ["Which word has a silent b?", ["bike", "climb", "bag", "bed"], 1, "The b in climb is silent."],
             ["Choose the correct sentence.", ["I have seen it yesterday.", "I saw it yesterday.", "I have saw it yesterday.", "I seen it yesterday."], 1, "Yesterday is a finished time; use past simple."],
             ["Where has the man been twice?", ["Mexico", "Chile", "Spain", "Peru"], 3, "He says he has been to Peru twice."],
-            ["He tried ceviche in ______.", ["Lima", "Lima city"], 0, "He tried ceviche in Lima.", "shortanswer"],
+            ["He tried ceviche in ______.", ["Lima"], 0, "He tried ceviche in Lima.", "shortanswer"],
             ["The woman has eaten ceviche.", [], 0, "She says she has never eaten it.", "truefalse"],
             ["Mia has climbed a volcano.", [], 1, "The passage says she has climbed a volcano.", "truefalse"],
             ["Mia has never been to Asia.", [], 1, "The passage says she has never been to Asia.", "truefalse"]
@@ -516,7 +516,7 @@ function udo_english_a2_ensure_speaking_practice(stdClass $course, int $unit, ar
 function udo_english_a2_final_questions(): array {
     return [
         ["What is the destination in the phone call?", ["London", "Leeds", "Lima", "Rome"], 0, "The caller says she wants to book a trip to London."],
-        ["The caller wants to travel on Friday the ______.", ["fourth", "fourteenth"], 1, "The date is Friday the fourteenth.", "shortanswer"],
+        ["The caller wants to travel on Friday the ______.", ["fourteenth", "14th"], 0, "The date is Friday the fourteenth.", "shortanswer"],
         ["What time does the train leave?", ["9:20", "10:20", "10:40", "11:20"], 1, "The train leaves at ten twenty."],
         ["The caller asks for a return ticket.", [], 1, "The caller says yes to a return ticket.", "truefalse"],
         ["How much is the ticket before discount?", ["£38", "£40", "£48", "£58"], 2, "The ticket costs forty-eight pounds."],
@@ -534,8 +534,8 @@ function udo_english_a2_final_questions(): array {
 }
 
 function udo_english_a2_attach_final_audio(int $cmid, int $questionid): void {
-    global $DB;
-    require_once(__DIR__ . '/../../lib/filelib.php');
+    global $CFG, $DB;
+    require_once($CFG->dirroot . '/lib/filelib.php');
     $source = '/usr/local/share/udo-audio/udo_a2_achievement_travel_booking.mp3';
     if (!is_readable($source) || filesize($source) < 1000) {
         throw new moodle_exception('A2 achievement listening audio is missing or invalid.');
