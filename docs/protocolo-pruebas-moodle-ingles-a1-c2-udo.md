@@ -362,3 +362,22 @@ Ejecutar un piloto de baja consecuencia con participantes autorizados y sin usar
 **Aprobado cuando:** el modelo por etapas o cronometrado quede firmado, la comunicación sea precisa y el procedimiento sea reproducible y accesible.
 
 **Estado:** Not run. No activar límites de tiempo ni fechas de cierre en producción.
+
+
+### E2E-31 — Permisos, independencia y trazabilidad de aprobación del certificado
+
+Ejecutar solo en staging con cuentas ficticias: estudiante, teacher, non-editing teacher, manager y revisor académico designado. No emitir certificados reales.
+
+1. Confirmar que el control UDO-ENG-{nivel}-CERT-APPROVAL no permite entregas/archivos del alumno, exige nota 100/100 y su grade item permanece hidden, aggregationcoef=0 y weightoverride=1.
+2. Comprobar qué roles y cuentas tienen `mod/assign:grade` sobre esta tarea. Intentar calificarla con teacher, non-editing teacher, manager, administrador y revisor designado, registrando qué acciones permite cada rol.
+3. Verificar que solo el aprobador/órgano definido por política pueda registrar 100/100 y que el docente que calificó Writing/Speaking no pueda autoaprobar si se adoptó separación de funciones.
+4. Comprobar que un rol no autorizado no puede modificar nota, feedback, disponibilidad ni completitud del gate; registrar evidencia de rechazo.
+5. Verificar la visibilidad real de la actividad para estudiante, docente y revisor: actualmente el código establece visible=1 y visibleoncoursepage=1. Confirmar si se debe ocultar al alumno manteniendo acceso de revisión al personal autorizado.
+6. Revisar Grade history y logs: actor, fecha/hora, nota anterior/nueva, comentarios, exportación y capacidad de recuperación. Comprobar si el historial está habilitado y su periodo de retención; no asumir que lo está.
+7. Simular rectificación/revocación de aprobación y confirmar que queda motivo, actor, fecha y efecto sobre finalización/certificado.
+8. Confirmar que el gate solo se desbloquea después de todos los requisitos y que la aprobación no afecta la nota académica agregada del estudiante.
+9. Revisar el flujo completo de aprobación y su efecto sobre emisión/verificación de certificado exclusivamente con estudiante y certificado ficticios.
+
+**Aprobado cuando:** la autoridad académica está designada, las capacidades están restringidas a mínimo privilegio, se aplica la separación de funciones aprobada, la actividad está presentada correctamente y cada decisión es auditable y retenida según la política.
+
+**Estado:** Not run. No modificar capacidades, roles, visibilidad ni notas en producción sin autorización expresa.
