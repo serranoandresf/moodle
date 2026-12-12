@@ -395,3 +395,33 @@ Ejecutar solo en staging con cuentas ficticias: estudiante, teacher, non-editing
 **Aprobado cuando:** la vista estudiante tiene cuatro opciones, una sola clave correcta, feedback coherente, puntuación correcta y no hay efectos secundarios sobre progresión ni intentos históricos.
 
 **Estado:** Not run. La función correctiva y logs del servicio indican corrección aplicada antes de cualquier intento; la confirmación UI/estudiante sigue pendiente.
+
+
+### E2E-33 — Generación correcta de claves GIFT y variantes shortanswer
+
+Ejecutar en staging con una importación nueva de prueba; no reutilizar bancos con intentos reales.
+
+1. Inspeccionar el array original y el GIFT resultante para los reactivos A2 U11, A1 final Q02 y C1 U02 Q12.
+2. Para A2 U11, comprobar que “am not working” es respuesta aceptada y que “don't working”, “not work” y “doesn't work” no se aceptan como correctas.
+3. Para A1 final Q02, comprobar que “next to the library” se acepta y que “next to library” no se puntúa como respuesta correcta salvo que la política lingüística justifique explícitamente aceptar el fragmento.
+4. Para las variantes numéricas y léxicas legítimas (9/nine, 18/eighteen, isn't/is not, fourteenth/14th), comprobar que todas las formas aprobadas sí se aceptan sin dar por correctos los distractores.
+5. Reescribir C1 U02 Q12 para que exista una sola respuesta claramente correcta, importar la nueva versión y comprobar la clave en revisión y en intento ficticio.
+6. Ejecutar pruebas unitarias a todo el exportador: MCQ respeta el índice, shortanswer solo admite accepted_answers explícitos y truefalse conserva el valor correcto.
+7. Comparar los 432 reactivos de unidad y los finales antes/después; mantener IDs/versiones estables y verificar que no se cambian intentos ni calificaciones históricos.
+
+**Aprobado cuando:** el contrato de respuestas separa variantes/distractores, el GIFT contiene únicamente las respuestas aceptadas, las preguntas ambiguas están reescritas y las pruebas unitarias pasan.
+
+**Estado:** Not run. No regenerar ni importar bancos en producción.
+
+### E2E-34 — Revisión editorial de retroalimentación de los 432 reactivos
+
+1. Exportar texto, clave y feedback de los 432 reactivos de unidad A1–C2 y los 15 reactivos de logro final de cada nivel.
+2. Revisar que cada explicación enseñe una regla o justifique la respuesta, sin errores gramaticales, traducciones circulares ni información contradictoria.
+3. Validar correspondencia entre enunciado, opción correcta, distractores y feedback; anotar nivel/unidad/ID y versión.
+4. Corregir ejemplos evidentes: A2 U12 “They takes…” y B1 U17 “Machine means machine”.
+5. Hacer revisión por un segundo lector bilingüe de nivel adecuado y registrar fecha, versión y responsable.
+6. Importar la revisión en staging y comprobar que la retroalimentación se presenta al estudiante en el momento previsto (después del intento formativo o tras el examen, según política).
+
+**Aprobado cuando:** cada reactivo tiene feedback claro, correcto, pedagógicamente útil y consistente con su clave, con doble revisión documentada.
+
+**Estado:** Not run. No reescribir feedback de bancos en producción.
