@@ -606,3 +606,13 @@ A1 examen de logro Q02 (“Where is Café Sol?”) define como respuesta alterna
 | DEC-81 | Reemplazar C2 U32 Q06–Q08 con reactivos de bienestar o restaurar la fuente curricular correcta | Pendiente | Tres preguntas se refieren a confianza en noticias compartidas, consulta de fuentes y muestra de primer año; esos datos pertenecen al audio C1 U27, no a C2 U32 | Retirar los reactivos de la siguiente versión y sustituirlos con contenido sobre bienestar/aislamiento/apoyo social, con fuente y feedback verificables | Bloqueado para aceptación C2 |
 | R-84 | C2 U32 incluye tres preguntas copiadas de C1 U27 sin fuente en su unidad | Alto | El alumno responde sobre una encuesta de media literacy que no aparece en audio/reading de Health, mind and society; puede ser penalizado por información no entregada | Corregir Q06–Q08, validar el nuevo banco y recorrer todos los reactivos contra el audio/pasaje de su unidad mediante E2E-44 | Abierto |
 
+
+
+## 43. Posición real de actividades y tareas preexistentes — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-82 | Verificar y normalizar la sección real de cada actividad existente | Pendiente | El helper ubica Writing en la sección indicada solo al crear; si encuentra una actividad por idnumber no cambia su section/sequence. El constructor no acredita los CMID/section actuales | Inspeccionar section ID y sequence real de lección, quiz, Writing, Speaking Page y evaluaciones finales por nivel; corregir primero en staging si hay desajustes | Abierto |
+| R-85 | Actividades preexistentes pueden conservar una sección distinta de la que indica el builder | Medio | Las ramas idempotentes actualizan contenido/calificación/completion pero no mueven el CM; una ubicación anterior incorrecta puede persistir y confundir el recorrido del alumno | E2E-47 debe comprobar navegación y section ID en los seis cursos; mantener log explícito de ubicación y orden | Abierto |
+
+**Resultado favorable de construcción nueva:** A1 asigna Writing según unitdata.section (1–6); A2–C2 pasan las claves de tarea 1–6 al argumento section del helper. El helper usa ese valor en add_moduleinfo(). Writing/Speaking final usa sección 7. La duda es solo el estado real de objetos ya existentes, no la intención del constructor.
