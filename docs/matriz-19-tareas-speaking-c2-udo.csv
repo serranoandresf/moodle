@@ -1,0 +1,20 @@
+task_id,unit,task_type,source_mode,exam_type,source_audio_id,candidate_moodle_mapping,evidence_required,gradebook_exception,assessment_status
+U31-Q18,U31,speak,practice,all,,C2.1-09,Recording or verified live oral observation,Formative/unweighted unless approved,No evidence
+U31-Q28,U31,speak,graded,IELTS/General,,C2.1-09,Recording or verified live oral observation,MISMATCH: candidate activity C2.1-09 has 0% weight,Blocked
+U32-Q17,U32,repeat,practice,TOEFL,U32-AU03,C2.2-08 / practice,Source audio + learner recording; transcript is secondary,Formative/unweighted unless approved,No source audio
+U32-Q20,U32,speak,practice,all,,Practice / no explicit weight,Recording or verified live oral observation,No explicit weighted activity,No evidence
+U32-Q30,U32,speak,graded,IELTS/General,,C2.2-06,Recording or verified live oral observation,Candidate mapping; proposed 10% activity,Blocked
+U32-Q32,U32,repeat,graded,TOEFL,U32-AU03,C2.2-08,Source audio + learner recording; transcript secondary,MISMATCH: C2.2-08 is unweighted,Blocked
+U33-Q18,U33,speak,practice,all,,Practice / no explicit weight,Recording or verified live oral observation,No explicit weighted activity,No evidence
+U33-Q28,U33,speak,graded,IELTS/General,,C2.3-07,Recording or verified live oral observation,Shares one 10% item with U33-Q30,Blocked
+U33-Q30,U33,speak,graded,TOEFL,,C2.3-07,Recording or verified live interview,Shares one 10% item with U33-Q28,Blocked
+U34-Q28,U34,speak,graded,IELTS/General,,C2.4-07,Recording or verified live oral observation,Candidate mapping; approval pending,Blocked
+U35-Q19,U35,speak,practice,all,,Practice / no explicit weight,Recording or verified live oral observation,No explicit weighted activity,No evidence
+U35-Q28,U35,speak,graded,IELTS/General,,C2.5-07,Recording or verified live oral observation,Candidate mapping; approval pending,Blocked
+U36-Q19,U36,repeat,practice,TOEFL,U36-AU05,C2.6-04 / practice,Source audio + learner recording; transcript secondary,Formative/unweighted; linked listening map 0%,No source audio
+U36-Q22,U36,speak,practice,all,,Practice / no explicit weight,Recording or verified live oral observation,No explicit weighted activity,No evidence
+U36-Q32,U36,speak,graded,IELTS/General,,C2.6-07,Recording or verified live oral observation,Candidate mapping; approval pending,Blocked
+U36-Q34,U36,repeat,graded,TOEFL,U36-AU05,C2.6-04,Source audio + learner recording; transcript secondary,MISMATCH: C2.6-04 is unweighted,Blocked
+EX-C2-Q17,EX-C2,speak,graded,IELTS/General,,EX-C2 close assessment,Recording or verified live oral observation,No weight specified; role in test unclear,Blocked
+EX-C2-Q24,EX-C2,speak,graded,TOEFL,,EX-C2 close assessment,Recorded/live interview,No weight specified; role in test unclear,Blocked
+EX-C2-Q25,EX-C2,repeat,graded,TOEFL,EX-C2-AU03,EX-C2 close assessment,Source audio + learner recording; transcript secondary,No weight specified; role in test unclear,Blocked
