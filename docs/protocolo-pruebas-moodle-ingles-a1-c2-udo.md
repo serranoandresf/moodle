@@ -381,3 +381,17 @@ Ejecutar solo en staging con cuentas ficticias: estudiante, teacher, non-editing
 **Aprobado cuando:** la autoridad académica está designada, las capacidades están restringidas a mínimo privilegio, se aplica la separación de funciones aprobada, la actividad está presentada correctamente y cada decisión es auditable y retenida según la política.
 
 **Estado:** Not run. No modificar capacidades, roles, visibilidad ni notas en producción sin autorización expresa.
+
+
+### E2E-32 — Verificación de B2.4 Q11 corregido
+
+1. Abrir B2.4 con cuenta estudiante ficticia en staging.
+2. Confirmar que Q11 tiene cuatro opciones y que solo “I enjoy cooking healthy meals.” está marcada como correcta por la clave docente.
+3. Probar una respuesta correcta y un distractor; comprobar calificación y retroalimentación diferida/configurada.
+4. Confirmar que la explicación de gerundios/infinitivos coincide con el enunciado y con los distractores.
+5. Comprobar que el quiz de unidad sigue con 12 preguntas, mantiene su umbral y no altera restricciones de progresión.
+6. Revisar el historial de notas/intentoss de prueba para asegurarse de que no se ha modificado retroactivamente ningún intento histórico.
+
+**Aprobado cuando:** la vista estudiante tiene cuatro opciones, una sola clave correcta, feedback coherente, puntuación correcta y no hay efectos secundarios sobre progresión ni intentos históricos.
+
+**Estado:** Not run. La función correctiva y logs del servicio indican corrección aplicada antes de cualquier intento; la confirmación UI/estudiante sigue pendiente.
