@@ -1,0 +1,66 @@
+# Auditoría de idioma de partes y accesibilidad de contenido bilingüe
+
+**Corte:** 12 de diciembre de 2026  
+**Alcance:** revisión estática del configurador de idioma Moodle y del HTML generado por los seis constructores, bancos de preguntas y evaluaciones finales. No se probó el árbol de accesibilidad del navegador ni un lector de pantalla real.
+
+## 1. Idioma predeterminado del campus
+
+El configurador ejecuta set_config('lang', 'es'), por lo que el idioma predeterminado del sitio es español. Los seis constructores de curso no asignan una preferencia lang propia al curso y no se encontró otra configuración que establezca inglés como idioma por página o por sección.
+
+Por tanto, el contenido de curso hereda el contexto español salvo que el campus o la preferencia del usuario lo modifique.
+
+## 2. Ausencia de marcado de idioma en los fragmentos ingleses
+
+Se buscaron atributos lang="..." en elementos HTML de tipo párrafo, bloque de cita, tabla, celda, encabezado, sección y contenedor, en:
+- A1–C2 unit pages;
+- helper común de Writing/Speaking;
+- bancos de preguntas unitarios;
+- examen de logro A1;
+- contenido de Listening/Reading adjunto a pruebas;
+- tareas finales Writing/Speaking.
+
+No se encontraron atributos lang en esos fragmentos. El contenido mezcla instrucciones/explicaciones en español con:
+- diálogos y lecturas completos en inglés;
+- vocabulario y ejemplos ingleses en tablas;
+- stems, opciones y feedback de preguntas en inglés;
+- consignas de Writing/Speaking en inglés;
+- transcripciones de los audios sintéticos.
+
+Sin marcadores de idioma, el agente de usuario suele tratar esos fragmentos como parte de la lengua predeterminada de la página.
+
+## 3. Criterio de accesibilidad aplicable
+
+WCAG 2.2, Success Criterion 3.1.2 “Language of Parts” (nivel AA), requiere que el idioma humano de cada pasaje o frase pueda determinarse programáticamente, excepto nombres propios, términos técnicos y expresiones que hayan pasado a formar parte del idioma circundante.
+
+W3C explica que esta información permite a navegadores y tecnologías de asistencia aplicar reglas de pronunciación adecuadas; menciona expresamente el atributo HTML lang para marcar fragmentos. Es relevante en este curso porque hay bloques de texto inglés completos dentro de una interfaz y explicación española.
+
+**Conclusión estática:** hay una brecha de implementación frente a WCAG 2.2 SC 3.1.2 en los materiales fuente examinados. La comprobación definitiva de conformidad debe hacerse en el HTML que Moodle entrega después de filtros, formato de preguntas, sanitización y tema activo.
+
+## 4. Corrección recomendada
+
+1. Marcar el inglés en bloques completos cuando el contenido sea enteramente inglés: <blockquote lang="en">...</blockquote>, <section lang="en">...</section> o <p lang="en">...</p>.
+2. En tablas mixtas, marcar las celdas inglesas con lang="en" y dejar las celdas/encabezados españoles con el idioma heredado es; no marcar indiscriminadamente toda la tabla si contiene dos idiomas.
+3. En preguntas, opciones y feedback, preservar el idioma de cada campo por separado. Si el stem está en español pero las opciones son inglesas, marcar solo las opciones inglesas; si pregunta/feedback completos son ingleses, marcar el bloque completo.
+4. Marcar los diálogos y transcripciones de Listening en inglés, incluidos los textos visibles usados como alternativa accesible al MP3.
+5. Comprobar que Moodle mantiene el atributo en questiontext, opciones/respuestas, feedback, page.content, assign.intro y en el HTML servido; confirmar el comportamiento después de los filtros activos.
+6. No habilitar el filtro multilingüe solo para añadir etiquetas de pronunciación; el requisito de idioma puede implementarse con atributos HTML lang directos. Usar class="multilang" únicamente si el recurso realmente ofrece versiones alternativas para mostrar/seleccionar.
+7. Validar con NVDA/VoiceOver u otro lector de pantalla y navegador compatible, comprobando el cambio a voz/reglas inglesas al llegar al texto marcado y el regreso a español en las instrucciones.
+8. Incluir revisión de idiomas en el checklist de nuevos recursos para que los nuevos bancos/páginas no vuelvan a perder el marcado.
+
+## 5. Prueba añadida
+
+E2E-48 verifica idioma heredado, atributos en las partes inglesas, preservación de lang tras filtros y la pronunciación/lectura en un lector de pantalla. Debe recorrer las 36 unidades, los seis bancos y las actividades finales.
+
+## 6. Estado
+
+- Idioma predeterminado de Moodle configurado como español: confirmado en udo-configure.php.
+- lang propio por curso: no localizado en los seis constructores.
+- Marcado lang="en" en HTML de páginas y evaluaciones examinadas: no localizado.
+- Resultado en HTML final tras sanitización/filtros: no probado.
+- Comportamiento de lector de pantalla: Not run.
+- No se modificó idioma del sitio ni el contenido de producción.
+
+## 7. Fuentes
+
+- W3C, WCAG 2.2 — Understanding Success Criterion 3.1.2 Language of Parts: https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts
+- W3C, Web Content Accessibility Guidelines (WCAG) 2.2: https://www.w3.org/TR/2023/REC-WCAG22-20231005/
