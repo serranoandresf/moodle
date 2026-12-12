@@ -157,3 +157,39 @@ Fuente de detalle: `docs/auditoria-paquetes-a2-udo.md` y `docs/matriz-trazabilid
 - No se encontró evidencia de importación B1 a Moodle producción.
 
 Fuente de detalle: `docs/auditoria-paquetes-b1-udo.md` y `docs/matriz-trazabilidad-paquetes-b1-udo.csv`.
+
+## 8. Actualización de decisiones y riesgos B2 — 12 de diciembre de 2026
+
+### Decisiones pendientes
+
+| ID | Decisión | Evidencia / criterio | Estado |
+|---|---|---|---|
+| DEC-31 | Aprobar la correspondencia B2.1–B2.6 con U19–U24 | Cotejo temático y secuencial favorable; requiere cotejo final de resultados, tareas, rúbricas, ponderaciones y versiones y acta del comité | Aprobación condicionada pendiente |
+| DEC-32 | Clasificar B2.7–B2.9 y B2.10 | Propuesta fuente: B2.7–B2.9 optativas de enriquecimiento; B2.10 proyecto integrador suplementario, fuera del índice de 36 unidades | No aprobado |
+| DEC-33 | Corregir estructura de 60 ítems GIFT B2.2 | 40 de práctica y 20 de evaluación usan cuatro grupos de llaves separados por pregunta; corregir a una sola estructura de opciones y probar en Moodle staging | Bloqueado |
+| DEC-34 | Alinear las tareas de B2.1 y B2.3 | B2.1: Essay Task 1 vs Opinion Essay Task 2; B2.3: B23-09 Speaking no tiene consigna completa en la guía del estudiante | No ejecutado |
+| DEC-35 | Aprobar una sola ruta de importación B2 | Bancos consolidados con IDs únicos frente a IDs genéricos repetidos en GIFT individuales B2.5–B2.7; no importar ambas rutas | Pendiente |
+| DEC-36 | Definir si B2.10 cuenta como proyecto/evaluación suplementaria | No sustituir prueba oficial de logro ni asignar peso/progresión oficial sin resolución; rúbricas y umbrales son propuestas | No aprobado |
+
+### Nuevos riesgos
+
+| ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| R-30 | GIFT B2.2 representa cuatro grupos de respuesta por pregunta | Crítico | La actividad puede interpretarse como cuatro huecos independientes y no como una pregunta con cuatro opciones; la nota puede carecer de validez | Reescribir cada uno de los 60 ítems en una sola estructura de respuesta con cuatro opciones; revisar claves y probar importación real | Abierto |
+| R-31 | IDs genéricos de GIFT repetidos entre B2.5, B2.6 y B2.7 | Alto | Confusión de trazabilidad y riesgo al combinar bancos individuales; 40 IDs de práctica y 20 de evaluación se repiten entre esos tres módulos | Usar los GIFT consolidados re-identificados o normalizar IDs por unidad; nunca importar ambas rutas | Abierto |
+| R-32 | B2 carece de audios y de evidencia de Listening/Speaking completa | Crítico | No se acredita el perfil integral de cuatro destrezas; B2.1 y B2.3 presentan además tareas orales incompletas | Producir/obtener audio con derechos y revisión; completar tareas, rúbricas, grabación/interacción y moderación; no gastar sin autorización | Abierto |
+| R-33 | Inconsistencia de tarea escrita B2.1 y falta de prompt B2.3 | Alto | Guía de estudiante, guía docente y mapa Moodle pueden evaluar productos diferentes o incompletos | Corregir guía, consigna, duración, producto, rúbrica y mapa; aprobación académica antes de activar | Abierto |
+| R-34 | B2.7–B2.10 podrían confundirse con unidades oficiales del nivel | Alto | Se alteraría sin autorización el índice de seis unidades B2/U19–U24 y la progresión al nivel siguiente | Mantenerlos fuera del núcleo y sin requisito de progresión hasta modificación curricular aprobada | Controlado documentalmente; aprobación pendiente |
+| R-35 | Umbrales y ponderaciones B2.10 son provisionales | Alto | Decisiones de aprobado/reprobado no calibradas; el proyecto puede confundirse con prueba oficial del nivel | Pilotear, calibrar, aprobar rúbricas y relación con las cuatro destrezas mediante acto académico | Abierto |
+
+### Evidencia técnica y curricular
+
+- ZIP maestro: CRC correcto; manifiesto maestro 93/93 y manifiestos internos 76/76 SHA-256 verificados.
+- Bancos consolidados: 390 práctica, 180 evaluación por unidad y 60 acumulativas; 630 IDs únicos, uno por pregunta, y una respuesta correcta marcada en cada ítem.
+- Mapas: 63 actividades para núcleo B2.1–B2.6 y 44 para los bloques B2.7–B2.10.
+- B2.2: 40 + 20 preguntas con cuatro grupos de llaves independientes por pregunta; el consolidado conserva esa estructura.
+- GIFT individual: IDs genéricos de práctica y evaluación repetidos entre B2.5, B2.6 y B2.7; no hay contenido idéntico entre esas preguntas.
+- No hay archivos de audio MP3/WAV/video en los diez módulos.
+- No existe evidencia de importación de B2 a Moodle producción.
+
+Fuente de detalle: `docs/auditoria-paquetes-b2-udo.md` y `docs/matriz-trazabilidad-paquetes-b2-udo.csv`.
