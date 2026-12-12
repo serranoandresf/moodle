@@ -29,7 +29,7 @@ Cada nivel dispone de seis páginas de unidad, seis cuestionarios formativos de 
 
 Cada nivel tiene recursos de audio sintético para práctica auditiva. Son medios de entrenamiento y no una muestra validada externamente, no prueban diversidad de acentos y no bastan para declarar dominio de Listening. A1 incluye además una prueba de logro objetiva de 15 preguntas (Listening, Reading y uso del idioma), una prueba formativa de revisión de 20 preguntas y actividades finales separadas de Writing y Speaking. A2–C2 tienen una evaluación objetiva final de 15 preguntas, además de Writing final y Speaking final con revisión docente.
 
-La configuración técnica de progresión aplica 70% en cuestionarios de unidad, 75% en la prueba objetiva de logro y 70% en tareas abiertas calificadas por docente (11,2/16 en las rúbricas activas). La finalización de cada curso usa agregación ALL. Los exámenes finales se limitan a un intento y usan retroalimentación diferida. Estos umbrales provienen de la propuesta curricular fuente y continúan pendientes de adopción formal por UDO.
+La configuración técnica guarda cortes nominales de 70% en los cuestionarios de unidad, 75% en la prueba objetiva final y 11,2/16 en las rúbricas de Writing/Speaking. La auditoría de granularidad detectó que esos porcentajes no son alcanzables con las escalas discretas actuales: el mínimo real equivale a 75% en quizzes de 12 reactivos, 80% en el examen de 15 reactivos y 75% en rúbricas de 16 puntos. La rúbrica, además, está descrita como piloto/formativa aunque opera como requisito de finalización. La finalización usa agregación ALL; las pruebas finales permiten un intento y feedback diferido. Ningún umbral se considera política académica ratificada.
 
 Hay una actividad de certificado para cada nivel. La emisión queda condicionada por los requisitos del curso y por una aprobación académica manual oculta del informe de notas, con marca 100/100 y peso cero. La verificación pública por código único/QR está habilitada; el envío por correo está deshabilitado. No hay evidencia de certificados emitidos en el despliegue. La plantilla corresponde a una credencial interna de finalización, no a una certificación externa de competencia MCER.
 
@@ -328,3 +328,59 @@ La revisión del Dockerfile confirma que el plugin Custom Certificate está fija
 El resultado estándar del plugin incluye nombre completo, enlace al perfil Moodle, nombre del curso y enlace al curso, nombre del certificado y fecha de expedición; si existe un elemento de expiración, también muestra esa fecha. La consulta no incluye nota, respuestas ni entregas en la vista estándar. Aun así, la salida vincula a una persona identificable con un curso y una fecha, por lo que la liberación pública exige una decisión formal de minimización, aviso de privacidad, base/autorización aplicable, controles contra enumeración y abuso, y procedimiento de revocación/corrección.
 
 **Bloqueo:** no liberar QR ni expedir certificados a estudiantes reales con la política actual hasta que E2E-13 se ejecute en un navegador anónimo con datos ficticios y la autoridad institucional apruebe qué atributos deben exponerse. No se ha cambiado `verifyany` ni ningún ajuste del certificado en producción. Véase `docs/anexo-privacidad-verificacion-certificados-2026-12-12.md`.
+
+
+## 18. Auditoría ampliada de calificación, controles de certificado y medios — 12 de diciembre de 2026
+
+La revisión estática de los constructores, el código de aprobación y los scripts de medios, más una lectura de logs Railway del despliegue, añadió los siguientes hallazgos que deben leerse junto con las secciones anteriores:
+
+### 18.1 Umbrales efectivos distintos de los anunciados
+
+| Instrumento | Configuración nominal | Escala Moodle observada en código | Resultado efectivo |
+|---|---:|---|---:|
+| Quiz de unidad (36) | 70/100 | 12 preguntas de igual peso | Necesita 9/12 = 75% |
+| Examen objetivo final (A1–C2) | 75/100 | 15 preguntas de igual peso | Necesita 12/15 = 80% |
+| Writing/Speaking por rúbrica | 11,2/16 = 70% | 4 criterios, cada uno 0–4; total entero | Necesita 12/16 = 75% |
+
+La conversión exacta debe confirmarse por E2E-17, E2E-23 y E2E-24 en un entorno aislado, pero la estructura del constructor y las escalas hacen que esos sean los primeros resultados posibles que superan los cortes actuales. Es obligatorio armonizar política, instrucciones y reglas Moodle antes de usar las actividades para aprobar estudiantes.
+
+Las rúbricas están declaradas como piloto/formativas pendientes de ratificación, mientras la capa común las usa como barrera obligatoria para completar el curso. Se necesita una decisión académica formal que defina su carácter, descriptores, corte, calibración y apelación.
+
+### 18.2 Evaluación y autorización de certificado
+
+- Speaking final es una tarea offline y el requisito Moodle se satisface con la nota. La instrucción pide registro de fecha, duración, evaluador y rúbrica, pero el configurador no valida que el comentario/ficha exista ni que esos campos estén completos (E2E-18).
+- La marca administrativa de aprobación del certificado 100/100 está oculta, con peso cero y condicionada a todos los requisitos. Sin embargo, el código no crea un rol revisor ni restringe `mod/assign:grade` al aprobador institucional; el permiso estándar de Moodle se concede por defecto a Manager, Teacher y Non-editing teacher. La actividad de control se crea visible en la página del curso, aunque el grade item esté oculto. Se requiere mínimo privilegio, separación de funciones y E2E-31.
+- Moodle tiene informe Grade history, pero puede deshabilitarse o conservarse solo por un periodo limitado; la configuración efectiva y retención del campus no están verificadas. No se debe presumir auditoría suficiente de aprobaciones/revocaciones.
+- El configurador refresca el resumen y la guía de cada nivel para indicar certificado interno de finalización, sin equivalencia MCER/IELTS/TOEFL. La lectura visual de ese texto como alumno aún está pendiente.
+
+### 18.3 Seguridad y validez de la evaluación
+
+- Los exámenes objetivos finales tienen 15 reactivos fijos por nivel y barajan opciones, pero no preguntas ni formas paralelas. Se requiere banco, blueprint, equivalencia y control de exposición (E2E-19).
+- C1 y C2 etiquetan Q15 (interpretación de tablas/gráficos) como Language use, aunque depende del material de Reading; Q15 debe clasificarse en blueprint/rotulación de forma coherente (E2E-26).
+- En C2 el pasaje de Reading se inserta en Q06 aunque Q05 ya pregunta “According to the reading”; el material está en la misma página, pero el orden debe corregirse (E2E-25).
+- Los quizzes de unidad tienen corte nominal 70/100, pero su primer resultado aprobatorio bajo 12 pesos iguales es 9/12 = 75%; el examen final 75/100 se comporta como 80% bajo 15 pesos iguales. Esto puede sorprender al alumno y no debe ocultarse en la política.
+- Writing y Speaking finales son evaluación por etapas: el quiz objetivo sí tiene `timelimit`; Writing tiene fechas/ventanas en cero y Speaking es offline. Las duraciones de Writing/Speaking son orientativas, no cronómetros técnicos. Debe decidirse entre comunicarlo como proceso en etapas o definir ventanas supervisadas accesibles (E2E-30).
+- El Writing C1/C2 pide 200+ palabras en 12 minutos y B2 120–150 en 12 minutos. Se necesita piloto de factibilidad y equidad antes de ratificar (E2E-29).
+
+### 18.4 Medios y correspondencia con fuentes
+
+- Los seis scripts locales producen 36 MP3 de unidad más 10 de Listening final con `espeak-ng` y `ffmpeg`, sin API comercial detectada. Son voces sintéticas, no grabaciones externas ni acreditación de variedad de acentos.
+- A1 coincide en texto visible/guion de audio 6/6; A2 coincide en contenido salvo etiquetas de turno. Hay discrepancias de transcripción frente al guion MP3 en B1 U14/U16/U17/U18, B2 U20/U22/U23, C1 U27 y C2 U31. Se requiere una versión canónica por unidad y sincronización palabra por palabra para accesibilidad (E2E-28).
+- El cotejo estático de los diez guiones finales de Listening y las claves revisadas no detectó discordancias; esto no acredita reproducción, calidad acústica o experiencia real desde rol estudiante (E2E-16).
+
+### 18.5 Corrección puntual con evidencia de logs
+
+B2.4 Q11 tenía riesgo de respuesta ambigua. La historia de logs registra dos intentos correctivos detenidos con HOLD sin editar, una ejecución posterior que informa cuatro respuestas enlazadas, exactamente una correcta y cero intentos existentes, y cuatro ejecuciones posteriores que la reconocen como “already corrected”. El defecto puntual está **corregido en el build actual**, pendiente confirmar la vista/calificación del estudiante con E2E-32. No valida los otros reactivos B2.
+
+### 18.6 Infraestructura, seguridad y recuperación
+
+- `/healthz` es un archivo estático servido por Apache; su HTTP 200 no comprueba PHP/Moodle, PostgreSQL, sesión ni apertura de cursos.
+- HTTPS/proxy y separación de DocumentRoot/config/moodledata se observan en configuración. Cookies seguras, HTTPOnly/SameSite, política de contraseñas, roles/capacidades, cURL denylist y el reporte Security checks siguen sin lectura efectiva (E2E-21).
+- El backup toma primero PostgreSQL y después moodledata mientras Moodle puede seguir escribiendo; no se acredita una captura consistente. El restaurador reemplaza el esquema y los datos, sin checksum integral previo ni rollback conjunto. Bucket presente no equivale a copia/restauración válida (E2E-20).
+- Moodle 5.2.6 sigue dentro de soporte al corte y es el patch 5.2 más reciente; Moodle 5.3 LTS ofrece una ventana de seguridad más larga. No se actualizará a 5.3 sin staging, plugin Custom Certificate de la rama correspondiente, prueba de plantillas/QR y rollback real (E2E-22).
+
+### 18.7 Expediente de aceptación
+
+El protocolo consolidado contiene **32 pruebas E2E consecutivas (E2E-01 a E2E-32)**. Los casos no ejecutados en entorno aislado con estudiantes/docentes ficticios permanecen **Not run**; no se convierten en Pass por la existencia de logs del constructor o por la disponibilidad de Moodle. Los anexos individuales y riesgos/decisiones en la PR #36 registran los criterios y controles.
+
+**Dictamen no cambia:** el piloto es técnicamente más completo y el despliegue está operativo, pero no está listo para abrir como programa certificado ni expedir credenciales a estudiantes reales. Las puertas legal, académica, privacidad, permisos, equivalencia de evaluación, reconciliación curricular y aceptación end-to-end continúan abiertas.
