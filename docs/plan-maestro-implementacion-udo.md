@@ -158,3 +158,22 @@ Consulte `docs/auditoria-paquetes-a2-udo.md` para inventario, controles de integ
 **Nota:** los paquetes B1 están estructuralmente preparados y cotejados, pero no importados ni publicados en Moodle producción. No ofrecer el nivel B1 ni emitir credenciales con base en este paquete escrito.
 
 Consulte `docs/auditoria-paquetes-b1-udo.md` para el inventario, controles y límites.
+
+## 11. Actualización de preparación B2 — 12 de diciembre de 2026
+
+| ID | Tarea | Evidencia de salida | Dependencia | Estado |
+|---|---|---|---|---|
+| ACAD-05C | Deliberar la correspondencia B2.1–B2.6 ↔ U19–U24 | Matriz completa de resultados, temas, tareas, evaluaciones, rúbricas y versiones; acta del comité | DEC-31 | Cotejo temático inicial realizado; aprobación condicionada pendiente |
+| ACAD-05D | Resolver clasificación B2.7–B2.10 | Acta que mantenga o modifique las extensiones y proyecto suplementario | DEC-32, DEC-36 | No aprobado |
+| QA-02G | Corregir y validar bancos GIFT B2 | Resolver 60 ítems B2.2 con cuatro grupos; normalizar IDs repetidos B2.5–B2.7; verificar 630 preguntas y claves | DEC-33, DEC-35 | Bloqueado por B2.2 |
+| QA-03C | Completar evidencias de cuatro destrezas B2 | Seis audios, transcripciones, pruebas Listening; completar Speaking B2.1 y B2.3, rúbricas, evaluadores y moderación | DEC-34 | Bloqueado; audios no existen y faltan evidencias orales |
+| QA-04C | Alinear guías, tareas y mapas B2.1/B2.3 | Nombre único de ensayo en B2.1; consigna Speaking completa B2.3 y rúbrica vinculada a B23-09 | DEC-34 | No ejecutado |
+| QA-04D | Calibrar evaluación B2.10 | Pilotaje de prueba acumulativa, análisis de ítems y rúbricas de fuentes, informe, debate y reflexión | DEC-36 | No ejecutado |
+| TI-03G | Importar bancos B2 en staging | Una sola ruta consolidada, corregir B2.2, conservar IDs normalizados y categorías por módulo; capturas y conteos | QA-02G, TI-01 | No ejecutado |
+| TI-03H | Montar cursos y mapas B2 en staging | 63 actividades del núcleo B2.1–B2.6; mantener por separado las 44 actividades B2.7–B2.10 | ACAD-05C, DEC-32, TI-03G | No ejecutado |
+
+**Nota de alcance:** el núcleo B2 candidato contiene seis unidades, 240 preguntas de práctica, 120 objetivas y 63 actividades mapeadas. B2.7–B2.9 son extensiones nuevas y B2.10 un proyecto integrado suplementario; no incorporarlos al núcleo ni exigirlos para progresión sin resolución.
+
+**Nota de producción:** ninguno de los bancos GIFT B2 se ha demostrado importado en Moodle producción UDO. No publicar ni abrir matrículas B2 con el paquete actual.
+
+Consulte `docs/auditoria-paquetes-b2-udo.md` para los hallazgos y la matriz por módulo.
