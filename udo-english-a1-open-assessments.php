@@ -15,8 +15,8 @@ function udo_english_a1_open_task_data(): array {
             ],
             'speaking' => [
                 'idnumber' => 'UDO-ENG-A1-U01-SPEAKING',
-                'name' => 'Speaking — Unit 1: Meet me',
-                'prompt' => '<p><strong>Task:</strong> Practise a 30–45 second introduction in English. Say hello, introduce yourself, say where you are from, and say that you are a student or describe your occupation. Finish politely.</p><p><strong>Useful language:</strong> Hello! My name is…; I am from…; I am a student; Nice to meet you; Goodbye.</p><p>Speak in your own voice and repeat the task until it feels comfortable. You may self-record on your own device for private practice, but <strong>do not upload a voice recording to Moodle</strong> in this pilot. The campus does not yet have an approved voice-recording consent and retention procedure.</p>',
+                'name' => 'Speaking practice — Unit 1: Meet me',
+                'prompt' => '<p><strong>Speaking self-practice:</strong> Practise a 30–45 second introduction in English. Say hello, introduce yourself, say where you are from, and say that you are a student or describe your occupation. Finish politely. Useful language: Hello! My name is…; I am from…; I am a student; Nice to meet you; Goodbye. Practise aloud, first reading your notes and then speaking from key words. You may self-record privately on your own device, but do not upload a voice recording to Moodle in this pilot.</p>',
             ],
         ],
         2 => [
@@ -28,8 +28,8 @@ function udo_english_a1_open_task_data(): array {
             ],
             'speaking' => [
                 'idnumber' => 'UDO-ENG-A1-U02-SPEAKING',
-                'name' => 'Speaking — Unit 2: People close to me',
-                'prompt' => '<p><strong>Task:</strong> Practise speaking for 45–60 seconds, describing two people in a family or fictional household. Say who they are, one simple personal detail about each, and how they are related. Use <em>my, his, her, their, have</em> or <em>has</em>.</p><p>You may describe fictional people. You may self-record privately, but do not upload a voice file to Moodle in this pilot.</p>',
+                'name' => 'Speaking practice — Unit 2: People close to me',
+                'prompt' => '<p><strong>Speaking self-practice:</strong> Practise speaking for 45–60 seconds describing two people in a family or fictional household. Say who they are, one simple personal detail about each, and how they are related. Use my, his, her, their, have or has. You may describe fictional people. Practise aloud or self-record privately; do not upload a voice file to Moodle in this pilot.</p>',
             ],
         ],
         3 => [
@@ -41,8 +41,8 @@ function udo_english_a1_open_task_data(): array {
             ],
             'speaking' => [
                 'idnumber' => 'UDO-ENG-A1-U03-SPEAKING',
-                'name' => 'Speaking — Unit 3: A normal day',
-                'prompt' => '<p><strong>Task:</strong> Practise speaking for 45–60 seconds about a normal day. Say when you get up, name several activities and give at least two times. Use the present simple and clear pauses.</p><p>You may describe an imaginary routine. You may self-record privately, but do not upload a voice file to Moodle in this pilot.</p>',
+                'name' => 'Speaking practice — Unit 3: A normal day',
+                'prompt' => '<p><strong>Speaking self-practice:</strong> Practise speaking for 45–60 seconds about a normal day. Say when you get up, name several activities and give at least two times. Use the present simple and clear pauses. You may describe an imaginary routine. Practise aloud or self-record privately; do not upload a voice file to Moodle in this pilot.</p>',
             ],
         ],
         4 => [
@@ -54,8 +54,8 @@ function udo_english_a1_open_task_data(): array {
             ],
             'speaking' => [
                 'idnumber' => 'UDO-ENG-A1-U04-SPEAKING',
-                'name' => 'Speaking — Unit 4: Ordering food',
-                'prompt' => '<p><strong>Task:</strong> Practise a 45–60 second café role-play. Act as the customer: greet the server, order a drink and food, ask how much it is and thank the server. You may pause between your lines and the imagined server’s replies.</p><p>Practise aloud, alone or with a partner. You may self-record privately; do not upload a voice file to Moodle in this pilot.</p>',
+                'name' => 'Speaking practice — Unit 4: Ordering food',
+                'prompt' => '<p><strong>Speaking self-practice:</strong> Practise a 45–60 second café role-play. Act as the customer: greet the server, order a drink and food, ask how much it is and thank the server. You may pause between your lines and the imagined server’s replies. Practise aloud, alone or with a partner. You may self-record privately, but do not upload a voice file to Moodle in this pilot.</p>',
             ],
         ],
         5 => [
@@ -67,8 +67,8 @@ function udo_english_a1_open_task_data(): array {
             ],
             'speaking' => [
                 'idnumber' => 'UDO-ENG-A1-U05-SPEAKING',
-                'name' => 'Speaking — Unit 5: Give directions',
-                'prompt' => '<p><strong>Task:</strong> Practise speaking for 45–60 seconds, giving directions from a public place to a library and then to a second public place in an imaginary town. Use <em>Go straight, turn left/right, next to, opposite</em> or <em>between</em>.</p><p>Use fictional places and practise aloud. You may self-record privately; do not upload a voice file or share a real home route.</p>',
+                'name' => 'Speaking practice — Unit 5: Give directions',
+                'prompt' => '<p><strong>Speaking self-practice:</strong> Practise speaking for 45–60 seconds giving directions from a public place to a library and then to a second public place in an imaginary town. Use Go straight, turn left/right, next to, opposite or between. Use fictional places. Practise aloud or self-record privately; do not upload a voice file or share a real home route.</p>',
             ],
         ],
         6 => [
@@ -80,8 +80,8 @@ function udo_english_a1_open_task_data(): array {
             ],
             'speaking' => [
                 'idnumber' => 'UDO-ENG-A1-U06-SPEAKING',
-                'name' => 'Speaking — Unit 6: My free time',
-                'prompt' => '<p><strong>Task:</strong> Practise speaking for 45–60 seconds about two free-time activities. Say what you like, what you can or cannot do, and invite a friend to do something at the weekend.</p><p>Speak in your own voice; reading your own notes is acceptable at A1. You may self-record privately, but do not upload a voice file to Moodle in this pilot.</p>',
+                'name' => 'Speaking practice — Unit 6: My free time',
+                'prompt' => '<p><strong>Speaking self-practice:</strong> Practise speaking for 45–60 seconds about two free-time activities. Say what you like, what you can or cannot do, and invite a friend to do something at the weekend. Speak in your own voice; reading your own notes is acceptable at A1. Practise aloud or self-record privately, but do not upload a voice file to Moodle in this pilot.</p>',
             ],
         ],
     ];
@@ -250,6 +250,10 @@ function udo_english_a1_ensure_open_assignment(
 ): int {
     global $CFG, $DB, $USER;
 
+    if ($type !== 'writing') {
+        throw new coding_exception('Only written work is submitted to Moodle in the A1 pilot.');
+    }
+
     require_once($CFG->dirroot . '/course/modlib.php');
     require_once($CFG->dirroot . '/mod/assign/lib.php');
 
@@ -260,15 +264,13 @@ function udo_english_a1_ensure_open_assignment(
     ], '*', IGNORE_MISSING);
 
     if (!$cm) {
-        $iswriting = ($type === 'writing');
         $intro = $task['prompt']
             . '<hr><h3>How to submit / Cómo entregar</h3>'
-            . '<ol><li>Write your final text in English in the online text box.</li><li>Check spelling and read your text once.</li><li>Select Submit assignment / Enviar tarea.</li></ol>'
+            . '<ol><li>Write your final text in English in the online text box.</li><li>Check spelling, punctuation and the task requirements.</li><li>Select Submit assignment / Enviar tarea.</li></ol>'
             . '<h3>Teacher feedback / Retroalimentación docente</h3>'
-            . '<p>A teacher reviews the submission using the rubric shown with this activity and can leave written comments. The score and comments are formative in this pilot. Submission completion means that evidence was received; it does not by itself mean that the work has passed or that a CEFR level has been awarded.</p>'
-            . '<p><em>The rubric and any pass threshold require formal academic approval before they can be used for an institutional award.</em></p>';
+            . '<p>A teacher reviews the writing with the Moodle rubric and can leave written comments. The rubric is formative in this pilot. Submission completion means that evidence was received; it does not by itself mean that the work has passed or that a CEFR level has been awarded.</p>'
+            . '<p><em>The rubric descriptors and any pass threshold require formal academic approval before they can be used for an institutional award.</em></p>';
 
-        $iswriting = ($type === 'writing');
         $moduleinfo = (object)[
             'modulename' => 'assign',
             'module' => (int)$module->id,
@@ -299,7 +301,7 @@ function udo_english_a1_ensure_open_assignment(
             'assignsubmission_onlinetext_enabled' => 1,
             'assignsubmission_onlinetext_wordlimit' => 0,
             'assignsubmission_file_enabled' => 0,
-            'assignsubmission_file_maxfiles' => 1,
+            'assignsubmission_file_maxfiles' => 0,
             'assignsubmission_file_maxsizebytes' => 0,
             'assignsubmission_file_filetypes' => '',
             'assignfeedback_comments_enabled' => 1,
@@ -335,10 +337,9 @@ function udo_english_a1_ensure_open_assignment(
     if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
         $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
     }
-    // Assignment submission completion is stored on {assign}. Do not write the form-only
-    // completionusegrade field to {course_modules}; Moodle stores grade completion via
-    // completiongradeitemnumber and it is intentionally disabled for these submissions.
 
+    // Assignment submission completion is stored on {assign}; it records receipt,
+    // not automatic grading or a formal academic PASS.
     $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', MUST_EXIST);
     if ((int)$assignment->completionsubmit !== 1) {
         $assignment->completionsubmit = 1;
@@ -346,11 +347,76 @@ function udo_english_a1_ensure_open_assignment(
     }
 
     try {
-        if (udo_english_a1_ensure_rubric((int)$cm->id, $type, $unit)) {
+        if (udo_english_a1_ensure_rubric((int)$cm->id, 'writing', $unit)) {
             $rubricscreated++;
         }
     } catch (Throwable $e) {
-        mtrace('udo: A1 ' . $type . ' rubric could not be configured for ' . $task['idnumber'] . ': ' . $e->getMessage());
+        mtrace('udo: A1 writing rubric could not be configured for ' . $task['idnumber'] . ': ' . $e->getMessage());
+    }
+
+    return (int)$cm->id;
+}
+
+function udo_english_a1_ensure_speaking_practice_page(
+    stdClass $course,
+    int $section,
+    int $unit,
+    array $task,
+    int &$created
+): int {
+    global $CFG, $DB, $USER;
+
+    require_once($CFG->dirroot . '/course/modlib.php');
+    $module = $DB->get_record('modules', ['name' => 'page'], '*', MUST_EXIST);
+    $idnumber = 'UDO-ENG-A1-U' . sprintf('%02d', $unit) . '-SPEAKING';
+
+    $cm = $DB->get_record('course_modules', [
+        'course' => $course->id,
+        'idnumber' => $idnumber,
+    ], '*', IGNORE_MISSING);
+
+    if (!$cm) {
+        $content = $task['prompt']
+            . '<hr><h3>Practice routine / Rutina de práctica</h3>'
+            . '<ol><li>Listen to the unit dialogue audio once.</li><li>Read the model dialogue and repeat each line aloud.</li><li>Practise the speaking task slowly, using your own words.</li><li>Repeat it with fewer notes, then try once without reading.</li></ol>'
+            . '<p><strong>Self-practice only / Solo práctica personal:</strong> This page is not graded. Do not upload a voice recording to Moodle in this pilot. You may practise with a partner or make a private recording on your own device. Student voice recordings will only be collected after an institutional consent, retention and assessment procedure has been approved.</p>'
+            . '<p><strong>Remember:</strong> Opening this page is not evidence of assessed Speaking proficiency.</p>';
+
+        $moduleinfo = (object)[
+            'modulename' => 'page',
+            'module' => (int)$module->id,
+            'course' => (int)$course->id,
+            'section' => $section,
+            'name' => $task['name'],
+            'intro' => 'Optional speaking self-practice for A1 Unit ' . $unit . '. Not graded.',
+            'introformat' => FORMAT_HTML,
+            'content' => $content,
+            'contentformat' => FORMAT_HTML,
+            'display' => RESOURCELIB_DISPLAY_AUTO,
+            'printintro' => 0,
+            'printlastmodified' => 0,
+            'revision' => 1,
+            'legacyfiles' => 0,
+            'visible' => 1,
+            'visibleoncoursepage' => 1,
+            'completion' => COMPLETION_VIEWED,
+            'completionview' => 1,
+            'completionexpected' => 0,
+            'cmidnumber' => $idnumber,
+            'groupmode' => 0,
+            'groupingid' => 0,
+            'showdescription' => 0,
+        ];
+
+        $previoususer = $USER;
+        $USER = get_admin();
+        try {
+            $createdmodule = add_moduleinfo($moduleinfo, $course);
+        } finally {
+            $USER = $previoususer;
+        }
+        $cm = get_coursemodule_from_id('page', $createdmodule->coursemodule, 0, false, MUST_EXIST);
+        $created++;
     }
 
     return (int)$cm->id;
@@ -440,39 +506,27 @@ function udo_english_a1_refresh_existing_copy(stdClass $course): array {
 
     $summarychanges = 0;
     $pagesupdated = 0;
-
     $coursecopy = $DB->get_record('course', ['id' => $course->id], '*', MUST_EXIST);
-    $oldsummary = '<p>Contiene materiales escritos, ejemplos, diálogos en texto, ejercicios de práctica y autoevaluación. Las actividades de audio y expresión oral se ofrecen como práctica personal mientras se completa la validación de medios y evidencias.</p>';
-    $newsummary = '<p>Contiene seis lecciones, diálogos escritos, seis audios de práctica con voz sintética, seis cuestionarios de unidad, una prueba integradora formativa y doce actividades de entrega: seis de Writing y seis de Speaking. Las tareas abiertas reciben retroalimentación docente mediante rúbricas formativas; la entrega registra evidencia, no una aprobación académica automática.</p>';
-    if (str_contains((string)$coursecopy->summary, $oldsummary)) {
-        $coursecopy->summary = str_replace($oldsummary, $newsummary, $coursecopy->summary);
+    $summarynote = '<p><strong>Actividades A1:</strong> seis cuestionarios autocorregibles, seis audios de práctica con voz sintética, seis entregas de Writing con rúbricas de retroalimentación docente y seis páginas de Speaking para autoestudio oral. Las entregas de Writing registran evidencia recibida; no equivalen automáticamente a PASS. Las páginas Speaking no solicitan grabaciones. Este curso piloto no emite certificados ni acreditaciones.</p>';
+    if (!str_contains((string)$coursecopy->summary, 'Actividades A1:</strong>')) {
+        $coursecopy->summary = rtrim((string)$coursecopy->summary) . "\n" . $summarynote;
         $coursecopy->timemodified = time();
         $DB->update_record('course', $coursecopy);
         $summarychanges++;
     }
 
-    $replacements = [
-        'UDO-ENG-A1-GUIDE' => [
-            '<li>Lee los diálogos y textos modelo. Los diálogos de esta versión son guiones de práctica, no reproductores de audio.</li>' =>
-            '<li>Lee los diálogos y escucha los seis audios de práctica integrados. Primero escucha sin mirar el texto; después repite las frases en voz alta.</li>',
-            '<p><strong>Este es un curso piloto de autoestudio.</strong> Los contenidos escritos y las prácticas de lectura están disponibles. Los guiones sirven como apoyo textual, pero no hay audios reproducibles validados en esta versión. Las tareas de speaking son ejercicios personales, no evaluaciones orales verificadas. El banco de preguntas y la prueba final curricular requieren validación e importación técnica. Este curso no concede por sí mismo un certificado, título ni acreditación.</p>' =>
-            '<p><strong>Este es un curso piloto de autoestudio.</strong> Las seis unidades incluyen lecciones escritas, diálogos de lectura y seis audios de práctica con voz sintética lenta. Cada unidad dispone de un cuestionario autocorregible y de dos actividades de entrega: Writing (texto) y Speaking (grabación de voz), revisadas por un docente mediante rúbricas formativas. La entrega registra evidencia, pero no equivale por sí sola a una aprobación académica; los criterios PASS, la validación CEFR y las reglas de acreditación requieren aprobación institucional. La prueba integradora actual es formativa y no es un examen IELTS/TOEFL ni una certificación externa. Este curso piloto no concede por sí mismo un certificado, título ni acreditación.</p>',
-        ],
-        'UDO-ENG-A1-U01' => [
-            '<p>Grábate presentándote durante 30 segundos y escribe una presentación de tres frases. Usa un saludo, tu nombre, tu país y una despedida. En este piloto la grabación es para tu práctica personal, no para una calificación oral.</p>' =>
-            '<p>Entrega tu texto de presentación en la actividad <strong>Writing — Unit 1: My introduction</strong> y sube una grabación de 30–45 segundos en <strong>Speaking — Unit 1: Meet me</strong>. El docente revisará ambas evidencias con rúbricas formativas y comentarios. La entrega no se convierte automáticamente en una calificación aprobatoria.</p>',
-        ],
-        'UDO-ENG-A1-U06' => [
-            '<p><strong>Speaking and writing task:</strong> di tres cosas que puedes hacer y dos que no puedes hacer. Luego escribe una invitación para un amigo. La grabación oral es práctica personal; aún no se registra como calificación de speaking.</p>' =>
-            '<p><strong>Writing and Speaking:</strong> entrega una invitación escrita en <strong>Writing — Unit 6: An invitation</strong> y una grabación de 45–60 segundos en <strong>Speaking — Unit 6: My free time</strong>. El docente revisará las evidencias con rúbricas formativas y comentarios. No se asigna un PASS institucional automático.</p>',
-        ],
-        'UDO-ENG-A1-CHECK' => [
-            '<p>El diseño curricular contempla las cuatro destrezas. En esta instalación, los diálogos se presentan como guiones de lectura y pronunciación. Para calificar Listening se necesitan audios accesibles y probados; para calificar Speaking se necesita grabación o interacción oral auténtica con criterio de revisión. Hasta entonces son prácticas personales.</p>' =>
-            '<p>El curso contiene seis audios de práctica con voz sintética en inglés estadounidense lento, alojados en Moodle y probados en vista de estudiante. Son recursos de entrenamiento auditivo, no una prueba estandarizada ni una medición validada de Listening. Las entregas Speaking aceptan grabaciones de voz auténticas del estudiante y requieren revisión humana con la rúbrica formativa; no se califican automáticamente.</p>',
-        ],
+    $notices = [
+        'UDO-ENG-A1-GUIDE' => '<h3>Actividades de práctica y entrega</h3><p>Las seis unidades incluyen audio de práctica sintético y lento. Entrega las tareas de Writing en Moodle para recibir comentarios del docente mediante una rúbrica formativa. Las páginas Speaking son prácticas orales personales: practica en voz alta, pero no subas grabaciones de voz al campus durante este piloto. La entrega de Writing confirma recepción, no una aprobación académica automática. Los umbrales de aprobación y las reglas de certificación requieren aprobación institucional.</p>',
+        'UDO-ENG-A1-U01' => '<h3>Speaking self-practice</h3><p>Practica tu presentación en voz alta y repítela con menos notas. La tarea escrita se entrega en Moodle en la actividad Writing de esta unidad. La práctica oral no se graba ni se califica en este piloto.</p>',
+        'UDO-ENG-A1-U02' => '<h3>Writing and Speaking practice</h3><p>Entrega el perfil familiar en la actividad Writing. Practica describiendo personas en voz alta en la página Speaking. No subas grabaciones de voz al campus durante este piloto.</p>',
+        'UDO-ENG-A1-U03' => '<h3>Writing and Speaking practice</h3><p>Entrega tu rutina diaria en la actividad Writing. Practica describiendo tu día en voz alta en la página Speaking. No subas grabaciones de voz al campus durante este piloto.</p>',
+        'UDO-ENG-A1-U04' => '<h3>Writing and Speaking practice</h3><p>Entrega tu diálogo de cafetería en la actividad Writing. Practica el role-play oralmente en la página Speaking. No subas grabaciones de voz al campus durante este piloto.</p>',
+        'UDO-ENG-A1-U05' => '<h3>Writing and Speaking practice</h3><p>Entrega las indicaciones escritas en la actividad Writing. Practica dando direcciones en voz alta en la página Speaking. Usa lugares ficticios; no compartas la ruta a tu vivienda.</p>',
+        'UDO-ENG-A1-U06' => '<h3>Writing and Speaking practice</h3><p>Entrega tu invitación en la actividad Writing. Practica hablando de tus pasatiempos y formulando una invitación en la página Speaking. No subas grabaciones de voz al campus durante este piloto.</p>',
+        'UDO-ENG-A1-CHECK' => '<h3>Alcance de la evaluación A1</h3><p>Los seis audios sintéticos son recursos de práctica auditiva, no una prueba estandarizada ni una medición validada de Listening. Las páginas Speaking ofrecen práctica oral personal y no recogen grabaciones. Las tareas de Writing tienen rúbricas de retroalimentación formativa. La entrega confirma recepción de evidencia, no una aprobación CEFR o una certificación.</p>',
     ];
 
-    foreach ($replacements as $idnumber => $changes) {
+    foreach ($notices as $idnumber => $notice) {
         $cm = $DB->get_record('course_modules', [
             'course' => $course->id,
             'idnumber' => $idnumber,
@@ -488,29 +542,25 @@ function udo_english_a1_refresh_existing_copy(stdClass $course): array {
         if (!$page) {
             continue;
         }
-
-        $newcontent = (string)$page->content;
-        foreach ($changes as $oldtext => $newtext) {
-            $newcontent = str_replace($oldtext, $newtext, $newcontent);
+        $marker = '<!-- UDO_A1_OPEN_TASK_NOTICE -->';
+        if (str_contains((string)$page->content, $marker)) {
+            continue;
         }
-        if ($newcontent !== (string)$page->content) {
-            $page->content = $newcontent;
-            $page->revision = (int)$page->revision + 1;
-            $page->timemodified = time();
-            $DB->update_record('page', $page);
-            $pagesupdated++;
-        }
+        $page->content = rtrim((string)$page->content) . "\n\n" . $marker . "\n" . $notice;
+        $page->revision = (int)$page->revision + 1;
+        $page->timemodified = time();
+        $DB->update_record('page', $page);
+        $pagesupdated++;
     }
 
     if ($summarychanges > 0 || $pagesupdated > 0) {
         rebuild_course_cache($course->id, true);
     }
-
     return ['summarychanges' => $summarychanges, 'pagesupdated' => $pagesupdated];
 }
 
 function udo_english_a1_build_open_assessments(stdClass $course): array {
-    global $DB, $CFG;
+    global $DB;
 
     $tasks = udo_english_a1_open_task_data();
     $created = 0;
@@ -518,21 +568,22 @@ function udo_english_a1_build_open_assessments(stdClass $course): array {
     $assignmentcmids = [];
     $writingids = [];
     $speakingids = [];
-    $quizcmids = [];
 
     foreach ($tasks as $unit => $unitdata) {
+        // Only written work is submitted to Moodle and reviewed by a teacher.
         $writingids[$unit] = udo_english_a1_ensure_open_assignment(
             $course, $unitdata['section'], $unit, $unitdata['writing'], 'writing', $created, $rubricscreated
         );
-        $speakingids[$unit] = udo_english_a1_ensure_open_assignment(
-            $course, $unitdata['section'], $unit, $unitdata['speaking'], 'speaking', $created, $rubricscreated
-        );
         $assignmentcmids[] = $writingids[$unit];
-        $assignmentcmids[] = $speakingids[$unit];
+
+        // Speaking stays an ungraded self-practice Page; no voice recording is collected.
+        $speakingids[$unit] = udo_english_a1_ensure_speaking_practice_page(
+            $course, $unitdata['section'], $unit, $unitdata['speaking'], $created
+        );
     }
 
-    // Progression requires submission of both open evidences from the previous unit,
-    // in addition to the existing passed unit quiz. Submission is not equivalent to PASS.
+    // The next unit requires the prior objective quiz pass and the prior writing submission.
+    // Submission is evidence received, not a formal academic PASS.
     for ($unit = 2; $unit <= 6; $unit++) {
         $pagecm = $DB->get_record('course_modules', [
             'course' => $course->id,
@@ -546,8 +597,9 @@ function udo_english_a1_build_open_assessments(stdClass $course): array {
             'course' => $course->id,
             'idnumber' => 'UDO-ENG-A1-Q-U' . sprintf('%02d', $unit - 1),
         ], 'id', IGNORE_MISSING);
-        $prerequisites = [$previousquiz ? (int)$previousquiz->id : 0, $writingids[$unit - 1], $speakingids[$unit - 1]];
+        $prerequisites = [$previousquiz ? (int)$previousquiz->id : 0, $writingids[$unit - 1]];
         $prerequisites = array_values(array_filter($prerequisites));
+
         if ($pagecm && $prerequisites) {
             udo_english_a1_add_completion_restrictions((int)$pagecm->id, $prerequisites);
         }
@@ -567,7 +619,7 @@ function udo_english_a1_build_open_assessments(stdClass $course): array {
         }
     }
 
-    $finalprerequisites = array_merge($allunitquizzes, $assignmentcmids);
+    $finalprerequisites = array_merge($allunitquizzes, array_values($writingids));
     $finalpage = $DB->get_record('course_modules', [
         'course' => $course->id,
         'idnumber' => 'UDO-ENG-A1-CHECK',
