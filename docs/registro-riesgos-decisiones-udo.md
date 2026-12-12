@@ -464,3 +464,13 @@ Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md (secció
 ### Defecto adicional de shortanswer
 
 A1 examen de logro Q02 (“Where is Café Sol?”) define como respuesta alternativa “next to library”, que el exportador también marca como correcta aunque la forma estándar es “next to the library”. La alternativa debe retirarse o reescribirse. Esto forma parte de R-66 y E2E-33.
+
+
+## 28. Navegación secuencial y estado opcional del Speaking autónomo — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-67 | Definir si las páginas Speaking autónomo se mantienen libres o siguen la secuencia de unidades | Pendiente | Las páginas de práctica son Page sin nota, sin carga de voz, no cuentan en ALL y no reciben las restricciones aplicadas a lección/quiz/Writing | Etiquetarlas explícitamente como práctica opcional y abierta o aplicar restricción de unidad; no confundir acceso con dominio oral | Abierto |
+| R-69 | Speaking de unidades futuras puede abrirse antes de desbloquear lección/quiz de esa unidad | Bajo/medio | Las páginas Speaking no se bloquean junto con la secuencia curricular. Puede permitir práctica anticipada, aunque no acredita competencia | Comprobar vista de curso y decidir visibilidad/secuencia con E2E-35; informar estado opcional/no evaluado | Abierto |
+
+**Resultado favorable:** los seis constructores restringen la lección y el quiz de la unidad siguiente hasta completar el quiz y Writing anterior; el Writing de la unidad requiere el quiz actual. La capa común cambia Writing a finalización por nota docente. A1 añade el repaso de 20 preguntas como prerrequisito de la prueba objetiva final. Los cinco niveles A2–C2 exigen los seis quizzes y Writing de unidad para el examen final; final Writing precede a Speaking. Fuente: docs/anexo-auditoria-navegacion-progresion-2026-12-12.md.
