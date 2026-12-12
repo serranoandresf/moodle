@@ -110,3 +110,12 @@ Se cotejaron los diez guiones de Listening final con las preguntas y claves asoc
 ## 11. Sincronización de transcripciones y MP3
 
 La comparación estática de los 36 pares página/script indica coincidencia textual 6/6 en A1; A2 coincide en contenido salvo rótulos de turno; se detectaron diferencias de contenido en B1 U14/U16/U17/U18, B2 U20/U22/U23, C1 U27 y C2 U31. En B2 U19/U24 hay normalizaciones de café/cafe; otras diferencias menores de turno requieren revisión. La desincronización afecta transcripción accesible y aprendizaje. E2E-28 documenta el cotejo word-by-word, sincronización y reproducción desde rol estudiante. Detalle: docs/anexo-auditoria-sincronizacion-audio-transcripciones-2026-12-12.md.
+
+
+## 12. Resolución localizada de B2.4 Q11
+
+El reactivo de selección de oración gramaticalmente correcta tenía un riesgo de ambigüedad. La versión vigente del constructor tiene una única opción correcta (“I enjoy cooking healthy meals.”). El fixer comprueba la cantidad de intentos y no edita la pregunta si detecta alguno; después valida que queden cuatro opciones enlazadas y exactamente una clave correcta.
+
+La historia reciente de logs de Moodle muestra dos intentos iniciales de corrección detenidos con HOLD y sin edición (16:45:09 y 16:47:21 UTC), una ejecución correcta a las 16:51:43 UTC que informa cuatro respuestas enlazadas, exactamente una correcta y cero intentos; las ejecuciones siguientes (17:03:59, 17:24:37, 17:57:50 y 17:59:43 UTC) la reconocen como “already corrected”.
+
+**Estado:** el defecto de construcción de B2.4 Q11 se considera **corregido en el build actual**. E2E-32 sigue pendiente para validar la vista del alumno, feedback y puntuación. No se ha validado todo el quiz ni el examen B2 mediante esta corrección. Detalle: docs/anexo-correccion-reactivo-b2-4-2026-12-12.md.
