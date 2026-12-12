@@ -156,3 +156,20 @@ Se parsearon las seis funciones de preguntas finales A1–C2:
 Las seis estructuras se parsearon sin errores; no se encontraron índices de respuesta fuera de rango, opciones insuficientes para una pregunta MCQ, respuestas shortanswer sin candidato ni stems/feedback vacíos.
 
 **Cobertura estática conjunta:** 432 preguntas de unidad + 90 preguntas de exámenes finales = 522 preguntas objetivas estructuralmente legibles. Esto no valida que la respuesta sea semánticamente correcta, que el GIFT se importe sin alterar el contenido ni que Moodle muestre/califique cada pregunta igual al array fuente. E2E-33/E2E-34/E2E-42 continúan obligatorias.
+
+
+## 11. Clasificación lingüística preliminar de las 14 preguntas con múltiples cadenas shortanswer
+
+La lectura individual de las 14 preguntas con dos o más valores candidatos permite agruparlas así:
+
+| Tipo de variante | Ejemplos | Evaluación |
+|---|---|---|
+| Numeral y palabra | 3/three, 9/nine, 18/eighteen, 12/twelve, 60/sixty, 40/forty, eight/8 | Equivalencias de escritura válidas si la consigna evalúa el dato y no la forma ortográfica |
+| Forma contraída y completa | isn't working / is not working | Ambas formas son correctas |
+| Respuesta breve y cláusula explicativa | it rained / because it rained | Ambas pueden responder correctamente “Why…?” |
+| Sinónimos contextualizados | beach / shore | Requiere criterio editorial; ambas pueden ser naturales en contexto costero, pero la política debe definir si se aceptan equivalencias no literales |
+| Fecha en palabra y ordinal abreviado | fourteenth / 14th | Variantes válidas de representación de la fecha |
+| Distractores incorrectos mezclados con la clave | am not working / don't working / not work / doesn't work | Defecto confirmado: solo la primera forma es correcta para el contexto |
+| Forma nominal incompleta | next to the library / next to library | Defecto probable y claramente no equivalente en inglés estándar; retirar la segunda salvo una decisión justificada de aceptar un fragmento telegráfico |
+
+**Conclusión de clasificación:** no se debe reducir todas las preguntas a una única cadena. Las variantes numéricas y gramaticales equivalentes deben conservarse como respuestas aceptadas explícitas; el contrato del exportador debe impedir que un distractor se convierta en clave por estar dentro del mismo array. La lista de 58 reactivos se mantiene como inventario de revisión individual, pero los defectos claros encontrados hasta ahora son los dos grupos indicados.
