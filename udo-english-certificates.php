@@ -1,5 +1,5 @@
 <?php
-// Issue a verifiable UMI certificate of course completion only after every required
+// Issue a verifiable UDO certificate of course completion only after every required
 // course activity has been completed. This is not an external CEFR/IELTS/TOEFL award.
 
 function umi_english_certificate_required_activity_ids(string $level): array {
@@ -82,7 +82,7 @@ function umi_english_certificate_refresh_course_copy(
         . '<p>Al completar las actividades obligatorias, las evaluaciones con revisión docente y la aprobación académica final, '
         . 'Moodle emitirá un certificado institucional de finalización de este curso. '
         . 'El documento tendrá un código único y un código QR de verificación pública.</p>'
-        . '<p>Este certificado acredita la finalización del curso en la Universidad Masónica Virtual. '
+        . '<p>Este certificado acredita la finalización del curso en la Universidad del Oriente. '
         . 'No constituye por sí solo una acreditación externa ni una certificación oficial MCER/CEFR, IELTS o TOEFL.</p>'
         . '</section>';
 
@@ -398,10 +398,40 @@ function umi_english_certificate_ensure_template(
         $pages = $pagerepository->list_by_template($templateobject->get_id());
     }
     if (!$pages) {
-        throw new coding_exception('UMI certificate template has no PDF page: ' . $customcert->id);
+        throw new coding_exception('UDO certificate template has no PDF page: ' . $customcert->id);
     }
 
     $page = reset($pages);
+
+    // Rename legacy PDF element labels and migrate saved issuer text in place.
+    $legacyElementNames = [
+        'UMI issuer' => 'UDO issuer',
+        'UMI certificate title' => 'UDO certificate title',
+        'UMI recipient introduction' => 'UDO recipient introduction',
+        'UMI learner name' => 'UDO learner name',
+        'UMI completion statement' => 'UDO completion statement',
+        'UMI course level' => 'UDO course level',
+        'UMI certificate scope' => 'UDO certificate scope',
+        'UMI issue date' => 'UDO issue date',
+        'UMI verification label' => 'UDO verification label',
+        'UMI verification code' => 'UDO verification code',
+        'UMI public verification QR' => 'UDO public verification QR',
+        'UMI verification instructions' => 'UDO verification instructions',
+    ];
+    foreach ($DB->get_records('customcert_elements', ['pageid' => $page->id]) as $element) {
+        $newName = $legacyElementNames[(string)$element->name] ?? (string)$element->name;
+        $newData = str_replace(
+            ['UNIVERSIDAD MASÓNICA VIRTUAL', 'Universidad Masónica Virtual'],
+            ['UNIVERSIDAD DEL ORIENTE', 'Universidad del Oriente'],
+            (string)$element->data
+        );
+        if ($newName !== (string)$element->name || $newData !== (string)$element->data) {
+            $element->name = $newName;
+            $element->data = $newData;
+            $DB->update_record('customcert_elements', $element);
+        }
+    }
+
     $factory = \mod_customcert\service\element_factory::build_with_defaults();
     $repository = new \mod_customcert\service\element_repository($factory);
     $center = \mod_customcert\element_helper::CUSTOMCERT_REF_POINT_TOPCENTER;
@@ -409,62 +439,62 @@ function umi_english_certificate_ensure_template(
     $created = 0;
 
     $created += (int)umi_english_certificate_ensure_element(
-        (int)$page->id, 'UMI issuer', 'text',
-        ['text' => 'UNIVERSIDAD MASÓNICA VIRTUAL', 'font' => 'freesans', 'fontsize' => 13, 'colour' => '#22354A', 'width' => 176],
+        (int)$page->id, 'UDO issuer', 'text',
+        ['text' => 'UNIVERSIDAD DEL ORIENTE', 'font' => 'freesans', 'fontsize' => 13, 'colour' => '#22354A', 'width' => 176],
         105, 22, $center, 'C', $factory, $repository
     );
     $created += (int)umi_english_certificate_ensure_element(
-        (int)$page->id, 'UMI certificate title', 'text',
+        (int)$page->id, 'UDO certificate title', 'text',
         ['text' => 'CERTIFICADO DE FINALIZACIÓN', 'font' => 'freesans', 'fontsize' => 19, 'colour' => '#22354A', 'width' => 180],
         105, 43, $center, 'C', $factory, $repository
     );
     $created += (int)umi_english_certificate_ensure_element(
-        (int)$page->id, 'UMI recipient introduction', 'text',
-        ['text' => 'La Universidad Masónica Virtual hace constar que', 'font' => 'freesans', 'fontsize' => 12, 'colour' => '#333333', 'width' => 176],
+        (int)$page->id, 'UDO recipient introduction', 'text',
+        ['text' => 'La Universidad del Oriente hace constar que', 'font' => 'freesans', 'fontsize' => 12, 'colour' => '#333333', 'width' => 176],
         105, 70, $center, 'C', $factory, $repository
     );
     $created += (int)umi_english_certificate_ensure_element(
-        (int)$page->id, 'UMI learner name', 'studentname',
+        (int)$page->id, 'UDO learner name', 'studentname',
         ['font' => 'freesans', 'fontsize' => 25, 'colour' => '#17283B', 'width' => 176],
         105, 91, $center, 'C', $factory, $repository
     );
     $created += (int)umi_english_certificate_ensure_element(
-        (int)$page->id, 'UMI completion statement', 'text',
+        (int)$page->id, 'UDO completion statement', 'text',
         ['text' => 'ha completado las actividades y evaluaciones obligatorias del curso', 'font' => 'freesans', 'fontsize' => 12, 'colour' => '#333333', 'width' => 178],
         105, 116, $center, 'C', $factory, $repository
     );
     $created += (int)umi_english_certificate_ensure_element(
-        (int)$page->id, 'UMI course level', 'text',
+        (int)$page->id, 'UDO course level', 'text',
         ['text' => $leveltitle, 'font' => 'freesans', 'fontsize' => 17, 'colour' => '#22354A', 'width' => 178],
         105, 136, $center, 'C', $factory, $repository
     );
     $created += (int)umi_english_certificate_ensure_element(
-        (int)$page->id, 'UMI certificate scope', 'text',
-        ['text' => 'Este documento acredita la finalización del curso en la Universidad Masónica Virtual. No equivale a una acreditación externa ni a una certificación oficial MCER/CEFR, IELTS o TOEFL.', 'font' => 'freesans', 'fontsize' => 9, 'colour' => '#444444', 'width' => 174],
+        (int)$page->id, 'UDO certificate scope', 'text',
+        ['text' => 'Este documento acredita la finalización del curso en la Universidad del Oriente. No equivale a una acreditación externa ni a una certificación oficial MCER/CEFR, IELTS o TOEFL.', 'font' => 'freesans', 'fontsize' => 9, 'colour' => '#444444', 'width' => 174],
         105, 164, $center, 'C', $factory, $repository
     );
     $created += (int)umi_english_certificate_ensure_element(
-        (int)$page->id, 'UMI issue date', 'date',
+        (int)$page->id, 'UDO issue date', 'date',
         ['dateitem' => '-1', 'dateformat' => '3', 'font' => 'freesans', 'fontsize' => 10, 'colour' => '#333333', 'width' => 90],
         36, 206, $left, 'L', $factory, $repository
     );
     $created += (int)umi_english_certificate_ensure_element(
-        (int)$page->id, 'UMI verification label', 'text',
+        (int)$page->id, 'UDO verification label', 'text',
         ['text' => 'Código único de verificación', 'font' => 'freesans', 'fontsize' => 9, 'colour' => '#333333', 'width' => 95],
         36, 237, $left, 'L', $factory, $repository
     );
     $created += (int)umi_english_certificate_ensure_element(
-        (int)$page->id, 'UMI verification code', 'code',
+        (int)$page->id, 'UDO verification code', 'code',
         ['font' => 'freesans', 'fontsize' => 12, 'colour' => '#17283B', 'width' => 100],
         36, 250, $left, 'L', $factory, $repository
     );
     $created += (int)umi_english_certificate_ensure_element(
-        (int)$page->id, 'UMI public verification QR', 'qrcode',
+        (int)$page->id, 'UDO public verification QR', 'qrcode',
         ['width' => 28, 'height' => 28],
         160, 229, $left, 'L', $factory, $repository
     );
     $created += (int)umi_english_certificate_ensure_element(
-        (int)$page->id, 'UMI verification instructions', 'text',
+        (int)$page->id, 'UDO verification instructions', 'text',
         ['text' => 'Verificación pública mediante el código o el código QR.', 'font' => 'freesans', 'fontsize' => 8, 'colour' => '#444444', 'width' => 176],
         105, 278, $center, 'C', $factory, $repository
     );
@@ -503,7 +533,7 @@ function umi_english_build_completion_certificates(): void {
         foreach ($courses as $spec) {
             $course = $DB->get_record('course', ['idnumber' => $spec['idnumber']], '*', IGNORE_MISSING);
             if (!$course) {
-                mtrace('umi: certificate skipped; course missing=' . $spec['idnumber']);
+                mtrace('udo: certificate skipped; course missing=' . $spec['idnumber']);
                 continue;
             }
             if ((int)$course->enablecompletion !== 1) {
@@ -553,11 +583,25 @@ function umi_english_build_completion_certificates(): void {
             ];
             $availabilityjson = json_encode($availability);
 
-            $activityidnumber = 'UMI-ENG-' . $spec['level'] . '-CERT';
+            $activityidnumber = 'UDO-ENG-' . $spec['level'] . '-CERT';
+            $legacyactivityidnumber = 'UMI-ENG-' . $spec['level'] . '-CERT';
             $cm = $DB->get_record('course_modules', [
                 'course' => $course->id,
                 'idnumber' => $activityidnumber,
             ], '*', IGNORE_MISSING);
+            if (!$cm) {
+                $cm = $DB->get_record('course_modules', [
+                    'course' => $course->id,
+                    'idnumber' => $legacyactivityidnumber,
+                ], '*', IGNORE_MISSING);
+                if ($cm) {
+                    $DB->set_field('course_modules', 'idnumber', $activityidnumber, ['id' => $cm->id]);
+                    $cm->idnumber = $activityidnumber;
+                }
+            }
+
+            $certificateintro = '<p>Este certificado se habilita cuando Moodle confirma la finalización de todas las actividades obligatorias de este nivel, la revisión docente de Writing y Speaking y la aprobación académica final registrada por la coordinación.</p>'
+                . '<p>El PDF incluye nombre del estudiante, nivel cursado, fecha de emisión, código único y QR de verificación pública. Acredita la finalización del curso en la Universidad del Oriente; no es una acreditación externa ni una certificación oficial MCER/CEFR, IELTS o TOEFL.</p>';
 
             if (!$cm) {
                 course_create_sections_if_missing($course->id, [7]);
@@ -567,8 +611,7 @@ function umi_english_build_completion_certificates(): void {
                     'course' => (int)$course->id,
                     'section' => 7,
                     'name' => $spec['activity'],
-                    'intro' => '<p>Este certificado se habilita cuando Moodle confirma la finalización de todas las actividades obligatorias de este nivel, la revisión docente de Writing y Speaking y la aprobación académica final registrada por la coordinación.</p>'
-                        . '<p>El PDF incluye nombre del estudiante, nivel cursado, fecha de emisión, código único y QR de verificación pública. Acredita la finalización del curso en la Universidad Masónica Virtual; no es una acreditación externa ni una certificación oficial MCER/CEFR, IELTS o TOEFL.</p>',
+                    'intro' => $certificateintro,
                     'introformat' => FORMAT_HTML,
                     'visible' => 1,
                     'cmidnumber' => $activityidnumber,
@@ -601,6 +644,10 @@ function umi_english_build_completion_certificates(): void {
             }
 
             $customcert = $DB->get_record('customcert', ['id' => $cm->instance], '*', MUST_EXIST);
+            if ((string)$customcert->intro !== $certificateintro) {
+                $customcert->intro = $certificateintro;
+                $customcert->introformat = FORMAT_HTML;
+            }
             $customcert->deliveryoption = 'D';
             $customcert->usecustomfilename = 0;
             $customcert->emailstudents = 0;
@@ -617,7 +664,7 @@ function umi_english_build_completion_certificates(): void {
 
             $elementscreated = umi_english_certificate_ensure_template($customcert, $spec['title']);
             rebuild_course_cache($course->id, true);
-            mtrace('umi: certificate activity ensured; level=' . $spec['level']
+            mtrace('udo: certificate activity ensured; level=' . $spec['level']
                 . '; prerequisite activities=' . count($requiredcmids)
                 . '; template elements created=' . $elementscreated
                 . '; academic sign-off CMID=' . $approvalcmid

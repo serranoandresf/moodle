@@ -1,5 +1,5 @@
 <?php
-// Idempotent Moodle build for the Universidad Masónica Virtual English A1 pilot.
+// Idempotent Moodle build for the Universidad del Oriente English A1 programme.
 // The six unit outlines and learning sequence follow the existing A1 curriculum files.
 // This is a self-study pilot; it does not issue certificates or claim validated audio tests.
 
@@ -44,7 +44,7 @@ function udo_english_ensure_category(string $name, int $parentid, string $idnumb
 
 // Rename the legacy top category without changing its ID or its existing children.
 $rootcategory = core_course_category::get(1, MUST_EXIST, true);
-if ($rootcategory->name !== 'Oferta académica UMI') {
+if ($rootcategory->name !== 'Oferta académica UDO') {
     $rootcategory->update(['name' => 'Oferta académica UMI']);
 }
 
@@ -111,6 +111,15 @@ if (!$englishcourse) {
     $englishcreated = true;
 } else {
     $coursechanges = false;
+    $updatedcoursesummary = str_ireplace(
+        'Universidad Masónica Virtual',
+        'Universidad del Oriente',
+        (string)$englishcourse->summary
+    );
+    if ($updatedcoursesummary !== (string)$englishcourse->summary) {
+        $englishcourse->summary = $updatedcoursesummary;
+        $coursechanges = true;
+    }
     if ((int)$englishcourse->category !== $a1categoryid) {
         $englishcourse->category = $a1categoryid;
         $coursechanges = true;
@@ -135,10 +144,10 @@ $unitpages = [
         'section' => 'Guía de estudio y ruta A1',
         'idnumber' => 'UDO-ENG-A1-GUIDE',
         'name' => 'Guía de estudio — Inglés A1',
-        'intro' => 'Cómo recorrer el nivel A1 de Inglés de la Universidad Masónica Virtual.',
+        'intro' => 'Cómo recorrer el nivel A1 de Inglés de la Universidad del Oriente.',
         'html' => <<<'HTML'
 <h2>Bienvenido al nivel A1</h2>
-<p>Este curso reúne las seis unidades iniciales del programa de inglés A1 de la Universidad Masónica Virtual. Está pensado para hispanohablantes que comienzan a desarrollar habilidades de comunicación en inglés.</p>
+<p>Este curso reúne las seis unidades iniciales del programa de inglés A1 de la Universidad del Oriente. Está pensado para hispanohablantes que comienzan a desarrollar habilidades de comunicación en inglés.</p>
 <ol>
 <li><strong>Hello! Nice to meet you</strong> — saludos, presentaciones y datos personales.</li>
 <li><strong>My family</strong> — familia, posesión y relaciones personales.</li>
@@ -441,12 +450,13 @@ HTML,
 /* Apply idempotent corrections to existing A1 content without replacing learner work. */
 $existingsectionupdates = 0;
 foreach ($DB->get_records('course_sections', ['course' => $englishcourse->id]) as $existingsection) {
-    if (str_contains((string)$existingsection->summary, 'Universidad del Oriente')) {
-        $existingsection->summary = str_replace(
-            'Universidad del Oriente',
-            'Universidad Masónica Virtual',
-            $existingsection->summary
-        );
+    $updatedsectiontext = str_ireplace(
+        'Universidad Masónica Virtual',
+        'Universidad del Oriente',
+        (string)$existingsection->summary
+    );
+    if ($updatedsectiontext !== (string)$existingsection->summary) {
+        $existingsection->summary = $updatedsectiontext;
         $existingsection->timemodified = time();
         $DB->update_record('course_sections', $existingsection);
         $existingsectionupdates++;
@@ -471,9 +481,9 @@ foreach ($unitpages as $unitpage) {
     }
     $pagechanged = false;
     foreach (['intro', 'content'] as $field) {
-        $updated = str_replace(
-            'Universidad del Oriente',
+        $updated = str_ireplace(
             'Universidad Masónica Virtual',
+            'Universidad del Oriente',
             (string)$existingpage->{$field}
         );
         $updated = str_replace($oldassessment, $newassessment, $updated);

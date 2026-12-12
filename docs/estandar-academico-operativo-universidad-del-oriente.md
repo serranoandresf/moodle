@@ -10,15 +10,15 @@
 
 Los cursos se deben ubicar en la categoría que mejor corresponda a su contenido:
 
-1. **Fundamentos e identidad masónica**
+1. **Fundamentos e identidad institucional**
 2. **Historia, tradición y patrimonio**
 3. **Filosofía, ética y pensamiento**
-4. **Simbolismo y cultura masónica**
+4. **Cultura, símbolos y patrimonio**
 5. **Formación humana, liderazgo y servicio**
 6. **Investigación y producción académica**
 7. **Formación institucional y vida universitaria**
 
-La estructura es temática. Por sí sola no representa una oferta de programas ni concede una cualificación.
+La estructura es temática y general. La Universidad del Oriente no se define aquí como una institución masónica; cada área deberá ajustarse a su proyecto educativo y a la oferta académica aprobada. Por sí sola, esta estructura no representa una oferta de programas ni concede una cualificación.
 
 ## 2. Ficha mínima para cada curso
 

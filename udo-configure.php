@@ -22,9 +22,9 @@ if (!is_dir($languagepath)) {
 $site = $DB->get_record('course', ['id' => 1], '*', MUST_EXIST);
 $changed = false;
 
-$fullname = 'Universidad Masónica Virtual';
-$shortname = 'UMI';
-$summary = 'Campus virtual de la Universidad Masónica Virtual. Espacio institucional para la formación, el estudio y el desarrollo de sus programas académicos.';
+$fullname = 'Universidad del Oriente';
+$shortname = 'UDO';
+$summary = 'Campus virtual de la Universidad del Oriente. Espacio institucional para la formación, el estudio y el desarrollo de sus programas académicos.';
 
 if ($site->fullname !== $fullname) {
     $site->fullname = $fullname;
@@ -49,8 +49,8 @@ if ($changed) {
 $academicparentid = 1;
 $academiccategories = [
     [
-        'name' => '01. Fundamentos e identidad masónica',
-        'description' => 'Espacio para cursos introductorios sobre conceptos, identidad, principios, lenguaje y organización masónica. Cada curso delimitará el enfoque, las fuentes y el nivel de profundidad aprobados.',
+        'name' => '01. Fundamentos e identidad institucional',
+        'description' => 'Espacio para cursos introductorios sobre fundamentos institucionales, pensamiento, principios, lenguaje académico y cultura general. Cada curso delimitará su enfoque, fuentes y nivel de profundidad aprobados.',
     ],
     [
         'name' => '02. Historia, tradición y patrimonio',
@@ -58,11 +58,11 @@ $academiccategories = [
     ],
     [
         'name' => '03. Filosofía, ética y pensamiento',
-        'description' => 'Espacio para el análisis de ideas filosóficas, preguntas éticas y pensamiento crítico relacionados con la tradición y el estudio masónico. Los cursos explicitarán autores, lecturas y perspectivas.',
+        'description' => 'Espacio para el análisis de ideas filosóficas, preguntas éticas y pensamiento crítico desde perspectivas diversas. Los cursos explicitarán autores, lecturas, fuentes y perspectivas.',
     ],
     [
-        'name' => '04. Simbolismo y cultura masónica',
-        'description' => 'Espacio para analizar símbolos, iconografía, arquitectura, expresiones rituales como objeto de estudio, lenguaje y manifestaciones culturales. Cada curso señalará su enfoque y límites de contenido.',
+        'name' => '04. Cultura, símbolos y patrimonio',
+        'description' => 'Espacio para estudiar símbolos, iconografía, arquitectura, expresiones culturales, patrimonio y lenguajes visuales como objetos de análisis académico. Cada curso señalará su enfoque y límites de contenido.',
     ],
     [
         'name' => '05. Formación humana, liderazgo y servicio',
@@ -77,6 +77,25 @@ $academiccategories = [
         'description' => 'Espacio para orientación en la vida del campus, procesos académicos, convivencia, integridad, estructura institucional y actividades universitarias. Los procedimientos oficiales se publicarán una vez aprobados.',
     ],
 ];
+
+// Rename old subject categories in place; this preserves their IDs and course assignments.
+$legacycategoryrenames = [
+    '01. Fundamentos e identidad masónica' => '01. Fundamentos e identidad institucional',
+    '04. Simbolismo y cultura masónica' => '04. Cultura, símbolos y patrimonio',
+];
+foreach ($legacycategoryrenames as $legacyname => $currentname) {
+    $legacyrecord = $DB->get_record('course_categories', [
+        'name' => $legacyname,
+        'parent' => $academicparentid,
+    ], '*', IGNORE_MISSING);
+    if ($legacyrecord && !$DB->record_exists('course_categories', [
+        'name' => $currentname,
+        'parent' => $academicparentid,
+    ])) {
+        $legacycategory = core_course_category::get($legacyrecord->id, MUST_EXIST, true);
+        $legacycategory->update(['name' => $currentname]);
+    }
+}
 
 $createdacademiccategories = 0;
 foreach ($academiccategories as $academiccategory) {
@@ -154,7 +173,7 @@ if (!$inductioncourse) {
         'fullname' => 'Bienvenida e inducción institucional',
         'shortname' => 'UDO-INDUCCION',
         'idnumber' => $inductionidnumber,
-        'summary' => '<p>Curso inicial de orientación para conocer el campus virtual de la Universidad Masónica Virtual y aprender a desenvolverse en Moodle.</p>'
+        'summary' => '<p>Curso inicial de orientación para conocer el campus virtual de la Universidad del Oriente y aprender a desenvolverse en Moodle.</p>'
             . '<p>El recorrido presenta la navegación básica, la organización del espacio académico y recomendaciones generales para estudiar y participar responsablemente.</p>'
             . '<p>La información específica sobre programas, admisiones, autoridades, reglamentos y certificaciones se publicará cuando exista documentación y aprobación institucional correspondiente.</p>',
         'summaryformat' => FORMAT_HTML,
@@ -174,7 +193,7 @@ $inductionsections = [
     1 => [
         'name' => 'Bienvenida',
         'summary' => <<<'HTML'
-<p>Te damos la bienvenida al campus virtual de la Universidad Masónica Virtual.</p>
+<p>Te damos la bienvenida al campus virtual de la Universidad del Oriente.</p>
 <p>Este curso es el punto de partida para familiarizarte con el entorno de aprendizaje. Recorre sus secciones en orden y utiliza el espacio para reconocer dónde se encuentran los cursos, recursos y actividades que se publiquen.</p>
 <p><strong>Objetivo de esta sección:</strong> identificar el propósito de la inducción y conocer la ruta general de navegación.</p>
 HTML,
@@ -245,12 +264,13 @@ if ($inductioncourse->idnumber !== $inductionidnumber) {
     $inductioncourse->idnumber = $inductionidnumber;
     $inductioncoursechanged = true;
 }
-if (str_contains((string)$inductioncourse->summary, 'Universidad del Oriente')) {
-    $inductioncourse->summary = str_replace(
-        'Universidad del Oriente',
-        'Universidad Masónica Virtual',
-        $inductioncourse->summary
-    );
+$updatedinductionsummary = str_ireplace(
+    'Universidad Masónica Virtual',
+    'Universidad del Oriente',
+    (string)$inductioncourse->summary
+);
+if ($updatedinductionsummary !== (string)$inductioncourse->summary) {
+    $inductioncourse->summary = $updatedinductionsummary;
     $inductioncoursechanged = true;
 }
 if ($inductioncoursechanged) {
@@ -266,12 +286,13 @@ foreach ($inductionsections as $sectionnumber => $sectioncontent) {
     ], '*', MUST_EXIST);
 
     $sectionchanged = false;
-    if (str_contains((string)$section->summary, 'Universidad del Oriente')) {
-        $section->summary = str_replace(
-            'Universidad del Oriente',
-            'Universidad Masónica Virtual',
-            $section->summary
-        );
+    $updatedsectionsummary = str_ireplace(
+        'Universidad Masónica Virtual',
+        'Universidad del Oriente',
+        (string)$section->summary
+    );
+    if ($updatedsectionsummary !== (string)$section->summary) {
+        $section->summary = $updatedsectionsummary;
         $sectionchanged = true;
     }
     if (trim((string)$section->name) === '') {
@@ -323,7 +344,7 @@ set_config('showcompletionconditions', 1, 'moodlecourse');
 if (get_config('customcert', 'verifyallcertificates') !== '1') {
     set_config('verifyallcertificates', 1, 'customcert');
 }
-mtrace('umi: public certificate verification by unique code is enabled; certificate listings are not exposed.');
+mtrace('udo: public certificate verification by unique code is enabled; certificate listings are not exposed.');
 
 
 set_config('timezone', 'America/Bogota');

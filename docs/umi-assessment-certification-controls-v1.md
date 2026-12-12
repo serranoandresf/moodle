@@ -1,6 +1,7 @@
-# UMI — Controles técnicos de evaluación y finalización A1–C2
+# Universidad del Oriente (UDO) — Controles técnicos de evaluación y finalización A1–C2
 
-**Versión:** 1.0 · 12 de diciembre de 2026  
+**Versión:** 1.1 · 12 de diciembre de 2026  
+**Identidad institucional:** Universidad del Oriente (UDO).  
 **Estado:** controles técnicos desplegables; no constituye aprobación académica, licencia, registro ETDH ni validación externa del MCER.
 
 ## Reglas que se configuran en Moodle
