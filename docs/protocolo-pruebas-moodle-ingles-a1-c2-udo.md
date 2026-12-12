@@ -698,3 +698,21 @@ Ejecutar en staging con cuentas ficticias/escenarios autorizados y revisión de 
 
 
 **Extensión E2E-48:** repetir el recorrido con dos perfiles ficticios (preferencia de interfaz es y en). Comprobar que el HTML conserva el idioma de cada fragmento independientemente del idioma de la interfaz: instrucciones y traducciones en lang=es; diálogos, lecturas, opciones y ejemplos en lang=en. El cambio de idioma de interfaz no debe alterar el idioma programático de los contenidos.
+
+
+### E2E-50 — Accesibilidad del mapa espacial del Listening final B2
+
+Ejecutar en staging con estudiante ficticio, lector de pantalla y teclado.
+
+1. Abrir el examen B2 y confirmar que el audio Northbridge está en Q01 y el mapa espacial en Q03.
+2. Comprobar que el mapa visual se presenta correctamente y que el texto/árbol accesible identifica el recurso como mapa del nivel de entrada y corredor.
+3. Comprobar que existe una descripción lineal de la geometría: entrance bottom-centre; Room 1 bottom-left; Room 2 bottom-right; Room 4 halfway-left; Room 5 halfway-right; Room 3 at the far end facing the entrance.
+4. Confirmar que la descripción textual no informa qué función corresponde a cada habitación (Reception, Cafeteria, Library, Computer Room, Quiet Study Room); estas asociaciones deben provenir del audio.
+5. Recorrer el audio y mapa mediante teclado/lector de pantalla, verificando orden y orientación sin necesidad de inspeccionar visualmente las celdas vacías.
+6. Probar que un estudiante puede combinar la descripción espacial accesible con el audio para responder Q03; comprobar que la alternativa no regala la respuesta.
+7. Confirmar que la descripción tiene encabezado, relación programática con el mapa y lectura en el orden correcto; comprobar escritorio/móvil.
+8. Verificar que la versión accesible conserva el mismo nivel de dificultad y no altera las claves ni el resto de los reactivos.
+
+**Aprobado cuando:** la geometría del mapa se percibe de manera equivalente por vía visual y textual, la descripción no revela las correspondencias del audio y el alumno puede completar la tarea con teclado/lector de pantalla.
+
+**Estado:** Not run. No editar el cuestionario activo.
