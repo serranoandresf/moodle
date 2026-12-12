@@ -461,3 +461,8 @@ El reactivo True/False B1 U15 Q10 afirma que la propiedad de computadores cayó 
 ## 29. La lección de la unidad no está aplicada como prerrequisito del quiz — 12 de diciembre de 2026
 
 Los constructores crean las páginas de unidad con finalización “vista”, y la guía del alumno indica leer objetivos/gramática y escuchar/leer el material antes del quiz. Sin embargo, el helper de creación de cuestionarios no añade una condición de disponibilidad que exija haber visto la página de la misma unidad. Por tanto, un alumno puede abrir el quiz directamente; la página no cuenta como requisito en ALL. La institución debe decidir si el contenido es obligatorio o una ruta recomendada y alinear guía/controles. Se añade DEC-79/R-82 y E2E-45.
+
+
+## 30. Intento único y recuperación extraordinaria — 12 de diciembre de 2026
+
+La capa común de calidad fija un solo intento para el examen objetivo final de A1–C2, oculta feedback y claves hasta el momento definido y no configura un flujo de recuperación o reintento justificado. Moodle puede ofrecer herramientas administrativas de override según roles/capacidades, pero los constructores no definen quién autoriza, las causales, una forma equivalente o la trazabilidad de la excepción. Se requiere política institucional para fallos técnicos, enfermedad, ajustes razonables, apelación y reintentos extraordinarios antes de usar el examen como bloqueo de progresión/certificado. Se añade DEC-80/R-83 y E2E-46.
