@@ -430,6 +430,13 @@ function udo_english_a1_retire_legacy_speaking_assignments(stdClass $course): in
         $DB->set_field('course_modules', 'visible', 0, ['id' => $cm->id]);
         $DB->set_field('course_modules', 'visibleoncoursepage', 0, ['id' => $cm->id]);
         $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_NONE, ['id' => $cm->id]);
+        // Also block direct URLs: visibility alone hides the listing, but Moodle may still render a hidden activity's page.
+        // The far-future availability condition keeps it inaccessible to learners while preserving staff records.
+        $DB->set_field('course_modules', 'availability', json_encode([
+            'op' => '&',
+            'c' => [['type' => 'date', 'd' => '>=', 't' => 4102444800]],
+            'showc' => [false],
+        ]), ['id' => $cm->id]);
 
         // Remove only its course-completion criterion; keep the original submission, grade and feedback data.
         $criterion = completion_criteria_activity::fetch([
