@@ -449,3 +449,18 @@ Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md (secció
 | R-65 | La trazabilidad/retención de la aprobación no está acreditada | Alto | El código no activa ni verifica Grade history ni establece retención; Moodle permite deshabilitarlo o limitar su periodo | Comprobar historial, logs, exportación, retención y custodia antes de la primera emisión | Abierto |
 
 **Evidencia:** `udo-english-certificates.php` (crea Approval Assignment, no-submissions, visible=1, visibleoncoursepage=1, availability); `udo-english-certification-quality.php` (comprueba gradepass=100, hidden=1, agregación cero). No se encontró en esos constructores creación de rol ni override de capacidades. Fuentes: MoodleDocs `mod/assign:grade` y Grade history; el estado real requiere E2E-31.
+
+
+## 27. Claves y exportación de respuestas cortas — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-64 | Definir un esquema inequívoco para shortanswer: respuestas aceptadas separadas de distractores | Pendiente | El exportador usa cada entrada de options como respuesta GIFT correcta e ignora el índice correct | Separar accepted_answers y distractors; generar pruebas unitarias del exportador y revisar todos los reactivos actuales | Bloqueado |
+| R-66 | Distractores se convierten en respuestas correctas en preguntas shortanswer | Crítico | A2 U11 “I ___ this week. I'm on holiday.” incluye am not working, don't working, not work y doesn't work; la rama GIFT antepone = a todas | Corregir contrato de datos/exportador; probar que solo se acepten variantes autorizadas y ningún distractor | Bloqueo de evaluación |
+| DEC-65 | Eliminar ambigüedad en reactivo C1 U02 Q12 | Pendiente | Dos opciones son it-cleft válidas (“that approved…” y “who approved…”), pero solo una clave queda correcta | Reescribir el enunciado/opciones o aceptar ambas de forma deliberada si el formato lo soporta; revisión académica | Bloqueado |
+| R-67 | C1 U02 Q12 tiene más de una respuesta gramaticalmente correcta con una sola clave | Alto | Un alumno puede seleccionar una forma estándar y recibir nota incorrecta | Rediseñar y hacer revisión de doble evaluador/experto antes de liberar | Abierto |
+| R-68 | Algunas explicaciones automáticas contienen errores de redacción o no enseñan el significado | Bajo | A2 U12 “They takes…” y B1 U17 “Machine means machine” reducen claridad de la retroalimentación | Revisión editorial bilingüe de los 432 reactivos y corrección de la retroalimentación asociada | Abierto |
+
+### Defecto adicional de shortanswer
+
+A1 examen de logro Q02 (“Where is Café Sol?”) define como respuesta alternativa “next to library”, que el exportador también marca como correcta aunque la forma estándar es “next to the library”. La alternativa debe retirarse o reescribirse. Esto forma parte de R-66 y E2E-33.
