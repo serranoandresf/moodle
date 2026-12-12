@@ -600,3 +600,20 @@ Ejecutar en staging con cuentas ficticias de admisiones, estudiante, docente y c
 **Aprobado cuando:** cada pregunta está vinculada a un objetivo y fuente presentes en su unidad, la clave/feedback son verificables, no hay reactivos huérfanos o copiados de otro nivel sin justificación y las 36 unidades tienen matriz completa.
 
 **Estado:** Not run. No modificar cuestionarios ni bancos del campus activo.
+
+
+### E2E-45 — Requisito de lectura de la lección antes del quiz unitario
+
+Ejecutar con cuentas estudiante ficticias en staging para los seis niveles y las seis unidades.
+
+1. Abrir un curso nuevo sin completar la página de la unidad 1; intentar abrir directamente el quiz 1.
+2. Confirmar el comportamiento actual: la página tiene completion=viewed, pero el quiz no exige ese estado como availability prerequisite.
+3. Obtener decisión institucional: contenido obligatorio o recurso recomendado de estudio flexible.
+4. Si se decide obligatorio, aplicar en staging la condición page-completed → quiz-available; probar que un alumno no puede abrir directamente el quiz, que el progreso se actualiza tras ver la página y que existen excepciones/test-out autorizados para estudiantes con evidencia previa.
+5. Si se decide recomendado, mantener el acceso libre pero corregir la guía para explicar que leer/escuchar es una ruta sugerida, no un prerrequisito técnico, y revisar si se debe incluir la finalización de página en el informe de aprendizaje.
+6. Repetir en las 36 unidades; confirmar que no se bloquea la progresión entre unidades ni el acceso a ajustes razonables.
+7. Revisar que la decisión no permita saltar el cuestionario ni Writing de unidad anterior ni altere los gates ya definidos.
+
+**Aprobado cuando:** política y configuración coinciden, la vista alumno informa exactamente los requisitos, y el recorrido funciona en los seis niveles y 36 unidades.
+
+**Estado:** Not run. No modificar availability ni finalización de producción.
