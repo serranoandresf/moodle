@@ -387,3 +387,13 @@ Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md (secció
 | R-57 | El pasaje C2 aparece después del enunciado Q05 que depende de él | Medio | El alumno ve primero la pregunta “According to the reading…” y solo más abajo el texto; puede aumentar confusión/errores por navegación, especialmente en móvil | Corregir orden y confirmar con rol estudiante, pantalla móvil y lector de pantalla en E2E-25 | Abierto |
 
 **Resultado favorable del cotejo de contenido:** la lectura estática de guiones de audio finales y reactivos asociados A1–C2 no detectó discordancias entre la información del audio y las claves revisadas. Los pasajes Reading y las respuestas examinadas también concuerdan con sus datos de fuente. Esto no sustituye reproducción ni prueba de usuario. Fuente: docs/anexo-auditoria-correspondencia-medios-reactivos-2026-12-12.md.
+
+
+## 21. Clasificación de interpretación de gráficos en C1/C2 — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-57 | Aprobar la clasificación de Q15 en blueprint C1/C2 | Pendiente | La tabla de Reading dirige a Q15; el encabezado Language use de C1 dice Q09–Q15 y el de C2 Q08–Q15 | Ubicar Q15 como Data interpretation/Reading o corregir los intervalos de Language use y actualizar blueprint/instrucciones | Abierto |
+| R-58 | Pregunta de interpretación de gráfico se presenta como Language use en C1 y C2 | Medio | La sección, el pasaje y el contenido evalúan habilidades distintas; puede confundir al alumno y distorsionar la ponderación/interpretación por destreza | Aprobar blueprint con clasificación clara, corregir etiquetas y verificar en E2E-26 que encabezados, pasajes y reactivos coincidan | Abierto |
+
+**Evidencia:** udo-english-c1.php incluye tabla de visitas y préstamo, con instrucción para responder Q15; udo_english_c1_attach_final_language_heading() rotula Q09–Q15 como Language use. udo-english-c2.php incluye tabla estacional que se usa en Q15; udo_english_c2_attach_final_language_heading() rotula Q08–Q15 como Language use. Las claves de las dos preguntas Q15 sí reflejan los datos correctos.
