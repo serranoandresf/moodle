@@ -128,3 +128,18 @@ El plan es vivo. No reemplaza los actos y aprobaciones que corresponden al titul
 **Nota:** el banco de 390 preguntas está estructuralmente preparado, pero no se considera importado ni aprobado. El piloto actual de Moodle mantiene 72 preguntas de unidad y 20 integradoras con IDs/selección propios del script de implementación. No declarar equivalencia hasta completar TI-03B.
 
 Consulte `docs/auditoria-bancos-gift-a1-udo.md` para conteos, discrepancias y decisiones detalladas.
+
+## 9. Actualización de preparación A2 — 12 de diciembre de 2026
+
+| ID | Tarea | Evidencia de salida | Dependencia | Estado |
+|---|---|---|---|---|
+| ACAD-05A | Auditar paquetes fuente A2.1–A2.6 | Seis guías, seis claves, seis mapas y 12 bancos GIFT cotejados | ACAD-01, DEC-22 | Auditoría documental terminada; adopción/derechos pendientes |
+| QA-02E | Reconciliar bancos GIFT A2 | 230 preguntas de práctica + 120 finales; IDs únicos, una clave marcada y guías docentes enlazadas | DEC-22 | Estructuralmente conforme; revisión académica pendiente |
+| QA-03A | Diseñar evidencia de Listening/Speaking A2 | Audio licenciado, tareas de comprensión/producción, rúbricas, evaluación y moderación | DEC-24 | Bloqueado; no hay medios en paquetes fuente |
+| QA-04A | Revisar diferencias de rúbricas A2 | Comparar A2.1–A2.4 (rúbrica 100 pts) y A2.5–A2.6 (15 pts/11 de referencia); decidir política | DEC-23 | No ejecutado |
+| TI-03C | Normalizar/importar GIFT A2 en entorno staging | Categorías manuales en A2.4–A2.6, conteos, feedback, roles y prueba de restauración | TI-01, DEC-26 | No ejecutado |
+| TI-03D | Construir actividades Moodle A2 a partir de mapas normalizados | 96 actividades descritas, IDs preservados, restricciones y finalización probadas | TI-03C, ACAD-05A | No ejecutado |
+
+**Nota:** los paquetes A2 están documentados y estructuralmente comprobados, pero no están importados ni publicados en producción. No crear seis cursos visibles ni matricular estudiantes hasta resolver derechos, aprobación académica y cuatro destrezas.
+
+Consulte `docs/auditoria-paquetes-a2-udo.md` para inventario, controles de integridad, rúbricas y límites.
