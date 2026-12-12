@@ -414,3 +414,8 @@ La lectura de las seis rúbricas confirmó cuatro criterios con puntuaciones 0�
 También se compararon las tareas abiertas finales C1 y C2: ambas usan la misma consigna de Writing (bibliotecas públicas, mínimo 200 palabras, hedging, nominalización y cleft/inversión) y la misma consigna de Speaking (describir un servicio público local y discutir gasto/impuestos). Las rúbricas C1/C2 son distintas, pero las tareas visibles no exigen explícitamente una demanda adicional C2 de síntesis, matiz, interpretación de ambigüedad o respuesta a desafíos complejos. Puede ser un estímulo ancla intencional, pero la institución debe justificarlo y demostrar cómo el procedimiento permite discriminar ambos niveles. Se añaden R-72/R-73, DEC-69/DEC-70 y E2E-37/E2E-38.
 
 No se cambió ninguna rúbrica, tarea, umbral, calificación o actividad de producción. La aceptación de estas decisiones sigue pendiente de Coordinación Académica y pilotaje.
+
+
+## 23. Calibración de evaluadores — 12 de diciembre de 2026
+
+Las rúbricas Writing/Speaking A1–C2 están definidas con cuatro criterios ordinales (0–4) y descriptores diferenciados por nivel. Sin embargo, el repositorio no contiene muestras ancla aprobadas, protocolo de doble calificación, medición de acuerdo entre evaluadores ni registro de moderación. Como esas rúbricas se utilizan en requisitos de progresión y certificado, la calibración no puede dejarse como una recomendación editorial. Se añade DEC-71/R-74 y E2E-39: muestras ancla por nivel/destreza, doble evaluación ciega, análisis del acuerdo por criterio/decisión y adjudicación de discrepancias. Estado: Not run.
