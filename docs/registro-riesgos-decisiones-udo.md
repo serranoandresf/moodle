@@ -512,3 +512,13 @@ A1 examen de logro Q02 (“Where is Café Sol?”) define como respuesta alterna
 | R-74 | La consistencia entre evaluadores no está demostrada | Alto | Una misma producción puede recibir decisiones distintas; la rúbrica se usa como barrera de progresión y certificado pero la calibración es pendiente | Ejecutar piloto doble ciego, medir acuerdo por criterio/total, documentar adjudicación y repetir hasta cumplir estándar aprobado | Abierto |
 
 **Evidencia:** `udo-english-a1-open-assessments.php` define los 4 criterios/5 descriptores por cada rúbrica Writing/Speaking A1–C2. Los criterios son ordinales 0–4 y se suman con el mismo máximo. No se encontró una calibración de evaluadores implementada en Moodle ni evidencia aportada de fiabilidad interevaluador. Fuente: docs/anexo-auditoria-rubricas-compensacion-diferenciacion-2026-12-12.md.
+
+
+## 33. Trazabilidad de rúbricas al banco oficial de descriptores MCER — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-72 | Aprobar selección de escalas/descriptores MCER por nivel y destreza | Pendiente | Las rúbricas contienen cuatro criterios por habilidad, pero no hay matriz descriptor oficial→tarea→evidencia→criterio→decisión | Crear matriz A1–C2 con versión del Companion Volume, escalas incluidas/excluidas y evidencia por nivel | Bloqueado para declaración MCER |
+| R-75 | El etiquetado A1–C2 no está trazado a descriptores oficiales y evidencia completa | Alto/crítico | Se cubren partes de producción, interacción, pronunciación, coherencia y rango; no se demuestra evaluación de adecuación sociolingüística, turn-taking, flexibilidad, reparación, mediación e interacción en línea | Completar matriz MCER, blueprint por habilidad, muestras de desempeño y revisión independiente antes de emitir niveles MCER | Abierto |
+
+**Fuentes:** Consejo de Europa, CEFR Descriptors y Companion Volume 2020. El marco contiene descriptores de recepción, producción, interacción, mediación y competencias lingüística, sociolingüística y pragmática. No se afirma que todas las escalas deban ser ponderadas por igual; se requiere una decisión institucional transparente sobre el perfil que se ofrece.
