@@ -201,7 +201,7 @@ function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit): bool 
     foreach (udo_english_a1_rubric_criteria($type) as [$criterionname, $descriptors]) {
         $levels = [];
         foreach ($descriptors as $score => $descriptor) {
-            $levels['NEWID' . $criterionindex . '_' . $score] = [
+            $levels['NEWID' . ($score + 1)] = [
                 'score' => (float)$score,
                 'definition' => $descriptor,
                 'definitionformat' => FORMAT_MOODLE,
@@ -242,6 +242,7 @@ function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit): bool 
 function udo_english_a1_ensure_open_assignment(
     stdClass $course,
     int $section,
+    int $unit,
     array $task,
     string $type,
     int &$created,
@@ -346,7 +347,7 @@ function udo_english_a1_ensure_open_assignment(
     }
 
     try {
-        if (udo_english_a1_ensure_rubric((int)$cm->id, $type, (int)substr($task['idnumber'], 13, 2))) {
+        if (udo_english_a1_ensure_rubric((int)$cm->id, $type, $unit)) {
             $rubricscreated++;
         }
     } catch (Throwable $e) {
@@ -407,7 +408,8 @@ function udo_english_a1_ensure_open_task_completion_criteria(stdClass $course, a
             'id' => $cmid,
             'course' => $course->id,
         ], '*', IGNORE_MISSING);
-        if (!$cm || $cm->modname !== 'assign') {
+        $modname = $cm ? $DB->get_field('modules', 'name', ['id' => $cm->module], IGNORE_MISSING) : false;
+        if (!$cm || $modname !== 'assign') {
             throw new coding_exception('A1 open task activity missing or not an assignment: ' . $cmid);
         }
         if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
@@ -447,10 +449,10 @@ function udo_english_a1_build_open_assessments(stdClass $course): array {
 
     foreach ($tasks as $unit => $unitdata) {
         $writingids[$unit] = udo_english_a1_ensure_open_assignment(
-            $course, $unitdata['section'], $unitdata['writing'], 'writing', $created, $rubricscreated
+            $course, $unitdata['section'], $unit, $unitdata['writing'], 'writing', $created, $rubricscreated
         );
         $speakingids[$unit] = udo_english_a1_ensure_open_assignment(
-            $course, $unitdata['section'], $unitdata['speaking'], 'speaking', $created, $rubricscreated
+            $course, $unitdata['section'], $unit, $unitdata['speaking'], 'speaking', $created, $rubricscreated
         );
         $assignmentcmids[] = $writingids[$unit];
         $assignmentcmids[] = $speakingids[$unit];
