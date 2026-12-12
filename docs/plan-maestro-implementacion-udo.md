@@ -112,3 +112,19 @@ Se considera terminado solo después de probar identidad, evaluación, calificac
 - El Decreto 923 de 2024 establece, para ETDH de formación académica, mínimo 160 horas por programa y denominarlo anteponiendo «Conocimientos Académicos en ...».
 
 El plan es vivo. No reemplaza los actos y aprobaciones que corresponden al titular o a la autoridad educativa.
+
+
+## 8. Actualización QA de bancos A1 — 12 de diciembre de 2026
+
+| ID | Tarea | Evidencia de salida | Dependencia | Estado actualizado |
+|---|---|---|---|---|
+| QA-02A | Reconciliar los bancos GIFT individuales y consolidados A1 | 270 practice + 120 final; distribución por seis unidades; IDs únicos y conteos coincidentes | Derechos y adopción del material | Estructuralmente conforme; revisión académica pendiente |
+| QA-02B | Revisar y resolver las 25 claves faltantes del banco A1.3 original | 25 marcas añadidas en el GIFT consolidado según explicaciones existentes; originales conservados | Revisor independiente | En revisión académica |
+| QA-02C | Resolver mapa de asignación de práctica | Decisión para A15P36–A15P39, A16P29, A16P39, A16P40 y 21 referencias repetidas | QA-02A | No ejecutado |
+| QA-02D | Reconciliar la evaluación A1.1 | Política aprobada para Parte A (20), Parte B (10) y Writing (12), con cortes por componente y recuperación | GOV-03, Consejo Académico | Bloqueado |
+| TI-03A | Importar los GIFT consolidados una sola vez en staging y verificar categorías/respuestas | Capturas, registro de importación, conteos y pruebas por rol | QA-02A, TI-01 | No ejecutado |
+| TI-03B | Comparar IDs de los bancos importados con los cuestionarios ya creados en producción | Crosswalk y decisión de migración sin pérdida de intentos/notas | TI-03A | No ejecutado |
+
+**Nota:** el banco de 390 preguntas está estructuralmente preparado, pero no se considera importado ni aprobado. El piloto actual de Moodle mantiene 72 preguntas de unidad y 20 integradoras con IDs/selección propios del script de implementación. No declarar equivalencia hasta completar TI-03B.
+
+Consulte `docs/auditoria-bancos-gift-a1-udo.md` para conteos, discrepancias y decisiones detalladas.
