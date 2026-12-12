@@ -1,68 +1,83 @@
 # Migración gratuita de Moodle UDO (preparación, no aplicada)
 
-Estado de producción: 2026-12-12. Este documento describe una ruta de migración y NO autoriza a borrar volúmenes, cambiar el servidor de base de datos ni cambiar el plan.
+Estado de verificación: 12 de diciembre de 2026. Este documento es un runbook de preparación; no autoriza a cambiar la base de datos de producción, borrar volúmenes ni cambiar planes.
 
-## Estado comprobado
+## Estado productivo verificado
 
-- Moodle 5.2.6 y PostgreSQL 17 están en Railway, proyecto `UMI Campus`, entorno `production`.
-- Dominio de Moodle: `https://moodle-production-6d50f2ff.up.railway.app`.
-- Último despliegue productivo verificado: `2143dd717b97f8b27a9efb0547eda691b498f944`, SUCCESS, servicio Moodle ONLINE.
-- El volumen de moodledata ocupa aproximadamente 0.103 GB de 0.5 GB.
-- La base de datos ocupa aproximadamente 72 MB; el volumen PostgreSQL usa aproximadamente 183 MB de 0.5 GB.
-- La base contiene el curso Moodle 3 (A1), 4 (A2), 5 (B1), 6 (B2), 7 (C1) y 8 (C2), además de los objetos de evaluación y certificados.
-- Se comprobó un bucket existente `Backups`. Los registros confirman subidas correctas `moodle-Wed.tar.gz`, `moodle-Thu.tar.gz`, `moodle-Fri.tar.gz` y `moodle-Sat.tar.gz` (la del 12 de diciembre fue de 3.1 MB). `moodle-backup` guarda un dump de PostgreSQL y moodledata sin cachés.
-- El último backup (12 dic, 03:00 UTC) antecede a cambios posteriores de configuración/contenido A1. Al restaurarlo, el entrypoint ejecuta `moodle udo-configure`, que aplica los constructores idempotentes del campus. Aun así, no se ha probado una restauración completa.
-- Métricas de Moodle después del último despliegue: promedio RAM aprox. 0.185 GB, máximo aprox. 0.380 GB en la última hora; CPU media aprox. 0.014 vCPU; moodledata aprox. 0.103 GB. No son una prueba de carga ni garantizan el comportamiento bajo 512 MB.
+- Proyecto Railway: `UMI Campus`, entorno `production`; Moodle 5.2.6 sobre PHP 8.4 y PostgreSQL 17.
+- Moodle: `https://moodle-production-6d50f2ff.up.railway.app`; servicio `Moodle` ONLINE, una réplica.
+- Último despliegue de Moodle: `2143dd717b97f8b27a9efb0547eda691b498f944`, SUCCESS el 12 dic 2026 a las 17:58 UTC; el log confirma que Moodle quedó operativo a las 17:59 UTC.
+- El entorno tiene hoy dos volúmenes de 500 MB: `moodle-volume` en `/var/moodledata` y `postgres-volume` en `/var/lib/postgresql/data`. También tiene un bucket `Backups`.
+- `moodledata` usa aprox. 0.103 GB. En las últimas 24 h Moodle promedió 0.136 GB de RAM, alcanzó 0.380 GB, promedió 0.0126 vCPU y llegó a 0.72 vCPU de pico. Estos datos no son una prueba de carga ni garantizan estabilidad bajo el límite gratuito de 0.5 GB RAM.
+- La base PostgreSQL ocupa aprox. 72 MB; el volumen PostgreSQL usaba aprox. 183 MB en una medición anterior.
+- La base incluye inducción (curso 2) y los seis niveles de inglés: A1 (3), A2 (4), B1 (5), B2 (6), C1 (7) y C2 (8).
+- El bucket registró backups nocturnos satisfactorios, incluyendo `moodle-Sat.tar.gz`, 3.1 MB, el 12 dic 2026 a las 03:00 UTC.
+- **Ese backup NO es suficientemente reciente para el corte**: el despliegue con cambios de cursos terminó el 12 dic a las 17:59 UTC, unas 15 horas después. Hay que generar y comprobar un backup nuevo tras esos cambios. La tarea del entrypoint vuelve a intentar el backup cada día a las 03:00 UTC. No se ha demostrado una restauración completa desde el bucket.
+- No hay cambios pendientes en Railway production. Moodle y Postgres tienen último despliegue SUCCESS.
 
-## Objetivo gratuito propuesto
+## Estado de Supabase
 
-- Mantener la aplicación Moodle en Railway Free.
-- Mantener un volumen Railway de 0.5 GB para `/var/moodledata`.
-- Mantener el bucket existente para los respaldos si continúa dentro de los límites Free.
-- Trasladar PostgreSQL a Supabase Free (500 MB) y conectarlo mediante el shared pooler en modo **session**, IPv4, puerto 5432. Moodle debe usar SSL obligatorio.
-- La base actual ocupa aprox. 72 MB; por ahora cabe holgadamente en 500 MB, pero el límite debe revisarse al crecer la matrícula.
+- Organización `Universidad del Oriente` en plan Free y proyecto `udo-moodle-db` ya creados por el usuario.
+- La conexión copiada es la del **Shared Pooler / Session mode**: puerto 5432; usuario con forma `postgres.<project-ref>`; base `postgres`.
+- Host copiado desde el proyecto: `aws-1-us-east-2.pooler.supabase.com`. La región indicada en el hostname es AWS us-east-2 (Ohio). No debe reemplazarse por una dirección deducida de la región de Railway; siempre se copia el host asignado por Supabase.
+- Supabase documenta que Shared Pooler con puerto 5432 es Session mode y admite redes IPv4; el puerto 6543 es Transaction mode.
+- El usuario dejó desactivada la Data API al crear el proyecto; eso es apropiado para Moodle, que hablará directamente con PostgreSQL. No activar la Data API para esta migración.
+- Variables que necesitará Moodle: `PGHOST`, `PGPORT=5432`, `PGDATABASE=postgres`, `PGUSER=postgres.<project-ref>`, `PGPASSWORD` y `PGSSLMODE=require`. La contraseña solo se introduce como variable secreta en Railway; nunca va a Git ni al chat.
 
-Referencias oficiales consultadas:
-- Railway Free: https://docs.railway.com/pricing/free-plan
-- Supabase PostgreSQL connections: https://supabase.com/docs/guides/database/connecting-to-postgres
-- Supabase inactivity pausing: https://supabase.com/docs/guides/platform/free-project-pausing
-- Moodle 5.2 server requirements: https://moodledev.io/general/releases/5.2
+## Objetivo gratuito y límites
 
-## Cambios de preparación
+- Mantener un solo servicio Railway: Moodle, con el volumen actual de `/var/moodledata` de 0.5 GB y el bucket actual de copias.
+- Trasladar PostgreSQL a Supabase Free (límite de 500 MB de base de datos) mediante Shared Pooler / Session mode.
+- Railway Free (documentación consultada el 12 dic 2026) incluye US$5 de crédito de uso al mes, hasta 1 vCPU/0.5 GB RAM por servicio, un volumen persistente de hasta 0.5 GB, un bucket y hasta tres servicios. Los servicios duermen tras 5–10 minutos sin tráfico saliente y se despiertan con una petición. El Free plan no tiene cuota de suscripción ni requiere tarjeta, pero si se agota el crédito se detienen los servicios hasta el siguiente ciclo.
+- El workspace está todavía en Trial, no se ha cambiado al plan Free. Al 12 dic 2026, la factura del período muestra US$0.44 de uso cubierto por los US$5 de créditos de Trial; proyección US$0.46 y factura actual/proyectada US$0. No se ha incurrido en un cargo facturado. El Trial es temporal y no equivale al Free permanente.
+- El plan Free permite un solo volumen, por eso no caben simultáneamente los dos volúmenes Railway actuales. Tras verificar completamente la migración, habrá que retirar el servicio y el volumen PostgreSQL antiguo; conservar `moodle-volume`. **No eliminarlo ni liberar el volumen de Postgres antes de la verificación y una copia independiente reciente.**
+- Moodle ejecuta cron cada minuto y consulta la base de datos. Una vez conecte a Supabase, ese tráfico puede impedir que Railway considere el servicio inactivo; hay que observar el consumo mensual real en vez de asumir que dormirá.
+- Supabase Free incluye 500 MB de base de datos y 500 MB RAM en compute compartido, pero no backups automáticos descargables. Los proyectos con poca actividad pueden pausarse tras siete días. La actividad frecuente de Moodle podría evitar la pausa, pero no debe garantizarse.
+- La arquitectura gratuita es una solución de piloto con límites operativos, no disponibilidad empresarial, backups administrados, SLA ni garantía de operación 24/7.
 
-En `main` ya están desplegados dos cambios inocuos:
-1. `railway-entrypoint.sh` calcula un solo worker Apache cuando el límite de memoria es 512 MiB (evita forzar cuatro workers).
-2. `config.php` acepta `PGSSLMODE` y lo traduce a la opción SSL nativa de Moodle; sin variable, conserva el comportamiento actual. Esto no cambia todavía el host ni las credenciales de PostgreSQL.
+Fuentes oficiales:
+- Railway Free: https://railway.com/pricing
+- Railway planes y límites: https://docs.railway.com/pricing/plans
+- Railway FAQ Trial: https://docs.railway.com/pricing/free-plan
+- Supabase conexiones PostgreSQL: https://supabase.com/docs/guides/database/connecting-to-postgres
+- Supabase pausa de proyectos Free: https://supabase.com/docs/guides/platform/free-project-pausing
+- Supabase precios: https://supabase.com/pricing
+- Moodle configuración de base de datos: https://github.com/moodle/moodle/blob/MOODLE_502_STABLE/config-dist.php
 
-Esta rama `free-tier-migration-prep` añade una restauración opcional y protegida:
-- Solo se activa al definir `MOODLE_RESTORE_BACKUP` (por ejemplo `Sat`).
-- Solo corre si `mdl_config` todavía NO existe en la base destino.
-- Después de restaurar crea `/var/moodledata/.udo-restore-complete` y no repite la operación en reinicios posteriores.
-- Rechaza expresamente sobrescribir una base que ya tenga Moodle.
-- Usa el script existente `moodle-restore`, que descarga el archivo del bucket, restaura el dump y moodledata.
-- Esta rama no está desplegada en producción y no debe fusionarse hasta preparar y verificar el destino.
+## Código preparado, todavía no desplegado
 
-## Secuencia de migración obligatoria
+En `main` ya están desplegados:
+1. Ajuste de workers Apache para que un servicio con 512 MiB nunca fuerce cuatro workers.
+2. `config.php` admite `PGSSLMODE` y lo aplica a `$CFG->dboptions['ssl']`; Moodle acepta `require` para PostgreSQL. Si la variable no existe, la conexión actual mantiene su comportamiento.
 
-1. Crear un proyecto Supabase en el plan Free (sin contratar Pro) y confirmar PostgreSQL compatible con Moodle 5.2 (PostgreSQL 16 o superior).
-2. Obtener la conexión **Session pooler**: host asignado por Supabase, puerto 5432, base `postgres`, usuario `postgres.<project-ref>`; no inventar el host ni escribir contraseñas en Git.
-3. Configurar en Railway Variables `PGHOST`, `PGPORT=5432`, `PGDATABASE=postgres`, `PGUSER`, `PGPASSWORD` y `PGSSLMODE=require`. La contraseña debe introducirse como variable secreta, nunca en Git o en el chat.
-4. Verificar que la conexión al destino sea válida y que el esquema esté vacío.
-5. Preparar Railway Free: el plan permite un solo volumen de 0.5 GB por workspace/proyecto (según documentación vigente). En la transición no deben coexistir los dos volúmenes actuales; el volumen nuevo debe ser creado cuando el workspace esté en Free.
-6. Antes de retirar el volumen viejo, confirmar de nuevo la copia del bucket y su nombre exacto. En la primera restauración usar `MOODLE_RESTORE_BACKUP=Sat` sobre el destino vacío y el volumen nuevo.
-7. Desplegar únicamente la rama de migración aprobada y esperar que el arranque termine. El guard de restauración impide ejecutar un dump sobre una base Moodle existente.
-8. Verificar navegación, inicio de sesión, seis cursos, seis unidades por curso, bancos de preguntas, intentos, tareas, archivos, rúbricas, seguimiento de finalización y actividad de certificados; revisar registros de Moodle y PostgreSQL.
-9. Solo tras esas comprobaciones, retirar el servicio/volumen PostgreSQL de Railway y dejar Moodle en el plan Free. No contratar Hobby/Pro ni activar funciones pagas.
+La rama `free-tier-migration-prep` contiene la preparación de restauración, no desplegada en production:
+- El restore opcional requiere `MOODLE_RESTORE_BACKUP`.
+- Para la migración solo acepta el host del Shared Pooler de Supabase, puerto 5432 y `PGSSLMODE=require`.
+- Comprueba que la base destino y el esquema public estén vacíos antes de restaurar.
+- Comprueba el archivo comprimido y el dump PostgreSQL antes de tocar datos.
+- Restaura sin ownership ni ACL de origen y en una transacción PostgreSQL.
+- Comprueba tablas esenciales de Moodle, `rolesactive=1` y `moodledata/filedir` antes de marcar la restauración como completa.
+- Si existe el marcador pero la base remota falta o está incompleta, el arranque falla en modo seguro; no reinstala ni borra automáticamente el campus.
+- La rama está dos commits adelante de `main` más los endurecimientos añadidos en esta revisión. No está fusionada ni desplegada.
 
-## Riesgos y límites
+## Secuencia obligatoria antes del corte
 
-- Railway Free cuesta US$0 e incluye US$5 mensuales de consumo; cuando se agota, los servicios se detienen hasta el siguiente ciclo. Las aplicaciones pueden dormir tras 5–10 minutos sin tráfico saliente. El cron continuo actual mantiene actividad saliente y puede consumir parte del crédito mensual.
-- Railway Free limita cada servicio a 0.5 GB RAM y el proyecto a un volumen persistente de 0.5 GB y un bucket de 10 GB. Debe vigilarse RAM, almacenamiento, egreso y consumo mensual.
-- Railway advierte que los volúmenes creados durante Trial se eliminan 30 días después de expirar los créditos. Si los créditos se agotan antes de los 30 días, el calendario puede adelantarse.
-- Supabase Free permite 500 MB, no incluye backups automáticos descargables y pausa proyectos con poca actividad durante una ventana de 7 días. La actividad regular de Moodle puede ayudar, pero no se debe asumir que evita siempre la pausa.
-- La copia de seguridad se ha visto subir correctamente, pero no se ha validado aún una restauración completa a un servidor independiente.
-- Esta arquitectura gratuita es adecuada para una fase piloto con volumen pequeño; no equivale a disponibilidad empresarial, respaldo administrado ni SLA de producción.
+1. Generar un backup nuevo después de las actualizaciones de producción del 12 dic 17:59 UTC y comprobar que se subió íntegro al bucket. El archivo `moodle-Sat.tar.gz` de las 03:00 UTC no sirve como backup final de esos cambios.
+2. Confirmar que el proyecto Supabase Free está activo y vacío. No introducir todavía variables Supabase en producción mientras la base destino no esté lista.
+3. Introducir las cinco variables no secretas y la contraseña mediante el panel seguro de Railway; no compartir `PGPASSWORD` en la conversación.
+4. Comprobar conexión PostgreSQL con SSL y que el usuario del pooler tenga acceso al destino.
+5. Asegurar que el volumen `moodle-volume` actual se conserva. El backup de moodledata se restaura en ese volumen solo durante una ventana de mantenimiento; verificar espacio libre suficiente antes.
+6. Habilitar el restore de una sola vez con el backup recién generado, únicamente con el destino vacío y la rama revisada.
+7. Desplegar la migración y comprobar que el log muestra restore completo, `rolesactive`, tablas `mdl_config`, `mdl_user`, `mdl_course`, `moodledata/filedir` y Moodle operativo.
+8. Probar login, inducción, seis cursos, bancos de preguntas, intentos, tareas, archivos, rúbricas, finalización y certificados; comparar recuentos y revisar logs.
+9. Confirmar que el Moodle real está apuntando a Supabase y funciona antes de eliminar el PostgreSQL Railway antiguo.
+10. Solo entonces retirar el servicio Postgres y su volumen de 500 MB, dejando el volumen Moodle y el bucket. Hacer el cambio de Trial a Free sin elegir Hobby/Pro, y verificar que el workspace quede realmente en US$0/mes con créditos gratuitos.
+11. Vigilar de cerca RAM, uso mensual, base (500 MB), egress y pausa por inactividad de Supabase. No activar servicios adicionales de pago.
 
-## Regla de seguridad
+## Bloqueadores y reglas de seguridad actuales
 
-No borrar los datos actuales, cambiar el host de producción a Supabase ni establecer `MOODLE_RESTORE_BACKUP` en producción hasta que exista el proyecto Supabase Free conectado y la migración completa esté lista para comprobarse. No usar herramientas de navegación pagadas ni planes pagos.
+- El conector Railway OAuth permite leer estado/logs y variables por nombre, pero los valores están redactados; no puedo leer ni introducir la contraseña Supabase desde la conexión actual.
+- El canal de ejecución disponible no permite abrir una consola de producción ni ejecutar `moodle-backup` manualmente dentro del contenedor. Se confirmó el backup automático de las 03:00 UTC, pero falta una copia posterior al último despliegue.
+- El bucket tiene registros de subida, pero no se ha comprobado una restauración integral. No declarar la migración lista hasta que pase una restauración real.
+- No borrar los datos actuales, no cambiar el host de producción, no activar `MOODLE_RESTORE_BACKUP` ni borrar el servicio/volumen PostgreSQL hasta superar todas las verificaciones.
+- No utilizar Railway Hobby/Pro, Supabase Pro, créditos comprados, automatizaciones de pago ni herramientas de navegación de pago.
