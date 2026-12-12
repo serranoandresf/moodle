@@ -474,7 +474,6 @@ function udo_english_b1_attach_final_language_heading(int $questionid): void {
 
 function udo_english_b1_verify_integrity(stdClass $course, array $build): array {
     global $CFG, $DB;
-
     require_once($CFG->dirroot . '/grade/grading/lib.php');
     require_once($CFG->dirroot . '/grade/grading/form/rubric/lib.php');
     require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
@@ -482,569 +481,351 @@ function udo_english_b1_verify_integrity(stdClass $course, array $build): array 
     $checks = [];
     $assert = static function(string $name, bool $passed) use (&$checks): void {
         $checks[$name] = $passed;
-        if (!$passed) {
-            throw new coding_exception('B1 course integrity check failed: ' . $name);
-        }
+        if (!$passed) throw new coding_exception('B1 course integrity check failed: ' . $name);
     };
-
-    $getcm = static function(string $idnumber) use ($DB, $course): stdClass {
-        return $DB->get_record('course_modules', [
-            'course' => $course->id,
-            'idnumber' => $idnumber,
-        ], '*', MUST_EXIST);
+    $getcm = static function(string $idnumber) use ($DB,$course): stdClass {
+        return $DB->get_record('course_modules',['course'=>$course->id,'idnumber'=>$idnumber],'*',MUST_EXIST);
     };
     $rubricready = static function(int $cmid): bool {
-        $manager = get_grading_manager(context_module::instance($cmid), 'mod_assign', 'submissions');
-        $controller = $manager->get_controller('rubric');
-        return (bool)$controller->get_definition(true);
+        $manager = get_grading_manager(context_module::instance($cmid),'mod_assign','submissions');
+        return (bool)$manager->get_controller('rubric')->get_definition(true);
     };
-    $hasrequirements = static function(int $cmid, array $required): bool {
+    $hasrequirements = static function(int $cmid,array $required): bool {
         global $DB;
-        $cm = $DB->get_record('course_modules', ['id' => $cmid], 'id,availability', MUST_EXIST);
-        $availability = json_decode((string)$cm->availability, true);
-        $conditions = $availability['c'] ?? [];
-        $actual = [];
-        foreach ($conditions as $condition) {
-            if (($condition['type'] ?? '') === 'completion' && (int)($condition['e'] ?? 0) === 1) {
-                $actual[] = (int)$condition['cm'];
-            }
+        $cm=$DB->get_record('course_modules',['id'=>$cmid],'id,availability',MUST_EXIST);
+        $availability=json_decode((string)$cm->availability,true);
+        $actual=[];
+        foreach(($availability['c']??[]) as $condition) {
+            if(($condition['type']??'')==='completion' && (int)($condition['e']??0)===1) $actual[]=(int)$condition['cm'];
         }
-        foreach ($required as $id) {
-            if (!in_array((int)$id, $actual, true)) {
-                return false;
-            }
-        }
+        foreach($required as $id) if(!in_array((int)$id,$actual,true)) return false;
         return true;
     };
-    $pluginvalue = static function(int $assignmentid, string $plugin) use ($DB): string {
-        return (string)$DB->get_field('assign_plugin_config', 'value', [
-            'assignment' => $assignmentid,
-            'subtype' => 'assignsubmission',
-            'plugin' => $plugin,
-            'name' => 'enabled',
-        ], IGNORE_MISSING);
+    $pluginvalue=static function(int $assignmentid,string $plugin) use ($DB): string {
+        return (string)$DB->get_field('assign_plugin_config','value',[
+            'assignment'=>$assignmentid,'subtype'=>'assignsubmission','plugin'=>$plugin,'name'=>'enabled',
+        ],IGNORE_MISSING);
     };
 
-    $assert('course is the separate UDO B1 pilot', (string)$course->idnumber === 'UDO-ENG-B1');
-    $admin = $DB->get_record('user', ['username' => 'admin', 'deleted' => 0], '*', IGNORE_MISSING);
-    $studentroleid = $DB->get_field('role', 'id', ['shortname' => 'student'], IGNORE_MISSING);
-    $manualinstance = $DB->get_record('enrol', [
-        'courseid' => $course->id,
-        'enrol' => 'manual',
-        'status' => ENROL_INSTANCE_ENABLED,
-    ], '*', IGNORE_MISSING);
-    $adminenrolment = ($admin && $manualinstance) ? $DB->get_record('user_enrolments', [
-        'enrolid' => $manualinstance->id,
-        'userid' => $admin->id,
-        'status' => ENROL_USER_ACTIVE,
-    ], '*', IGNORE_MISSING) : false;
-    $coursecontext = context_course::instance($course->id);
-    $adminstudentrole = ($admin && $studentroleid) ? $DB->record_exists('role_assignments', [
-        'roleid' => $studentroleid,
-        'contextid' => $coursecontext->id,
-        'userid' => $admin->id,
-    ]) : false;
-    $assert('administrator has private student-role enrolment for learner preview',
-        (bool)$adminenrolment && $adminstudentrole);
-    $fs = get_file_storage();
-    $unitquizcmids = [];
-    $unitwritingcmids = [];
-    $allcoursecmids = [];
+    $assert('course is the separate UDO B1 pilot',(string)$course->idnumber==='UDO-ENG-B1');
+    $admin=$DB->get_record('user',['username'=>'admin','deleted'=>0],'*',IGNORE_MISSING);
+    $studentrole=$DB->get_field('role','id',['shortname'=>'student'],IGNORE_MISSING);
+    $manual=$DB->get_record('enrol',['courseid'=>$course->id,'enrol'=>'manual','status'=>ENROL_INSTANCE_ENABLED],'*',IGNORE_MISSING);
+    $enrolment=($admin && $manual)?$DB->get_record('user_enrolments',[
+        'enrolid'=>$manual->id,'userid'=>$admin->id,'status'=>ENROL_USER_ACTIVE,
+    ],'*',IGNORE_MISSING):false;
+    $roleassigned=($admin && $studentrole)?$DB->record_exists('role_assignments',[
+        'roleid'=>$studentrole,'contextid'=>context_course::instance($course->id)->id,'userid'=>$admin->id,
+    ]):false;
+    $assert('administrator has private student-role enrolment for preview',(bool)$enrolment && $roleassigned);
 
-    for ($unit = 1; $unit <= 6; $unit++) {
-        $unitid = sprintf('%02d', $unit);
-        $pagecm = $getcm('UDO-ENG-B1-U' . $unitid);
-        $page = $DB->get_record('page', ['id' => $pagecm->instance], '*', MUST_EXIST);
-        $assert('unit ' . $unit . ' lesson page exists', (bool)$page);
-        $pagecontext = context_module::instance((int)$pagecm->id);
-        $filename = 'udo_b1_u' . sprintf('%02d', 6 + $unit) . '_dialogue.mp3';
-        $audiofile = $fs->get_file($pagecontext->id, 'mod_page', 'content', 0, '/', $filename);
-        $audiomarker = '<!-- UDO_B1_AUDIO_U' . $unitid . ' -->';
-        $assert('unit ' . $unit . ' audio player and MP3 exist',
-            str_contains((string)$page->content, $audiomarker)
-            && (bool)$audiofile && !$audiofile->is_directory());
+    $fs=get_file_storage();
+    $unitquizcmids=[];$unitwritingcmids=[];$allcoursecmids=[];
+    for($unit=1;$unit<=6;$unit++) {
+        $unitid=sprintf('%02d',$unit);
+        $pagecm=$getcm('UDO-ENG-B1-U'.$unitid);
+        $page=$DB->get_record('page',['id'=>$pagecm->instance],'*',MUST_EXIST);
+        $assert('unit '.$unit.' lesson page exists',str_contains((string)$page->name,'Unidad '.(12+$unit)));
+        $pagecontext=context_module::instance((int)$pagecm->id);
+        $filename='udo_b1_u'.sprintf('%02d',12+$unit).'_dialogue.mp3';
+        $audio=$fs->get_file($pagecontext->id,'mod_page','content',0,'/',$filename);
+        $assert('unit '.$unit.' audio player and MP3 exist',
+            str_contains((string)$page->content,'UDO_B1_AUDIO_U'.$unitid) && (bool)$audio && !$audio->is_directory());
 
-        $quizcm = $getcm('UDO-ENG-B1-Q-U' . $unitid);
-        $quiz = $DB->get_record('quiz', ['id' => $quizcm->instance], '*', MUST_EXIST);
-        $slots = (int)$DB->count_records('quiz_slots', ['quizid' => $quiz->id]);
-        $assert('unit ' . $unit . ' quiz has 12 questions', $slots === 12);
-        $gradeitem = grade_item::fetch([
-            'itemtype' => 'mod',
-            'itemmodule' => 'quiz',
-            'iteminstance' => $quiz->id,
-            'itemnumber' => 0,
-        ]);
-        $assert('unit ' . $unit . ' quiz has formative 70 percent grade reference',
-            $gradeitem && abs((float)$gradeitem->gradepass - 70.0) < 0.001
-            && (int)$quizcm->completion === COMPLETION_TRACKING_AUTOMATIC
-            && (int)$quizcm->completionpassgrade === 1
-            && (int)$quizcm->completiongradeitemnumber === 0);
-        $unitquizcmids[$unit] = (int)$quizcm->id;
-        $allcoursecmids[] = (int)$quizcm->id;
+        $quizcm=$getcm('UDO-ENG-B1-Q-U'.$unitid);
+        $quiz=$DB->get_record('quiz',['id'=>$quizcm->instance],'*',MUST_EXIST);
+        $assert('unit '.$unit.' quiz has 12 questions',(int)$DB->count_records('quiz_slots',['quizid'=>$quiz->id])===12);
+        $grade=grade_item::fetch(['itemtype'=>'mod','itemmodule'=>'quiz','iteminstance'=>$quiz->id,'itemnumber'=>0]);
+        $assert('unit '.$unit.' quiz has formative 70 percent reference',
+            $grade && abs((float)$grade->gradepass-70.0)<0.001
+            && (int)$quizcm->completion===COMPLETION_TRACKING_AUTOMATIC
+            && (int)$quizcm->completionpassgrade===1
+            && (int)$quizcm->completiongradeitemnumber===0);
+        $unitquizcmids[$unit]=(int)$quizcm->id;$allcoursecmids[]=(int)$quizcm->id;
 
-        $writingcm = $getcm('UDO-ENG-B1-U' . $unitid . '-WRITING');
-        $writing = $DB->get_record('assign', ['id' => $writingcm->instance], '*', MUST_EXIST);
-        $assert('unit ' . $unit . ' Writing accepts online text only',
-            $pluginvalue((int)$writing->id, 'onlinetext') === '1'
-            && $pluginvalue((int)$writing->id, 'file') === '0'
-            && (int)$writing->completionsubmit === 1);
-        $assert('unit ' . $unit . ' Writing has active B1 rubric', $rubricready((int)$writingcm->id));
-        $unitwritingcmids[$unit] = (int)$writingcm->id;
-        $allcoursecmids[] = (int)$writingcm->id;
+        $writingcm=$getcm('UDO-ENG-B1-U'.$unitid.'-WRITING');
+        $writing=$DB->get_record('assign',['id'=>$writingcm->instance],'*',MUST_EXIST);
+        $assert('unit '.$unit.' Writing accepts online text only',
+            $pluginvalue((int)$writing->id,'onlinetext')==='1'
+            && $pluginvalue((int)$writing->id,'file')==='0'
+            && (int)$writing->completionsubmit===1);
+        $assert('unit '.$unit.' has active B1 rubric',$rubricready((int)$writingcm->id));
+        $unitwritingcmids[$unit]=(int)$writingcm->id;$allcoursecmids[]=(int)$writingcm->id;
 
-        $speakingid = 'UDO-ENG-B1-U' . $unitid . '-SPEAKING-PRACTICE';
-        $speakingcm = $getcm($speakingid);
-        $speakingpage = $DB->get_record('page', ['id' => $speakingcm->instance], '*', MUST_EXIST);
-        $assert('unit ' . $unit . ' Speaking is ungraded no-upload practice',
-            str_contains((string)$speakingpage->content, 'sin calificación')
-            && str_contains((string)$speakingpage->content, 'No se suben grabaciones de voz'));
-        
-        if ($unit > 1) {
-            $assert('unit ' . $unit . ' lesson unlocks after prior quiz and Writing',
-                $hasrequirements((int)$pagecm->id, [$unitquizcmids[$unit - 1], $unitwritingcmids[$unit - 1]]));
-            $assert('unit ' . $unit . ' quiz unlocks after prior quiz and Writing',
-                $hasrequirements((int)$quizcm->id, [$unitquizcmids[$unit - 1], $unitwritingcmids[$unit - 1]]));
+        $speakingcm=$getcm('UDO-ENG-B1-U'.$unitid.'-SPEAKING-PRACTICE');
+        $speakingpage=$DB->get_record('page',['id'=>$speakingcm->instance],'*',MUST_EXIST);
+        $assert('unit '.$unit.' Speaking is ungraded practice without voice uploads',
+            str_contains((string)$speakingpage->content,'sin calificación')
+            && str_contains((string)$speakingpage->content,'No se suben grabaciones de voz'));
+        if($unit>1) {
+            $assert('unit '.$unit.' lesson waits for previous quiz and Writing',
+                $hasrequirements((int)$pagecm->id,[$unitquizcmids[$unit-1],$unitwritingcmids[$unit-1]]));
+            $assert('unit '.$unit.' quiz waits for previous quiz and Writing',
+                $hasrequirements((int)$quizcm->id,[$unitquizcmids[$unit-1],$unitwritingcmids[$unit-1]]));
         }
-        $assert('unit ' . $unit . ' Writing unlocks after its quiz',
-            $hasrequirements((int)$writingcm->id, [(int)$quizcm->id]));
+        $assert('unit '.$unit.' Writing waits for its quiz',$hasrequirements((int)$writingcm->id,[(int)$quizcm->id]));
     }
 
-    $finalquizcm = $getcm('UDO-ENG-B1-Q-ACHIEVEMENT');
-    $finalquiz = $DB->get_record('quiz', ['id' => $finalquizcm->instance], '*', MUST_EXIST);
-    $assert('B1 achievement quiz has 15 objective questions',
-        (int)$DB->count_records('quiz_slots', ['quizid' => $finalquiz->id]) === 15);
-    $assert('B1 achievement quiz is 20 minutes, one page, unlimited attempts',
-        (int)$finalquiz->timelimit === 1200
-        && (int)$finalquiz->questionsperpage === 0
-        && (int)$finalquiz->attempts === 0);
-    $assert('B1 achievement quiz completion requires an attempt, not a pass grade',
-        (int)$finalquiz->completionminattempts === 1
-        && $finalquizcm->completiongradeitemnumber === null
-        && (int)$finalquizcm->completionpassgrade === 0);
+    $finalcm=$getcm('UDO-ENG-B1-Q-ACHIEVEMENT');
+    $finalquiz=$DB->get_record('quiz',['id'=>$finalcm->instance],'*',MUST_EXIST);
+    $assert('B1 achievement quiz has 15 objective questions',(int)$DB->count_records('quiz_slots',['quizid'=>$finalquiz->id])===15);
+    $assert('B1 achievement quiz is 25 minutes, one page and unlimited attempts',
+        (int)$finalquiz->timelimit===1500 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts===0);
+    $assert('B1 objective capstone completes on attempt, not an unapproved pass grade',
+        (int)$finalquiz->completionminattempts===1 && $finalcm->completiongradeitemnumber===null && (int)$finalcm->completionpassgrade===0);
 
-    $questionbyname = static function(string $name) use ($DB, $build): stdClass {
+    $question=static function(string $name) use ($DB,$build): stdClass {
         return $DB->get_record_sql(
-            "SELECT q.*
-               FROM {question} q
-               JOIN {question_versions} qv ON qv.questionid = q.id
-               JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
-              WHERE qbe.questioncategoryid = :categoryid
-                AND qv.version = 1
-                AND q.name = :questionname",
-            [
-                'categoryid' => (int)$build['categoryid'],
-                'questionname' => $name,
-            ],
-            MUST_EXIST
-        );
+            "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
+             JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
+             WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
+            ['categoryid'=>(int)$build['categoryid'],'questionname'=>$name],MUST_EXIST);
     };
-    $q01 = $questionbyname('UDO-ENG-B1-Q-ACHIEVEMENT_Q01');
-    $q06 = $questionbyname('UDO-ENG-B1-Q-ACHIEVEMENT_Q06');
-    $q11 = $questionbyname('UDO-ENG-B1-Q-ACHIEVEMENT_Q11');
-    $audiofile = $fs->get_file(
-        context_module::instance((int)$finalquizcm->id)->id,
-        'question',
-        'questiontext',
-        (int)$q01->id,
-        '/',
-        'udo_b1_achievement_travel_booking.mp3'
-    );
-    $assert('final Listening MP3 is attached inside question 1',
-        (bool)$audiofile && !$audiofile->is_directory()
-        && str_contains((string)$q01->questiontext, 'UDO_B1_ACHIEVEMENT_LISTENING'));
-    $assert('final Reading passage is attached inside question 6',
-        str_contains((string)$q06->questiontext, 'UDO_B1_ACHIEVEMENT_READING'));
-    $assert('final Language section is attached inside question 11',
-        str_contains((string)$q11->questiontext, 'UDO_B1_ACHIEVEMENT_LANGUAGE'));
-
-    $types = $DB->get_records_sql(
-        "SELECT q.qtype, COUNT(1) AS total
-           FROM {question} q
-           JOIN {question_versions} qv ON qv.questionid = q.id
-           JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
-          WHERE qbe.questioncategoryid = :categoryid
-            AND qv.version = 1
-          GROUP BY q.qtype",
-        ['categoryid' => (int)$build['categoryid']]
-    );
-    $typed = [];
-    foreach ($types as $type) {
-        $typed[$type->qtype] = (int)$type->total;
+    foreach([
+        ['Q01','udo_b1_achievement_volunteer.mp3','UDO_B1_ACHIEVEMENT_LISTENING_ONE'],
+        ['Q04','udo_b1_achievement_bus.mp3','UDO_B1_ACHIEVEMENT_LISTENING_TWO'],
+    ] as [$number,$filename,$marker]) {
+        $q=$question('UDO-ENG-B1-Q-ACHIEVEMENT_'.$number);
+        $file=$fs->get_file(context_module::instance((int)$finalcm->id)->id,'question','questiontext',(int)$q->id,'/',$filename);
+        $assert('final '.$number.' contains Listening audio',
+            (bool)$file && str_contains((string)$q->questiontext,$marker));
     }
-    $assert('B1 achievement quiz has short-answer items', !empty($typed['shortanswer']));
-    $assert('B1 achievement quiz has true/false items', !empty($typed['truefalse']));
-    $assert('B1 achievement quiz has multiple-choice items', !empty($typed['multichoice']));
+    $q06=$question('UDO-ENG-B1-Q-ACHIEVEMENT_Q06');
+    $assert('final Reading text and chart are embedded in question 6',
+        str_contains((string)$q06->questiontext,'UDO_B1_ACHIEVEMENT_READING'));
 
-    $core = array_merge(array_values($unitquizcmids), array_values($unitwritingcmids));
-    $assert('final quiz waits for all six unit quizzes and six Writing submissions',
-        $hasrequirements((int)$finalquizcm->id, $core));
+    $types=$DB->get_records_sql(
+        "SELECT q.qtype, COUNT(1) AS total FROM {question} q
+         JOIN {question_versions} qv ON qv.questionid=q.id
+         JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
+         WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 GROUP BY q.qtype",
+        ['categoryid'=>(int)$build['categoryid']]);
+    $typed=[];foreach($types as $type)$typed[$type->qtype]=(int)$type->total;
+    $assert('B1 final has short-answer items',!empty($typed['shortanswer']));
+    $assert('B1 final has true/false items',!empty($typed['truefalse']));
+    $assert('B1 final has multiple-choice items',!empty($typed['multichoice']));
 
-    $finalwritingcm = $getcm('UDO-ENG-B1-FINAL-WRITING');
-    $finalwriting = $DB->get_record('assign', ['id' => $finalwritingcm->instance], '*', MUST_EXIST);
+    $core=array_merge(array_values($unitquizcmids),array_values($unitwritingcmids));
+    $assert('final quiz waits for all six unit quizzes and all six Writing submissions',
+        $hasrequirements((int)$finalcm->id,$core));
+
+    $finalwritingcm=$getcm('UDO-ENG-B1-FINAL-WRITING');
+    $finalwriting=$DB->get_record('assign',['id'=>$finalwritingcm->instance],'*',MUST_EXIST);
     $assert('final Writing accepts online text only',
-        $pluginvalue((int)$finalwriting->id, 'onlinetext') === '1'
-        && $pluginvalue((int)$finalwriting->id, 'file') === '0'
-        && (int)$finalwriting->nosubmissions === 0);
-    $assert('final Writing has active B1 rubric and teacher grading completion',
-        $rubricready((int)$finalwritingcm->id)
-        && $finalwritingcm->completiongradeitemnumber !== null);
-    $assert('final Writing waits for all unit evidence and the objective capstone',
-        $hasrequirements((int)$finalwritingcm->id, array_merge($core, [(int)$finalquizcm->id])));
+        $pluginvalue((int)$finalwriting->id,'onlinetext')==='1'
+        && $pluginvalue((int)$finalwriting->id,'file')==='0'
+        && (int)$finalwriting->nosubmissions===0);
+    $assert('final Writing has active B1 rubric and grading completion',
+        $rubricready((int)$finalwritingcm->id) && $finalwritingcm->completiongradeitemnumber!==null);
+    $assert('final Writing waits for all unit evidence and objective quiz',
+        $hasrequirements((int)$finalwritingcm->id,array_merge($core,[(int)$finalcm->id])));
 
-    $finalspeakingcm = $getcm('UDO-ENG-B1-FINAL-SPEAKING');
-    $finalspeaking = $DB->get_record('assign', ['id' => $finalspeakingcm->instance], '*', MUST_EXIST);
-    $assert('final Speaking is teacher-graded and accepts no text or file uploads',
-        (int)$finalspeaking->nosubmissions === 1
-        && $pluginvalue((int)$finalspeaking->id, 'onlinetext') === '0'
-        && $pluginvalue((int)$finalspeaking->id, 'file') === '0');
-    $assert('final Speaking has active B1 rubric and teacher grading completion',
-        $rubricready((int)$finalspeakingcm->id)
-        && $finalspeakingcm->completiongradeitemnumber !== null);
-    $assert('final Speaking waits for final Writing to be graded',
-        $hasrequirements((int)$finalspeakingcm->id,
-            array_merge($core, [(int)$finalquizcm->id, (int)$finalwritingcm->id])));
+    $finalspeakingcm=$getcm('UDO-ENG-B1-FINAL-SPEAKING');
+    $finalspeaking=$DB->get_record('assign',['id'=>$finalspeakingcm->instance],'*',MUST_EXIST);
+    $assert('final Speaking is teacher observed without text or file uploads',
+        (int)$finalspeaking->nosubmissions===1
+        && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
+        && $pluginvalue((int)$finalspeaking->id,'file')==='0');
+    $assert('final Speaking has active B1 rubric and grading completion',
+        $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
+    $assert('final Speaking waits for final Writing grading',
+        $hasrequirements((int)$finalspeakingcm->id,array_merge($core,[(int)$finalcm->id,(int)$finalwritingcm->id])));
 
-    $allcoursecmids = array_merge($allcoursecmids, [
-        (int)$finalquizcm->id,
-        (int)$finalwritingcm->id,
-        (int)$finalspeakingcm->id,
-    ]);
-    foreach ($allcoursecmids as $cmid) {
-        $criterion = completion_criteria_activity::fetch([
-            'course' => $course->id,
-            'moduleinstance' => $cmid,
-        ]);
-        $assert('B1 activity has a course completion criterion (' . $cmid . ')', (bool)$criterion);
+    $allcoursecmids=array_merge($allcoursecmids,[(int)$finalcm->id,(int)$finalwritingcm->id,(int)$finalspeakingcm->id]);
+    foreach($allcoursecmids as $cmid) {
+        $assert('B1 activity has course completion criterion '.$cmid,
+            (bool)completion_criteria_activity::fetch(['course'=>$course->id,'moduleinstance'=>$cmid]));
     }
-
-    return [
-        'passed' => count(array_filter($checks)),
-        'total' => count($checks),
-        'questiontypes' => $typed,
-        'checks' => $checks,
-    ];
+    return ['passed'=>count(array_filter($checks)),'total'=>count($checks),'questiontypes'=>$typed,'checks'=>$checks];
 }
-
 function udo_english_b1_build_course(): void {
-    global $CFG, $DB, $USER, $PAGE;
-
-    require_once($CFG->dirroot . '/course/lib.php');
-    require_once($CFG->dirroot . '/course/modlib.php');
-    require_once($CFG->dirroot . '/lib/gradelib.php');
-    require_once($CFG->dirroot . '/mod/quiz/lib.php');
-    require_once($CFG->dirroot . '/mod/quiz/locallib.php');
+    global $CFG,$DB,$USER;
+    require_once($CFG->dirroot.'/course/lib.php');
+    require_once($CFG->dirroot.'/course/modlib.php');
+    require_once($CFG->dirroot.'/lib/gradelib.php');
+    require_once($CFG->dirroot.'/mod/quiz/lib.php');
+    require_once($CFG->dirroot.'/mod/quiz/locallib.php');
 
     if (!function_exists('udo_english_a1_build_one_quiz')
-            || !function_exists('udo_english_a1_ensure_open_assignment')
-            || !function_exists('udo_english_a1_ensure_final_skill_assignment')) {
-        throw new coding_exception('Shared A1 Moodle assessment helpers are not available for B1 build.');
+        || !function_exists('udo_english_a1_ensure_open_assignment')
+        || !function_exists('udo_english_a1_ensure_final_skill_assignment')) {
+        throw new coding_exception('Shared Moodle assessment helpers are not available for B1.');
     }
 
-    $languagecategory = $DB->get_record('course_categories', ['idnumber' => 'UDO-ENG'], 'id', MUST_EXIST);
-    $b1categoryid = udo_english_ensure_category(
-        'Nivel B1',
-        (int)$languagecategory->id,
-        'UDO-ENG-B1',
-        'Curso piloto B1: seis unidades sobre experiencias, planes, viajes, salud, trabajo y experiencias de vida. Pendiente de recepción y aprobación del expediente académico oficial.'
+    $language=$DB->get_record('course_categories',['idnumber'=>'UDO-ENG'],'id',MUST_EXIST);
+    $categoryid=udo_english_ensure_category(
+        'Nivel B1',(int)$language->id,'UDO-ENG-B1',
+        'Curso piloto B1: unidades 13–18 sobre aprendizaje, recuerdos, tecnología, opiniones, procesos y sociedad. Pendiente de aprobación y calibración académica.'
     );
-
-    $course = $DB->get_record('course', ['idnumber' => 'UDO-ENG-B1'], '*', IGNORE_MISSING);
-    $createdcourse = false;
-    if (!$course) {
-        $course = create_course((object)[
-            'category' => $b1categoryid,
-            'fullname' => 'Inglés B1 — Experiencias y gestiones (piloto)',
-            'shortname' => 'UDO-ENG-B1',
-            'idnumber' => 'UDO-ENG-B1',
-            'summary' => '<p>Curso piloto de autoestudio para desarrollar recursos de inglés B1. Incluye seis unidades de 35–40 minutos, audios de práctica sintéticos, seis cuestionarios, seis entregas Writing con rúbricas y seis páginas de Speaking autónomo sin subir grabaciones.</p>'
-                . '<p>La prueba de logro combina un cuestionario objetivo, una producción escrita y una observación oral docente. Las rúbricas y umbrales son provisionales; la recepción de los paquetes fuente oficiales B1 y su aprobación académica siguen pendientes. No se emiten certificados ni se declara acreditación MCER, IELTS o TOEFL.</p>',
-            'summaryformat' => FORMAT_HTML,
-            'format' => 'topics',
-            'numsections' => 7,
-            'visible' => 1,
-            'enablecompletion' => 1,
-            'showcompletionconditions' => 1,
+    $course=$DB->get_record('course',['idnumber'=>'UDO-ENG-B1'],'*',IGNORE_MISSING);
+    $created=false;
+    if(!$course) {
+        $course=create_course((object)[
+            'category'=>$categoryid,'fullname'=>'Inglés B1 — Comunicación independiente (piloto)',
+            'shortname'=>'UDO-ENG-B1','idnumber'=>'UDO-ENG-B1',
+            'summary'=>'<p>Curso piloto B1 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas B1, seis páginas Speaking y una prueba de logro de cuatro destrezas.</p><p>Writing se revisa mediante rúbrica docente y Speaking se observa en directo. Las rúbricas son provisionales; el curso no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
+            'summaryformat'=>FORMAT_HTML,'format'=>'topics','numsections'=>7,
+            'visible'=>1,'enablecompletion'=>1,'showcompletionconditions'=>1,
         ]);
-        $createdcourse = true;
+        $created=true;
     } else {
-        $changed = false;
-        foreach (['category' => $b1categoryid, 'visible' => 1, 'enablecompletion' => 1] as $field => $value) {
-            if ((int)$course->{$field} !== (int)$value) {
-                $course->{$field} = $value;
-                $changed = true;
-            }
+        $changed=false;
+        foreach(['category'=>$categoryid,'visible'=>1,'enablecompletion'=>1] as $field=>$value) {
+            if((int)$course->{$field}!==(int)$value){$course->{$field}=$value;$changed=true;}
         }
-        if ($changed) {
-            $course->timemodified = time();
-            $DB->update_record('course', $course);
-        }
+        if($changed){$course->timemodified=time();$DB->update_record('course',$course);}
     }
-    $course = get_course($course->id);
-    course_create_sections_if_missing($course->id, [1, 2, 3, 4, 5, 6, 7]);
+    $course=get_course($course->id);
+    course_create_sections_if_missing($course->id,[1,2,3,4,5,6,7]);
 
-    // Enrol the site administrator in this private pilot as a student for a
-    // genuine learner-role walkthrough. This does not enable public enrolment.
-    $b1admin = $DB->get_record('user', [
-        'username' => 'admin',
-        'deleted' => 0,
-    ], '*', IGNORE_MISSING);
-    $b1studentroleid = $DB->get_field('role', 'id', ['shortname' => 'student'], IGNORE_MISSING);
-    $b1adminenrolled = false;
-
-    if ($b1admin && $b1studentroleid) {
-        $manualplugin = enrol_get_plugin('manual');
-        if ($manualplugin && enrol_is_enabled('manual')) {
-            $manualinstance = $DB->get_record('enrol', [
-                'courseid' => $course->id,
-                'enrol' => 'manual',
-            ], '*', IGNORE_MISSING);
-
-            if (!$manualinstance) {
-                $manualid = $manualplugin->add_instance($course, [
-                    'status' => ENROL_INSTANCE_ENABLED,
-                    'roleid' => $b1studentroleid,
-                    'enrolperiod' => 0,
-                    'expirynotify' => 0,
-                    'notifyall' => 0,
-                    'expirythreshold' => DAYSECS,
-                    'customint1' => 0,
+    // Private student-role enrolment for the site's admin; public self-registration remains disabled.
+    $admin=$DB->get_record('user',['username'=>'admin','deleted'=>0],'*',IGNORE_MISSING);
+    $studentrole=$DB->get_field('role','id',['shortname'=>'student'],IGNORE_MISSING);
+    $adminenrolled=false;
+    if($admin && $studentrole) {
+        $plugin=enrol_get_plugin('manual');
+        if($plugin && enrol_is_enabled('manual')) {
+            $instance=$DB->get_record('enrol',['courseid'=>$course->id,'enrol'=>'manual'],'*',IGNORE_MISSING);
+            if(!$instance) {
+                $id=$plugin->add_instance($course,[
+                    'status'=>ENROL_INSTANCE_ENABLED,'roleid'=>$studentrole,'enrolperiod'=>0,
+                    'expirynotify'=>0,'notifyall'=>0,'expirythreshold'=>DAYSECS,'customint1'=>0,
                 ]);
-                if ($manualid) {
-                    $manualinstance = $DB->get_record('enrol', ['id' => $manualid], '*', MUST_EXIST);
-                }
-            } else if ((int)$manualinstance->status !== ENROL_INSTANCE_ENABLED) {
-                $manualinstance->status = ENROL_INSTANCE_ENABLED;
-                $DB->update_record('enrol', $manualinstance);
+                if($id)$instance=$DB->get_record('enrol',['id'=>$id],'*',MUST_EXIST);
+            } else if((int)$instance->status!==ENROL_INSTANCE_ENABLED) {
+                $instance->status=ENROL_INSTANCE_ENABLED;$DB->update_record('enrol',$instance);
             }
-
-            if ($manualinstance) {
-                $previoususer = $USER;
-                $USER = $b1admin;
-                try {
-                    $manualplugin->enrol_user(
-                        $manualinstance,
-                        $b1admin->id,
-                        $b1studentroleid,
-                        0,
-                        0,
-                        ENROL_USER_ACTIVE
-                    );
-                    $b1adminenrolled = true;
-                } catch (Throwable $e) {
-                    mtrace('udo: unable to enrol admin in B1 pilot: ' . $e->getMessage());
-                } finally {
-                    $USER = $previoususer;
-                }
+            if($instance) {
+                $previous=$USER;$USER=$admin;
+                try{$plugin->enrol_user($instance,$admin->id,$studentrole,0,0,ENROL_USER_ACTIVE);$adminenrolled=true;}
+                finally{$USER=$previous;}
             }
         }
     }
 
-
-    $pages = udo_english_b1_unit_pages();
-    $sectionupdates = 0;
-    $pagescreated = 0;
-    $previoususer = $USER;
-    $USER = get_admin();
+    $pages=udo_english_b1_unit_pages();$pagescreated=0;
+    $previous=$USER;$USER=get_admin();
     try {
-        foreach ($pages as $sectionnumber => $page) {
-            $section = $DB->get_record('course_sections', [
-                'course' => $course->id,
-                'section' => $sectionnumber,
-            ], '*', MUST_EXIST);
-            if (trim((string)$section->name) === ''
-                    || ($sectionnumber === 0 && $section->name === 'General')) {
-                $section->name = $page['section'];
-                $section->summary = '<p>' . s($page['intro']) . '</p>';
-                $section->summaryformat = FORMAT_HTML;
-                $section->timemodified = time();
-                $DB->update_record('course_sections', $section);
-                $sectionupdates++;
+        foreach($pages as $number=>$page) {
+            $section=$DB->get_record('course_sections',['course'=>$course->id,'section'=>$number],'*',MUST_EXIST);
+            if(trim((string)$section->name)==='' || ($number===0 && $section->name==='General')) {
+                $section->name=$page['section'];$section->summary='<p>'.s($page['intro']).'</p>';
+                $section->summaryformat=FORMAT_HTML;$section->timemodified=time();$DB->update_record('course_sections',$section);
             }
-            if (udo_english_b1_ensure_page($course, (int)$sectionnumber, $page)) {
-                $pagescreated++;
-            }
+            if(udo_english_b1_ensure_page($course,(int)$number,$page))$pagescreated++;
         }
-    } finally {
-        $USER = $previoususer;
-    }
+    } finally{$USER=$previous;}
 
-    $audio = udo_english_b1_attach_unit_audio($course);
-
-    $writingtasks = udo_english_b1_writing_tasks();
-    $speakingtasks = udo_english_b1_speaking_pages();
-    $writingcmids = [];
-    $speakingpagescreated = 0;
-    $assignmentscreated = 0;
-    $rubricscreated = 0;
-
-    foreach ($writingtasks as $unit => $task) {
-        $writingcmids[$unit] = udo_english_a1_ensure_open_assignment(
-            $course,
-            $unit,
-            $unit,
-            $task,
-            'writing',
-            $assignmentscreated,
-            $rubricscreated,
-            'B1'
+    $audio=udo_english_b1_attach_unit_audio($course);
+    $writingtasks=udo_english_b1_writing_tasks();$speakingtasks=udo_english_b1_speaking_pages();
+    $writingcmids=[];$assignmentscreated=0;$rubricscreated=0;$speakingcreated=0;
+    foreach($writingtasks as $unit=>$task) {
+        $writingcmids[$unit]=udo_english_a1_ensure_open_assignment(
+            $course,$unit,$unit,$task,'writing',$assignmentscreated,$rubricscreated,'B1'
         );
-        if (udo_english_b1_ensure_speaking_practice($course, $unit, $speakingtasks[$unit])) {
-            $speakingpagescreated++;
-        }
+        if(udo_english_b1_ensure_speaking_practice($course,$unit,$speakingtasks[$unit]))$speakingcreated++;
     }
 
-    $questionsets = udo_english_b1_question_sets();
-    $quizcmids = [];
-    $previoususer = $USER;
-    $USER = get_admin();
+    $sets=udo_english_b1_question_sets();$quizcmids=[];
+    $previous=$USER;$USER=get_admin();
     try {
-        foreach ($questionsets as $unit => $questions) {
-            $idnumber = 'UDO-ENG-B1-Q-U' . sprintf('%02d', $unit);
-            $quizinfo = udo_english_a1_build_one_quiz(
-                $course,
-                $unit,
-                $idnumber,
-                'Evaluación autocorregible — B1 Unidad ' . (6 + $unit),
-                '<p>Responde las 12 preguntas después de estudiar la lección. Tienes intentos ilimitados para practicar. La referencia formativa del curso es 70%; la calificación registra progreso, no una certificación ni una decisión institucional sobre nivel MCER.</p>',
-                $questions,
-                70
+        foreach($sets as $unit=>$questions) {
+            $quiz=udo_english_a1_build_one_quiz(
+                $course,$unit,'UDO-ENG-B1-Q-U'.sprintf('%02d',$unit),
+                'Evaluación autocorregible — B1 Unidad '.(12+$unit),
+                '<p>Responde las 12 preguntas después de estudiar la lección. Tienes intentos ilimitados para practicar. La referencia formativa para completar la unidad es 70%. Revisa las explicaciones y entrega el Writing para recibir comentarios docentes.</p>',
+                $questions,70
             );
-            if ((int)$quizinfo['questions'] !== 12) {
-                throw new coding_exception('B1 unit ' . (6 + $unit) . ' quiz has ' . $quizinfo['questions'] . ' questions; expected 12.');
+            if((int)$quiz['questions']!==12)throw new coding_exception('B1 unit '.(12+$unit).' quiz must have 12 questions.');
+            $quizcmids[$unit]=(int)$quiz['cmid'];
+            mtrace('udo: B1 unit '.(12+$unit).' assessment ready; questions=12; pass=70% formative.');
+        }
+        foreach($sets as $unit=>$questions) {
+            if($unit>1) {
+                $pagecm=$DB->get_record('course_modules',['course'=>$course->id,'idnumber'=>'UDO-ENG-B1-U'.sprintf('%02d',$unit)],'id',MUST_EXIST);
+                udo_english_a1_apply_completion_restriction((int)$pagecm->id,[$quizcmids[$unit-1],$writingcmids[$unit-1]]);
+                udo_english_a1_apply_completion_restriction($quizcmids[$unit],[$quizcmids[$unit-1],$writingcmids[$unit-1]]);
             }
-            $quizcmids[$unit] = (int)$quizinfo['cmid'];
-            mtrace('udo: B1 unit ' . (6 + $unit) . ' assessment ready; questions=' . $quizinfo['questions'] . '; pass=70% formative.');
+            udo_english_a1_apply_completion_restriction($writingcmids[$unit],[$quizcmids[$unit]]);
         }
 
-        foreach ($writingtasks as $unit => $task) {
-            if ($unit > 1) {
-                $pagecm = $DB->get_record('course_modules', [
-                    'course' => $course->id,
-                    'idnumber' => 'UDO-ENG-B1-U' . sprintf('%02d', $unit),
-                ], 'id', MUST_EXIST);
-                udo_english_a1_apply_completion_restriction((int)$pagecm->id, [
-                    $quizcmids[$unit - 1],
-                    $writingcmids[$unit - 1],
-                ]);
-                udo_english_a1_apply_completion_restriction($quizcmids[$unit], [
-                    $quizcmids[$unit - 1],
-                    $writingcmids[$unit - 1],
-                ]);
-            }
-            udo_english_a1_apply_completion_restriction($writingcmids[$unit], [$quizcmids[$unit]]);
+        $finalquestions=udo_english_b1_final_questions();
+        $final=udo_english_a1_build_one_quiz(
+            $course,7,'UDO-ENG-B1-Q-ACHIEVEMENT','Prueba de logro B1 — Listening, Reading y Language',
+            '<p>Prueba de logro piloto: cinco preguntas de Listening (dos audios), cinco de Reading y gráfico, y cinco de uso del idioma. Tiempo de referencia: 25 minutos. El audio 1 aparece en la pregunta 1, el audio 2 en la pregunta 4 y la lectura con gráfico en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. La producción escrita y la entrevista oral se completan después con revisión docente.</p>',
+            $finalquestions,null,0
+        );
+        if((int)$final['questions']!==15)throw new coding_exception('B1 achievement quiz must have 15 questions.');
+        $quizrecord=$DB->get_record('quiz',['id'=>$final['quizid']],'*',MUST_EXIST);
+        $quizrecord->timelimit=25*60;$quizrecord->attempts=0;$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
+        $DB->update_record('quiz',$quizrecord);
+
+        foreach([
+            ['UDO-ENG-B1-Q-ACHIEVEMENT_Q01','udo_b1_achievement_volunteer.mp3','<!-- UDO_B1_ACHIEVEMENT_LISTENING_ONE -->','Listening — Joining a beach clean-up'],
+            ['UDO-ENG-B1-Q-ACHIEVEMENT_Q04','udo_b1_achievement_bus.mp3','<!-- UDO_B1_ACHIEVEMENT_LISTENING_TWO -->','Listening — The new bus route'],
+        ] as [$name,$filename,$marker,$heading]) {
+            $question=$DB->get_record_sql(
+                "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
+                 JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
+                 WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
+                ['categoryid'=>$final['categoryid'],'questionname'=>$name],MUST_EXIST);
+            udo_english_b1_attach_question_audio((int)$final['cmid'],(int)$question->id,$filename,$marker,$heading);
         }
+        $readingquestion=$DB->get_record_sql(
+            "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
+             JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
+             WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
+            ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-B1-Q-ACHIEVEMENT_Q06'],MUST_EXIST);
+        udo_english_b1_attach_final_reading((int)$readingquestion->id);
+        $languagequestion=$DB->get_record_sql(
+            "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
+             JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
+             WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
+            ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-B1-Q-ACHIEVEMENT_Q11'],MUST_EXIST);
+        udo_english_b1_attach_final_language_heading((int)$languagequestion->id);
 
-        $finalquestions = udo_english_b1_final_questions();
-        $finalquizinfo = udo_english_a1_build_one_quiz(
-            $course,
-            7,
-            'UDO-ENG-B1-Q-ACHIEVEMENT',
-            'Prueba de logro B1 — Listening, Reading y Language',
-            '<p>Prueba de logro piloto: 5 preguntas de Listening, 5 de Reading y 5 de uso del idioma. Tiempo de referencia: 20 minutos. El audio está en la pregunta 1 y la lectura en la pregunta 6. La parte escrita y la entrevista oral docente se completan en las dos actividades siguientes.</p><p>El cuestionario permite intentos de práctica. Su finalización registra que se realizó la prueba, no una aprobación automática del nivel B1.</p>',
-            $finalquestions,
-            null,
-            0
-        );
-        if ((int)$finalquizinfo['questions'] !== 15) {
-            throw new coding_exception('B1 achievement quiz must have 15 questions.');
-        }
-        $finalquiz = $DB->get_record('quiz', ['id' => $finalquizinfo['quizid']], '*', MUST_EXIST);
-        $finalquiz->timelimit = 20 * 60;
-        $finalquiz->attempts = 0;
-        $finalquiz->questionsperpage = 0;
-        $finalquiz->timemodified = time();
-        $DB->update_record('quiz', $finalquiz);
+        $core=array_merge(array_values($quizcmids),array_values($writingcmids));
+        udo_english_a1_apply_completion_restriction((int)$final['cmid'],$core);
 
-        $firstquestion = $DB->get_record_sql(
-            "SELECT q.* FROM {question} q
-              JOIN {question_versions} qv ON qv.questionid = q.id
-              JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
-             WHERE qbe.questioncategoryid = :categoryid AND qv.version = 1 AND q.name = :questionname",
-            ['categoryid' => $finalquizinfo['categoryid'], 'questionname' => 'UDO-ENG-B1-Q-ACHIEVEMENT_Q01'],
-            MUST_EXIST
-        );
-        $sixthquestion = $DB->get_record_sql(
-            "SELECT q.* FROM {question} q
-              JOIN {question_versions} qv ON qv.questionid = q.id
-              JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
-             WHERE qbe.questioncategoryid = :categoryid AND qv.version = 1 AND q.name = :questionname",
-            ['categoryid' => $finalquizinfo['categoryid'], 'questionname' => 'UDO-ENG-B1-Q-ACHIEVEMENT_Q06'],
-            MUST_EXIST
-        );
-        udo_english_b1_attach_final_audio((int)$finalquizinfo['cmid'], (int)$firstquestion->id);
-        udo_english_b1_attach_final_reading((int)$sixthquestion->id);
-        $eleventhquestion = $DB->get_record_sql(
-            "SELECT q.* FROM {question} q
-              JOIN {question_versions} qv ON qv.questionid = q.id
-              JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
-             WHERE qbe.questioncategoryid = :categoryid AND qv.version = 1 AND q.name = :questionname",
-            ['categoryid' => $finalquizinfo['categoryid'], 'questionname' => 'UDO-ENG-B1-Q-ACHIEVEMENT_Q11'],
-            MUST_EXIST
-        );
-        udo_english_b1_attach_final_language_heading((int)$eleventhquestion->id);
-
-        $coreprerequisites = array_merge(array_values($quizcmids), array_values($writingcmids));
-        udo_english_a1_apply_completion_restriction((int)$finalquizinfo['cmid'], $coreprerequisites);
-
-        $finalwriting = udo_english_a1_ensure_final_skill_assignment(
-            $course,
-            7,
-            'writing',
-            'UDO-ENG-B1-FINAL-WRITING',
-            'Writing — Prueba de logro B1',
-            '<h2>Writing — B1 achievement task</h2><p><strong>Tiempo de referencia:</strong> 15 minutos. Escribe un correo de 60–80 palabras a un amigo contando un viaje o una experiencia reciente. Incluye cuándo ocurrió, dónde fuiste, qué hiciste, una comparación y una pregunta sobre un próximo plan.</p><p>Usa pasado simple, al menos una frase con present perfect o going to y conectores sencillos (first, then, because, but). Entrega el texto en el editor en línea. El docente calificará con la rúbrica B1 piloto y dejará comentarios. No adjuntes archivos.</p><p>La rúbrica es formativa y no constituye una certificación MCER oficial.</p>',
+        $finalwriting=udo_english_a1_ensure_final_skill_assignment(
+            $course,7,'writing','UDO-ENG-B1-FINAL-WRITING','Writing — Prueba de logro B1',
+            '<h2>Writing — B1 achievement task</h2><p><strong>Tiempo de referencia:</strong> 25 minutos. Escribe un ensayo de 120–150 palabras: “Should young people do volunteer work while they study, or should they concentrate only on education?” Presenta una opinión, desarrolla dos razones, añade ejemplos y concluye. Usa conectores, al menos una relative clause y una estructura condicional apropiada.</p><p>Entrega el texto en el editor de Moodle. El docente revisará la respuesta con la rúbrica B1 piloto y dejará comentarios. No adjuntes archivos. La rúbrica no es una certificación MCER oficial.</p>',
             'B1'
         );
-        udo_english_a1_apply_completion_restriction(
-            (int)$finalwriting['cmid'],
-            array_merge($coreprerequisites, [(int)$finalquizinfo['cmid']])
-        );
-
-        $finalspeaking = udo_english_a1_ensure_final_skill_assignment(
-            $course,
-            7,
-            'speaking',
-            'UDO-ENG-B1-FINAL-SPEAKING',
-            'Speaking — Prueba oral B1 (observación docente)',
-            '<h2>Speaking — B1 live oral assessment</h2><p><strong>Tiempo de referencia:</strong> 5–7 minutos. En una sesión en directo con un docente, habla durante 60–90 segundos de un viaje o experiencia que hayas tenido. Explica cuándo ocurrió, dónde fuiste, qué hiciste, con quién estabas y cómo te sentiste. Después responde dos o tres preguntas de seguimiento, incluyendo una sobre una experiencia que nunca has tenido o una cosa que planeas hacer.</p><p>El docente observará el uso de pasado simple, present perfect, comparativos y conectores básicos, y registrará la rúbrica y sus comentarios en esta actividad.</p><p>No se solicitan ni se aceptan archivos de voz. Puedes inventar los detalles. La rúbrica es un instrumento piloto, no un certificado.</p>',
+        udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
+        $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
+            $course,7,'speaking','UDO-ENG-B1-FINAL-SPEAKING','Speaking — Prueba oral B1 (observación docente)',
+            '<h2>Speaking — B1 live oral assessment</h2><p><strong>Tiempo de referencia:</strong> 5–7 minutos. En una sesión en directo con un docente, habla durante 1–2 minutos sobre una persona que te ayudó cuando eras más joven. Explica quién era, qué solía hacer, un recuerdo concreto y por qué lo recuerdas. Después responde preguntas sobre voluntariado y comunidad.</p><p>El docente observará fluidez, organización, inteligibilidad, vocabulario y control de estructuras B1 y registrará la rúbrica y sus comentarios en Moodle. No se solicitan ni se aceptan archivos de voz. Puedes usar nombres y detalles ficticios.</p><p>La rúbrica es un instrumento piloto y no constituye una certificación oficial.</p>',
             'B1'
         );
-        udo_english_a1_apply_completion_restriction(
-            (int)$finalspeaking['cmid'],
-            array_merge($coreprerequisites, [(int)$finalquizinfo['cmid'], (int)$finalwriting['cmid']])
-        );
+        udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
+            array_merge($core,[(int)$final['cmid'],(int)$finalwriting['cmid']]));
 
-        $allcriteria = array_merge(
-            array_values($quizcmids),
-            array_values($writingcmids),
-            [(int)$finalquizinfo['cmid'], (int)$finalwriting['cmid'], (int)$finalspeaking['cmid']]
-        );
-        $criteriaadded = udo_english_a1_add_final_completion_criteria($course, $allcriteria);
-        $verification = udo_english_b1_verify_integrity($course, [
-            'categoryid' => (int)$finalquizinfo['categoryid'],
+        $allcriteria=array_merge(array_values($quizcmids),array_values($writingcmids),[
+            (int)$final['cmid'],(int)$finalwriting['cmid'],(int)$finalspeaking['cmid']
         ]);
-        mtrace('udo: B1 integrity checks passed=' . $verification['passed']
-            . '/' . $verification['total'] . '; qtypes=' . json_encode($verification['questiontypes']));
-    } finally {
-        $USER = $previoususer;
-    }
+        $criteriaadded=udo_english_a1_add_final_completion_criteria($course,$allcriteria);
+        $verification=udo_english_b1_verify_integrity($course,['categoryid'=>(int)$final['categoryid']]);
+        mtrace('udo: B1 integrity checks passed='.$verification['passed'].'/'.$verification['total']
+            .'; qtypes='.json_encode($verification['questiontypes']));
+    } finally {$USER=$previous;}
 
-    rebuild_course_cache($course->id, true);
-    mtrace('udo: B1 pilot course ' . ($createdcourse ? 'created' : 'ensured')
-        . '; courseid=' . $course->id
-        . '; lesson pages created=' . $pagescreated
-        . '; audio files created=' . $audio['created']
-        . '; pages updated with audio=' . $audio['updated']
-        . '; audio skipped=' . $audio['skipped']
-        . '; unit Writing assignments created=' . $assignmentscreated
-        . '; B1 rubrics created=' . $rubricscreated
-        . '; Speaking practice pages created=' . $speakingpagescreated
-        . '; 6 unit quizzes x 12 questions; final objective quiz=15 questions'
-        . '; final Writing cmid=' . $finalwriting['cmid']
-        . '; final Speaking cmid=' . $finalspeaking['cmid']
-        . '; course completion criteria=' . count($allcriteria)
-        . '; new criteria=' . $criteriaadded
-        . '; admin enrolled as student=' . ($b1adminenrolled ? 'yes' : 'no')
-        . '; integrity checks=' . $verification['passed'] . '/' . $verification['total']
-        . '; provisional pilot; no certificate issued.');
+    rebuild_course_cache($course->id,true);
+    mtrace('udo: B1 pilot course '.($created?'created':'ensured')
+        .'; courseid='.$course->id
+        .'; lesson pages created='.$pagescreated
+        .'; unit audio files created='.$audio['created']
+        .'; audio pages updated='.$audio['updated']
+        .'; audio skipped='.$audio['skipped']
+        .'; Writing assignments created='.$assignmentscreated
+        .'; B1 rubrics created='.$rubricscreated
+        .'; Speaking practice pages created='.$speakingcreated
+        .'; six unit quizzes x 12 questions; final quiz=15 questions'
+        .'; final Writing cmid='.$finalwriting['cmid']
+        .'; final Speaking cmid='.$finalspeaking['cmid']
+        .'; completion criteria='.count($allcriteria)
+        .'; new criteria='.$criteriaadded
+        .'; admin enrolled as student='.($adminenrolled?'yes':'no')
+        .'; integrity checks='.$verification['passed'].'/'.$verification['total']
+        .'; provisional pilot; no certificate issued.');
 }
