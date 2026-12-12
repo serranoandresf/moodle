@@ -96,16 +96,26 @@ function udo_english_a1_to_gift(array $questions, string $prefix): string {
     $gift = "// UDO A1 autocorrected assessment\n";
     foreach ($questions as $index => $question) {
         [$stem, $options, $correct, $explanation] = $question;
+        $type = $question[4] ?? 'multichoice';
         $gift .= '::' . $prefix . '_Q' . sprintf('%02d', $index + 1) . ':: ' . $stem . ' {';
-        foreach ($options as $optionindex => $option) {
-            $marker = ($optionindex === $correct) ? '=' : '~';
-            $gift .= $marker . $option . '#' . $explanation . ' ';
+
+        if ($type === 'shortanswer') {
+            foreach (array_unique($options) as $answer) {
+                $gift .= '=' . $answer . '#' . $explanation . ' ';
+            }
+        } else if ($type === 'truefalse') {
+            $gift .= ($correct ? 'T' : 'F') . '#' . $explanation . ' ';
+        } else {
+            foreach ($options as $optionindex => $option) {
+                $marker = ($optionindex === $correct) ? '=' : '~';
+                $gift .= $marker . $option . '#' . $explanation . ' ';
+            }
         }
+
         $gift .= "}\n\n";
     }
     return $gift;
 }
-
 function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, string $idnumber,
         string $name, string $intro, array $questions, ?int $passmark): array {
     global $CFG, $DB, $USER;
@@ -197,9 +207,6 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
             'completionattemptsexhausted' => 0,
             'completionexpected' => 0,
             'completionunlocked' => 1,
-            'completionattemptsexhausted' => 0,
-            'completionminattempts' => $passmark === null ? 1 : 0,
-            'completionminattemptsenabled' => $passmark === null ? 1 : 0,
         ];
 
         $previoususer = $USER;
@@ -231,8 +238,8 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
            JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
           WHERE qbe.questioncategoryid = :categoryid
             AND qv.version = 1
-            AND q.qtype = :qtype",
-        ['categoryid' => $category->id, 'qtype' => 'multichoice']
+            AND q.qtype IN ('multichoice', 'shortanswer', 'truefalse')",
+        ['categoryid' => $category->id]
     );
     $expectedquestions = count($questions);
 
@@ -275,9 +282,9 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
            JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
           WHERE qbe.questioncategoryid = :categoryid
             AND qv.version = 1
-            AND q.qtype = :qtype
+            AND q.qtype IN ('multichoice', 'shortanswer', 'truefalse')
        ORDER BY q.name ASC",
-        ['categoryid' => $category->id, 'qtype' => 'multichoice']
+        ['categoryid' => $category->id]
     );
 
     foreach ($questionrecords as $questionrecord) {
