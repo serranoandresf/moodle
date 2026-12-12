@@ -274,15 +274,37 @@ function umi_english_quality_fix_b2_ambiguous_item(): string {
     }
 
     $options = $DB->get_record('qtype_multichoice_options', ['questionid' => $question->id], '*', MUST_EXIST);
-    $answerids = array_values(array_filter(array_map('intval', explode(',', (string)$options->answers))));
-    if (count($answerids) !== 4) {
-        return 'HOLD: B2.4 Q11 does not have exactly four answer options; no edit performed.';
+    $answerids = array_values(array_filter(array_map('intval', explode(',', trim((string)$options->answers)))));
+    if (count($answerids) < 4) {
+        return 'HOLD: B2.4 Q11 contains fewer than four linked answer records (' . count($answerids) . '); no edit performed.';
     }
     $answers = [];
-    foreach ($answerids as $answerid) {
-        $answers[] = $DB->get_record('question_answers', [
+    $correctindex = null;
+    $secondcorrectindex = null;
+    foreach ($answerids as $index => $answerid) {
+        $answer = $DB->get_record('question_answers', [
             'id' => $answerid, 'question' => $question->id,
         ], '*', MUST_EXIST);
+        $answers[$index] = $answer;
+        $normalized = html_entity_decode(
+            strtolower(trim(preg_replace('/\\s+/', ' ', strip_tags((string)$answer->answer)))),
+            ENT_QUOTES | ENT_HTML5,
+            'UTF-8'
+        );
+        if ($normalized === 'i enjoy cooking healthy meals.') {
+            $correctindex = $index;
+        }
+        if ($normalized === 'he refused to take the medicine.') {
+            $secondcorrectindex = $index;
+        }
+    }
+    if ($correctindex === null || $secondcorrectindex === null || $correctindex === $secondcorrectindex) {
+        $visibleanswers = [];
+        foreach ($answers as $answer) {
+            $visibleanswers[] = trim(strip_tags((string)$answer->answer));
+        }
+        return 'HOLD: B2.4 Q11 answer records could not be matched safely; linked options='
+            . implode(' || ', $visibleanswers) . '; no edit performed.';
     }
 
     $question->questiontext = 'Which sentence is grammatically correct?';
@@ -293,18 +315,28 @@ function umi_english_quality_fix_b2_ambiguous_item(): string {
     $DB->update_record('question', $question);
 
     foreach ($answers as $index => $answer) {
-        if ($index === 2) {
+        if ($index === $secondcorrectindex) {
             $answer->answer = 'He refused take the medicine.';
         }
-        $answer->fraction = $index === 0 ? 1.0 : 0.0;
+        $answer->fraction = $index === $correctindex ? 1.0 : 0.0;
         $answer->feedback = 'The correct answer is “I enjoy cooking healthy meals.” Enjoy is followed by a gerund.';
         $answer->feedbackformat = FORMAT_HTML;
         $DB->update_record('question_answers', $answer);
     }
     $options->single = 1;
     $DB->update_record('qtype_multichoice_options', $options);
+
+    $correctcount = $DB->count_records_select(
+        'question_answers',
+        'question = :questionid AND fraction > 0',
+        ['questionid' => $question->id]
+    );
+    if ($correctcount !== 1) {
+        throw new coding_exception('B2.4 Q11 did not end with exactly one correct answer.');
+    }
     rebuild_course_cache($course->id, true);
-    return 'B2.4 Q11 corrected safely; no question attempts existed.';
+    return 'B2.4 Q11 corrected safely; linked answers=' . count($answerids)
+        . '; exactly one correct option; no question attempts existed.';
 }
 
 /** Run after all six course builders and the gated certificate activity builder. */
