@@ -496,3 +496,8 @@ El código coloca las tareas Writing nuevas en las secciones 1–6: A1 usa la se
 ### Aclaración de ubicación de actividades
 
 La inspección adicional de los helpers Speaking confirma la misma intención de ubicación: las prácticas Speaking A1–C2 se crean en la sección 1–6 de su unidad; las evaluaciones finales Writing/Speaking se crean en sección 7. No obstante, los helpers idempotentes no mueven una actividad preexistente cuando encuentran su idnumber, por lo que la ubicación real de los objetos históricos sigue pendiente de inspección CMID/section/sequence. E2E-47 cubre también Speaking práctica y evaluaciones finales. No se ha movido actividad alguna.
+
+
+### Impacto adicional en Writing B1 U15
+
+La entrega Writing B1 U15 ordena describir “fictional trend data from the lesson” con tres cifras exactas, pero la página no ofrece la serie numérica asociada. El desajuste de fuente afecta por tanto tanto Q10 como la tarea de producción escrita; se debe restaurar un conjunto de datos común y accesible para lesson/quiz/Writing. Se mantiene E2E-44.
