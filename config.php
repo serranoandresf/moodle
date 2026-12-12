@@ -13,7 +13,16 @@ $CFG->dbname    = getenv('PGDATABASE');
 $CFG->dbuser    = getenv('PGUSER');
 $CFG->dbpass    = getenv('PGPASSWORD');
 $CFG->prefix    = 'mdl_';
-$CFG->dboptions = ['dbport' => (int) (getenv('PGPORT') ?: 5432)];
+// Session-mode Postgres poolers (including Supabase's IPv4 pooler) require
+// an explicit SSL mode. Keep the current server's default unless PGSSLMODE is set.
+$CFG->dboptions = [
+    'dbport' => (int) (getenv('PGPORT') ?: 5432),
+    'dbpersist' => false,
+];
+$dbssl = getenv('PGSSLMODE');
+if ($dbssl !== false && $dbssl !== '') {
+    $CFG->dboptions['ssl'] = $dbssl;
+}
 
 $CFG->wwwroot  = rtrim(getenv('MOODLE_URL'), '/');
 $CFG->dataroot = '/var/moodledata';
