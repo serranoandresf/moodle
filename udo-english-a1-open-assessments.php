@@ -358,9 +358,10 @@ function udo_english_a1_ensure_open_assignment(
 }
 
 function udo_english_a1_retire_legacy_speaking_assignments(stdClass $course): int {
-    global $DB;
+    global $CFG, $DB;
 
-    require_once($GLOBALS['CFG']->dirroot . '/completion/criteria/completion_criteria_activity.php');
+    require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
+    require_once($CFG->libdir . '/gradelib.php');
 
     $legacycmids = [];
     $retired = 0;
@@ -388,6 +389,9 @@ function udo_english_a1_retire_legacy_speaking_assignments(stdClass $course): in
             $assignment->cutoffdate = $closedat;
             $assignment->duedate = $closedat;
             $assignment->nosubmissions = 1;
+            $assignment->name = 'ARCHIVED — Speaking upload — Unit ' . $unit . ' (hidden; historic records retained)';
+            $assignment->intro = '<p>This is a legacy Speaking upload activity archived during the A1 pilot privacy review. It is hidden from students and no longer accepts submissions. Existing submissions and feedback are retained for authorised staff review. New Speaking work must use the separate ungraded practice page; do not collect student voice files here.</p>';
+            $assignment->introformat = FORMAT_HTML;
             $assignment->timemodified = time();
             $DB->update_record('assign', $assignment);
 
@@ -407,6 +411,18 @@ function udo_english_a1_retire_legacy_speaking_assignments(stdClass $course): in
                 $pluginrecord = (object)$pluginparams;
                 $pluginrecord->value = '0';
                 $DB->insert_record('assign_plugin_config', $pluginrecord);
+            }
+
+            // Hide the legacy grade item as well; historic grades remain stored.
+            $gradeitem = grade_item::fetch([
+                'itemtype' => 'mod',
+                'itemmodule' => 'assign',
+                'iteminstance' => $assignment->id,
+                'itemnumber' => 0,
+            ]);
+            if ($gradeitem && empty($gradeitem->hidden)) {
+                $gradeitem->hidden = 1;
+                $gradeitem->update('Archive legacy A1 Speaking upload activity');
             }
         }
 
