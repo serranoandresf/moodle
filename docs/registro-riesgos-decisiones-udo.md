@@ -474,3 +474,12 @@ A1 examen de logro Q02 (“Where is Café Sol?”) define como respuesta alterna
 | R-69 | Speaking de unidades futuras puede abrirse antes de desbloquear lección/quiz de esa unidad | Bajo/medio | Las páginas Speaking no se bloquean junto con la secuencia curricular. Puede permitir práctica anticipada, aunque no acredita competencia | Comprobar vista de curso y decidir visibilidad/secuencia con E2E-35; informar estado opcional/no evaluado | Abierto |
 
 **Resultado favorable:** los seis constructores restringen la lección y el quiz de la unidad siguiente hasta completar el quiz y Writing anterior; el Writing de la unidad requiere el quiz actual. La capa común cambia Writing a finalización por nota docente. A1 añade el repaso de 20 preguntas como prerrequisito de la prueba objetiva final. Los cinco niveles A2–C2 exigen los seis quizzes y Writing de unidad para el examen final; final Writing precede a Speaking. Fuente: docs/anexo-auditoria-navegacion-progresion-2026-12-12.md.
+
+
+## 29. Ambigüedad dependiente de registro/estilo en reactivos de opción única — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-68 | Definir criterio editorial para formas enfáticas y adjetivos no graduables en selección única | Pendiente | A2 U11 y C2 U01 dependen del registro/uso; los distractores pueden ser aceptables bajo interpretaciones legítimas | Definir house style por nivel y reescribir el enunciado/distractor para que haya una única respuesta inequívoca | Abierto |
+| R-70 | A2 U11 puede aceptar “I never am late” como forma enfática en un contexto no especificado | Medio | Cambridge describe el orden antes de be como posible en cláusulas enfáticas; el reactivo no delimita tono/registro | Añadir “neutral statement” o contexto; doble revisión lingüística y comprobar clave en E2E-36 | Abierto |
+| R-71 | C2 U01 puede aceptar “quite unique” como intensificador | Medio | Cambridge permite quite con no-graduables con sentido completo; la guía de uso admite “quite unique” como intensificador en ciertos registros | Definir registro formal esperado y reemplazar por distractor inequívocamente incorrecto o explicitar el criterio | Abierto |
