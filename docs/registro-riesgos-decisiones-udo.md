@@ -542,3 +542,13 @@ A1 examen de logro Q02 (“Where is Café Sol?”) define como respuesta alterna
 | R-77 | El exportador puede producir GIFT frágil ante caracteres de control | Medio | GIFT reserva ~ = # { } : y requiere backslash; la función personalizada no escapa contenido. El fallo en los reactivos actuales no está demostrado | Añadir fixtures de caracteres, round-trip en Moodle 5.2 y comparación de enunciados, opciones, fracciones, Unicode y feedback | Abierto |
 
 **Importante:** este es un riesgo de robustez, no una afirmación de que los bancos actuales ya estén corruptos. El importador procesa ciertos caracteres según su posición; se requiere prueba de round-trip antes de clasificar como defecto de producción.
+
+
+## 36. Ubicación inicial y progresión entre niveles — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-75 | Aprobar una política de ubicación inicial y admisión a A2–C2 | Pendiente | No se encontró examen de ubicación ni prerrequisito entre cursos; el procedimiento pide revisión manual de evidencia | Definir diagnóstico, evidencia externa aceptada, entrevista, decisor autorizado y regla para comenzar en A1 cuando no exista evidencia | Abierto |
+| R-78 | Asignación de nivel superior depende de juicio manual sin criterios institucionales formalizados | Medio/alto | La matrícula es manual, pero el código no impone evidencia ni autorización a nivel de curso; pueden existir asignaciones inconsistentes si se opera sin el SOP | Ratificar política de ubicación/progresión, registrar evidencia y decisión, probar segregación de funciones en E2E-43 | Abierto |
+
+**Evidencia:** udo-configure.php deshabilita autorregistro; los seis cursos se crean visibles con matrícula manual. No se encontró código de placement test ni condición de disponibilidad que enlace cursos. El procedimiento piloto indica decisión humana basada en evidencia para A2–C2, pero su adopción formal no está verificada.
