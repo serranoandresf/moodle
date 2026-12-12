@@ -243,7 +243,7 @@ function udo_english_a2_question_sets(): array {
             ["The comparative of good is:", ["gooder", "best", "better", "more good"], 2, "Good has the irregular comparative better."],
             ["How many nights is the reservation?", ["One", "Two", "Three", "Four"], 2, "The guest books a double room for three nights."],
             ["How much is the double room per night?", ["£60", "£75", "£85", "£95"], 2, "The price is eighty-five pounds per night."],
-            ["Check-in is after ______ o'clock.", ["one", "two", "three"], 1, "The reading says after two o'clock.", "shortanswer"],
+            ["Check-in is after ______ o'clock.", ["two"], 0, "The reading says after two o'clock.", "shortanswer"],
             ["Check-out is before eleven.", [], 1, "The hotel text says check-out is before eleven.", "truefalse"],
             ["A single room costs £______.", ["60", "sixty"], 0, "The single room costs sixty pounds.", "shortanswer"],
             ["When is breakfast served?", ["6 to 9", "7 to 10", "8 to 11", "9 to 12"], 1, "The receptionist says seven to ten."],
@@ -581,6 +581,22 @@ function udo_english_a2_attach_final_reading(int $questionid): void {
     }
 }
 
+function udo_english_a2_attach_final_language_heading(int $questionid): void {
+    global $DB;
+
+    $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
+    $marker = '<!-- UDO_A2_ACHIEVEMENT_LANGUAGE -->';
+    if (!str_contains((string)$question->questiontext, $marker)) {
+        $html = $marker
+            . '<section class="udo-a2-achievement-language">'
+            . '<h3>Language use — Grammar and everyday English</h3>'
+            . '<p>Answer questions 11–15.</p></section><hr>';
+        $question->questiontext = $html . (string)$question->questiontext;
+        $question->questiontextformat = FORMAT_HTML;
+        $DB->update_record('question', $question);
+    }
+}
+
 function udo_english_a2_build_course(): void {
     global $CFG, $DB, $USER, $PAGE;
 
@@ -771,6 +787,15 @@ function udo_english_a2_build_course(): void {
         );
         udo_english_a2_attach_final_audio((int)$finalquizinfo['cmid'], (int)$firstquestion->id);
         udo_english_a2_attach_final_reading((int)$sixthquestion->id);
+        $eleventhquestion = $DB->get_record_sql(
+            "SELECT q.* FROM {question} q
+              JOIN {question_versions} qv ON qv.questionid = q.id
+              JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
+             WHERE qbe.questioncategoryid = :categoryid AND qv.version = 1 AND q.name = :questionname",
+            ['categoryid' => $finalquizinfo['categoryid'], 'questionname' => 'UDO-ENG-A2-Q-ACHIEVEMENT_Q11'],
+            MUST_EXIST
+        );
+        udo_english_a2_attach_final_language_heading((int)$eleventhquestion->id);
 
         $coreprerequisites = array_merge(array_values($quizcmids), array_values($writingcmids));
         udo_english_a1_apply_completion_restriction((int)$finalquizinfo['cmid'], $coreprerequisites);
