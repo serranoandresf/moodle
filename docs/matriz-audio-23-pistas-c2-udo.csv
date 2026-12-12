@@ -1,0 +1,24 @@
+audio_id,unit,title,accent,speakers,source_questions,generation_v3_status,reported_audio_details,library_or_moodle_file_verified,human_QA,release_decision
+U31-AU01,U31,Gallery tour: the Hartley Museum,Australian en-AU,1,U31-Q08;U31-Q09;U31-Q10,GENERATED_FINAL_MP3_CONFIRMED,Reported MP3 mono 44.1kHz/192kbps; 59.744s,No,Not verified,BLOCKED — reported only; locate file and pass A01-A15
+U31-AU02,U31,Lecture: Is taste only a matter of opinion?,American en-US,1,U31-Q14,SUBMISSION_RESULT_UNVERIFIED_AFTER_QUOTA_ERROR,No individual result URL returned,No,Not run,BLOCKED — do not mark generated or failed
+U31-AU03,U31,Two students discuss an exhibition review,British en-GB,2,U31-Q11;U31-Q25;U31-Q26,NOT_SUBMITTED,SSML/script prepared; no request sent,No,Not run,BLOCKED
+U32-AU01,U32,Two friends talk about stress,British en-GB,2,U32-Q09;U32-Q10;U32-Q11,NOT_SUBMITTED,SSML/script prepared; no request sent,No,Not run,BLOCKED
+U32-AU02,U32,Listen and Choose a Response: the appointment,American en-US,1,U32-Q16,SUBMISSION_RESULT_UNVERIFIED_AFTER_QUOTA_ERROR,No individual result URL returned,No,Not run,BLOCKED
+U32-AU03,U32,Listen and Repeat: advice,British en-GB,1,U32-Q17;U32-Q32,SUBMISSION_RESULT_UNVERIFIED_AFTER_QUOTA_ERROR,No individual result URL returned,No,Not run,BLOCKED
+U32-AU04,U32,Lecture: loneliness as a public health issue,Australian en-AU,1,U32-Q12;U32-Q13;U32-Q27;U32-Q28,SUBMISSION_RESULT_UNVERIFIED_AFTER_QUOTA_ERROR,No individual result URL returned,No,Not run,BLOCKED
+U33-AU01,U33,A guide at the Old Customs House,British en-GB,1,U33-Q07;U33-Q08;U33-Q09;U33-Q25,SUBMISSION_RESULT_UNVERIFIED_AFTER_QUOTA_ERROR,No individual result URL returned,No,Not run,BLOCKED
+U33-AU02,U33,Two historians discuss a controversial statue,Mixed en-GB,2,U33-Q10;U33-Q11;U33-Q26,NOT_SUBMITTED,SSML/script prepared; no request sent,No,Not run,BLOCKED
+U33-AU03,U33,Interview practice: memory and history,American en-US,1,U33-Q15,NOT_SUBMITTED,SSML/script prepared; no request sent,No,Not run,BLOCKED
+U34-AU01,U34,Graduation address,American en-US,1,U34-Q08;U34-Q09;U34-Q10;U34-Q30,NOT_SUBMITTED,SSML/script prepared; no request sent,No,Not run,BLOCKED
+U34-AU02,U34,Announcement: library opening hours during exams,British en-GB,1,U34-Q15;U34-Q25,NOT_SUBMITTED,SSML/script prepared; no request sent,No,Not run,BLOCKED
+U34-AU03,U34,Dissertation tutorial,Mixed en-GB,2,U34-Q11;U34-Q12;U34-Q26,NOT_SUBMITTED,SSML/script prepared; no request sent,No,Not run,BLOCKED
+U35-AU01,U35,Expedition briefing,Australian en-AU,1,U35-Q08;U35-Q09;U35-Q10;U35-Q26,NOT_SUBMITTED,SSML/script prepared; no request sent,No,Not run,BLOCKED
+U35-AU02,U35,Lecture: coral reefs under pressure,British en-GB,1,U35-Q11;U35-Q12,NOT_SUBMITTED,SSML/script prepared; no request sent,No,Not run,BLOCKED
+U36-AU01,U36,Lecture: currency depreciation and prices,Mixed en-GB,1,U36-Q08;U36-Q09;U36-Q10,NOT_SUBMITTED,SSML/script prepared; no request sent,No,Not run,BLOCKED
+U36-AU02,U36,Students plan a joint research project,British en-GB,3,U36-Q11;U36-Q12,NOT_SUBMITTED,SSML/script prepared; no request sent,No,Not run,BLOCKED
+U36-AU03,U36,Listen and Choose a Response: the deadline,American en-US,1,U36-Q17,NOT_SUBMITTED,SSML/script prepared; no request sent,No,Not run,BLOCKED
+U36-AU04,U36,Announcement: scholarship applications,British en-GB,1,U36-Q18;U36-Q29;U36-Q30,NOT_SUBMITTED,SSML/script prepared; no request sent,No,Not run,BLOCKED
+U36-AU05,U36,Listen and Repeat: the research protocol,American en-US,1,U36-Q19;U36-Q34,NOT_SUBMITTED,SSML/script prepared; no request sent,No,Not run,BLOCKED
+EX-C2-AU01,EX-C2,Planning a presentation on plain language,Mixed en-GB,3,EX-C2-Q01;EX-C2-Q02,NOT_SUBMITTED,SSML/script prepared; no request sent,No,Not run,BLOCKED
+EX-C2-AU02,EX-C2,Lecture: the placebo effect,American en-US,1,EX-C2-Q03;EX-C2-Q04,NOT_SUBMITTED,SSML/script prepared; no request sent,No,Not run,BLOCKED
+EX-C2-AU03,EX-C2,Listen and Repeat: the final session,British en-GB,1,EX-C2-Q25,NOT_SUBMITTED,SSML/script prepared; no request sent,No,Not run,BLOCKED
