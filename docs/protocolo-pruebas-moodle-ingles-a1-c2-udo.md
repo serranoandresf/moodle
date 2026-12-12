@@ -164,3 +164,6 @@ Ejecutar en entorno aislado para A1, A2, B1, B2, C1 y C2 con cuenta estudiante f
 **Aprobado cuando:** la política institucional defina el estándar de observación y el sistema o registro controlado obligue la evidencia antes de aceptar la calificación, el historial identifique evaluador/fecha y los permisos sean correctos en los seis niveles.
 
 **Estado:** Not run. La configuración actual parece depender de la nota y de una instrucción textual; no se ha probado el flujo real de calificación.
+
+
+**Aclaración sobre medios generados en el build:** los paquetes ZIP/GIFT fuente pueden carecer de MP3 y, a la vez, Moodle puede contener audio sintético generado localmente durante Docker build. Los seis scripts usan espeak-ng + ffmpeg y el Dockerfile comprueba los archivos generados; se identificaron 36 diálogos de unidad y 10 audios de Listening final. Esto no equivale a audio de hablantes reales ni a una prueba externamente estandarizada. En E2E-16 registrar la procedencia y hash del MP3 adjunto, comprobar reproducción con rol estudiante, transcripción/accesibilidad y correspondencia del guion con las preguntas.
