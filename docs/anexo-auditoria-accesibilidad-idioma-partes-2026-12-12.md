@@ -78,3 +78,8 @@ Sin embargo, el repositorio no contiene una política formal para estudiantes qu
 
 Se añade DEC-85/R-88 y E2E-49. El estado normativo final depende de la revisión de accesibilidad institucional y de la finalidad exacta que se declara para el examen.
 
+
+
+### Efecto del selector de idioma
+
+El configurador establece también langmenu=1. Por tanto, los usuarios pueden escoger el idioma de interfaz; el idioma predeterminado es español, pero una cuenta puede elegir inglés. Sin marcadores lang por fragmento, el problema funciona en ambas direcciones: con página española se pronuncia el inglés como español; con interfaz inglesa se puede pronunciar el español como inglés. La corrección debe marcar explícitamente tanto las instrucciones españolas (lang=es) como los ejemplos, pasajes, opciones y transcripciones ingleses (lang=en), y verificar ambas preferencias.
