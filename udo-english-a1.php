@@ -98,7 +98,7 @@ if (!$englishcourse) {
         'shortname' => 'UDO-ENG-A1',
         'idnumber' => $courseidnumber,
         'summary' => '<p>Curso piloto de autoestudio para desarrollar las bases de inglés del nivel A1. Incluye seis unidades: presentaciones, familia, rutina diaria, comida y compras, lugares y direcciones, y habilidades y tiempo libre.</p>'
-            . '<p>Contiene materiales escritos, ejemplos, diálogos en texto, ejercicios de práctica y autoevaluación. Las actividades de audio y expresión oral se ofrecen como práctica personal mientras se completa la validación de medios y evidencias.</p>'
+            . '<p>Contiene seis lecciones, diálogos escritos, seis audios de práctica con voz sintética, seis cuestionarios de unidad, una prueba integradora formativa y doce actividades de entrega: seis de Writing y seis de Speaking. Las tareas abiertas reciben retroalimentación docente mediante rúbricas formativas; la entrega registra evidencia, no una aprobación académica automática.</p>'
             . '<p><strong>Estado:</strong> piloto formativo. El banco final y los criterios de certificación requieren validación académica y técnica. La participación no supone una acreditación ni la expedición de un certificado.</p>',
         'summaryformat' => FORMAT_HTML,
         'format' => 'topics',
