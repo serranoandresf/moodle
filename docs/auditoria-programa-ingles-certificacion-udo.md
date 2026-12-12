@@ -451,3 +451,8 @@ El código mantiene matrícula manual, autorregistro deshabilitado y seis cursos
 La comparación de 432 reactivos detectó seis grupos de stem repetidos. La mayoría son plantillas genéricas con contenidos distintos. Se confirmó un desajuste de fuente: C1 U25 Q09/Q10 pregunta por visitor centre y recycling workshop de Greenfield Eco-Park, pero el material de la unidad C1 es el diálogo sobre cerrar Harbour Street y la lectura sobre la autopista de Corvane. El guion C1 U25 no menciona el mapa ni esos lugares. Las preguntas Q09/Q10 parecen copiadas de B2 U19, donde sí existe el audio Greenfield. Esto puede penalizar al estudiante por información ajena al material asignado; se añade DEC-76/R-79 y E2E-44.
 
 También hay una pregunta idéntica sobre el uso de told en B1 U18 y B2 U23. Podría ser refuerzo espiral, pero requiere justificar la repetición o añadir demanda más avanzada en B2. Se añade DEC-77/R-80. La matriz pregunta→objetivo→fuente→clave→feedback debe completarse para las 36 unidades. No se corrigió el banco activo.
+
+
+### Desajuste adicional B1 U15 Q10
+
+El reactivo True/False B1 U15 Q10 afirma que la propiedad de computadores cayó de 2010 a 2025; la clave es True y el feedback indica 55%→45%. La página solo tiene ejemplos genéricos de tendencia y no presenta esa serie numérica; el diálogo de Listening trata de un teléfono. El alumno no puede comprobar el periodo/valores que justifican la explicación. Se añade DEC-78/R-81 a E2E-44: restaurar la tabla/gráfico si existe en la fuente aprobada o reescribir el reactivo con datos visibles.
