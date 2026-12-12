@@ -177,7 +177,73 @@ function udo_english_a1_rubric_criteria(string $type): array {
     ];
 }
 
-function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit): bool {
+function udo_english_a2_rubric_criteria(string $type): array {
+    if ($type === 'writing') {
+        return [
+            ['Task fulfilment and relevant content', [
+                'No assessable response.',
+                'The main task is not completed; essential details are missing.',
+                'Some requested details are included, but important information is unclear or missing.',
+                'Most requested details are clear and relevant; minor omissions remain.',
+                'All requested details are included clearly with appropriate A2 development.',
+            ]],
+            ['Organisation and cohesion', [
+                'No assessable organisation.',
+                'Ideas are disconnected and difficult to follow.',
+                'Basic order is present, but linking and paragraph control are limited.',
+                'Ideas follow a clear order with simple connectors and readable sentences.',
+                'The message is well organised, with appropriate sequencing and simple cohesive links.',
+            ]],
+            ['Vocabulary range and task language', [
+                'No relevant vocabulary is demonstrated.',
+                'Very limited vocabulary; frequent word choice problems block meaning.',
+                'Some unit vocabulary is used, but range or precision is inconsistent.',
+                'Mostly appropriate A2 vocabulary and expressions are used.',
+                'A suitable range of A2 topic vocabulary and expressions is used accurately.',
+            ]],
+            ['Grammar, spelling and punctuation', [
+                'No assessable language.',
+                'Frequent errors make the message difficult to understand.',
+                'Past, future or present-perfect forms are attempted with recurring errors.',
+                'Common A2 structures are mostly controlled; errors rarely block meaning.',
+                'Target A2 structures are generally accurate, with clear spelling and punctuation.',
+            ]],
+        ];
+    }
+
+    return [
+        ['Task fulfilment and response development', [
+            'No assessable spoken evidence.',
+            'The response does not address the task beyond isolated words.',
+            'Some task points are covered, but detail and follow-up responses are limited.',
+            'The task is covered with relevant details and understandable follow-up answers.',
+            'The full task is developed with relevant examples and clear follow-up responses.',
+        ]],
+        ['Intelligibility and pronunciation', [
+            'No assessable spoken evidence.',
+            'Speech is very difficult to understand.',
+            'Several pronunciation problems require listener effort.',
+            'Most speech is intelligible; pronunciation errors rarely obscure meaning.',
+            'Speech is clear and intelligible at a natural, careful A2 pace.',
+        ]],
+        ['Fluency and interaction', [
+            'No assessable spoken evidence.',
+            'Only isolated words or long incomplete pauses are produced.',
+            'Short connected phrases are produced, with frequent pauses or difficulty responding.',
+            'Simple connected speech is maintained and common questions are answered.',
+            'A steady response is maintained with appropriate pauses and basic interaction.',
+        ]],
+        ['Vocabulary and grammatical range', [
+            'No assessable language.',
+            'Very limited language; errors prevent communication.',
+            'Basic A2 forms are attempted, but range and control are inconsistent.',
+            'Appropriate unit vocabulary and common A2 structures are used.',
+            'A suitable range of A2 vocabulary and structures is used with generally clear control.',
+        ]],
+    ];
+}
+
+function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit, string $level = 'A1'): bool {
     global $CFG, $USER;
 
     require_once($CFG->dirroot . '/grade/grading/lib.php');
@@ -198,7 +264,8 @@ function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit): bool 
 
     $criteria = [];
     $criterionindex = 1;
-    foreach (udo_english_a1_rubric_criteria($type) as [$criterionname, $descriptors]) {
+    $rubriccriteria = $level === 'A2' ? udo_english_a2_rubric_criteria($type) : udo_english_a1_rubric_criteria($type);
+    foreach ($rubriccriteria as [$criterionname, $descriptors]) {
         $levels = [];
         foreach ($descriptors as $score => $descriptor) {
             $levels['NEWID' . ($score + 1)] = [
@@ -218,8 +285,8 @@ function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit): bool 
 
     $rubriclabel = $unit > 0 ? 'Unit ' . $unit : 'Final achievement task';
     $definition = (object)[
-        'name' => 'A1 ' . ucfirst($type) . ' — ' . $rubriclabel . ' (pilot rubric)',
-        'description' => '<p><strong>Formative pilot rubric.</strong> Four criteria are scored from 0 to 4 (maximum 16). This rubric supports feedback and consistent observation; it is not a validated CEFR assessment or a certification decision. Academic Coordination must approve the descriptors, weighting and any pass threshold before they are used as a formal progression or award rule.</p>',
+        'name' => $level . ' ' . ucfirst($type) . ' — ' . $rubriclabel . ' (pilot rubric)',
+        'description' => '<p><strong>Formative ' . s($level) . ' pilot rubric.</strong> Four criteria are scored from 0 to 4 (maximum 16). This rubric supports feedback and consistent observation; it is not a validated CEFR assessment or a certification decision. Academic Coordination must approve the descriptors, weighting and any pass threshold before they are used as a formal progression or award rule.</p>',
         'descriptionformat' => FORMAT_HTML,
         'status' => gradingform_controller::DEFINITION_STATUS_READY,
         'rubric' => [
@@ -247,7 +314,8 @@ function udo_english_a1_ensure_open_assignment(
     array $task,
     string $type,
     int &$created,
-    int &$rubricscreated
+    int &$rubricscreated,
+    string $level = 'A1'
 ): int {
     global $CFG, $DB, $USER;
 
@@ -348,11 +416,11 @@ function udo_english_a1_ensure_open_assignment(
     }
 
     try {
-        if (udo_english_a1_ensure_rubric((int)$cm->id, 'writing', $unit)) {
+        if (udo_english_a1_ensure_rubric((int)$cm->id, 'writing', $unit, $level)) {
             $rubricscreated++;
         }
     } catch (Throwable $e) {
-        mtrace('udo: A1 writing rubric could not be configured for ' . $task['idnumber'] . ': ' . $e->getMessage());
+        mtrace('udo: ' . $level . ' writing rubric could not be configured for ' . $task['idnumber'] . ': ' . $e->getMessage());
     }
 
     return (int)$cm->id;
