@@ -311,3 +311,13 @@ Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md, docs/an
 |---|---|---|---|---|---|
 | DEC-48 | Aprobar el blueprint y el modelo de formas del examen final | Pendiente | Cada curso verifica 15 reactivos fijos; el código baraja opciones, pero no realiza selección aleatoria de preguntas ni del orden | Aprobar blueprint por nivel, banco amplio y formas paralelas/selección por categoría, además de revisión de exposición e ítems | Bloqueado |
 | R-48 | La prueba de logro usa una forma fija compartida por todos los estudiantes | Alto | Las preguntas y su orden pueden compartirse entre cohortes; barajar respuestas no impide memorizar o distribuir los reactivos | Crear banco mayor y formas equivalentes; documentar supervisión, rotación, exposición, análisis de ítems y equivalencia antes de usar como alto impacto | Abierto |
+
+
+## 15. Integridad y consistencia de recuperación — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-49 | Aprobar una captura coordinada de base de datos y moodledata | Pendiente | moodle-backup ejecuta pg_dump y después empaqueta archivos con Moodle activo; no se encontró modo mantenimiento/suspensión de escrituras | Definir ventana de quiescencia o snapshot coordinado y documentar versión/hora de ambos componentes | Bloqueado |
+| DEC-50 | Aprobar verificación integral antes de restaurar | Pendiente | moodle-restore sustituye schema public y moodledata sin checksum integral previo ni rollback conjunto | Añadir SHA-256, validar el tar y extraer en staging antes de reemplazar datos; restaurar solo en entorno aislado durante QA | Bloqueado |
+| R-49 | El backup puede mezclar estados de DB y moodledata | Alto | La base se vuelca antes de comprimir los archivos, mientras el servicio puede seguir escribiendo; referencias y archivos podrían quedar desincronizados | Coordinar mantenimiento/quiescencia o snapshot; validar integridad de DB + archivos en restauración aislada | Abierto |
+| R-50 | El restaurador es destructivo y no valida el conjunto completo antes de reemplazar datos | Crítico | Borra el esquema PostgreSQL y luego elimina archivos de moodledata; un fallo de extracción/restore puede dejar una recuperación parcial | SHA-256 integral, lectura completa del tar, prevalidación, prueba de restore aislada y plan de rollback antes de cualquier ejecución sensible | Bloqueo de recuperación |
