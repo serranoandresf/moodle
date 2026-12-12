@@ -351,7 +351,7 @@ function udo_english_c1_attach_unit_audio(stdClass $course): array {
             $filename = s($item['filename']);
             $audiohtml = $marker
                 . '<section class="udo-c1-listening-practice">'
-                . '<h3>Listening practice — Unit ' . (18 + $unit) . '</h3>'
+                . '<h3>Listening practice — Unit ' . (24 + $unit) . '</h3>'
                 . '<p>Primero escucha sin leer. Después sigue el diálogo y repite cada frase. Puedes reproducirlo de nuevo para practicar.</p>'
                 . '<audio controls preload="none" style="width:100%;max-width:640px">'
                 . '<source src="@@PLUGINFILE@@/' . $filename . '" type="audio/mpeg">'
