@@ -120,3 +120,14 @@ La revisión de moodle-backup y moodle-restore encontró dos controles que deben
 El script conserva solo siete nombres diarios por día de semana, y el entrypoint intenta el backup a las 03:00 UTC cuando S3_BUCKET tiene valor. Un fallo del backup se ignora para que no detenga Moodle, de modo que debe comprobarse un objeto nuevo y un log de éxito; el cron configurado no prueba que el objeto se subió correctamente.
 
 **Conclusión:** no hay evidencia de objeto real ni restauración completada. No se ejecutó backup/restore en esta revisión. E2E-20 añade checksum, validación integral, consistencia y restauración solo en entorno aislado. No ejecutar moodle-restore en producción.
+
+
+## 10. Alcance del healthcheck y controles de seguridad no comprobados
+
+El archivo /healthz se crea como texto estático “ok” y Apache lo sirve mediante un Alias. Por tanto, el HTTP 200 observado acredita que el servidor web puede entregar ese archivo, pero no demuestra por sí solo que Moodle responda a un usuario autenticado, que PostgreSQL esté disponible para la aplicación ni que cursos/archivos se puedan abrir. Para aceptación se requiere una comprobación funcional por separado.
+
+En el código se observaron buenas separaciones: DocumentRoot apunta a moodle/public, config.php y CLI quedan fuera de la raíz pública, moodledata queda en volumen separado, y moodle.conf deniega rutas internas comunes. config.php declara sslproxy al usar MOODLE_URL https.
+
+No obstante, no se obtuvo el valor efectivo del sitio para Secure cookies only, HTTPOnly/SameSite, política de contraseña, exposición de perfiles, roles/capacidades, restricciones cURL de hosts/puertos ni el reporte Security checks. La documentación Moodle recomienda cookies seguras en SSL y una revisión del informe Security checks; no se marcarán esos controles como Pass hasta capturar el estado del campus y una cabecera de sesión autenticada.
+
+E2E-21 incorpora la verificación con privilegio mínimo. Estado: Not run.
