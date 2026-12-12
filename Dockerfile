@@ -83,7 +83,7 @@ RUN php -l /var/www/moodle/admin/cli/udo-configure.php && php -l /var/www/moodle
 COPY --chmod=0755 railway-entrypoint.sh /railway-entrypoint.sh
 COPY audio-scripts/generate-a1-audio.sh /usr/local/share/udo-audio/generate-a1-audio.sh
 COPY audio-scripts/generate-a2-audio.sh /usr/local/share/udo-audio/generate-a2-audio.sh
-RUN set -eux; chmod 0755 /usr/local/share/udo-audio/generate-a1-audio.sh /usr/local/share/udo-audio/generate-a2-audio.sh; /usr/local/share/udo-audio/generate-a1-audio.sh; /usr/local/share/udo-audio/generate-a2-audio.sh; apt-get purge -y --auto-remove espeak-ng ffmpeg; rm -rf /var/lib/apt/lists/*; for f in /usr/local/share/udo-audio/udo_a1_u0*_dialogue.mp3; do test -s "$f"; done; test -s /usr/local/share/udo-audio/udo_a1_achievement_phone_call.mp3; for f in /usr/local/share/udo-audio/udo_a2_u0*_dialogue.mp3; do test -s "$f"; done; test -s /usr/local/share/udo-audio/udo_a2_achievement_travel_booking.mp3
+RUN set -eux; chmod 0755 /usr/local/share/udo-audio/generate-a1-audio.sh /usr/local/share/udo-audio/generate-a2-audio.sh; /usr/local/share/udo-audio/generate-a1-audio.sh; /usr/local/share/udo-audio/generate-a2-audio.sh; apt-get purge -y --auto-remove espeak-ng ffmpeg; rm -rf /var/lib/apt/lists/*; for f in /usr/local/share/udo-audio/udo_a1_u0*_dialogue.mp3; do test -s "$f"; done; test -s /usr/local/share/udo-audio/udo_a1_achievement_phone_call.mp3; for f in /usr/local/share/udo-audio/udo_a2_u*_dialogue.mp3; do test -s "$f"; done; test -s /usr/local/share/udo-audio/udo_a2_achievement_travel_booking.mp3
 WORKDIR /var/www/moodle
 ENTRYPOINT ["/railway-entrypoint.sh"]
 # The PHP image stops Apache with SIGWINCH; the entrypoint handles SIGTERM, which is
