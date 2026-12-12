@@ -545,3 +545,21 @@ Ejecutar en staging para los seis niveles tras formalizar la política académic
 **Aprobado cuando:** la política determina la relación entre nota global y bloques/habilidades, Moodle aplica la regla exacta, cada nivel tiene mapeo validado y los perfiles límite producen decisiones consistentes e informadas.
 
 **Estado:** Not run. No cambiar cortes, notas ni cuestionarios de producción.
+
+
+### E2E-42 — Escape de caracteres GIFT y round-trip de importación
+
+Ejecutar exclusivamente en staging con una categoría desechable y fixtures controlados.
+
+1. Crear fixtures MCQ, shortanswer, truefalse y feedback con signos literales ~, =, #, {, }, :, barra inversa, apóstrofes, tildes y Unicode.
+2. Pasar los fixtures por el helper de exportación y comprobar que el contenido literal esté escapado sin escapar los operadores GIFT que generan la clave o los distractores.
+3. Importar el GIFT mediante el importador real de Moodle 5.2; registrar errores, advertencias y número de preguntas.
+4. Leer de vuelta la pregunta creada y comparar enunciado, opciones, claves, fracciones, respuestas shortanswer aceptadas, feedback y formato/Unicode con el objeto fuente.
+5. Probar enunciados con horas (8:30), etiquetas “Complete:”, signos iguales en feedback y cualquier control real del banco.
+6. Ejecutar round-trip del banco completo de 432 preguntas de unidad y de los seis exámenes finales, tras separar las respuestas válidas de distractores en shortanswer (E2E-33).
+7. Comprobar hashes y estabilidad de IDs/versiones; confirmar que el import no duplica preguntas ni altera preguntas usadas.
+8. Si existe discrepancia, detener el release, localizar el reactivo y corregir el helper/fixture antes de generar o importar el banco final.
+
+**Aprobado cuando:** el helper escapa correctamente caracteres reservados, el round-trip conserva el contenido y las claves, el número de preguntas es el esperado y no quedan errores de importación ni duplicados.
+
+**Estado:** Not run. No ejecutar importaciones de prueba en el banco de producción.
