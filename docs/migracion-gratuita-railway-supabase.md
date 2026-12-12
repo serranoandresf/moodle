@@ -58,7 +58,7 @@ La rama `free-tier-migration-prep` contiene la preparación de restauración, no
 - Restaura sin ownership ni ACL de origen y en una transacción PostgreSQL.
 - Comprueba tablas esenciales de Moodle, `rolesactive=1` y `moodledata/filedir` antes de marcar la restauración como completa.
 - Si existe el marcador pero la base remota falta o está incompleta, el arranque falla en modo seguro; no reinstala ni borra automáticamente el campus.
-- La rama está cinco commits delante de `main` al 12 dic 2026. No está fusionada ni desplegada. No se encontró una ejecución de CI para validar automáticamente estos cambios; deben revisarse y probarse antes de desplegar.
+- La rama contiene cambios de preparación por delante de `main`; no está fusionada ni desplegada. No se encontró una ejecución de CI para validar automáticamente estos cambios; deben revisarse y probarse antes de desplegar.
 
 ## Secuencia obligatoria antes del corte
 
