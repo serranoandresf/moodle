@@ -131,3 +131,12 @@ En el código se observaron buenas separaciones: DocumentRoot apunta a moodle/pu
 No obstante, no se obtuvo el valor efectivo del sitio para Secure cookies only, HTTPOnly/SameSite, política de contraseña, exposición de perfiles, roles/capacidades, restricciones cURL de hosts/puertos ni el reporte Security checks. La documentación Moodle recomienda cookies seguras en SSL y una revisión del informe Security checks; no se marcarán esos controles como Pass hasta capturar el estado del campus y una cabecera de sesión autenticada.
 
 E2E-21 incorpora la verificación con privilegio mínimo. Estado: Not run.
+
+
+## 11. Ciclo de vida de la versión desplegada
+
+Dockerfile fija Moodle 5.2.6 con SHA-256 del paquete y Custom Certificate 5.2.14 en un commit concreto. La combinación está alineada con Moodle 5.2. Al corte del 12-dic-2026, 5.2.6 es el patch oficial más reciente de esa rama; el soporte general de 5.2 termina el 19-abr-2027 y el de seguridad el 4-oct-2027. Moodle 5.3 es la LTS vigente, con soporte de seguridad hasta el 1-oct-2029.
+
+Custom Certificate 5.2.14 es la versión para Moodle 5.2; el directorio oficial ofrece la versión 5.3.5 para Moodle 5.3. La actualización mayor debe alinear ambos componentes y ensayar la API/código UDO y todas las plantillas PDF/QR en staging. No se recomienda hacer el salto mayor directamente sobre producción ni volver a una imagen anterior contra una base ya migrada.
+
+E2E-22 documenta el ensayo de migración/rollback. No hay actualización ejecutada ni autorizada en esta revisión.
