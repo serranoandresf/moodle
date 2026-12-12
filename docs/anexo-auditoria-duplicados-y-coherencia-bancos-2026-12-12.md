@@ -64,3 +64,19 @@ El mismo problema puede aparecer en otras unidades si se reutilizan arrays sin a
 - B2 U19 Q06 mapa Greenfield: coincide con su audio; correcto según texto fuente.
 - C1 U25 Q09/Q10 mapa Greenfield: no corresponde al diálogo ni a la lectura C1 U25; defecto de correspondencia confirmado.
 - No se modificó el banco de preguntas ni el curso en producción.
+
+
+## 2. Desajuste adicional: B1 U15 Q10 afirma datos no proporcionados
+
+El cuestionario B1 U15 (Technology and trends) incluye:
+- Enunciado: “Computer ownership fell overall from 2010 to 2025.”
+- Tipo: True/False.
+- Clave prevista: True.
+- Feedback: “It fell from 55% to 45%.”
+
+La página de la unidad presenta un bloque “Describing trends” con ejemplos lingüísticos: “Smartphone ownership rose sharply”, “Computer ownership fell gradually”, “The figure remained stable” y “The number doubled in five years”. No proporciona una serie de años 2010–2025 ni valores de 55%/45%. El audio de la unidad trata de una avería del teléfono y tampoco aporta esas cifras.
+
+Por tanto, el alumno puede inferir la dirección general (computer ownership fell) del ejemplo de vocabulario, pero no puede verificar el periodo 2010–2025 ni el cambio exacto 55%→45% que el feedback usa como explicación. El reactivo mezcla una tabla ilustrativa de expresiones con datos que no aparecen en el material entregado.
+
+**Corrección:** incluir una tabla/gráfico con los dos valores y años en el recurso que acompaña al quiz, o reescribir la pregunta para que utilice solo la información que sí se presenta. Si el gráfico forma parte de la versión de contenido original, restaurarlo y enlazarlo explícitamente desde el quiz. No cambiar únicamente la clave.
+
