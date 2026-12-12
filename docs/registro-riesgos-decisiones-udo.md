@@ -522,3 +522,13 @@ A1 examen de logro Q02 (“Where is Café Sol?”) define como respuesta alterna
 | R-75 | El etiquetado A1–C2 no está trazado a descriptores oficiales y evidencia completa | Alto/crítico | Se cubren partes de producción, interacción, pronunciación, coherencia y rango; no se demuestra evaluación de adecuación sociolingüística, turn-taking, flexibilidad, reparación, mediación e interacción en línea | Completar matriz MCER, blueprint por habilidad, muestras de desempeño y revisión independiente antes de emitir niveles MCER | Abierto |
 
 **Fuentes:** Consejo de Europa, CEFR Descriptors y Companion Volume 2020. El marco contiene descriptores de recepción, producción, interacción, mediación y competencias lingüística, sociolingüística y pragmática. No se afirma que todas las escalas deban ser ponderadas por igual; se requiere una decisión institucional transparente sobre el perfil que se ofrece.
+
+
+## 34. Compensación entre bloques del examen objetivo final — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-73 | Aprobar puntuación global compensatoria o mínimos por bloque en Listening/Reading/Language use | Pendiente | El examen tiene un solo grade item global, 15 preguntas, gradepass 75/100; no existen subnotas ni mínimos por sección | Definir política de compensación o mínimos por bloque con blueprint y pilotaje; mapear ítems y calcular resultados trazables | Bloqueado |
+| R-76 | El examen objetivo puede aprobar con resultado bajo en una dimensión | Alto | En un examen 5/5/5, un perfil 2/5 + 5/5 + 5/5 logra 12/15 = 80% y aprueba; no hay corte por bloque | Aprobar regla académica, añadir subescala/mínimo si procede y probar perfiles de frontera en staging | Abierto |
+
+**Evidencia:** `umi_english_quality_capstone_quiz()` crea un único gradepass=75/100 para el quiz completo. Los seis constructores incluyen un único cuestionario objetivo de 15 preguntas. No se encontró scoring separado por categoría ni mínimos por destreza dentro del quiz. La composición explícita de 5+5+5 está en los instrumentos donde el blueprint divide tres bloques; C1/C2 tienen además un error conocido de rótulo de Q15.
