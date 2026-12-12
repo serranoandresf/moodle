@@ -325,33 +325,38 @@ function udo_english_a1_apply_completion_restriction(int $cmid, array $requiredc
     $DB->set_field('course_modules', 'availability', json_encode($availability), ['id' => $cmid]);
 }
 
-function udo_english_a1_ensure_course_completion(stdClass $course, array $quizcmids): void {
+function udo_english_a1_ensure_course_completion(stdClass $course, array $requiredcmids): void {
     global $CFG, $DB;
 
     require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
     require_once($CFG->dirroot . '/completion/completion_aggregation.php');
 
-    $quizcmids = array_values(array_unique(array_map('intval', $quizcmids)));
-    if (count($quizcmids) !== 7) {
-        throw new \coding_exception('A1 course completion expects six unit quizzes and one final quiz.');
+    $requiredcmids = array_values(array_unique(array_map('intval', $requiredcmids)));
+    if (count($requiredcmids) !== 13) {
+        throw new \coding_exception('A1 course completion expects six unit quizzes, six graded writing assignments and one final quiz.');
     }
 
     $createdcriteria = 0;
-    foreach ($quizcmids as $cmid) {
+    foreach ($requiredcmids as $cmid) {
         $cm = $DB->get_record('course_modules', [
             'id' => $cmid,
             'course' => $course->id,
         ], 'id, module, completion, completiongradeitemnumber, completionpassgrade', IGNORE_MISSING);
 
         if (!$cm) {
-            throw new \coding_exception('Missing A1 quiz activity for course completion: ' . $cmid);
+            throw new \coding_exception('Missing A1 graded activity for course completion: ' . $cmid);
+        }
+
+        $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
+        if (!in_array($modulename, ['quiz', 'assign'], true)) {
+            throw new \coding_exception('Unexpected A1 completion activity type ' . $modulename . ' for module ' . $cmid);
         }
 
         if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                || $cm->completiongradeitemnumber === null
                 || (int)$cm->completionpassgrade !== 1) {
-            // Fail closed: a course is never marked complete unless its assessments
-            // have automatic grade-based completion enabled.
-            throw new \coding_exception('A1 quiz does not have pass-grade completion enabled: ' . $cmid);
+            // Fail closed: completion requires a passed quiz or a human-graded writing submission.
+            throw new \coding_exception('A1 activity does not have pass-grade completion enabled: ' . $cmid);
         }
 
         $criterion = completion_criteria_activity::fetch([
@@ -362,15 +367,15 @@ function udo_english_a1_ensure_course_completion(stdClass $course, array $quizcm
         if (!$criterion) {
             $criterion = new completion_criteria_activity();
             $criterion->course = $course->id;
-            $criterion->module = 'quiz';
+            $criterion->module = $modulename;
             $criterion->moduleinstance = $cmid;
             $criterion->insert();
             $createdcriteria++;
         }
     }
 
-    // All seven passed quizzes are required. This reports course progress only;
-    // it is not a CEFR attainment decision or a certificate of competence.
+    // Every objective quiz and teacher-graded writing assignment is required.
+    // This is formative course progress, not a CEFR attainment decision or certificate.
     $aggregationdata = [
         'course' => $course->id,
         'criteriatype' => null,
@@ -384,7 +389,7 @@ function udo_english_a1_ensure_course_completion(stdClass $course, array $quizcm
     $activityaggregation->setMethod(COMPLETION_AGGREGATION_ALL);
     $activityaggregation->save();
 
-    mtrace('udo: A1 course completion criteria ensured; seven graded quiz activities required; new criteria='
+    mtrace('udo: A1 course completion criteria ensured; six unit quizzes, six teacher-graded writing tasks and one final quiz required; new criteria='
         . $createdcriteria . '; finalization is formative only, not certification.');
 }
 
@@ -397,6 +402,13 @@ function udo_english_build_a1_assessments(stdClass $course): void {
     require_once($CFG->dirroot . '/mod/quiz/locallib.php');
 
     $course = get_course($course->id);
+    require_once(__DIR__ . '/udo-english-a1-open-tasks.php');
+    $opentasks = udo_english_a1_build_open_tasks($course);
+    $writingcmids = $opentasks['writing'];
+    $speakingcmids = $opentasks['speaking'];
+    if (count($writingcmids) !== 6) {
+        throw new \coding_exception('A1 requires six active writing assignments before progression can be enabled.');
+    }
     $allquestions = udo_english_a1_question_sets();
     $quizcmids = [];
     $previoususer = $USER;
@@ -447,35 +459,42 @@ function udo_english_build_a1_assessments(stdClass $course): void {
             75
         );
 
-        // Lock each new unit until the previous unit assessment has been passed.
+        // Each next unit stays closed until the previous quiz and teacher-graded writing task pass.
         for ($unit = 2; $unit <= 6; $unit++) {
+            $previousrequirements = [$quizcmids[$unit - 1], $writingcmids[$unit - 1]];
             $pageid = 'UDO-ENG-A1-U' . sprintf('%02d', $unit);
             $pagecm = $DB->get_record('course_modules', [
                 'course' => $course->id,
                 'idnumber' => $pageid,
             ], 'id', IGNORE_MISSING);
             if ($pagecm) {
-                udo_english_a1_apply_completion_restriction((int)$pagecm->id, [$quizcmids[$unit - 1]]);
+                udo_english_a1_apply_completion_restriction((int)$pagecm->id, $previousrequirements);
             }
-            udo_english_a1_apply_completion_restriction($quizcmids[$unit], [$quizcmids[$unit - 1]]);
+            udo_english_a1_apply_completion_restriction($quizcmids[$unit], $previousrequirements);
+            udo_english_a1_apply_completion_restriction($writingcmids[$unit], $previousrequirements);
+            if (isset($speakingcmids[$unit])) {
+                udo_english_a1_apply_completion_restriction($speakingcmids[$unit], $previousrequirements);
+            }
         }
 
         $closingpage = $DB->get_record('course_modules', [
             'course' => $course->id,
             'idnumber' => 'UDO-ENG-A1-CHECK',
         ], 'id', IGNORE_MISSING);
+        $lastunitrequirements = [$quizcmids[6], $writingcmids[6]];
         if ($closingpage) {
-            udo_english_a1_apply_completion_restriction((int)$closingpage->id, [$quizcmids[6]]);
+            udo_english_a1_apply_completion_restriction((int)$closingpage->id, $lastunitrequirements);
         }
-        udo_english_a1_apply_completion_restriction((int)$finalinfo['cmid'], array_values($quizcmids));
+        $allunitrequirements = array_merge(array_values($quizcmids), array_values($writingcmids));
+        udo_english_a1_apply_completion_restriction((int)$finalinfo['cmid'], $allunitrequirements);
 
         rebuild_course_cache($course->id, true);
         mtrace('udo: A1 final assessment ready; questions=' . $finalinfo['questions']
             . '; expected=' . $finalinfo['expected'] . '; pass=' . $finalinfo['passmark'] . '%.');
-        mtrace('udo: A1 progression configured; each unit requires 70%; final level check requires 75%.');
+        mtrace('udo: A1 progression configured; each unit requires a 70% quiz plus a human-graded writing PASS; final level check requires 75%.');
         udo_english_a1_ensure_course_completion(
             $course,
-            array_merge(array_values($quizcmids), [(int)$finalinfo['cmid']])
+            array_merge(array_values($quizcmids), array_values($writingcmids), [(int)$finalinfo['cmid']])
         );
     } finally {
         $USER = $previoususer;
