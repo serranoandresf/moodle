@@ -91,3 +91,11 @@ En la fuente, las tareas abiertas se acompañan de criterios/rúbricas, ideas cl
 - CURSO_COMPLETO_IELTS_TOEFL_A1-C2.md, líneas 184–2013 (unidades 1–6), y líneas 2014–2203 (prueba de logro A1).
 - udo-english-a1.php: páginas/guía publicadas.
 - udo-english-a1-assessments.php: seis quizzes MCQ de 12 preguntas y prueba de 20 preguntas MCQ.
+
+## 10. Nota de reconciliación con los bancos GIFT — 12 de diciembre de 2026
+
+Este informe de cobertura registra 144 bloques de actividad/pregunta del currículo maestro (24 por cada una de las seis unidades). Ese inventario no es el mismo que los bancos GIFT: el kit A1 contiene 270 preguntas de práctica y 120 de evaluación final. Los 144 bloques incluyen consignas abiertas, tareas de destreza, textos y otros componentes; los 390 GIFT son otra capa de recursos. No restar las 72 preguntas de producción de los 144 bloques para inferir que faltan 72 preguntas.
+
+Los bancos GIFT individuales y consolidados coinciden en cantidades por unidad e IDs. El banco consolidado contiene 270 IDs de práctica y 120 IDs de final, todos únicos. La fuente A1.3 tenía 25 preguntas de práctica sin clave marcada; el consolidado las corrigió sin cambiar el número de IDs. Siete preguntas aparecen sin asignar en el mapa de prácticas y 21 referencias se repiten; ver `docs/auditoria-bancos-gift-a1-udo.md`.
+
+El cuestionario de producción (12 preguntas por unidad y 20 integradoras) no ha sido reconciliado ID por ID con esos GIFT. No se afirma que los bancos GIFT estén importados o activos en producción.
