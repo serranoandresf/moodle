@@ -119,3 +119,14 @@ El reactivo de selección de oración gramaticalmente correcta tenía un riesgo 
 La historia reciente de logs de Moodle muestra dos intentos iniciales de corrección detenidos con HOLD y sin edición (16:45:09 y 16:47:21 UTC), una ejecución correcta a las 16:51:43 UTC que informa cuatro respuestas enlazadas, exactamente una correcta y cero intentos; las ejecuciones siguientes (17:03:59, 17:24:37, 17:57:50 y 17:59:43 UTC) la reconocen como “already corrected”.
 
 **Estado:** el defecto de construcción de B2.4 Q11 se considera **corregido en el build actual**. E2E-32 sigue pendiente para validar la vista del alumno, feedback y puntuación. No se ha validado todo el quiz ni el examen B2 mediante esta corrección. Detalle: docs/anexo-correccion-reactivo-b2-4-2026-12-12.md.
+
+
+## 13. Integridad estructural ampliada de bancos y pruebas finales
+
+La lectura programática de los arrays de preguntas unitarias y las seis funciones de examen final confirma:
+- 432 preguntas de unidad: 72 por curso A1–C2, seis conjuntos de 12.
+- 90 preguntas objetivas finales: 15 por cada nivel A1–C2.
+- Los 522 reactivos se pudieron parsear sin errores; no se detectaron claves con índice fuera de rango, preguntas sin enunciado ni feedback vacío en las estructuras examinadas.
+- Los tipos y tamaños de opción son consistentes con el modelo del constructor: MCQ de dos o más opciones, shortanswer con al menos una respuesta candidata y truefalse con índice 0/1 y sin lista de opciones.
+
+Esta comprobación es estructural; no aprueba las claves/semántica, las variantes shortanswer, la correspondencia con la fuente de la unidad ni el round-trip GIFT. Los defectos semánticos R-66, R-67, R-79 y R-81 permanecen abiertos, y E2E-33/E2E-42 siguen Not run.
