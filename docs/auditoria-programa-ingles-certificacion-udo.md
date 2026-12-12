@@ -319,3 +319,12 @@ La Circular K 2026090000265 de Antioquia incluye modelos de registro por program
 - Resolución 015177 de 2022: https://www.mineducacion.gov.co/1780/articles-422777_recurso_1.pdf
 
 La sede jurídica y académica exacta del titular aún no está acreditada en el expediente. Esta sección es condicional a que la sede principal se ubique en Medellín; no constituye concepto jurídico ni confirma elegibilidad de la persona jurídica.
+
+
+## 17. Privacidad de la verificación pública de certificados — 12 de diciembre de 2026
+
+La revisión del Dockerfile confirma que el plugin Custom Certificate está fijado al commit `0bb261441e65cb020e2361aea234482f0850409e`, cuyo `version.php` declara release 5.2.14 y requisito Moodle 5.2. El constructor UDO establece `verifyany=1` y `issueautomatically=1`; por tanto, el flujo permite que cualquier persona con el enlace/código verifique el documento sin autenticarse, una vez emitido.
+
+El resultado estándar del plugin incluye nombre completo, enlace al perfil Moodle, nombre del curso y enlace al curso, nombre del certificado y fecha de expedición; si existe un elemento de expiración, también muestra esa fecha. La consulta no incluye nota, respuestas ni entregas en la vista estándar. Aun así, la salida vincula a una persona identificable con un curso y una fecha, por lo que la liberación pública exige una decisión formal de minimización, aviso de privacidad, base/autorización aplicable, controles contra enumeración y abuso, y procedimiento de revocación/corrección.
+
+**Bloqueo:** no liberar QR ni expedir certificados a estudiantes reales con la política actual hasta que E2E-13 se ejecute en un navegador anónimo con datos ficticios y la autoridad institucional apruebe qué atributos deben exponerse. No se ha cambiado `verifyany` ni ningún ajuste del certificado en producción. Véase `docs/anexo-privacidad-verificacion-certificados-2026-12-12.md`.
