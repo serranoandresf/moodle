@@ -217,3 +217,19 @@ Ejecutar con cuenta administradora autorizada y conservar resultados redactando 
 **Aprobado cuando:** el reporte de seguridad no tenga riesgos críticos abiertos, cookies/roles/cURL estén acreditados en valores reales, la matriz de permisos cumpla mínimo privilegio y la disponibilidad Moodle se compruebe por una ruta funcional separada del healthcheck estático.
 
 **Estado:** Not run. No cambiar permisos, roles, ajustes ni contraseñas durante esta prueba sin autorización expresa.
+
+
+### E2E-22 — Compatibilidad de salto Moodle 5.2 a 5.3 LTS
+
+1. Crear un clon aislado desde un backup real, verificado, de Moodle 5.2.6 y datos ficticios; no usar producción.
+2. Registrar versión de PHP, PostgreSQL, Moodle, Custom Certificate 5.2.14, scripts UDO y hashes de la imagen inicial.
+3. Preparar una imagen con Moodle 5.3 y la versión estable de Custom Certificate declarada compatible con Moodle 5.3 al momento del ensayo. No trasladar automáticamente el plugin 5.2.
+4. Ejecutar las notas de actualización del core/plugin y comprobar avisos, esquema, tareas programadas y logs.
+5. Verificar los seis cursos, rúbricas, preguntas, finalizaciones, reglas de disponibilidad, gradebook, PDF, plantillas, certificados ficticios, QR, restricciones de grupo y privacidad del verificador.
+6. Comprobar API y compatibilidad del código UDO con Moodle 5.3; resolver deprecaciones y errores.
+7. Medir tiempos, incidencias, integridad de archivos y RPO/RTO. Probar un rollback real desde una copia previa en entorno desechable; no revertir solo el contenedor contra una base migrada.
+8. Emitir decisión firmada Go/No-Go con responsable técnico y académico.
+
+**Aprobado cuando:** los tests funcionales y de seguridad pasan en todos los niveles, el plugin está en la rama mayor correcta, los certificados conservan trazabilidad y el plan de retorno se ha demostrado.
+
+**Estado:** Not run. La plataforma activa permanece en Moodle 5.2.6.
