@@ -397,3 +397,13 @@ Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md (secció
 | R-58 | Pregunta de interpretación de gráfico se presenta como Language use en C1 y C2 | Medio | La sección, el pasaje y el contenido evalúan habilidades distintas; puede confundir al alumno y distorsionar la ponderación/interpretación por destreza | Aprobar blueprint con clasificación clara, corregir etiquetas y verificar en E2E-26 que encabezados, pasajes y reactivos coincidan | Abierto |
 
 **Evidencia:** udo-english-c1.php incluye tabla de visitas y préstamo, con instrucción para responder Q15; udo_english_c1_attach_final_language_heading() rotula Q09–Q15 como Language use. udo-english-c2.php incluye tabla estacional que se usa en Q15; udo_english_c2_attach_final_language_heading() rotula Q08–Q15 como Language use. Las claves de las dos preguntas Q15 sí reflejan los datos correctos.
+
+
+## 22. Distribución de tiempos del examen C2 — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-58 | Ratificar distribución temporal de EX-C2-1 | Pendiente | Resumen del curso: Listening 8/Writing 14; actividades: Listening 10/Writing 12. Ambas mantienen total de 45 min junto a Reading10 + Language8 + Speaking5 | Aprobar una única tabla de tiempos y armonizar resumen, blueprint, intro de quiz y tareas | Abierto |
+| R-59 | El resumen C2 informa tiempos parciales distintos a los de las actividades finales | Medio | El estudiante puede preparar la sección de Listening/Writing con una distribución errónea, aunque el total siga siendo 45 min | Corregir copy solo tras ratificación y comprobar todas las pantallas y temporizadores en E2E-27 | Abierto |
+
+**Matriz cotejada:** A1 20+10+5=35; A2 20+15+5–7=40–42; B1 25+25+5–7=55–57; B2/C1/C2 28+12+5=45. Los valores A2/B1 incluyen rango de speaking. Solo C2 presenta un conflicto explícito entre desglose de resumen y actividades.
