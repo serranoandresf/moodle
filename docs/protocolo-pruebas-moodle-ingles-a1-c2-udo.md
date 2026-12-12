@@ -46,7 +46,7 @@ No utilizar nombres, documentos, correos, entregas, voces ni datos de personas r
 | E2E-10 | Agregación ALL | Una actividad obligatoria pendiente impide la finalización; entregar sin aprobar no cuenta como aprobación | Not run |
 | E2E-11 | Aprobación académica | La marca manual oculta solo puede registrarla el revisor autorizado y no la puede conceder el estudiante | Not run |
 | E2E-12 | Certificado interno | No se habilita antes de todos los requisitos y el visto bueno manual; el texto no promete reconocimiento oficial ni equivalencia MCER | Not run |
-| E2E-13 | Verificación pública | Código válido devuelve solo datos mínimos; no expone listados, notas, entregas, grabaciones ni documentos personales | Not run |
+| E2E-13 | Verificación pública y privacidad | Probar como anónimo código válido/inválido/revocado y QR; registrar todos los campos visibles y enlaces. La política aprobada debe minimizar la exposición de nombre completo, curso, fecha y perfil; no exponer listados, notas, entregas ni datos de terceros | Not run |
 | E2E-14 | Accesibilidad y móvil | Teclado, foco, lector de pantalla, zoom 200%, formularios, audios y pantallas pequeñas se prueban y documentan | Not run |
 | E2E-15 | Respaldo y restauración | Copia comprobable y restauración en entorno aislado, nunca sobre producción; se verifica integridad de cursos y archivos | Not run |
 
@@ -114,6 +114,12 @@ La lista de respaldos nativos de volúmenes de Railway estaba vacía al corte de
 **Aprobado cuando:** el curso tenga trazabilidad completa y aprobada respecto al paquete fuente; los bancos estén importados una sola vez; el contenido de estudiante y docente esté correctamente separado; y cada modificación tenga evidencia y aprobación.
 
 **Estado de paquete actual:** el manual maestro integrado sí contiene las 36 unidades. La línea base del 7 de diciembre identifica 18/36 paquetes individuales de liberación completos (B2, C1 y C2) y 18/36 paquetes A1/A2/B1 no localizados en el espacio compartido. El despliegue de constructores del 12 de diciembre no demuestra importación literal de esos paquetes. E2E-16 permanece **Not run** para los seis niveles.
+
+### Aclaración crítica de E2E-13 — Custom Certificate
+
+El Dockerfile fija Custom Certificate release 5.2.14 (Moodle 5.2). El constructor UDO establece `verifyany=1` y emite automáticamente una vez cumplidos los requisitos y el visto bueno académico. En esa versión del plugin, la verificación anónima mediante enlace/código expone en la respuesta estándar el nombre completo, enlace a perfil Moodle, nombre y enlace del curso, denominación del certificado, fecha de expedición y, cuando exista, expiración. No expone notas, respuestas ni entregas en esa vista estándar.
+
+**Bloqueo de liberación:** no expedir credenciales a estudiantes reales ni publicar QR hasta probar la vista anónima real, aprobar la base jurídica/aviso de privacidad y decidir una minimización institucional de datos. La recomendación de control es no mostrar nombre completo ni enlaces a perfiles/cursos si no son necesarios. No se ha cambiado `verifyany` en producción; el riesgo y la prueba quedan pendientes. El detalle está en `docs/anexo-privacidad-verificacion-certificados-2026-12-12.md`.
 
 ## 7. Puerta de aceptación
 
