@@ -303,3 +303,11 @@ Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md, docs/an
 |---|---|---|---|---|---|
 | DEC-47 | Aprobar un registro obligatorio de observación oral | Pendiente | La tarea final es offline; el texto pide fecha, duración y evaluador, pero la finalización técnica depende de la nota y no valida que el comentario contenga esos campos | Aprobar ficha, permisos, retención, moderación y flujo de apelación; exigir el registro antes de aprobar | Bloqueado |
 | R-47 | Speaking puede completarse con una nota sin evidencia estructurada de observación | Alto | Moodle usa una tarea sin entrega, con comentarios docentes habilitados pero no obligatorios; el gate de finalización solo valida nota aprobatoria | Incorporar registro obligatorio enlazado al estudiante/actividad y prueba E2E-18; validar permisos e historial sin requerir grabación automática | Abierto |
+
+
+## 14. Seguridad de la prueba objetiva final — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-48 | Aprobar el blueprint y el modelo de formas del examen final | Pendiente | Cada curso verifica 15 reactivos fijos; el código baraja opciones, pero no realiza selección aleatoria de preguntas ni del orden | Aprobar blueprint por nivel, banco amplio y formas paralelas/selección por categoría, además de revisión de exposición e ítems | Bloqueado |
+| R-48 | La prueba de logro usa una forma fija compartida por todos los estudiantes | Alto | Las preguntas y su orden pueden compartirse entre cohortes; barajar respuestas no impide memorizar o distribuir los reactivos | Crear banco mayor y formas equivalentes; documentar supervisión, rotación, exposición, análisis de ítems y equivalencia antes de usar como alto impacto | Abierto |
