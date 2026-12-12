@@ -15,14 +15,14 @@ make_dialogue() {
     [ -z "$speaker" ] && continue
     n=$((n + 1))
     if [ "$speaker" = "A" ]; then pitch=68; else pitch=42; fi
-    wav="$TMP/\${filename}_\${n}.wav"
+    wav="$TMP/$filename"_"$n.wav"
     espeak-ng -v en-us -s 126 -p "$pitch" -a 175 -g 3 -w "$wav" "$text"
     printf "file '%s'\n" "$wav" >> "$list"
-    silence="$TMP/silence_\${n}.wav"
+    silence="$TMP/silence_$n.wav"
     ffmpeg -y -loglevel error -f lavfi -i anullsrc=r=22050:cl=mono -t 0.42 -c:a pcm_s16le "$silence"
     printf "file '%s'\n" "$silence" >> "$list"
   done
-  ffmpeg -y -loglevel error -f concat -safe 0 -i "$list" -c:a libmp3lame -b:a 48k -ar 22050 -ac 1 "$OUT/\${filename}.mp3"
+  ffmpeg -y -loglevel error -f concat -safe 0 -i "$list" -c:a libmp3lame -b:a 48k -ar 22050 -ac 1 "$OUT/$filename.mp3"
 }
 
 make_dialogue udo_a1_u01_dialogue <<'DIALOGUE'
