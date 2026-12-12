@@ -636,3 +636,15 @@ try {
     mtrace('udo: A1 four-skills achievement assessment failed safely: ' . get_class($e) . ': ' . $e->getMessage());
     mtrace($e->getTraceAsString());
 }
+
+
+// Build the separate A2 pilot course after the shared A1 helpers are loaded.
+// A2 stays explicitly formative while its official source package and academic
+// approval are pending; this builder never issues certificates.
+require_once(__DIR__ . '/udo-english-a2.php');
+try {
+    udo_english_a2_build_course();
+} catch (Throwable $e) {
+    mtrace('udo: A2 pilot builder failed safely: ' . get_class($e) . ': ' . $e->getMessage());
+    mtrace($e->getTraceAsString());
+}
