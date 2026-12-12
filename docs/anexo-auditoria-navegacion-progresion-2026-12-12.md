@@ -73,3 +73,18 @@ La guía de curso pide leer objetivos, vocabulario y gramática, escuchar el di�
 **Decisión:** la institución debe confirmar si las lecciones son recursos recomendados de autoestudio (en cuyo caso se debe comunicar que no son obligatorias) o si son componentes requeridos (en cuyo caso se debe aplicar una restricción de disponibilidad y prueba). No se debe bloquear a estudiantes que ya dominan el contenido sin una razón pedagógica y una política de excepción/ajuste; una alternativa es permitir diagnóstico/“test out” documentado.
 
 Se añade DEC-79/R-82 y E2E-45.
+
+
+## 7. Ubicación de Writing por sección y límite de los constructores idempotentes
+
+La lectura de los seis constructores y del helper compartido muestra que **cuando la actividad Writing se crea por primera vez**, se envía a la sección correspondiente a su unidad:
+- A1 utiliza `unitdata['section']`, definido explícitamente de 1 a 6.
+- A2, B1, B2, C1 y C2 iteran sus arreglos de tareas con claves 1 a 6 y pasan `$unit` como el argumento `$section` a `udo_english_a1_ensure_open_assignment()`.
+- El helper coloca ese valor en `moduleinfo->section` al llamar `add_moduleinfo()`.
+- Las lecciones y quizzes unitarios también se crean con secciones 1–6. Las tareas finales Writing/Speaking se pasan con sección 7.
+
+**Salvedad importante:** cuando el helper encuentra una tarea Writing existente por su `idnumber`, no vuelve a asignar su campo de sección ni usa `moveto_module()`. Solo asegura finalización, calificación y rúbrica. Por tanto, el código actual garantiza la sección correcta para una actividad nueva, pero **no demuestra ni corrige automáticamente** una ubicación histórica incorrecta de tareas que ya existían antes de este constructor.
+
+No se encontró aún una lectura de base de datos que confirme el CMID, sección y posición real de las 36 tareas Writing y las 12 tareas finales en cada curso. La navegación del estudiante debe verificarlo; no basta con inferir la colocación desde el parámetro pasado en el código.
+
+**Resultado estático:** el diseño deseado es consistente (Writing U1–U6 en secciones 1–6; finales en sección 7), con riesgo de residuos de posición en objetos preexistentes. Se añade E2E-47.
