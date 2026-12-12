@@ -506,3 +506,8 @@ La entrega Writing B1 U15 ordena describir “fictional trend data from the less
 ### Fuente de datos ausente en Writing C1 U25
 
 La tarea Writing de C1 U25 aporta los porcentajes car use 62→41%, public transport 24→27% y cycling 4→22% entre 2000 y 2025, pero una búsqueda del archivo completo del constructor solo encuentra estas cifras dentro del prompt de Writing. La página de la unidad, el diálogo sobre Harbour Street y la lectura de Corvane no presentan la tabla/gráfico. El estudiante puede repetir los valores escritos en la consigna, pero no analizar el gráfico visual ni la fuente anunciada. Se añaden DEC-83/R-86 a E2E-44: restaurar gráfico/tabla accesible o rediseñar el estímulo para incluir la fuente completa.
+
+
+## 33. Marcado del inglés dentro de páginas con idioma predeterminado español — 12 de diciembre de 2026
+
+El configurador fija el idioma predeterminado del campus en español (lang=es). Los seis constructores generan contenido bilingüe, pero la búsqueda estática no encontró atributos lang="en" en los diálogos, lecturas, ejemplos, tablas, preguntas/opciones/feedback, transcripciones ni tareas. Esto puede provocar que tecnologías de asistencia apliquen reglas de pronunciación españolas a fragmentos ingleses. WCAG 2.2 Success Criterion 3.1.2 (AA) exige que el idioma de cada pasaje/frase pueda determinarse programáticamente, salvo excepciones previstas. Se añade DEC-84/R-87 y E2E-48 para marcar fragmentos y verificar HTML servido/lector de pantalla. Estado: Not run; no se modificó el idioma ni el contenido del campus.
