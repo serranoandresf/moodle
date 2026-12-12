@@ -64,3 +64,17 @@ E2E-48 verifica idioma heredado, atributos en las partes inglesas, preservación
 
 - W3C, WCAG 2.2 — Understanding Success Criterion 3.1.2 Language of Parts: https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts
 - W3C, Web Content Accessibility Guidelines (WCAG) 2.2: https://www.w3.org/TR/2023/REC-WCAG22-20231005/
+
+
+## 8. Acceso equitativo a la evaluación final de Listening
+
+Los exámenes objetivos A1–C2 insertan un audio pregrabado dentro del enunciado de una pregunta y piden responder preguntas de comprensión. No se muestra transcripción del contenido audible durante el intento. Esto es coherente con la finalidad de medir comprensión auditiva: mostrar la transcripción durante el examen puede revelar justamente la información que debe percibirse por el oído.
+
+W3C reconoce que algunos tests/ejercicios necesitan conservar un formato no textual para que la evaluación sea válida; en ese caso, la alternativa textual no debe revelar el contenido necesario para superar el test. Esta consideración evita recomendar una transcripción literal dentro del intento de Listening.
+
+Sin embargo, el repositorio no contiene una política formal para estudiantes que no puedan acceder al audio por discapacidad auditiva, equipo, entorno o incidencia técnica. Tampoco define un procedimiento de ajuste razonable, una forma equivalente que mida un constructo accesible sin revelar respuestas, una sustitución/ponderación autorizada ni un mecanismo de apelación.
+
+**Decisión necesaria:** la institución debe diseñar con especialistas una ruta de ajustes razonables para el componente Listening, que preserve la validez de la evaluación y no excluya a personas por una barrera técnica o de acceso. No se debe improvisar una transcripción durante el examen; puede corresponder una evaluación equivalente o una adaptación aprobada, con registro y sin penalización injusta.
+
+Se añade DEC-85/R-88 y E2E-49. El estado normativo final depende de la revisión de accesibilidad institucional y de la finalidad exacta que se declara para el examen.
+
