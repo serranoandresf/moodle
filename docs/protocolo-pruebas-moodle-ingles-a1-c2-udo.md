@@ -281,3 +281,17 @@ Ejecutar para cada una de las 36 actividades de quiz unitario A1–C2, después 
 **Aprobado cuando:** el material de lectura se muestra antes de la primera pregunta dependiente, las instrucciones corresponden al contenido, la tabla es accesible y se conserva la validez funcional del cuestionario.
 
 **Estado:** Not run. No editar la actividad activa ni cambiar su orden en producción.
+
+
+### E2E-26 — Correspondencia de blueprint y rótulos de secciones C1/C2
+
+1. Abrir el examen de C1 y C2 con un rol estudiante ficticio y registrar los encabezados visibles, los números de preguntas y el contenido asociado.
+2. Confirmar que Q15 de C1 usa la tabla de visitas/préstamo en línea y que Q15 de C2 usa la tabla de visitantes por estación.
+3. Comparar el material con los encabezados Language use: en el código actual incluyen Q15 (C1 Q09–Q15 y C2 Q08–Q15), aunque Q15 requiere interpretar un gráfico.
+4. Revisar el blueprint aprobado y decidir si Q15 corresponde a Reading/Data interpretation o a una categoría distinta.
+5. Corregir rótulos, ubicación y matriz de especificaciones en un clon aislado; comprobar que el estudiante puede distinguir Reading, Language use y Data interpretation.
+6. Validar claves, ponderación, tiempo y cobertura por destreza tras el cambio.
+
+**Aprobado cuando:** el blueprint, los encabezados visibles, los pasajes y las tareas evalúan y etiquetan la misma habilidad en ambos niveles, con decisión académica documentada.
+
+**Estado:** Not run. No modificar los exámenes activos.
