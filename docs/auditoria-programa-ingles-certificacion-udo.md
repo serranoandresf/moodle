@@ -511,3 +511,8 @@ La tarea Writing de C1 U25 aporta los porcentajes car use 62→41%, public trans
 ## 33. Marcado del inglés dentro de páginas con idioma predeterminado español — 12 de diciembre de 2026
 
 El configurador fija el idioma predeterminado del campus en español (lang=es). Los seis constructores generan contenido bilingüe, pero la búsqueda estática no encontró atributos lang="en" en los diálogos, lecturas, ejemplos, tablas, preguntas/opciones/feedback, transcripciones ni tareas. Esto puede provocar que tecnologías de asistencia apliquen reglas de pronunciación españolas a fragmentos ingleses. WCAG 2.2 Success Criterion 3.1.2 (AA) exige que el idioma de cada pasaje/frase pueda determinarse programáticamente, salvo excepciones previstas. Se añade DEC-84/R-87 y E2E-48 para marcar fragmentos y verificar HTML servido/lector de pantalla. Estado: Not run; no se modificó el idioma ni el contenido del campus.
+
+
+## 34. Ajustes razonables para Listening final — 12 de diciembre de 2026
+
+Los cuestionarios finales A1–C2 incluyen audio pregrabado sin transcripción visible durante el intento. No se recomienda liberar la transcripción dentro del examen porque revelaría la información necesaria para medir Listening. W3C contempla que ciertas pruebas deben conservar una modalidad sensorial y que una alternativa no debe incluir las respuestas; aun así, el campus no contiene una política de ajuste razonable o alternativa equivalente para estudiantes con barreras auditivas/técnicas. Se añade DEC-85/R-88 y E2E-49 para definir una vía accesible, registrar solicitudes minimizando datos sensibles y permitir incidencias sin consumir injustamente el intento único.
