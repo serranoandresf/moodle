@@ -630,6 +630,7 @@ try {
         . '; writing assignment=' . $finalskillresult['writingcmid']
         . '; speaking observation=' . $finalskillresult['speakingcmid']
         . '; new course completion criteria=' . $finalskillresult['criteriaadded']
+        . '; integrity checks=' . $finalskillresult['verification']['passed'] . '/' . $finalskillresult['verification']['total']
         . '; no voice upload; teacher grading required for open skills.');
 } catch (Throwable $e) {
     mtrace('udo: A1 four-skills achievement assessment failed safely: ' . get_class($e) . ': ' . $e->getMessage());
