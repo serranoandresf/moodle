@@ -250,3 +250,20 @@ Ejecutar en copia aislada para cada nivel A1–C2 después de aplicar constructo
 **Aprobado cuando:** el comité define y firma el umbral real, el LMS y su información al estudiante coinciden, los seis niveles usan el blueprint y escala aprobados y se conserva evidencia de las pruebas 11/15 y 12/15 (o la escala alternativa).
 
 **Estado:** Not run. No modificar notas ni cuestionarios del campus de producción.
+
+
+### E2E-24 — Umbral efectivo y progresión de los cuestionarios de unidad
+
+Ejecutar para cada una de las 36 actividades de quiz unitario A1–C2, después del configurador completo y en entorno aislado.
+
+1. Confirmar 12 preguntas/slots activos, defaultmark/maxmark de cada slot, sumgrades=12, grade máximo 100 y gradepass 70.
+2. Verificar ausencia de fracciones, pesos desiguales, penalizaciones u otros ajustes que alteren la conversión.
+3. Con intento ficticio de 8/12, registrar nota del quiz, estado de aprobación, actividad completada y disponibilidad de la unidad siguiente. Resultado esperado: 66,67%, no aprobado; la unidad siguiente debe seguir bloqueada si ese quiz es requisito.
+4. Con intento ficticio de 9/12, registrar nota, finalización y apertura de la unidad siguiente. Resultado esperado: 75%, aprobado.
+5. Comparar ambos resultados con el texto de la instrucción visible y con la política académica aprobada.
+6. Repetir la verificación en las 36 actividades; no extrapolar solo desde un curso.
+7. Comprobar por separado el repaso A1 de 20 preguntas: si cada reactivo vale 1, comprobar que 14/20 produce 70% y que el umbral se representa como se anuncia.
+
+**Aprobado cuando:** las reglas, las restricciones entre unidades y la nota visible coinciden con la política formal, las 36 pruebas quedan registradas y la equivalencia que se informa al estudiante es correcta.
+
+**Estado:** Not run. No alterar notas ni restricciones en el campus de producción.
