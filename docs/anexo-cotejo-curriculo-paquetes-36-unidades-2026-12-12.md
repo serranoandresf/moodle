@@ -92,3 +92,18 @@ La biblioteca contiene al menos dos capas de fuente que no deben confundirse:
 La unidad A2.1 del manual maestro contiene 12 ejercicios. El builder A2 conserva un cuestionario de 12 ítems y refleja numerosos objetivos y reactivos del manual, pero se observan cambios de formato y selección de preguntas. La página construida también es una versión web condensada de la unidad: el ejercicio completo vive en el cuestionario Moodle y las entregas abiertas se crean como actividades Moodle separadas. Por tanto, comparar únicamente el cuerpo de la página con el documento fuente exagera la brecha; la comparación debe considerar el conjunto de página + cuestionario + Writing + Speaking + recursos de audio.
 
 **Control requerido:** elegir la fuente normativa de cada unidad y registrar versión/fecha/hash; luego cotejar objetivos, ejemplos, ejercicios, feedback, preguntas, tarea Writing, Speaking observado, audio y recursos. El conteo de preguntas por sí solo no determina equivalencia curricular. No importar los paquetes ampliados encima de cuestionarios existentes sin deduplicación, decisión académica y una copia de seguridad restaurable.
+
+
+## 10. Discrepancia de intensidad horaria y duración del recorrido
+
+El manual maestro establece aproximadamente **22,4 horas guiadas** para las 36 unidades, sin sumar práctica semanal adicional, repasos ni pruebas de logro. La propuesta de intensidad ETDH es una capa distinta: A1 180 h, A2 180 h, B1 180 h, B2 200 h, C1 200 h y C2 220 h; suma **1.160 horas**. La propuesta no es evidencia de horas programadas ni impartidas.
+
+La ruta sugerida del manual plantea cinco días por semana, entre 30 y 60 minutos diarios, con una unidad por semana durante unas 41 semanas. Ese plan equivale a:
+- 41 × 5 × 0,5 h = **102,5 horas** en el extremo de 30 minutos diarios;
+- 41 × 5 × 1 h = **205 horas** en el extremo de 60 minutos diarios.
+
+Por tanto, la ruta de 41 semanas no respalda 1.160 horas. Para completar 1.160 horas en 41 semanas habría que demostrar alrededor de **28,3 horas por semana** (aprox. 5,7 horas por día durante cinco días), o proponer una duración mayor y un calendario distinto. No debe inflarse el registro mediante tiempo de pantalla, páginas abiertas o estimaciones de lectura.
+
+**Evidencia que falta:** para cada nivel, plan aprobado de intensidad horaria desglosado en horas de acompañamiento docente, tutorías, sesiones sincrónicas, trabajo autónomo guiado, proyectos, práctica de cuatro destrezas y evaluaciones; mecanismo de asistencia/participación o evidencia de entrega; responsables; calendario; y reglas de acumulación verificables. Las horas deben corresponder a actividades realmente planificadas y realizadas, con soporte en Moodle o expediente académico.
+
+La duración mínima de 160 horas del Decreto 923 de 2024 se debe revisar por cada programa ETDH que se pretenda registrar; una propuesta de 180–220 horas puede superar el mínimo en papel, pero no lo acredita mientras no existan el plan, la aprobación y la evidencia de intensidad real.
