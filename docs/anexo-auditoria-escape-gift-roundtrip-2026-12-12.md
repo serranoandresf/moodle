@@ -66,3 +66,16 @@ E2E-42 ejecuta un round-trip completo con fixtures de caracteres reservados y co
 
 - MoodleDocs, GIFT format (5.2): https://docs.moodle.org/502/en/GIFT_format
 - Moodle 5.2 stable, qformat_gift::escapedchar_pre() y readquestion(): https://github.com/moodle/moodle/blob/MOODLE_502_STABLE/public/question/format/gift/format.php
+
+
+## 9. Inventario de caracteres reservados en los reactivos actuales — 12 de diciembre de 2026
+
+Se hizo una búsqueda por campo sobre los 432 reactivos de unidad y las preguntas finales disponibles en los seis constructores. En los campos stem/options/feedback se detectaron 141 coincidencias con caracteres que el formato GIFT trata especialmente, distribuidas así:
+- 63 enunciados con dos puntos;
+- 36 opciones con dos puntos (sobre todo horas como 6:30, 9:00, 10:15);
+- 39 explicaciones con dos puntos (por ejemplo, “Use am with I: I am.”);
+- 3 explicaciones con signo igual (reglas de estructura como “Stop to do = …” y “Remember to do = …”).
+
+En esta inspección no se encontraron signos ~, #, llaves { }, ni barras inversas dentro de los campos de pregunta/feedback. La mayor parte de las coincidencias actuales son dos puntos en enunciados pedagógicos y horas. Esto acota el riesgo: no hay evidencia de que los reactivos actuales estén rompiendo el parser, pero el exportador aún no aplica la rutina de escape oficial y los campos contienen caracteres de control que deben pasar una prueba de round-trip. Los tres signos igual aparecen en feedback; la importación debe confirmar que se conservan como texto y no afectan la fracción/respuesta.
+
+La conclusión sigue siendo “riesgo de robustez pendiente”, no “banco corrupto”. E2E-42 debe comparar exactamente los 141 campos detectados además de sus fixtures.
