@@ -309,6 +309,71 @@ function udo_english_b1_rubric_criteria(string $type): array {
     ];
 }
 
+function udo_english_b2_rubric_criteria(string $type): array {
+    if ($type === 'writing') {
+        return [
+            ['Task response and argument development', [
+                'No assessable response.',
+                'The task is only partly addressed; the position is unclear and support is insufficient.',
+                'The task is addressed, but arguments are uneven or lack relevant examples.',
+                'The response covers all parts with a clear position and well-supported arguments.',
+                'The response is fully developed, balanced and persuasive, with relevant evidence and examples.',
+            ]],
+            ['Coherence, cohesion and organisation', [
+                'No assessable organisation.',
+                'Ideas are poorly sequenced and connections are difficult to follow.',
+                'A recognisable structure is present, but progression or referencing is sometimes weak.',
+                'Paragraphing and progression are clear; a good range of cohesive devices is used.',
+                'The response is logically structured and cohesive throughout, with flexible paragraphing and referencing.',
+            ]],
+            ['Lexical resource and collocation', [
+                'No relevant vocabulary is demonstrated.',
+                'Limited range; repetition and inaccurate word choice frequently obscure meaning.',
+                'Adequate topic vocabulary, but collocation and precision are inconsistent.',
+                'A broad B2 vocabulary range is used with generally accurate collocations and paraphrase.',
+                'A wide, precise and flexible vocabulary range is used naturally, with strong collocational control.',
+            ]],
+            ['Grammatical range and accuracy', [
+                'No assessable language.',
+                'Limited sentence control; frequent errors impede communication.',
+                'A mix of simple and complex structures is attempted, but errors are noticeable.',
+                'A varied range of complex structures is generally accurate; errors rarely impede meaning.',
+                'Complex structures are used flexibly and accurately, with very good control of punctuation.',
+            ]],
+        ];
+    }
+    return [
+        ['Task fulfilment and interaction', [
+            'No assessable spoken evidence.',
+            'The response does not address the task beyond isolated statements.',
+            'The main points are covered, but explanations or follow-up interaction are limited.',
+            'The task is fully addressed with clear explanations, relevant examples and responsive interaction.',
+            'The response is nuanced and well developed, with flexible interaction and clear support for ideas.',
+        ]],
+        ['Intelligibility, pronunciation and prosody', [
+            'No assessable spoken evidence.',
+            'Speech is frequently difficult to understand.',
+            'Generally understandable, but stress, rhythm or sounds sometimes require listener effort.',
+            'Speech is clear and intelligible; stress and intonation usually support meaning.',
+            'Speech is consistently clear, with effective stress, rhythm, intonation and connected speech.',
+        ]],
+        ['Fluency, coherence and development', [
+            'No assessable spoken evidence.',
+            'Frequent pauses prevent sustained communication.',
+            'Can sustain a response, but hesitation or repetition sometimes interrupts progression.',
+            'Can develop a coherent response with clear sequencing and natural pauses.',
+            'Sustains fluent, well-structured responses and develops ideas flexibly.',
+        ]],
+        ['Lexical and grammatical range', [
+            'No assessable language.',
+            'Very limited range; errors frequently block communication.',
+            'Uses a reasonable range of familiar language, but complex forms lack control.',
+            'Uses varied B2 vocabulary, collocations and complex structures with generally good control.',
+            'Uses precise, flexible vocabulary and a broad range of complex structures with strong control.',
+        ]],
+    ];
+}
+
 function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit, string $level = 'A1'): bool {
     global $CFG, $USER;
 
@@ -333,6 +398,7 @@ function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit, string
     $rubriccriteria = match ($level) {
         'A2' => udo_english_a2_rubric_criteria($type),
         'B1' => udo_english_b1_rubric_criteria($type),
+        'B2' => udo_english_b2_rubric_criteria($type),
         default => udo_english_a1_rubric_criteria($type),
     };
     foreach ($rubriccriteria as [$criterionname, $descriptors]) {
