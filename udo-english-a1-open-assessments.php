@@ -16,7 +16,7 @@ function udo_english_a1_open_task_data(): array {
             'speaking' => [
                 'idnumber' => 'UDO-ENG-A1-U01-SPEAKING',
                 'name' => 'Speaking — Unit 1: Meet me',
-                'prompt' => '<p><strong>Task:</strong> Record a 30–45 second introduction in English. Say hello, introduce yourself, say where you are from, and say that you are a student or describe your occupation. Finish politely.</p><p><strong>Useful language:</strong> Hello! My name is…; I am from…; I am a student; Nice to meet you; Goodbye.</p><p>Submit one audio recording. Speak in your own voice; reading your own notes is acceptable at A1. Do not submit another person’s voice.</p>',
+                'prompt' => '<p><strong>Task:</strong> Practise a 30–45 second introduction in English. Say hello, introduce yourself, say where you are from, and say that you are a student or describe your occupation. Finish politely.</p><p><strong>Useful language:</strong> Hello! My name is…; I am from…; I am a student; Nice to meet you; Goodbye.</p><p>Speak in your own voice and repeat the task until it feels comfortable. You may self-record on your own device for private practice, but <strong>do not upload a voice recording to Moodle</strong> in this pilot. The campus does not yet have an approved voice-recording consent and retention procedure.</p>',
             ],
         ],
         2 => [
@@ -29,7 +29,7 @@ function udo_english_a1_open_task_data(): array {
             'speaking' => [
                 'idnumber' => 'UDO-ENG-A1-U02-SPEAKING',
                 'name' => 'Speaking — Unit 2: People close to me',
-                'prompt' => '<p><strong>Task:</strong> Record 45–60 seconds describing two people in a family or fictional household. Say who they are, one simple personal detail about each, and how they are related. Use my, his, her, their, have or has.</p><p>You may describe fictional people. Submit one audio recording, not a written script in place of the recording.</p>',
+                'prompt' => '<p><strong>Task:</strong> Practise speaking for 45–60 seconds, describing two people in a family or fictional household. Say who they are, one simple personal detail about each, and how they are related. Use <em>my, his, her, their, have</em> or <em>has</em>.</p><p>You may describe fictional people. You may self-record privately, but do not upload a voice file to Moodle in this pilot.</p>',
             ],
         ],
         3 => [
@@ -42,7 +42,7 @@ function udo_english_a1_open_task_data(): array {
             'speaking' => [
                 'idnumber' => 'UDO-ENG-A1-U03-SPEAKING',
                 'name' => 'Speaking — Unit 3: A normal day',
-                'prompt' => '<p><strong>Task:</strong> Record 45–60 seconds about a normal day. Say when you get up, name several activities and give at least two times. Use the present simple and clear pauses.</p><p>You may describe an imaginary routine. Submit one audio recording.</p>',
+                'prompt' => '<p><strong>Task:</strong> Practise speaking for 45–60 seconds about a normal day. Say when you get up, name several activities and give at least two times. Use the present simple and clear pauses.</p><p>You may describe an imaginary routine. You may self-record privately, but do not upload a voice file to Moodle in this pilot.</p>',
             ],
         ],
         4 => [
@@ -55,7 +55,7 @@ function udo_english_a1_open_task_data(): array {
             'speaking' => [
                 'idnumber' => 'UDO-ENG-A1-U04-SPEAKING',
                 'name' => 'Speaking — Unit 4: Ordering food',
-                'prompt' => '<p><strong>Task:</strong> Record a 45–60 second café role-play. Act as the customer: greet the server, order a drink and food, ask how much it is and thank the server. You may pause between your lines and the imagined server’s replies.</p><p>Use one audio recording. Do not submit only a written dialogue.</p>',
+                'prompt' => '<p><strong>Task:</strong> Practise a 45–60 second café role-play. Act as the customer: greet the server, order a drink and food, ask how much it is and thank the server. You may pause between your lines and the imagined server’s replies.</p><p>Practise aloud, alone or with a partner. You may self-record privately; do not upload a voice file to Moodle in this pilot.</p>',
             ],
         ],
         5 => [
@@ -68,7 +68,7 @@ function udo_english_a1_open_task_data(): array {
             'speaking' => [
                 'idnumber' => 'UDO-ENG-A1-U05-SPEAKING',
                 'name' => 'Speaking — Unit 5: Give directions',
-                'prompt' => '<p><strong>Task:</strong> Record 45–60 seconds giving directions from a public place to a library and then to a second public place in an imaginary town. Use Go straight, turn left/right, next to, opposite or between.</p><p>Use fictional places. Submit one audio recording; do not share a real home route.</p>',
+                'prompt' => '<p><strong>Task:</strong> Practise speaking for 45–60 seconds, giving directions from a public place to a library and then to a second public place in an imaginary town. Use <em>Go straight, turn left/right, next to, opposite</em> or <em>between</em>.</p><p>Use fictional places and practise aloud. You may self-record privately; do not upload a voice file or share a real home route.</p>',
             ],
         ],
         6 => [
@@ -81,7 +81,7 @@ function udo_english_a1_open_task_data(): array {
             'speaking' => [
                 'idnumber' => 'UDO-ENG-A1-U06-SPEAKING',
                 'name' => 'Speaking — Unit 6: My free time',
-                'prompt' => '<p><strong>Task:</strong> Record 45–60 seconds about two free-time activities. Say what you like, what you can or cannot do, and invite a friend to do something at the weekend.</p><p>Use one audio recording. Speak in your own voice; reading your own notes is acceptable at A1.</p>',
+                'prompt' => '<p><strong>Task:</strong> Practise speaking for 45–60 seconds about two free-time activities. Say what you like, what you can or cannot do, and invite a friend to do something at the weekend.</p><p>Speak in your own voice; reading your own notes is acceptable at A1. You may self-record privately, but do not upload a voice file to Moodle in this pilot.</p>',
             ],
         ],
     ];
@@ -263,10 +263,7 @@ function udo_english_a1_ensure_open_assignment(
         $iswriting = ($type === 'writing');
         $intro = $task['prompt']
             . '<hr><h3>How to submit / Cómo entregar</h3>'
-            . ($iswriting
-                ? '<ol><li>Write your final text in English in the online text box.</li><li>Check spelling and read your text once.</li><li>Select Submit assignment / Enviar tarea.</li></ol>'
-                : '<ol><li>Record your own voice in English using your phone or computer.</li><li>Save one MP3, M4A, WAV or OGG file (one file only, up to the Moodle site upload limit).</li><li>Upload the recording and select Submit assignment / Enviar tarea.</li></ol>'
-                    . '<p><strong>Accessibility:</strong> If you cannot upload an audio file, contact your tutor to arrange an equivalent observed oral assessment. A written script alone is not evidence of speaking.</p>')
+            . '<ol><li>Write your final text in English in the online text box.</li><li>Check spelling and read your text once.</li><li>Select Submit assignment / Enviar tarea.</li></ol>'
             . '<h3>Teacher feedback / Retroalimentación docente</h3>'
             . '<p>A teacher reviews the submission using the rubric shown with this activity and can leave written comments. The score and comments are formative in this pilot. Submission completion means that evidence was received; it does not by itself mean that the work has passed or that a CEFR level has been awarded.</p>'
             . '<p><em>The rubric and any pass threshold require formal academic approval before they can be used for an institutional award.</em></p>';
@@ -299,12 +296,12 @@ function udo_english_a1_ensure_open_assignment(
             'attemptreopenmethod' => 'manual',
             'maxattempts' => -1,
             'grade' => 16,
-            'assignsubmission_onlinetext_enabled' => $iswriting ? 1 : 0,
+            'assignsubmission_onlinetext_enabled' => 1,
             'assignsubmission_onlinetext_wordlimit' => 0,
-            'assignsubmission_file_enabled' => $iswriting ? 0 : 1,
+            'assignsubmission_file_enabled' => 0,
             'assignsubmission_file_maxfiles' => 1,
             'assignsubmission_file_maxsizebytes' => 0,
-            'assignsubmission_file_filetypes' => $iswriting ? '' : '.mp3,.m4a,.wav,.ogg',
+            'assignsubmission_file_filetypes' => '',
             'assignfeedback_comments_enabled' => 1,
             'assignfeedback_file_enabled' => 0,
             'assignfeedback_editpdf_enabled' => 0,
