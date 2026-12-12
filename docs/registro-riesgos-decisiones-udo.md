@@ -616,3 +616,8 @@ A1 examen de logro Q02 (“Where is Café Sol?”) define como respuesta alterna
 | R-85 | Actividades preexistentes pueden conservar una sección distinta de la que indica el builder | Medio | Las ramas idempotentes actualizan contenido/calificación/completion pero no mueven el CM; una ubicación anterior incorrecta puede persistir y confundir el recorrido del alumno | E2E-47 debe comprobar navegación y section ID en los seis cursos; mantener log explícito de ubicación y orden | Abierto |
 
 **Resultado favorable de construcción nueva:** A1 asigna Writing según unitdata.section (1–6); A2–C2 pasan las claves de tarea 1–6 al argumento section del helper. El helper usa ese valor en add_moduleinfo(). Writing/Speaking final usa sección 7. La duda es solo el estado real de objetos ya existentes, no la intención del constructor.
+
+
+### Alcance ampliado del riesgo B1 U15
+
+Además de Q10, la tarea Writing B1 U15 dice “Describe the fictional trend data from the lesson” y pide al menos tres cifras. La página de unidad no incluye la serie numérica/tabla de tendencias. El estudiante debe redactar una descripción de datos que no se le han presentado. Esto queda bajo R-81/DEC-78: un solo conjunto de datos aprobado debe alimentar la página, el quiz y la tarea Writing.
