@@ -476,3 +476,8 @@ El análisis estático parseó los 432 reactivos de unidad y los 90 reactivos ob
 ### Clasificación preliminar de los 58 shortanswer
 
 La revisión individual de las variantes múltiples confirma que muchas son legítimas: numerales en cifra/palabra, forma contraída/no contraída, respuesta breve/cláusula causal y ordinal escrito/abreviado. La variante beach/shore necesita decisión editorial por equivalencia contextual. Dos casos requieren corrección: A1 final Q02 acepta “next to library” sin artículo y A2 U11 marca tres distractores gramaticalmente incorrectos como respuestas. No se deben eliminar las variantes legítimas al reparar el exportador; E2E-33 exige clasificar los 58 reactivos y separar accepted_answers de distractors.
+
+
+### Desajuste C2 U32 Q06–Q08
+
+El cuestionario C2 U32 (Health, mind and society) incluye tres preguntas sobre una encuesta de alfabetización mediática que pertenece a C1 U27: confianza en historias compartidas, más del 70% que no busca la fuente original y muestra compuesta solo por estudiantes de primer año. La página C2 U32 trata de bienestar, apoyo entre pares y aislamiento social; sus recursos no contienen esos datos. Se añaden DEC-81/R-84 a E2E-44; las tres preguntas deben sustituirse o justificarse con una fuente C2 aprobada.
