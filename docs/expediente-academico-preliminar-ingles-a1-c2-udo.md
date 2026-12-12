@@ -1,6 +1,6 @@
 # Expediente académico preliminar — Inglés A1–C2 · UDO
 
-**Versión 1.0 · 11 de diciembre de 2026 · Borrador técnico.** No es un PEI aprobado ni habilita matrícula, oferta pública o emisión de certificados.
+**Versión 1.1 · 12 de diciembre de 2026 · Borrador técnico actualizado.** No es un PEI aprobado ni habilita matrícula, oferta pública o emisión de certificados.
 
 ## 1. Alcance y procedencia
 
@@ -83,18 +83,19 @@ El currículo heredado proponía:
 
 Los umbrales son requisitos de la fuente curricular, pero UDO debe adoptarlos formalmente en su política académica. La ponderación 70/30 global, los repartos 40/30/30 y 60/20/20 y las reglas de reintento aparecen como propuestas heredadas, no como política aprobada.
 
-## 7. Publicación Moodle actual (11 de diciembre de 2026)
+## 7. Publicación Moodle actual — 12 de diciembre de 2026
 
-La instancia UDO contiene el piloto A1 con:
-- guía, seis páginas de unidad y autoevaluación;
-- seis cuestionarios con 12 preguntas objetivas cada uno;
-- una prueba integradora con 20 preguntas objetivas;
-- seguimiento de finalización por cuestionario y restricciones secuenciales;
-- cuenta admin matriculada, que conserva privilegios administrativos.
+La instancia UDO contiene seis cursos piloto técnicos independientes, A1–C2 (IDs Moodle 3–8), con 36 unidades en total. Los seis constructores se ejecutaron en producción y sus comprobaciones estructurales reportaron: A1 25/25 en su evaluación de logro de cuatro destrezas; A2 91/91; B1 91/91; B2 93/93; C1 92/92 y C2 92/92.
 
-Esto no es una evaluación integral A1. Faltan audios reproducibles validados, tareas abiertas calificadas, evaluación oral, moderación y la importación/revisión del banco GIFT original. Los cuestionarios actuales deben tratarse como práctica y autoevaluación hasta cerrar esas brechas.
+Cada nivel incorpora seis páginas de unidad, seis cuestionarios autocorregibles de 12 preguntas, recursos de audio sintético de práctica, seis tareas de Writing con rúbricas y seis páginas de Speaking para práctica oral autónoma. Las páginas Speaking no aceptan grabaciones. La evaluación oral de cierre exige observación en vivo por un docente y calificación en Moodle. La tarea Writing final también requiere revisión docente.
 
-A2–C2 no están publicados como programas cursables aprobados. La matriz de readiness previa marcaba A2/B1 como preparación parcial; B2 en espera académica/multimedia; C1/C2 en validación documental con audios y aprobaciones pendientes.
+A1 incluye un cuestionario de repaso formativo de 20 preguntas y una evaluación objetiva de logro de 15 preguntas (Listening, Reading y uso del idioma), además de Writing y Speaking finales. A2–C2 tienen un examen objetivo final de 15 preguntas y actividades finales separadas de Writing y Speaking. En todos los niveles se aplican controles técnicos de progresión y finalización ALL; los umbrales continúan siendo provisionales hasta su aprobación institucional.
+
+Hay actividades Custom Certificate para los seis niveles, con código único y verificación pública QR. La emisión está condicionada al cumplimiento de las actividades obligatorias y a una aprobación académica manual. El documento se define únicamente como certificado interno de finalización del curso; no acredita por sí solo un nivel MCER ni equivale a IELTS, TOEFL o Cambridge. El envío por correo está deshabilitado y no se registra emisión de certificados en el último despliegue.
+
+El autorregistro público y el acceso como invitado permanecen desactivados; la matrícula es manual. La cuenta admin está matriculada con rol estudiante para que los cursos aparezcan en su área personal, pero mantiene sus privilegios de administrador del sitio. Por ello no constituye una prueba independiente como estudiante ordinario. Aún faltan pruebas end-to-end con cuentas separadas de estudiante y docente, validación externa de los audios e instrumentos, revisión académica formal, definición y evidencia de horas, y aprobación jurídica de la ruta institucional.
+
+Los seis niveles deben seguir etiquetados como pilotos técnicos. La presencia de cursos, actividades y certificados en Moodle no equivale a registro de programas, autorización legal ni validación externa de competencias MCER.
 
 ## 8. Expediente mínimo por nivel
 

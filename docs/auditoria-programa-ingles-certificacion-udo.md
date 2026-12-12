@@ -1,6 +1,6 @@
 # Auditoría de preparación para certificación — Programa de Inglés UDO
 
-**Fecha de revisión:** 11 de diciembre de 2026  
+**Fecha de revisión:** 12 de diciembre de 2026  
 **Alcance:** revisión técnica del Moodle desplegado, materiales curriculares disponibles en la biblioteca del proyecto y requisitos oficiales colombianos consultados.  
 **Naturaleza:** auditoría de preparación; no constituye concepto jurídico ni acredita a la institución o al programa.
 
@@ -10,68 +10,60 @@
 
 El campus está operativo y el piloto A1 permite estudiar contenidos y realizar práctica autocorregida. Eso no equivale a un programa integral evaluado en las cuatro habilidades, ni demuestra que el titular de la oferta esté autorizado para expedir un certificado reconocido.
 
-No debe habilitarse ningún generador de certificados hasta superar los bloqueos institucionales, académicos, de evaluación y de seguridad descritos abajo.
+El certificado Custom Certificate configurado en Moodle solo debe utilizarse como credencial interna de finalización de curso, después de todas las actividades y del visto bueno académico manual. No debe presentarse como certificado oficial de competencia lingüística, acreditación universitaria ni equivalencia MCER/IELTS/TOEFL. La emisión con reconocimiento oficial permanece bloqueada por los requisitos jurídicos, académicos y de evaluación descritos abajo.
 
-## 1. Estado técnico comprobado en Moodle
+## 1. Estado técnico comprobado en Moodle — 12 de diciembre de 2026
 
-En producción existe:
+La producción contiene seis cursos piloto independientes, uno por nivel A1–C2. Los constructores de los seis niveles se ejecutaron correctamente en el último despliegue:
 
-- Curso «Inglés A1 — Nivel inicial (piloto)», dentro de la ruta de Idiomas.
-- Guía, seis páginas de unidad y una página de autoevaluación: ocho páginas en total.
-- Seis cuestionarios de unidad con 12 preguntas autocorregibles cada uno (72 preguntas).
-- Una prueba integradora con 20 preguntas autocorregibles.
-- Umbral técnico configurado de 70% por unidad y 75% para la prueba integradora.
-- Restricciones de disponibilidad que ordenan las unidades.
-- Seguimiento de finalización por cuestionario y nota de aprobación.
-- Cuenta `admin` matriculada en el curso; sigue siendo una cuenta con privilegios de administrador del sitio.
+| Nivel | ID del curso Moodle | Unidades | Integridad del constructor |
+|---|---:|---:|---:|
+| A1 | 3 | 1–6 | 25/25 en la evaluación de logro de cuatro destrezas |
+| A2 | 4 | 7–12 | 91/91 |
+| B1 | 5 | 13–18 | 91/91 |
+| B2 | 6 | 19–24 | 93/93 |
+| C1 | 7 | 25–30 | 92/92 |
+| C2 | 8 | 31–36 | 92/92 |
 
-Los cuestionarios instalados son de selección múltiple. El código configura intentos ilimitados y muestra retroalimentación después de cada intento; son parámetros apropiados para práctica, no para una prueba de alto impacto que sustente por sí sola una certificación. La cuenta global `admin` no sustituye una prueba de experiencia con una cuenta estudiante normal.
+Cada nivel dispone de seis páginas de unidad, seis cuestionarios formativos de 12 preguntas cada uno, seis actividades de Writing con rúbricas de retroalimentación docente y seis páginas de Speaking para práctica oral autónoma. Las páginas de práctica Speaking no reciben grabaciones de voz en Moodle. La evaluación oral final requiere observación en vivo y calificación docente; no se sustituye por transcripciones ni por una página vista.
 
-El código configura seguimiento por actividad, pero no define un criterio global de finalización del curso que certifique que un estudiante ha completado todas las unidades y la evaluación integradora como un único resultado académico.
+Cada nivel tiene recursos de audio sintético para práctica auditiva. Son medios de entrenamiento y no una muestra validada externamente, no prueban diversidad de acentos y no bastan para declarar dominio de Listening. A1 incluye además una prueba de logro objetiva de 15 preguntas (Listening, Reading y uso del idioma), una prueba formativa de revisión de 20 preguntas y actividades finales separadas de Writing y Speaking. A2–C2 tienen una evaluación objetiva final de 15 preguntas, además de Writing final y Speaking final con revisión docente.
 
-**No se encontró en los scripts del proyecto un flujo de emisión, firma, numeración, revocación o verificación pública de certificados.** El progreso de Moodle no se convierte automáticamente en una credencial reconocida.
+La configuración técnica de progresión aplica 70% en cuestionarios de unidad, 75% en la prueba objetiva de logro y 70% en tareas abiertas calificadas por docente (11,2/16 en las rúbricas activas). La finalización de cada curso usa agregación ALL. Los exámenes finales se limitan a un intento y usan retroalimentación diferida. Estos umbrales provienen de la propuesta curricular fuente y continúan pendientes de adopción formal por UDO.
 
-El curso está marcado como piloto de autoestudio y no como programa certificado.
+Hay una actividad de certificado para cada nivel. La emisión queda condicionada por los requisitos del curso y por una aprobación académica manual oculta del informe de notas, con marca 100/100 y peso cero. La verificación pública por código único/QR está habilitada; el envío por correo está deshabilitado. No hay evidencia de certificados emitidos en el despliegue. La plantilla corresponde a una credencial interna de finalización, no a una certificación externa de competencia MCER.
 
-## 2. Diferencia entre currículo fuente y lo que está publicado
+El sitio mantiene el autorregistro y el acceso de invitado deshabilitados; la matrícula es manual. El usuario administrador figura matriculado con rol estudiante en los cursos, pero conserva privilegios globales de administrador. Por tanto, esa matrícula no equivale a una prueba de acceso con una cuenta estudiante ordinaria ni a una prueba docente independiente. No se han completado todavía los casos end-to-end con cuentas separadas de estudiante y profesor.
 
-El manual maestro disponible contiene 36 unidades (A1–C2) y 1.050 actividades estructuradas de distintos tipos. Incluye tareas de listening, reading, writing y speaking, actividades abiertas y evaluaciones por nivel. También existen dos bancos GIFT A1 con 270 preguntas de práctica y 120 preguntas de evaluación.
+## 2. Diferencia entre el currículo fuente y lo que está publicado
 
-La versión actual de Moodle no ha trasladado íntegramente ese material:
+El material de referencia contiene 36 unidades y un inventario amplio de actividades estructuradas, además de bancos GIFT A1. La producción ya tiene estructura técnica para las 36 unidades y los cuestionarios creados por los constructores Moodle; esto no demuestra que las 1.050 actividades fuente ni los bancos GIFT completos hayan sido importados, reconciliados y revisados íntegramente en la instancia.
 
-| Elemento | Material de origen | Publicación Moodle actual |
-|---|---:|---:|
-| Unidades curriculares | 36 (A1–C2) | 6 de A1 |
-| Actividades estructuradas | 1.050 | No importadas como conjunto |
-| Banco GIFT A1 práctica | 270 | No importado |
-| Banco GIFT A1 evaluación | 120 | No importado |
-| Cuestionarios instalados | Evaluaciones con distintos tipos de respuesta | 72 preguntas de unidad + 20 finales, todas de opción múltiple |
-| Listening | Guiones y tareas asociados a audio | Sin archivos de audio reproducibles validados |
-| Writing | Producciones abiertas y rúbricas | Sin flujo de entrega y calificación docente |
-| Speaking | Producciones orales y rúbricas | Sin grabación/evidencia evaluada por examinador |
+| Elemento | Estado técnico actual en Moodle | Límite que permanece |
+|---|---|---|
+| Unidades curriculares | 36 páginas de unidad en seis cursos A1–C2 | Aprobación curricular formal y mapeo externo MCER pendientes |
+| Cuestionarios de unidad | 36 cuestionarios; 12 preguntas por cuestionario | Revisión semántica independiente, análisis de dificultad y reconciliación de bancos fuente pendientes |
+| Evaluación objetiva final | Una prueba por nivel; 15 preguntas en A2–C2; A1 añade un instrumento de logro de 15 preguntas y un repaso formativo de 20 | No sustituye por sí sola una evaluación válida de cuatro destrezas |
+| Listening | Audios sintéticos de práctica asociados a las unidades y audios de preguntas cuando aplica | Validación de calidad, acentos, accesibilidad y validez de medición pendiente |
+| Writing | Seis entregas por nivel y tarea final, con rúbricas y calificación docente | Calibración de evaluadores, moderación, apelación y pruebas con cuenta docente independiente pendientes |
+| Speaking | Seis páginas de auto-práctica por nivel; evaluación final basada en observación oral en vivo por docente | No hay grabación de voz en las páginas de práctica; la operación real de sesiones, identidad, rúbrica y moderación aún debe probarse |
 
-La prueba de logro A1 definida en el manual fuente dura 35 minutos y contempla cuatro secciones: listening, reading/grammar, writing y speaking. La implementación actual de Moodle la sustituyó por una prueba de 20 preguntas objetivas. Por tanto, **no es la misma evaluación ni mide las mismas competencias**.
-
-El manual de preparación también contiene tareas de escritura y conversación con rúbricas. Estas deben convertirse en actividades de entrega y valoración, con criterios definidos, evidencia conservada y evaluadores preparados; no basta con mostrar una respuesta modelo al estudiante.
+Los bancos GIFT consolidados y sus diferencias documentales siguen bajo la auditoría específica indicada al final de este documento. No deben importarse en bloque sin reconciliar los IDs, categorías, intentos existentes y preguntas ya creadas por los constructores Moodle.
 
 ## 3. Horas y alcance de aprendizaje
 
-El manual asigna entre 35 y 40 minutos de contenido guiado por unidad. La suma de las 36 unidades es aproximadamente **22,4 horas** de contenido central. La ruta sugerida propone 41 semanas, cinco días por semana y 30–60 minutos diarios; eso representa aproximadamente 102,5–205 horas de dedicación total si se cumple íntegramente, pero el sistema aún no registra ni acredita esas horas de estudio.
+El tiempo guiado indicado en las páginas por unidad es una referencia didáctica y no acredita horas impartidas. El inventario fuente suma aproximadamente 22,4 horas de contenido central para las 36 unidades. Esa cifra no representa la intensidad completa necesaria para alcanzar C2 ni sustituye un plan de formación con tutorías, práctica independiente, participación verificable, retroalimentación y evaluación.
 
-Como referencia pedagógica (no como requisito legal), Cambridge English publica estas horas acumuladas orientativas desde principiante: A1 90–100; A2 180–200; B1 350–400; B2 500–600; C1 700–800; C2 1.000–1.200. La ruta actual de 41 semanas está muy por debajo del rango orientativo para alcanzar C2 y no debe promocionarse como garantía de llevar a una persona desde cero hasta C2 en ese plazo.
-
-Antes de certificar se requiere un plan de horas por nivel, actividades guiadas y autónomas, evidencias de participación, tutorías, tareas y criterios de reconocimiento de horas. Las horas no se pueden inferir de haber abierto una página o de dejar una pestaña activa.
+El expediente propone intensidades de 180, 180, 180, 200, 200 y 220 horas (1.160 en total), todas pendientes. La ruta anterior de 41 semanas, cinco días por semana y 30–60 minutos diarios representa aproximadamente 102,5–205 horas; no coincide con 1.160 horas. No debe anunciarse esa ruta como duración aprobada ni como garantía de progresión desde cero hasta C2.
 
 ## 4. Readiness de los seis niveles
 
-El propio catálogo de readiness del proyecto registra:
+- **A1:** piloto técnico desplegado con seis unidades, seis cuestionarios, tareas Writing, práctica oral y evaluación objetiva de logro complementada con Writing y Speaking finales. No se ha cerrado la prueba independiente de estudiante/docente ni la validación externa del instrumento.
+- **A2 y B1:** cursos piloto técnicos desplegados con seis unidades, cuestionarios, audios de práctica, Writing, auto-práctica Speaking y evaluaciones finales. Los checks de integridad del constructor pasan; falta QA end-to-end y aprobación académica.
+- **B2:** curso piloto técnico desplegado; la corrección de B2.4 Q11 consta en el log del constructor. Falta revisión académica externa y QA operativo.
+- **C1 y C2:** cursos piloto técnicos desplegados con los mismos componentes de progresión. Los checks de integridad pasan; quedan validación externa, revisión académica y pruebas de operación.
 
-- **A1:** QA académico en curso; requiere cierre de contenidos, multimedia y aprobación formal.
-- **A2 y B1:** preparación parcial; no publicar.
-- **B2:** hold académico y multimedia; hay paquetes núcleo pero queda trabajo de correspondencia, rúbricas y audio.
-- **C1 y C2:** validación documental y hold de publicación; quedan revisiones de ponderación, audio, aprobación e importación/probado real.
-
-No debe crearse un certificado de nivel completo para A2–C2 hasta terminar y probar sus cursos, bancos, medios, evaluaciones y procesos.
+Los seis cursos son una base funcional para continuar el trabajo didáctico y las pruebas controladas. Ninguno debe anunciarse como programa académico registrado, curso acreditado ni preparación que garantice un nivel MCER sin las aprobaciones y evidencias indicadas.
 
 ## 5. Requisitos colombianos que condicionan un certificado
 
@@ -128,23 +120,31 @@ Los descriptores del MCER se actualizaron en el Companion Volume 2020 y abarcan 
 
 La preparación para IELTS/TOEFL no equivale a rendir ni aprobar esos exámenes. IELTS advierte que no existe correspondencia exacta uno a uno entre sus bandas y niveles MCER. ETS actualizó la escala TOEFL iBT a 1–6 para pruebas desde el 21 de enero de 2026; los materiales que usen la escala anterior deben revisarse antes de publicarse.
 
-## 7. Bloqueos para activar una certificación
+## 7. Bloqueos para activar una certificación con reconocimiento oficial
 
-| Bloqueo | Estado |
+| Bloqueo | Estado al 12 de diciembre de 2026 |
 |---|---|
-| Naturaleza jurídica y reconocimiento del titular de la oferta | No verificado |
-| Licencia de funcionamiento IETDH o reconocimiento IES, según ruta | No aportado/verificado |
-| Registro vigente del programa de idiomas | No aportado/verificado |
-| Certificación de calidad institucional y del programa (cuando aplique ETDH) | No aportada/verificada |
-| Denominación legal compatible con la ruta elegida | Pendiente de revisión |
-| Plan de horas y evidencias suficiente | No cumple todavía |
-| Contenido A1–C2 integrado y aprobado | Parcial |
-| Audios validados y tareas de listening funcionales | Pendiente |
-| Writing y speaking con valoración auténtica | Pendiente |
-| Evaluaciones seguras y cubriendo todas las habilidades | No cumple todavía |
-| Identidad, participación y trazabilidad para exámenes | Pendiente |
-| Dominio institucional .edu.co y condiciones virtuales ETDH | No cumple actualmente |
-| Flujo de emisión, verificación y revocación de certificados | No implementado |
+| Naturaleza jurídica y reconocimiento del titular de la oferta | No verificado con documentos institucionales |
+| Licencia IETDH, reconocimiento IES o ruta jurídica aplicable | No aportado/verificado |
+| Registro vigente de cada programa ETDH, si esa es la ruta | No aportado/verificado |
+| Certificaciones NTC 5555/5580, cuando sean exigibles | No aportadas/verificadas |
+| Compatibilidad jurídica del nombre «Universidad del Oriente» con la ruta elegida | Pendiente de concepto/documentación |
+| Adopción del currículo, descriptores MCER, reglas de evaluación y recuperación | Pendiente de acta institucional |
+| Intensidad horaria y evidencias de horas reales | Las cifras de expediente son propuestas; no hay registro suficiente de horas impartidas |
+| Contenido Moodle A1–C2 | 36 unidades y seis pilotos desplegados; revisión académica integral pendiente |
+| Audios de Listening | Recursos sintéticos presentes; validación de contenido, calidad, accesibilidad y alineación pendiente |
+| Writing | Actividades y rúbricas configuradas; calibración de calificadores y prueba independiente pendientes |
+| Speaking | Auto-práctica sin carga de voz y evaluación final prevista con observación en vivo; prueba real con docente y estudiante pendiente |
+| Validez externa MCER | No demostrada; no hay validación independiente de instrumentos ni evidencia de resultados |
+| Identidad y participación en evaluaciones | No hay prueba de supervisión/identificación en un examen de estudiante ordinario |
+| Docentes y evaluadores | Perfiles, autorizaciones y calibración no aportados |
+| Dominio institucional .edu.co y requisitos de modalidad virtual ETDH | No acreditados en el expediente |
+| Accesibilidad móvil/teclado y navegadores | Pruebas completas pendientes |
+| Privacidad, conservación de datos y procedimiento de consentimiento | Aprobación institucional pendiente; las páginas de práctica Speaking no recogen voz |
+| SMTP y notificaciones de certificados | Correo deshabilitado; descarga manual únicamente |
+| Restauración real de respaldos | Hay respaldo automatizado configurado, pero no consta un simulacro de restauración aprobado |
+| Prueba end-to-end con estudiantes y docentes independientes | Pendiente; el usuario admin matriculado con rol estudiante no sirve como cuenta de prueba ordinaria |
+
 
 ## 8. Condición de liberación
 
@@ -199,8 +199,10 @@ El MEN establece que el nombre propuesto para una IETDH no puede usar nombres o 
 
 No se ha aportado esa documentación al expediente; el reconocimiento o licencia sigue No verificado. Tampoco se concluye que no exista por falta de documentos en el repositorio.
 
-### 9.5 Estado Moodle actualizado
-El 11 de diciembre de 2026 se verificó en UDO el piloto A1 y seis cuestionarios de unidad más una prueba integradora de opción múltiple. No cierra la brecha de cuatro habilidades ni reemplaza audios, Writing/Speaking calificados o moderación.
+### 9.5 Estado Moodle actualizado — 12 de diciembre de 2026
+La producción ya contiene seis cursos piloto técnicos A1–C2 y 36 unidades. Cada nivel dispone de cuestionarios de unidad, tareas Writing revisables, páginas Speaking de práctica oral sin carga de voz y una evaluación final con tareas abiertas sujetas a revisión docente. Los registros más recientes de Railway muestran los constructores de los seis cursos ejecutados y sus checks de integridad aprobados.
+
+Este despliegue amplía el piloto A1 descrito en la primera revisión, pero no acredita que estén importadas todas las 1.050 actividades fuente ni que las pruebas hayan sido validadas externamente. Tampoco reemplaza la aprobación curricular, los docentes idóneos, el QA con cuentas ordinarias ni el registro legal de los programas.
 
 ### 9.6 Fuentes oficiales añadidas
 - Decreto 923 de 2024: https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=245116
@@ -212,16 +214,23 @@ El 11 de diciembre de 2026 se verificó en UDO el piloto A1 y seis cuestionarios
 - Secretaría de Educación de Medellín — registro ETDH: https://www.medellin.edu.co/wp-content/uploads/2025/06/REGISTRO-O-RENOVACION-DE-PROGRAMAS-EDUCACION-PARA-EL-TRABAJO-Y-EL-DESARROLLO-HUMANO.pdf
 
 
-## 10. Actualización técnica Moodle — 11 de diciembre de 2026, 10:47 UTC
+## 10. Verificación técnica de producción — 12 de diciembre de 2026, 17:03 UTC
 
-Se ajustó la configuración de finalización global del curso piloto Inglés A1. Los registros del despliegue con ID `b42298f8-5d20-4446-ba67-94995d4a1b70` informaron que Moodle creó siete criterios de actividad calificada y guardó agregación ALL: las seis evaluaciones de unidad y la prueba integradora. El despliegue terminó SUCCESS y el healthcheck /healthz pasó.
+El commit desplegado en producción es `f45f88f1d277e8c5862cf8f4ba2d195f59f7e017`, con despliegue Railway `f99c2297-32bd-48d8-8027-cfae7b2b0feb` en estado SUCCESS. Moodle y PostgreSQL aparecen online, sin advertencias ni alertas críticas activas y sin trabajo pendiente de despliegue. Railway conserva dos intentos de construcción fallidos anteriores en la ventana reciente; el despliegue activo es el exitoso posterior.
 
-Esta evidencia acredita que la configuración fue guardada y que Moodle arrancó. **No acredita que la conducta haya sido probada con un estudiante ordinario**. Los casos de prueba TC-01 a TC-11 permanecen sin ejecutar hasta generar evidencia reproducible con cuentas de prueba de rol estudiante y docente. La cuenta admin matriculada continúa siendo administradora del sitio.
+Los registros de arranque confirman:
+- A1: seis cuestionarios de unidad de 12 preguntas, repaso formativo de 20 preguntas y evaluación de logro de 15 preguntas; Writing final CMID 103 y Speaking observado CMID 104; integridad de la evaluación de logro 25/25.
+- A2: seis cuestionarios de unidad, examen objetivo final de 15 preguntas, Writing final CMID 132 y Speaking final CMID 133; integridad 91/91.
+- B1: seis cuestionarios de unidad, examen objetivo final de 15 preguntas, Writing final CMID 161 y Speaking final CMID 162; integridad 91/91.
+- B2: seis cuestionarios de unidad, examen objetivo final de 15 preguntas, Writing final CMID 190 y Speaking final CMID 191; integridad 93/93.
+- C1: integridad 92/92 y actividades finales configuradas.
+- C2: integridad 92/92 y actividades finales configuradas.
+- Los seis niveles tienen actividad de certificado y aprobación académica manual. Los CMID de aprobación son A1 256, A2 257, B1 258, B2 259, C1 260 y C2 261. Los registros muestran verificación pública habilitada y correo deshabilitado.
+- Los controles de progresión están aplicados a los seis niveles: ALL para finalización, cuestionarios de unidad 70%, examen objetivo de nivel 75%, tareas abiertas 11,2/16 y un intento para el examen final.
 
-La finalización global es un control técnico de progreso del piloto. No mide por sí sola las cuatro destrezas, no sustituye Writing/Speaking calificados, ni habilita certificado o acreditación.
+Los valores «creados = 0» en algunos constructores indican que los objetos ya existían y se conservaron de forma idempotente; no significan que los cursos estén vacíos. Los registros de arranque no sustituyen una prueba visual y funcional con una cuenta independiente de estudiante y otra de docente. El certificado no debe considerarse emitido, oficial ni equivalente a una certificación externa.
 
-Fuente de evidencia: registros del despliegue Railway y scripts `udo-english-a1-assessments.php` / `udo-english-a1.php` en la rama principal.
-
+Fuente de evidencia: estado de Railway, registro de arranque del despliegue indicado, constructores `udo-english-a1.php` a `udo-english-c2.php`, `udo-english-certification-quality.php` y `udo-english-certificates.php`.
 
 ## 11. Resultado de auditoría estructural de los bancos GIFT A1 — 11 de diciembre de 2026
 
