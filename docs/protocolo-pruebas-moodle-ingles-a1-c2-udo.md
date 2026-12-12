@@ -132,3 +132,19 @@ La URL de Moodle de producción es `https://moodle-production-6d50f2ff.up.railwa
 El curso solo puede marcarse técnicamente aceptado cuando todos los casos aplicables tengan evidencia reproducible, sin errores críticos y con revisión independiente. Una prueba técnica aprobada no demuestra por sí misma horas cursadas, competencia MCER, idoneidad docente, titularidad de contenidos, licencia institucional, registro de programa ni autorización para emitir certificados con reconocimiento oficial.
 
 Los seis niveles continúan como pilotos técnicos. Mantener bloqueada la oferta pública y cualquier declaración de reconocimiento oficial mientras no se acrediten la ruta legal, la aprobación académica, la validación de cuatro destrezas y los registros aplicables.
+
+
+### E2E-17 — Umbrales de rúbrica y configuración final posterior al constructor
+
+Ejecutar en entorno aislado por cada nivel A1, A2, B1, B2, C1 y C2, después de correr el proceso completo de configuración (constructores + capa de calidad), no solo después del constructor individual.
+
+1. Confirmar que cada rúbrica Writing/Speaking contiene cuatro criterios, cada uno con los niveles y puntuaciones aprobados; registrar máximo, mínimo y fórmula de cálculo Moodle.
+2. Con una actividad ficticia, asignar puntuaciones 11/16 y 12/16. Confirmar la nota que Moodle guarda, el estado de finalización de actividad, el criterio de finalización del curso y la nota que ve el estudiante.
+3. Comparar el resultado con la instrucción visible. No aprobar mientras la nota, el porcentaje y el texto difieran o la rúbrica siga declarada formativa sin decisión formal.
+4. Inspeccionar la prueba objetiva de logro después del configurador completo: 15 preguntas, tiempo límite propio del nivel, un intento, gradepass 75/100, sin mostrar respuestas/clave antes del momento aprobado, y finalización basada en nota.
+5. Confirmar por lectura posterior que todos los campos permanecen así tras reiniciar/aplicar otra vez el configurador; el informe no debe reutilizar un log previo al endurecimiento.
+6. Verificar los flujos de recuperación, apelación, segunda corrección, identidad y supervisión con el procedimiento institucional; Moodle no acredita por sí mismo que el examen esté supervisado.
+
+**Aprobado cuando:** exista una política académica firmada que determine el carácter sumativo/formativo y el corte, el resultado de 11/16 y 12/16 coincida con la política y el texto visible, la capa final y sus verificadores concuerden en los seis niveles, y se conserve evidencia repetible de entorno aislado.
+
+**Estado:** Not run. No utilizar notas ni cuentas de estudiantes reales.
