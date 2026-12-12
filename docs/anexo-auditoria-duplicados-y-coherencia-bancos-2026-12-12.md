@@ -80,3 +80,21 @@ Por tanto, el alumno puede inferir la dirección general (computer ownership fel
 
 **Corrección:** incluir una tabla/gráfico con los dos valores y años en el recurso que acompaña al quiz, o reescribir la pregunta para que utilice solo la información que sí se presenta. Si el gráfico forma parte de la versión de contenido original, restaurarlo y enlazarlo explícitamente desde el quiz. No cambiar únicamente la clave.
 
+
+
+## 3. Desajuste adicional: C2 U32 Q06–Q08 procede de C1 U27 y no corresponde a la unidad
+
+La unidad C2 U32 se titula “Health, mind and society”. Sus recursos son:
+- Listening: diálogo sobre una encuesta de bienestar, apoyo en pares, contacto en línea, comparación social y participación en el programa.
+- Reading: aislamiento social, salud pública, centros comunitarios, apoyo entre pares y contacto digital.
+- Vocabulario: idioms/binomials como “tip of the iceberg”, “double-edged sword”, “under the weather”, “trial and error”, “give and take”.
+
+Sin embargo, el cuestionario C2 U32 contiene:
+- **Q06:** “What was the main finding of the survey?” con clave “Most students trusted a story shared by friends.”
+- **Q07:** “What proportion rarely look for the original source?” con clave “More than 70 per cent.”
+- **Q08:** “The survey included students from every year at the university.” con clave False y feedback “It surveyed first-year students only.”
+
+Estos tres reactivos coinciden con datos del audio C1 U27 “A media literacy project”, que pregunta cómo estudiantes verifican noticias, confianza en historias compartidas y porcentaje que no consulta la fuente original. Ni el audio ni la lectura C2 U32 proporcionan esos datos específicos. La mención de encuestas generales y apoyo social en C2 no justifica las cifras, la confianza en noticias ni que la muestra fuera solo de primer año.
+
+**Clasificación:** tres preguntas fuera de contexto confirmadas. Deben sustituirse por reactivos basados en el diálogo de bienestar y la lectura de aislamiento social, o restaurar una fuente de C2 U32 si existe y forma parte de la versión curricular aprobada. No se deben conservar las claves actuales por la única razón de que provengan de otra unidad.
+
