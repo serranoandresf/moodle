@@ -357,6 +357,143 @@ function udo_english_a1_ensure_open_assignment(
     return (int)$cm->id;
 }
 
+function udo_english_a1_retire_legacy_speaking_assignments(stdClass $course): int {
+    global $CFG, $DB;
+
+    require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
+    require_once($CFG->libdir . '/gradelib.php');
+
+    $legacycmids = [];
+    $retired = 0;
+
+    for ($unit = 1; $unit <= 6; $unit++) {
+        $legacyidnumber = 'UDO-ENG-A1-U' . sprintf('%02d', $unit) . '-SPEAKING';
+        $cm = $DB->get_record('course_modules', [
+            'course' => $course->id,
+            'idnumber' => $legacyidnumber,
+        ], '*', IGNORE_MISSING);
+        if (!$cm) {
+            continue;
+        }
+
+        $modname = $DB->get_field('modules', 'name', ['id' => $cm->module], IGNORE_MISSING);
+        if ($modname !== 'assign') {
+            continue;
+        }
+
+        $legacycmids[] = (int)$cm->id;
+        $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', IGNORE_MISSING);
+        if ($assignment) {
+            // Close the legacy voice-upload activity without deleting submissions, feedback or rubric records.
+            $closedat = time() - 60;
+            $assignment->cutoffdate = $closedat;
+            $assignment->duedate = $closedat;
+            $assignment->nosubmissions = 1;
+            $assignment->name = 'ARCHIVED — Speaking upload — Unit ' . $unit . ' (hidden; historic records retained)';
+            $assignment->intro = '<p>This is a legacy Speaking upload activity archived during the A1 pilot privacy review. It is hidden from students and no longer accepts submissions. Existing submissions and feedback are retained for authorised staff review. New Speaking work must use the separate ungraded practice page; do not collect student voice files here.</p>';
+            $assignment->introformat = FORMAT_HTML;
+            $assignment->timemodified = time();
+            $DB->update_record('assign', $assignment);
+
+            // Disable the file submission plugin at the assignment-instance level.
+            // This blocks new voice-file uploads even if an administrator later follows an old link.
+            $pluginparams = [
+                'assignment' => (int)$assignment->id,
+                'subtype' => 'assignsubmission',
+                'plugin' => 'file',
+                'name' => 'enabled',
+            ];
+            $fileplugin = $DB->get_record('assign_plugin_config', $pluginparams, '*', IGNORE_MISSING);
+            if ($fileplugin) {
+                $fileplugin->value = '0';
+                $DB->update_record('assign_plugin_config', $fileplugin);
+            } else {
+                $pluginrecord = (object)$pluginparams;
+                $pluginrecord->value = '0';
+                $DB->insert_record('assign_plugin_config', $pluginrecord);
+            }
+
+            // Hide the legacy grade item as well; historic grades remain stored.
+            $gradeitem = grade_item::fetch([
+                'itemtype' => 'mod',
+                'itemmodule' => 'assign',
+                'iteminstance' => $assignment->id,
+                'itemnumber' => 0,
+            ]);
+            if ($gradeitem && empty($gradeitem->hidden)) {
+                $gradeitem->hidden = 1;
+                $gradeitem->update('Archive legacy A1 Speaking upload activity');
+            }
+        }
+
+        // Hide the legacy activity from students but retain all historic evidence for staff review.
+        $DB->set_field('course_modules', 'visible', 0, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'visibleoncoursepage', 0, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_NONE, ['id' => $cm->id]);
+
+        // Remove only its course-completion criterion; keep the original submission, grade and feedback data.
+        $criterion = completion_criteria_activity::fetch([
+            'course' => $course->id,
+            'moduleinstance' => $cm->id,
+        ]);
+        if ($criterion) {
+            $criterion->delete();
+        }
+        $retired++;
+    }
+
+    // Remove legacy speaking-upload dependencies from course activities.
+    // Preserve every other prerequisite, especially the unit quiz and Writing submission.
+    if ($legacycmids) {
+        $cms = $DB->get_records('course_modules', ['course' => $course->id], 'id ASC');
+        foreach ($cms as $targetcm) {
+            if (empty($targetcm->availability)) {
+                continue;
+            }
+            $availability = json_decode($targetcm->availability, true);
+            if (!is_array($availability) || empty($availability['c']) || !is_array($availability['c'])) {
+                continue;
+            }
+
+            $conditions = $availability['c'];
+            $showconditions = $availability['showc'] ?? [];
+            $newconditions = [];
+            $newshow = [];
+            foreach ($conditions as $index => $condition) {
+                $islegacy = (($condition['type'] ?? '') === 'completion')
+                    && in_array((int)($condition['cm'] ?? 0), $legacycmids, true);
+                if ($islegacy) {
+                    continue;
+                }
+                $newconditions[] = $condition;
+                $newshow[] = $showconditions[$index] ?? true;
+            }
+
+            if (count($newconditions) !== count($conditions)) {
+                if ($newconditions) {
+                    $availability['c'] = array_values($newconditions);
+                    $availability['showc'] = array_values($newshow);
+                } else {
+                    unset($availability['c'], $availability['showc'], $availability['op']);
+                }
+                $DB->set_field(
+                    'course_modules',
+                    'availability',
+                    $newconditions ? json_encode($availability) : null,
+                    ['id' => $targetcm->id]
+                );
+            }
+        }
+    }
+
+    if ($retired > 0) {
+        rebuild_course_cache($course->id, true);
+        mtrace('udo: retired ' . $retired . ' legacy Speaking upload assignments; hidden from students, file submission disabled, historic submissions retained.');
+    }
+
+    return $retired;
+}
+
 function udo_english_a1_ensure_speaking_practice_page(
     stdClass $course,
     int $section,
@@ -368,7 +505,7 @@ function udo_english_a1_ensure_speaking_practice_page(
 
     require_once($CFG->dirroot . '/course/modlib.php');
     $module = $DB->get_record('modules', ['name' => 'page'], '*', MUST_EXIST);
-    $idnumber = 'UDO-ENG-A1-U' . sprintf('%02d', $unit) . '-SPEAKING';
+    $idnumber = 'UDO-ENG-A1-U' . sprintf('%02d', $unit) . '-SPEAKING-PRACTICE';
 
     $cm = $DB->get_record('course_modules', [
         'course' => $course->id,
@@ -562,6 +699,7 @@ function udo_english_a1_refresh_existing_copy(stdClass $course): array {
 function udo_english_a1_build_open_assessments(stdClass $course): array {
     global $DB;
 
+    $legacySpeakingRetired = udo_english_a1_retire_legacy_speaking_assignments($course);
     $tasks = udo_english_a1_open_task_data();
     $created = 0;
     $rubricscreated = 0;
@@ -642,6 +780,7 @@ function udo_english_a1_build_open_assessments(stdClass $course): array {
 
     return [
         'created' => $created,
+        'legacySpeakingRetired' => $legacySpeakingRetired,
         'rubricscreated' => $rubricscreated,
         'assignments' => count($assignmentcmids),
         'newcriteria' => $newcriteria,
