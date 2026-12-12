@@ -262,7 +262,7 @@ Ejecutar para cada una de las 36 actividades de quiz unitario A1–C2, después 
 4. Con intento ficticio de 9/12, registrar nota, finalización y apertura de la unidad siguiente. Resultado esperado: 75%, aprobado.
 5. Comparar ambos resultados con el texto de la instrucción visible y con la política académica aprobada.
 6. Repetir la verificación en las 36 actividades; no extrapolar solo desde un curso.
-7. Comprobar por separado el repaso A1 de 20 preguntas: si cada reactivo vale 1, comprobar que 14/20 produce 70% y que el umbral se representa como se anuncia.
+7. Verificar por separado el repaso integrador A1 de 20 preguntas, cuyo código fija passmark=75: si cada reactivo vale 1, comprobar que 14/20 produce 70% (no aprobado) y 15/20 produce 75% (aprobado), conforme al texto visible.
 
 **Aprobado cuando:** las reglas, las restricciones entre unidades y la nota visible coinciden con la política formal, las 36 pruebas quedan registradas y la equivalencia que se informa al estudiante es correcta.
 
