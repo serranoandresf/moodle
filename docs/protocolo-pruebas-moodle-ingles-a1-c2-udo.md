@@ -101,6 +101,20 @@ La lista de respaldos nativos de volúmenes de Railway estaba vacía al corte de
 | Responsable y revisor | |
 | Incidencia / acción correctiva / fecha | |
 
+### E2E-16 — Correspondencia paquete fuente ↔ curso Moodle
+
+1. Identificar el paquete fuente autorizado de cada unidad y verificar su SHA-256 contra el manifiesto.
+2. Cotejar la guía de estudiante, la guía docente, el banco de práctica, el banco final, CSV de actividades, clave/rúbrica, README y medios.
+3. Comparar cada reactivo fuente con el banco Moodle por ID, enunciado, alternativas, respuesta, retroalimentación y categoría.
+4. Confirmar que el curso Moodle no contiene preguntas duplicadas ni pierde intentos, notas o finalizaciones.
+5. Verificar que guías docentes, claves y rúbricas restringidas no sean visibles a estudiantes.
+6. Comprobar audio reproducible, transcripción, accesibilidad y licencia; no marcar Listening como evaluado solo por una página con guion.
+7. Documentar los ítems ausentes, adaptados o sustituidos y obtener revisión académica independiente.
+
+**Aprobado cuando:** el curso tenga trazabilidad completa y aprobada respecto al paquete fuente; los bancos estén importados una sola vez; el contenido de estudiante y docente esté correctamente separado; y cada modificación tenga evidencia y aprobación.
+
+**Estado de paquete actual:** el expediente de trazabilidad identifica 18/36 paquetes completos en el espacio de trabajo (B2, C1 y C2) y 18/36 no localizados (A1, A2 y B1). Esta es una línea base documental del 7 de diciembre; el despliegue de constructores del 12 de diciembre no constituye importación de los paquetes fuente. E2E-16 permanece **Not run** para los seis niveles.
+
 ## 7. Puerta de aceptación
 
 El curso solo puede marcarse técnicamente aceptado cuando todos los casos aplicables tengan evidencia reproducible, sin errores críticos y con revisión independiente. Una prueba técnica aprobada no demuestra por sí misma horas cursadas, competencia MCER, idoneidad docente, titularidad de contenidos, licencia institucional, registro de programa ni autorización para emitir certificados con reconocimiento oficial.
