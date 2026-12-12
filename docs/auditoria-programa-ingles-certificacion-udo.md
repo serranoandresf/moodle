@@ -516,3 +516,6 @@ El configurador fija el idioma predeterminado del campus en español (lang=es). 
 ## 34. Ajustes razonables para Listening final — 12 de diciembre de 2026
 
 Los cuestionarios finales A1–C2 incluyen audio pregrabado sin transcripción visible durante el intento. No se recomienda liberar la transcripción dentro del examen porque revelaría la información necesaria para medir Listening. W3C contempla que ciertas pruebas deben conservar una modalidad sensorial y que una alternativa no debe incluir las respuestas; aun así, el campus no contiene una política de ajuste razonable o alternativa equivalente para estudiantes con barreras auditivas/técnicas. Se añade DEC-85/R-88 y E2E-49 para definir una vía accesible, registrar solicitudes minimizando datos sensibles y permitir incidencias sin consumir injustamente el intento único.
+
+
+El configurador activa también el selector de idioma (langmenu=1), por lo que el usuario puede tener interfaz inglesa. El marcado de idioma ausente afecta a las dos direcciones: inglés no marcado bajo contexto español y español no marcado bajo contexto inglés. La solución debe etiquetar ambas partes y probar perfiles es/en.
