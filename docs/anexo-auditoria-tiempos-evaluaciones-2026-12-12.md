@@ -45,3 +45,17 @@ E2E-27 compara el blueprint, resumen visible, límite de quiz y consignas de Wri
 - B2/C1: 28 + 12 + 5 = 45 min.
 - C2: 28 + 12 + 5 = 45 min; el desglose del resumen del curso debe corregirse o ratificarse.
 - No se modificó código, tiempo, actividad ni producción.
+
+
+## 6. Tiempo de referencia vs. tiempo límite técnicamente aplicado
+
+La lectura de la función común de creación de tareas confirma:
+- Writing final está habilitado como entrega de texto en línea, pero se configura con allowsubmissionsfromdate=0, duedate=0 y cutoffdate=0. El campo de duración aparece como “Tiempo de referencia” en la consigna; no existe temporizador de la tarea.
+- Speaking final se configura como tarea offline sin entrega de estudiante (nosubmissions=1). La observación se coordina con docente y no hay cronómetro Moodle ni reserva de sesión dentro del flujo.
+- El cuestionario objetivo sí tiene un timelimit técnico por nivel (20–28 minutos).
+
+Por tanto, la suma A1–C2 de cuestionario + Writing + Speaking es una **duración de referencia**, no un examen único cronometrado de principio a fin. El código no impone el total anunciado. Esto puede ser pedagógicamente válido si la institución decide evaluaciones en etapas; debe comunicarse con precisión y establecer cómo se controla la ventana de producción escrita y oral cuando se necesite comparabilidad.
+
+**Decisión pendiente:** elegir entre (a) mantener tiempos orientativos y denominar la prueba “evaluación integrada en etapas” o (b) establecer ventanas supervisadas para Writing/Speaking con procedimiento, registro de hora y ajustes razonables. No hacer el temporizador obligatorio para actividades de baja consecuencia sin revisar accesibilidad y propósito.
+
+Se añade DEC-61/R-62 y E2E-30.
