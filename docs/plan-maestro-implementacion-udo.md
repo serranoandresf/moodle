@@ -143,3 +143,18 @@ Consulte `docs/auditoria-bancos-gift-a1-udo.md` para conteos, discrepancias y de
 **Nota:** los paquetes A2 están documentados y estructuralmente comprobados, pero no están importados ni publicados en producción. No crear seis cursos visibles ni matricular estudiantes hasta resolver derechos, aprobación académica y cuatro destrezas.
 
 Consulte `docs/auditoria-paquetes-a2-udo.md` para inventario, controles de integridad, rúbricas y límites.
+
+## 10. Actualización de preparación B1 — 12 de diciembre de 2026
+
+| ID | Tarea | Evidencia de salida | Dependencia | Estado |
+|---|---|---|---|---|
+| ACAD-05B | Auditar paquetes B1.1–B1.6 y paquete maestro | Seis unidades y evaluación acumulativa; 53/53 SHA256 y copias internas cotejadas | ACAD-01, DEC-27 | Auditoría documental terminada; adopción/derechos pendientes |
+| QA-02F | Reconciliar bancos GIFT B1 | 240 práctica + 120 finales + 60 acumulativos; IDs únicos y claves marcadas | DEC-27 | Estructuralmente conforme; revisión académica pendiente |
+| QA-03B | Diseñar evidencia de Listening/Speaking B1 | Audios licenciados, tareas orales, rúbricas, evaluadores y moderación | DEC-29 | Bloqueado; medios no presentes |
+| QA-04B | Armonizar umbrales y rúbricas B1 | Política para B1.1–B1.6 y examen acumulativo, incluida recuperación | DEC-28 | No ejecutado |
+| TI-03E | Importar bancos B1 en staging | Elegir categorías manuales en B1.4–B1.6 y acumulativa; pruebas de preguntas, feedback y roles | TI-01, DEC-30 | No ejecutado |
+| TI-03F | Montar mapas B1 en un curso de pruebas | 81 actividades unitarias y cuatro actividades acumulativas, preservando IDs | TI-03E, ACAD-05B | No ejecutado |
+
+**Nota:** los paquetes B1 están estructuralmente preparados y cotejados, pero no importados ni publicados en Moodle producción. No ofrecer el nivel B1 ni emitir credenciales con base en este paquete escrito.
+
+Consulte `docs/auditoria-paquetes-b1-udo.md` para el inventario, controles y límites.
