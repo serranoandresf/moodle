@@ -69,3 +69,14 @@ El protocolo común incluye E2E-16 para esta reconciliación. Todos los casos de
 ## 6. Conclusión
 
 La arquitectura y la secuencia A1–C2 están representadas en seis cursos piloto técnicos y los constructores pasaron sus controles estructurales. El diseño distribuye el aprendizaje entre varias actividades funcionales. Aún no existe una aceptación independiente de la equivalencia de los 36 cursos con la fuente académica controlada ni evidencia de finalización end-to-end por estudiantes y docentes. Se mantiene el estado de piloto y no se recomienda declarar el expediente de certificación como cerrado.
+
+
+## 7. Verificación adicional de rúbricas y configuración posterior a construcción
+
+La lectura estática de los constructores, la fábrica de rúbricas y la capa común de calidad identificó tres desajustes que no quedan cubiertos por los contadores de integridad anteriores:
+
+- **Corte discreto:** las rúbricas Writing/Speaking A1–C2 tienen cuatro criterios con niveles de 0 a 4 (máximo 16). El corte de 11,2/16 anunciado como 70% no es un puntaje bruto representable; 11/16 no aprueba y 12/16 (75%) es el primer puntaje que lo supera.
+- **Uso formal vs. formativo:** la descripción técnica de cada rúbrica la denomina piloto/formativa y exige aprobación antes de usar cualquier corte como regla de progresión, mientras el configurador común asigna gradepass=11,2 y usa las notas como requisitos obligatorios del curso.
+- **Verificador previo al endurecimiento:** los verificadores de los constructores A2–C2 afirman intentos ilimitados para la prueba objetiva final; el configurador común los cambia después a un intento y 75/100. Los logs del constructor no son un registro completo del estado final por sí solos.
+
+Estos hallazgos no permiten concluir que las notas reales estén incorrectas ni que ya se haya emitido una credencial inválida; identifican una discrepancia de configuración y gobernanza que debe ser resuelta antes de aceptar el sistema. La corrección propuesta y las pruebas están en docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md y E2E-17 del protocolo común. No se modificaron umbrales ni actividades en producción.
