@@ -62,3 +62,14 @@ E2E-35 prueba las seis rutas con cuenta estudiante ficticia: bloqueos iniciales,
 - Experiencia de disponibilidad con estudiante ordinario: **Not run**.
 - Mensajes/indicadores de desbloqueo y curso completo: **Not run**.
 - No se modificaron restricciones ni actividades en producción.
+
+
+## 6. Hallazgo adicional: la página de lección no es prerrequisito del quiz de la misma unidad
+
+Los constructores crean cada lección como Page con finalización “vista” (COMPLETION_VIEWED), pero el helper que crea los quizzes de unidad no aplica una condición de disponibilidad basada en esa finalización. La restricción común `udo_english_a1_apply_completion_restriction()` se usa para el avance entre unidades y para liberar Writing después del quiz, pero no se aplica a un quiz para exigir la página de lección de esa misma unidad.
+
+La guía de curso pide leer objetivos, vocabulario y gramática, escuchar el diálogo y leer el texto antes de resolver el cuestionario. Sin embargo, en la configuración actual, el estudiante puede abrir el quiz de la unidad inicial sin haber marcado la página de contenido como vista. La página registra su finalización de visualización, pero no es prerrequisito del quiz ni parte del criterio ALL del curso.
+
+**Decisión:** la institución debe confirmar si las lecciones son recursos recomendados de autoestudio (en cuyo caso se debe comunicar que no son obligatorias) o si son componentes requeridos (en cuyo caso se debe aplicar una restricción de disponibilidad y prueba). No se debe bloquear a estudiantes que ya dominan el contenido sin una razón pedagógica y una política de excepción/ajuste; una alternativa es permitir diagnóstico/“test out” documentado.
+
+Se añade DEC-79/R-82 y E2E-45.
