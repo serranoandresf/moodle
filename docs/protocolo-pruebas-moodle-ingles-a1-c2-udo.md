@@ -167,3 +167,19 @@ Ejecutar en entorno aislado para A1, A2, B1, B2, C1 y C2 con cuenta estudiante f
 
 
 **Aclaración sobre medios generados en el build:** los paquetes ZIP/GIFT fuente pueden carecer de MP3 y, a la vez, Moodle puede contener audio sintético generado localmente durante Docker build. Los seis scripts usan espeak-ng + ffmpeg y el Dockerfile comprueba los archivos generados; se identificaron 36 diálogos de unidad y 10 audios de Listening final. Esto no equivale a audio de hablantes reales ni a una prueba externamente estandarizada. En E2E-16 registrar la procedencia y hash del MP3 adjunto, comprobar reproducción con rol estudiante, transcripción/accesibilidad y correspondencia del guion con las preguntas.
+
+
+### E2E-19 — Seguridad, exposición y equivalencia del examen objetivo
+
+Ejecutar en entorno aislado para los seis niveles y comparar al menos dos cuentas de estudiante ficticias.
+
+1. Exportar o inspeccionar la composición de cada examen final: IDs, categorías, contenido, orden y ponderación de los 15 reactivos.
+2. Confirmar si dos estudiantes reciben la misma forma y el mismo orden; distinguir el barajado de opciones del barajado/selección de preguntas.
+3. Comprobar que no se revelan respuestas, feedback específico ni claves antes/después del intento fuera de lo autorizado.
+4. Verificar la administración supervisada e identidad del estudiante con el procedimiento institucional aprobado.
+5. Cuando exista banco ampliado, comprobar selección aleatoria o formas paralelas con igual blueprint, ponderaciones, tiempo y dificultad; revisar que cada estudiante reciba una versión trazable.
+6. Ejecutar revisión técnica y académica de los reactivos, distractores, claves, exposición histórica y análisis de dificultad/discriminación antes de usar la prueba como puerta de certificación.
+
+**Aprobado cuando:** el comité apruebe blueprint y formas equivalentes, el mecanismo de entrega reduzca exposición, la supervisión quede registrada y la cobertura de destrezas/ponderaciones sea equivalente en A1–C2.
+
+**Estado:** Not run. La implementación actual se basa en 15 reactivos fijos por nivel y barajado de respuestas; no se ha probado un banco aleatorio.
