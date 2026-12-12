@@ -439,6 +439,71 @@ function udo_english_c1_rubric_criteria(string $type): array {
     ];
 }
 
+function udo_english_c2_rubric_criteria(string $type): array {
+    if ($type === 'writing') {
+        return [
+            ['Task response, critical judgement and synthesis', [
+                'No assessable response.',
+                'The task is incomplete; argument, synthesis or position is unclear.',
+                'The task is addressed, but evaluation, counterargument or synthesis is uneven.',
+                'The response is fully developed, critically evaluates evidence and integrates contrasting views.',
+                'The response demonstrates exceptional critical judgement, synthesis and originality while fully addressing the task.',
+            ]],
+            ['Coherence, cohesion and rhetorical mastery', [
+                'No assessable organisation.',
+                'Ideas are poorly sequenced and difficult to follow.',
+                'The structure is recognisable, but progression or cohesion is occasionally awkward.',
+                'The argument is seamlessly organised with flexible paragraphing, precise reference and effective emphasis.',
+                'The text is exceptionally coherent and rhetorically controlled, with effortless progression and emphasis.',
+            ]],
+            ['Lexical precision, idiomaticity and register', [
+                'No relevant language is demonstrated.',
+                'Limited vocabulary; collocation, idiom and register frequently obscure meaning.',
+                'A broad range is used, but subtle connotation or idiomatic control is inconsistent.',
+                'Vocabulary is highly precise and nuanced, with natural collocations, idioms and register.',
+                'Lexical choices are consistently exact, idiomatic and stylistically sophisticated, with exceptional sensitivity to nuance.',
+            ]],
+            ['Grammatical sophistication and accuracy', [
+                'No assessable language.',
+                'Complex structures are poorly controlled and errors frequently impede meaning.',
+                'Sophisticated structures are attempted, but recurring errors or awkwardness remain.',
+                'A wide range of complex structures is used flexibly with near-consistent accuracy.',
+                'Grammar is exceptionally flexible and accurate, including controlled rhetorical structures and concise complex syntax.',
+            ]],
+        ];
+    }
+    return [
+        ['Task fulfilment, critical insight and interaction', [
+            'No assessable spoken evidence.',
+            'The response is limited, unclear or does not address the task.',
+            'The topic is addressed, but nuance, evaluation or follow-up interaction is limited.',
+            'Complex ideas are explored critically and with nuance; interaction is responsive and sustained.',
+            'The speaker demonstrates exceptional insight, spontaneity and intellectual flexibility, handling follow-up challenges with ease.',
+        ]],
+        ['Intelligibility, pronunciation and prosodic control', [
+            'No assessable spoken evidence.',
+            'Speech is frequently difficult to understand.',
+            'Speech is generally intelligible, but emphasis, rhythm or intonation occasionally reduce precision.',
+            'Pronunciation and prosody are consistently clear, natural and effective.',
+            'Speech is effortless and highly intelligible, with sophisticated use of rhythm, stress, intonation and voice quality.',
+        ]],
+        ['Fluency, discourse management and rhetorical effect', [
+            'No assessable spoken evidence.',
+            'Frequent hesitation prevents sustained communication.',
+            'A sustained response is possible, but transitions, emphasis or spontaneity are uneven.',
+            'Extended discourse is managed effortlessly with precise signposting, emphasis and natural turn-taking.',
+            'Discourse is exceptionally fluent and well managed, with persuasive rhetorical control and spontaneous adaptation.',
+        ]],
+        ['Lexical and grammatical mastery', [
+            'No assessable language.',
+            'Limited range; frequent errors impede communication.',
+            'A broad range is attempted, but subtle lexical or grammatical control is inconsistent.',
+            'Vocabulary is precise and nuanced; complex structures are used flexibly with strong accuracy.',
+            'Language is highly sophisticated, idiomatic and accurate, with exceptional sensitivity to register and nuance.',
+        ]],
+    ];
+}
+
 function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit, string $level = 'A1'): bool {
     global $CFG, $USER;
 
@@ -465,6 +530,7 @@ function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit, string
         'B1' => udo_english_b1_rubric_criteria($type),
         'B2' => udo_english_b2_rubric_criteria($type),
         'C1' => udo_english_c1_rubric_criteria($type),
+        'C2' => udo_english_c2_rubric_criteria($type),
         default => udo_english_a1_rubric_criteria($type),
     };
     foreach ($rubriccriteria as [$criterionname, $descriptors]) {
