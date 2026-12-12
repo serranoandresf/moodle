@@ -97,3 +97,14 @@ El protocolo común para A1–C2 se registra en docs/protocolo-pruebas-moodle-in
 La infraestructura está en línea, el despliegue actual está SUCCESS, la sintaxis de los scripts personalizados es correcta y los constructores de los seis niveles pasaron sus comprobaciones de integridad. No hay cambios pendientes en el entorno.
 
 No es correcto declarar la plataforma académicamente aceptada ni el proceso de respaldo probado: faltan las pruebas funcionales con estudiantes/docentes ordinarios, la comprobación de los objetos S3 y una restauración aislada. Las pruebas no ejecutadas deben permanecer como Not run; no se deben transformar en Pass por el solo hecho de que el sitio arranque.
+
+
+## 8. Acceso inicial y matrícula del piloto — revisión del configurador
+
+El código `udo-configure.php` es ejecutado por `railway-entrypoint.sh` al iniciar el servicio. La configuración deja la portada pública, pero desactiva el autorregistro (`registerauth=''`) y oculta el botón de login como invitado (`guestloginbutton=0`). La intención codificada es mantener bajo control institucional la creación de cuentas hasta que se apruebe el flujo de admisiones.
+
+Los seis constructores hacen visibles los cursos y crean matrícula manual para incorporar la cuenta administradora con rol Estudiante. La existencia de esa matrícula no equivale a una prueba real de estudiante: la cuenta admin conserva sus privilegios globales. No se ha verificado una ruta pública de solicitud de cuenta ni un diagnóstico de ubicación para asignar nivel. El mecanismo operativo del piloto es alta manual, matrícula manual por nivel y revisión académica para progresar.
+
+La lectura anónima automatizada de la URL pública devolvió `login_required`; no permite distinguir entre el comportamiento real del sitio y una restricción del extractor. No marcar la portada como aprobada o fallida hasta probarla en un navegador ordinario sin sesión. El caso E2E-01 permanece Not run.
+
+El procedimiento operativo para crear cuentas ficticias, asignar roles y matricular por nivel está en `docs/procedimiento-acceso-estudiante-piloto-udo.md`. No se crearon cuentas ni se hicieron matrículas durante esta revisión.
