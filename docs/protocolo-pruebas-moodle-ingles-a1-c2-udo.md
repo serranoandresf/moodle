@@ -148,3 +148,19 @@ Ejecutar en entorno aislado por cada nivel A1, A2, B1, B2, C1 y C2, después de 
 **Aprobado cuando:** exista una política académica firmada que determine el carácter sumativo/formativo y el corte, el resultado de 11/16 y 12/16 coincida con la política y el texto visible, la capa final y sus verificadores concuerden en los seis niveles, y se conserve evidencia repetible de entorno aislado.
 
 **Estado:** Not run. No utilizar notas ni cuentas de estudiantes reales.
+
+
+### E2E-18 — Evidencia obligatoria de observación Speaking
+
+Ejecutar en entorno aislado para A1, A2, B1, B2, C1 y C2 con cuenta estudiante ficticia y cuenta de evaluador de privilegio mínimo.
+
+1. Abrir Speaking final y confirmar que es tarea offline, que no acepta archivos de voz y que muestra la instrucción de interacción oral en vivo.
+2. Intentar registrar una nota aprobatoria sin comentario ni ficha de observación. Observar si Moodle permite completar la actividad, el curso y el gate de aprobación académica.
+3. Registrar una observación ficticia completa: estudiante, fecha, duración, evaluador, modalidad, tarea/preguntas, rúbrica, puntuación por criterio, comentarios y decisión.
+4. Confirmar que el registro queda ligado a la actividad correcta, que solo roles autorizados pueden editar la nota/ficha y que existe historial de cambios.
+5. Comprobar que la actividad no puede aprobarse con campos obligatorios vacíos y que un registro completo permite la calificación prevista.
+6. Comprobar moderación, segunda corrección en casos límite, recuperación y apelación. No recolectar audio real ni datos de personas reales.
+
+**Aprobado cuando:** la política institucional defina el estándar de observación y el sistema o registro controlado obligue la evidencia antes de aceptar la calificación, el historial identifique evaluador/fecha y los permisos sean correctos en los seis niveles.
+
+**Estado:** Not run. La configuración actual parece depender de la nota y de una instrucción textual; no se ha probado el flujo real de calificación.
