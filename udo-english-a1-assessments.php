@@ -107,7 +107,7 @@ function udo_english_a1_to_gift(array $questions, string $prefix): string {
 }
 
 function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, string $idnumber,
-        string $name, string $intro, array $questions, int $passmark): array {
+        string $name, string $intro, array $questions, ?int $passmark): array {
     global $CFG, $DB, $USER;
 
     require_once($CFG->dirroot . '/course/modlib.php');
@@ -190,14 +190,14 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
             'showdescription' => 0,
             'completion' => COMPLETION_TRACKING_AUTOMATIC,
             'completionview' => 0,
-            'completionusegrade' => 1,
+            'completionusegrade' => $passmark === null ? 0 : 1,
             'completiongradeitemnumber' => 0,
-            'completionpassgrade' => 1,
+            'completionpassgrade' => $passmark === null ? 0 : 1,
             'completionexpected' => 0,
             'completionunlocked' => 1,
             'completionattemptsexhausted' => 0,
-            'completionminattempts' => 0,
-            'completionminattemptsenabled' => 0,
+            'completionminattempts' => $passmark === null ? 1 : 0,
+            'completionminattemptsenabled' => $passmark === null ? 1 : 0,
         ];
 
         $previoususer = $USER;
@@ -284,14 +284,17 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
         'itemnumber' => 0,
     ]);
     if ($gradeitem) {
-        $gradeitem->gradepass = $passmark;
-        $gradeitem->update('UDO A1 unit pass mark');
+        $gradeitem->gradepass = $passmark ?? 0;
+        $gradeitem->update($passmark === null ? 'UDO A1 attempt-based completion' : 'UDO A1 unit pass mark');
     }
 
     // Moodle activity completion now requires the defined pass grade.
     $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
+    $DB->set_field('course_modules', 'completionusegrade', $passmark === null ? 0 : 1, ['id' => $cm->id]);
     $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $cm->id]);
+    $DB->set_field('course_modules', 'completionpassgrade', $passmark === null ? 0 : 1, ['id' => $cm->id]);
+    $DB->set_field('course_modules', 'completionminattempts', $passmark === null ? 1 : 0, ['id' => $cm->id]);
+    $DB->set_field('course_modules', 'completionminattemptsenabled', $passmark === null ? 1 : 0, ['id' => $cm->id]);
     rebuild_course_cache($course->id, true);
 
     return [
