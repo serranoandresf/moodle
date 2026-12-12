@@ -407,3 +407,13 @@ Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md (secció
 | R-59 | El resumen C2 informa tiempos parciales distintos a los de las actividades finales | Medio | El estudiante puede preparar la sección de Listening/Writing con una distribución errónea, aunque el total siga siendo 45 min | Corregir copy solo tras ratificación y comprobar todas las pantallas y temporizadores en E2E-27 | Abierto |
 
 **Matriz cotejada:** A1 20+10+5=35; A2 20+15+5–7=40–42; B1 25+25+5–7=55–57; B2/C1/C2 28+12+5=45. Los valores A2/B1 incluyen rango de speaking. Solo C2 presenta un conflicto explícito entre desglose de resumen y actividades.
+
+
+## 23. Desincronización entre MP3 sintéticos y transcripciones visibles — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-59 | Aprobar una fuente textual canónica para cada diálogo de unidad | Pendiente | Los scripts de audio y las páginas no reproducen siempre el mismo texto; hay líneas añadidas y omitidas | Fijar versión canónica con ID/hash y sincronizar audio y transcripción, con revisión académica | Abierto |
+| R-60 | Parte de los audios de práctica no coincide palabra por palabra con su transcripción | Alto | B1 U14/U16/U17/U18, B2 U20/U22/U23, C1 U27 y C2 U31 presentan diferencias; puede confundir y limitar la accesibilidad | Reconciliar los 36 pares; generar diff textual y verificar MP3, transcripción y reproducción antes de liberar | Abierto |
+
+**Resultado favorable:** A1 tiene coincidencia textual 6/6 y A2 coincide en el contenido salvo rótulos de hablante. Esto no elimina las discrepancias de B1–C2.
