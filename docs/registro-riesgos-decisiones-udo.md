@@ -225,3 +225,30 @@ Fuente de detalle: `docs/auditoria-paquetes-b2-udo.md` y `docs/matriz-trazabilid
 - No se aportó evidencia de importación C1 en Moodle producción.
 
 Fuente: `docs/auditoria-paquetes-c1-udo.md` y `docs/matriz-trazabilidad-paquetes-c1-udo.csv`.
+
+## 10. Actualización de privacidad y verificación pública de certificados — 12 de diciembre de 2026
+
+### Decisiones pendientes
+
+| ID | Decisión | Evidencia / criterio | Estado |
+|---|---|---|---|
+| DEC-41 | Aprobar atributos públicos del verificador Custom Certificate | Plugin 5.2.14 con `verifyany=1` expone nombre completo, perfil, curso, título del certificado y fecha de expedición; definir minimización y aviso | Bloqueado |
+| DEC-42 | Aprobar el mecanismo anti-enumeración y revocación | Confirmar `codegenerationmethod`, longitud/entropía real, límites de solicitudes, registros y revocación de códigos | No verificado |
+
+### Nuevos riesgos
+
+| ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| R-40 | Verificación anónima de certificados revela atributos identificables | Alto | El QR/enlace puede divulgar nombre completo, relación educativa, fecha, nombre del curso y enlaces a perfil/curso | Reducir atributos públicos, aprobar aviso/base/autorización aplicable y probar como anónimo; no liberar certificados reales antes de cerrar E2E-13 | Bloqueo de liberación |
+| R-41 | Código público podría ser objeto de enumeración si no hay límites externos | Alto | Consultas repetidas pueden intentar descubrir códigos válidos y confirmar relaciones educativas | Verificar método de generación efectivo (10 alfanuméricos o 12 dígitos), rate limit, detección de abuso y revocación; el handler fuente consulta por código exacto y no muestra un throttle local por IP | No verificado |
+
+### Evidencia técnica registrada
+
+- Dockerfile fija Custom Certificate en commit `0bb261441e65cb020e2361aea234482f0850409e`; `version.php` declara release 5.2.14 / Moodle 5.2.
+- El constructor de UDO establece `verifyany=1` al crear y al actualizar la actividad y habilita emisión automática tras todos los requisitos y aprobación académica manual.
+- El código de verificación sin autenticación consulta por código único y entrega al renderizador nombre completo, enlace a perfil, curso, enlace al curso, nombre de certificado y fecha de expedición; la expiración es condicional.
+- El generador ofrece `random_string(10)` o 12 dígitos producidos mediante `random_int`; el método configurado efectivamente en producción no fue confirmado en esta revisión.
+- El handler del plugin no evidencia un throttle por IP propio; no se verificó si hay protección equivalente en proxy/WAF/infraestructura.
+- E2E-13 permanece Not run; no se ha hecho una prueba anónima con certificado ficticio en la instancia real ni se ha cambiado `verifyany`.
+
+Fuente de detalle: `docs/anexo-privacidad-verificacion-certificados-2026-12-12.md` y `docs/protocolo-pruebas-moodle-ingles-a1-c2-udo.md`.
