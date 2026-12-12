@@ -436,6 +436,80 @@ function udo_english_a1_ensure_open_task_completion_criteria(stdClass $course, a
     return $createdcriteria;
 }
 
+function udo_english_a1_refresh_existing_copy(stdClass $course): array {
+    global $DB;
+
+    $summarychanges = 0;
+    $pagesupdated = 0;
+
+    $coursecopy = $DB->get_record('course', ['id' => $course->id], '*', MUST_EXIST);
+    $oldsummary = '<p>Contiene materiales escritos, ejemplos, diálogos en texto, ejercicios de práctica y autoevaluación. Las actividades de audio y expresión oral se ofrecen como práctica personal mientras se completa la validación de medios y evidencias.</p>';
+    $newsummary = '<p>Contiene seis lecciones, diálogos escritos, seis audios de práctica con voz sintética, seis cuestionarios de unidad, una prueba integradora formativa y doce actividades de entrega: seis de Writing y seis de Speaking. Las tareas abiertas reciben retroalimentación docente mediante rúbricas formativas; la entrega registra evidencia, no una aprobación académica automática.</p>';
+    if (str_contains((string)$coursecopy->summary, $oldsummary)) {
+        $coursecopy->summary = str_replace($oldsummary, $newsummary, $coursecopy->summary);
+        $coursecopy->timemodified = time();
+        $DB->update_record('course', $coursecopy);
+        $summarychanges++;
+    }
+
+    $replacements = [
+        'UDO-ENG-A1-GUIDE' => [
+            '<li>Lee los diálogos y textos modelo. Los diálogos de esta versión son guiones de práctica, no reproductores de audio.</li>' =>
+            '<li>Lee los diálogos y escucha los seis audios de práctica integrados. Primero escucha sin mirar el texto; después repite las frases en voz alta.</li>',
+            '<p><strong>Este es un curso piloto de autoestudio.</strong> Los contenidos escritos y las prácticas de lectura están disponibles. Los guiones sirven como apoyo textual, pero no hay audios reproducibles validados en esta versión. Las tareas de speaking son ejercicios personales, no evaluaciones orales verificadas. El banco de preguntas y la prueba final curricular requieren validación e importación técnica. Este curso no concede por sí mismo un certificado, título ni acreditación.</p>' =>
+            '<p><strong>Este es un curso piloto de autoestudio.</strong> Las seis unidades incluyen lecciones escritas, diálogos de lectura y seis audios de práctica con voz sintética lenta. Cada unidad dispone de un cuestionario autocorregible y de dos actividades de entrega: Writing (texto) y Speaking (grabación de voz), revisadas por un docente mediante rúbricas formativas. La entrega registra evidencia, pero no equivale por sí sola a una aprobación académica; los criterios PASS, la validación CEFR y las reglas de acreditación requieren aprobación institucional. La prueba integradora actual es formativa y no es un examen IELTS/TOEFL ni una certificación externa. Este curso piloto no concede por sí mismo un certificado, título ni acreditación.</p>',
+        ],
+        'UDO-ENG-A1-U01' => [
+            '<p>Grábate presentándote durante 30 segundos y escribe una presentación de tres frases. Usa un saludo, tu nombre, tu país y una despedida. En este piloto la grabación es para tu práctica personal, no para una calificación oral.</p>' =>
+            '<p>Entrega tu texto de presentación en la actividad <strong>Writing — Unit 1: My introduction</strong> y sube una grabación de 30–45 segundos en <strong>Speaking — Unit 1: Meet me</strong>. El docente revisará ambas evidencias con rúbricas formativas y comentarios. La entrega no se convierte automáticamente en una calificación aprobatoria.</p>',
+        ],
+        'UDO-ENG-A1-U06' => [
+            '<p><strong>Speaking and writing task:</strong> di tres cosas que puedes hacer y dos que no puedes hacer. Luego escribe una invitación para un amigo. La grabación oral es práctica personal; aún no se registra como calificación de speaking.</p>' =>
+            '<p><strong>Writing and Speaking:</strong> entrega una invitación escrita en <strong>Writing — Unit 6: An invitation</strong> y una grabación de 45–60 segundos en <strong>Speaking — Unit 6: My free time</strong>. El docente revisará las evidencias con rúbricas formativas y comentarios. No se asigna un PASS institucional automático.</p>',
+        ],
+        'UDO-ENG-A1-CHECK' => [
+            '<p>El diseño curricular contempla las cuatro destrezas. En esta instalación, los diálogos se presentan como guiones de lectura y pronunciación. Para calificar Listening se necesitan audios accesibles y probados; para calificar Speaking se necesita grabación o interacción oral auténtica con criterio de revisión. Hasta entonces son prácticas personales.</p>' =>
+            '<p>El curso contiene seis audios de práctica con voz sintética en inglés estadounidense lento, alojados en Moodle y probados en vista de estudiante. Son recursos de entrenamiento auditivo, no una prueba estandarizada ni una medición validada de Listening. Las entregas Speaking aceptan grabaciones de voz auténticas del estudiante y requieren revisión humana con la rúbrica formativa; no se califican automáticamente.</p>',
+        ],
+    ];
+
+    foreach ($replacements as $idnumber => $changes) {
+        $cm = $DB->get_record('course_modules', [
+            'course' => $course->id,
+            'idnumber' => $idnumber,
+        ], '*', IGNORE_MISSING);
+        if (!$cm) {
+            continue;
+        }
+        $modname = $DB->get_field('modules', 'name', ['id' => $cm->module], IGNORE_MISSING);
+        if ($modname !== 'page') {
+            continue;
+        }
+        $page = $DB->get_record('page', ['id' => $cm->instance], '*', IGNORE_MISSING);
+        if (!$page) {
+            continue;
+        }
+
+        $newcontent = (string)$page->content;
+        foreach ($changes as $oldtext => $newtext) {
+            $newcontent = str_replace($oldtext, $newtext, $newcontent);
+        }
+        if ($newcontent !== (string)$page->content) {
+            $page->content = $newcontent;
+            $page->revision = (int)$page->revision + 1;
+            $page->timemodified = time();
+            $DB->update_record('page', $page);
+            $pagesupdated++;
+        }
+    }
+
+    if ($summarychanges > 0 || $pagesupdated > 0) {
+        rebuild_course_cache($course->id, true);
+    }
+
+    return ['summarychanges' => $summarychanges, 'pagesupdated' => $pagesupdated];
+}
+
 function udo_english_a1_build_open_assessments(stdClass $course): array {
     global $DB, $CFG;
 
@@ -512,6 +586,7 @@ function udo_english_a1_build_open_assessments(stdClass $course): array {
     }
 
     $newcriteria = udo_english_a1_ensure_open_task_completion_criteria($course, $assignmentcmids);
+    $copyresult = udo_english_a1_refresh_existing_copy($course);
     rebuild_course_cache($course->id, true);
 
     return [
@@ -521,5 +596,7 @@ function udo_english_a1_build_open_assessments(stdClass $course): array {
         'newcriteria' => $newcriteria,
         'writing' => count($writingids),
         'speaking' => count($speakingids),
+        'summarychanges' => $copyresult['summarychanges'],
+        'pagesupdated' => $copyresult['pagesupdated'],
     ];
 }
