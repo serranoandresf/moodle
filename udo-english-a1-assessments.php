@@ -341,7 +341,7 @@ function udo_english_a1_ensure_course_completion(stdClass $course, array $requir
         $cm = $DB->get_record('course_modules', [
             'id' => $cmid,
             'course' => $course->id,
-        ], 'id, module, completion, completionusegrade, completiongradeitemnumber, completionpassgrade', IGNORE_MISSING);
+        ], 'id, module, completion, completiongradeitemnumber, completionpassgrade', IGNORE_MISSING);
 
         if (!$cm) {
             throw new \coding_exception('Missing A1 graded activity for course completion: ' . $cmid);
@@ -353,7 +353,7 @@ function udo_english_a1_ensure_course_completion(stdClass $course, array $requir
         }
 
         if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC
-                || (int)$cm->completionusegrade !== 1
+                || $cm->completiongradeitemnumber === null
                 || (int)$cm->completionpassgrade !== 1) {
             // Fail closed: completion requires a passed quiz or a human-graded writing submission.
             throw new \coding_exception('A1 activity does not have pass-grade completion enabled: ' . $cmid);
