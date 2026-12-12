@@ -6,24 +6,28 @@
 
 function udo_english_a1_final_skill_questions(): array {
     return [
-        ["At what time do Jon and Carla plan to meet?", ["9:30", "10:00", "10:30", "11:30"], 2, "Half past ten means 10:30."],
-        ["Where is Café Sol?", ["Opposite the library", "Next to the library", "Between the bank and the park", "Inside the station"], 1, "Jon says that Café Sol is next to the library."],
-        ["How much is a coffee?", ["$2", "$3", "$5", "$7.50"], 1, "Jon says that a coffee is three dollars."],
-        ["Can Carla bring her sister?", ["Yes, she can.", "No, she can't.", "The speakers do not say.", "Only if she pays."], 0, "Jon answers: Yes, of course."],
-        ["Who makes the phone call?", ["Carla", "Jon", "Carla's sister", "A teacher"], 1, "Jon introduces himself: It's Jon."],
-        ["Where is Tom from?", ["Leeds", "London", "Oxford", "Manchester"], 0, "The message says: I'm from Leeds."],
+        // Listening Q01-Q05: five questions based on the source phone-call dialogue.
+        ["What time do Jon and Carla plan to meet?", ["9:30", "10:00", "10:30", "11:30"], 2, "Half past ten means 10:30."],
+        ["Where is Café Sol?", ["next to the library", "next to library"], 0, "Jon says: It is next to the library.", "shortanswer"],
+        ["A coffee costs $______.", ["3", "three"], 0, "Jon says that a coffee is three dollars.", "shortanswer"],
+        ["Carla can bring her sister.", [], 1, "Jon answers: Yes, of course.", "truefalse"],
+        ["Who makes the call?", ["Carla", "Jon", "Carla's sister", "A teacher"], 1, "Jon introduces himself: It's Jon."],
+
+        // Reading Q06-Q10: five questions based on the source message from Tom.
+        ["Where is Tom from?", ["Leeds"], 0, "Tom writes: I am from Leeds.", "shortanswer"],
         ["Why does Tom write to Ana?", ["To invite her to lunch on Sunday", "To ask for directions", "To say he is ill", "To cancel a class"], 0, "Tom ends by inviting Ana to have lunch on Sunday."],
-        ["Which statement is true about Tom?", ["He can swim.", "He cannot swim.", "He does not study.", "He lives in London."], 1, "Tom says: I can't swim, but I can cook."],
-        ["What do we know about Tom's sisters?", ["He has two sisters.", "He has one sister.", "He has no sisters.", "The message does not say."], 3, "The message gives no information about Tom's sisters."],
-        ["What time does Tom get up?", ["6:00", "7:00", "8:00", "9:00"], 1, "Tom says: I get up at seven."],
-        ["Complete: There ___ two banks near here.", ["are", "is", "am", "be"], 0, "Use are with a plural noun: There are two banks."],
-        ["Choose the correct request.", ["Can I have a coffee, please?", "Can I has a coffee, please?", "Can I to have a coffee, please?", "Can I having a coffee, please?"], 0, "After can, use the base form have."],
-        ["Complete: She ___ at six.", ["gets up", "get up", "getting up", "get ups"], 0, "With she, use gets up in the present simple."],
-        ["Choose the correct direction.", ["Turn left at the corner.", "Turn at left the corner.", "Left turn at the corner.", "Turn the corner at left."], 0, "Use the imperative: turn + direction + place."],
-        ["Choose the correct sentence.", ["I don't can swim.", "I can't swim.", "I can to swim.", "I not can swim."], 1, "The negative form of can is cannot or can't."],
+        ["Tom can swim.", [], 0, "Tom writes: I can't swim.", "truefalse"],
+        ["Tom has two sisters.", ["True", "False", "Not Given"], 2, "The message gives no information about Tom's sisters."],
+        ["What time does Tom get up?", ["6:00", "8:00", "9:00", "7:00"], 3, "Tom says: I get up at seven."],
+
+        // Language Q11-Q15: five items covering the six A1 units.
+        ["There ___ two banks near here.", ["are", "is", "am", "be"], 0, "Use are with a plural noun: There are two banks."],
+        ["Can I ___ a coffee, please?", ["has", "to have", "have", "having"], 2, "After can, use the base form have."],
+        ["She ___ (get up) at six.", ["gets up"], 0, "With she, use gets up in the present simple.", "shortanswer"],
+        ["Put the words in the correct order: at / left / the corner / turn.", ["Turn left at the corner.", "Turn at left the corner.", "At the corner turn left.", "Left turn at the corner."], 0, "Use the imperative: turn + direction + place."],
+        ["I ___ swim.", ["don't can", "no can", "not can", "can't"], 3, "The negative form of can is cannot or can't."]
     ];
 }
-
 function udo_english_a1_attach_final_quiz_audio(int $cmid, string $intro): void {
     global $CFG, $DB;
 
