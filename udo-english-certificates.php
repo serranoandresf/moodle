@@ -335,10 +335,21 @@ function umi_english_certificate_ensure_academic_approval(
     if (!$gradeitem) {
         throw new coding_exception('Could not find academic approval grade item for ' . $idnumber);
     }
-    if ((float)$gradeitem->grademax !== 100.0 || (float)$gradeitem->gradepass !== 100.0) {
-        $gradeitem->grademax = 100;
-        $gradeitem->gradepass = 100;
-        $gradeitem->update();
+    // This is an internal approval flag, not part of the student's course score.
+    // Hide it from learner grade reports and set its aggregation weight to zero.
+    $gradeitem->grademax = 100;
+    $gradeitem->gradepass = 100;
+    $gradeitem->aggregationcoef = 0.0;
+    $gradeitem->aggregationcoef2 = 0.0;
+    $gradeitem->weightoverride = 1;
+    $gradeitem->hidden = 1;
+    $gradeitem->update();
+
+    if ((float)$gradeitem->gradepass !== 100.0
+        || (float)$gradeitem->aggregationcoef !== 0.0
+        || (int)$gradeitem->weightoverride !== 1
+        || (int)$gradeitem->hidden === 0) {
+        throw new coding_exception('Academic sign-off must be pass-marked at 100, hidden from learners and excluded from grade aggregation: ' . $idnumber);
     }
 
     $criterion = \completion_criteria_activity::fetch([
