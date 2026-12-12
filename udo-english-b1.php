@@ -316,50 +316,24 @@ function udo_english_b1_attach_unit_audio(stdClass $course): array {
 
 function udo_english_b1_writing_tasks(): array {
     return [
-        1 => [
-            'idnumber' => 'UDO-ENG-B1-U01-WRITING',
-            'name' => 'Writing — Unit 7: My last weekend',
-            'prompt' => '<p><strong>Task:</strong> Write 6–8 sentences (at least 50 words) about your last weekend. Use at least three regular and three irregular past verbs, time expressions and a closing opinion.</p><p>You may describe an imaginary weekend. Do not include private information.</p>',
-        ],
-        2 => [
-            'idnumber' => 'UDO-ENG-B1-U02-WRITING',
-            'name' => 'Writing — Unit 8: Weekend plans and weather',
-            'prompt' => '<p><strong>Task:</strong> Write a message of 50–60 words to a friend about your plans for next weekend. Use <em>going to</em> for two plans and <em>will</em> for one weather prediction. Include a day, a place and one question.</p>',
-        ],
-        3 => [
-            'idnumber' => 'UDO-ENG-B1-U03-WRITING',
-            'name' => 'Writing — Unit 9: Hotel reservation email',
-            'prompt' => '<p><strong>Task:</strong> Write a 50–60 word email to a hotel. Include the dates, room type, number of nights, one question about price or breakfast, a greeting and a closing.</p><p>You may invent the hotel, dates and booking details.</p>',
-        ],
-        4 => [
-            'idnumber' => 'UDO-ENG-B1-U04-WRITING',
-            'name' => 'Writing — Unit 10: Health advice',
-            'prompt' => '<p><strong>Task:</strong> Give a friend with a cold four pieces of advice. Write at least 30 words and use <em>should</em> and <em>shouldn\'t</em>. Include rest, fluids and one other healthy action.</p><p>This is a language exercise, not medical advice.</p>',
-        ],
-        5 => [
-            'idnumber' => 'UDO-ENG-B1-U05-WRITING',
-            'name' => 'Writing — Unit 11: Job application email',
-            'prompt' => '<p><strong>Task:</strong> Write a 50–60 word email applying for the part-time customer assistant job in the Blue Café advert. Explain why you are writing, your experience and your availability. Include an appropriate greeting and closing.</p><p>Use invented employment details if preferred.</p>',
-        ],
-        6 => [
-            'idnumber' => 'UDO-ENG-B1-U06-WRITING',
-            'name' => 'Writing — Unit 12: An experience I have had',
-            'prompt' => '<p><strong>Task:</strong> Write 5–7 sentences (at least 50 words) about an interesting experience. Use at least two present perfect sentences and past simple to say when it happened, who was with you and how you felt.</p><p>You may invent the experience and people.</p>',
-        ],
+        1 => ['idnumber'=>'UDO-ENG-B1-U01-WRITING','name'=>'Writing — Unit 13: My learning journey','prompt'=>'<p><strong>Task:</strong> Write an email of 80–100 words to a course tutor. Explain what you have studied, how long you have studied it, one achievement completed in the past, and one thing you have not done yet. Use present perfect, past simple, for/since and yet.</p>'],
+        2 => ['idnumber'=>'UDO-ENG-B1-U02-WRITING','name'=>'Writing — Unit 14: A childhood memory','prompt'=>'<p><strong>Task:</strong> Write 100–120 words about a childhood memory. Include the place, people, what you used to do, what was happening when a key event occurred and why you remember it. Use used to, past continuous, when and while.</p>'],
+        3 => ['idnumber'=>'UDO-ENG-B1-U03-WRITING','name'=>'Writing — Unit 15: A technology trend','prompt'=>'<p><strong>Task:</strong> Describe the fictional trend data from the lesson in 100–120 words. Include an introduction, an overall summary, two comparisons and at least three accurate figures. Use rise, fall, remain stable, gradually and sharply. Do not add unsupported data.</p>'],
+        4 => ['idnumber'=>'UDO-ENG-B1-U04-WRITING','name'=>'Writing — Unit 16: Opinion essay','prompt'=>'<p><strong>Task:</strong> Write an opinion essay of 120–140 words: “Should cities do more to reduce pollution, or are individuals mainly responsible?” Use four paragraphs, two reasons, one example, connectors and at least one second conditional sentence.</p>'],
+        5 => ['idnumber'=>'UDO-ENG-B1-U05-WRITING','name'=>'Writing — Unit 17: Describe a process','prompt'=>'<p><strong>Task:</strong> Describe a familiar process in 100–120 words, such as how coffee, bread or a local product is made. Use passive voice in the present or past and at least four sequence expressions. Do not write instructions in the first person.</p>'],
+        6 => ['idnumber'=>'UDO-ENG-B1-U06-WRITING','name'=>'Writing — Unit 18: Report a community story','prompt'=>'<p><strong>Task:</strong> Write a news summary of 100–120 words about a community project. Report what at least two people said using said that or told us that. Include two relative clauses with who, which, that or where.</p>'],
     ];
 }
-
 function udo_english_b1_speaking_pages(): array {
     return [
-        1 => ['name' => 'Speaking practice — Unit 7: My last weekend', 'prompt' => 'Habla durante 60 segundos de tu último fin de semana. Incluye tres verbos regulares y tres irregulares, dónde estuviste, con quién y cómo te sentiste.'],
-        2 => ['name' => 'Speaking practice — Unit 8: Plans and weather', 'prompt' => 'Habla durante 60 segundos de tus planes para el próximo fin de semana. Usa going to para planes y will para una predicción del clima.'],
-        3 => ['name' => 'Speaking practice — Unit 9: Travel choices', 'prompt' => 'Compara dos medios de transporte o dos hoteles. Usa cheaper, faster, more comfortable y the best. Después explica cuál elegirías y por qué.'],
-        4 => ['name' => 'Speaking practice — Unit 10: At the clinic', 'prompt' => 'Practica una llamada a una clínica. Describe dos síntomas, pide una cita para un día y hora, deletrea un apellido ficticio y da tres consejos con should.'],
-        5 => ['name' => 'Speaking practice — Unit 11: My work or studies', 'prompt' => 'Habla durante 60 segundos de tu trabajo o estudios. Explica qué haces normalmente y qué estás haciendo este mes. Usa always, usually o sometimes.'],
-        6 => ['name' => 'Speaking practice — Unit 12: A life experience', 'prompt' => 'Habla durante 60–90 segundos de una experiencia interesante. Usa present perfect para introducirla y past simple para contar cuándo ocurrió y cómo te sentiste.'],
+        1 => ['name'=>'Speaking practice — Unit 13: Learning and progress','prompt'=>'Habla durante 90 segundos sobre tus estudios o aprendizaje. Explica cuánto tiempo llevas estudiando, qué lograste en una fecha pasada, qué has mejorado y qué no has hecho todavía. Usa for/since, present perfect y past simple.'],
+        2 => ['name'=>'Speaking practice — Unit 14: A childhood memory','prompt'=>'Habla durante 1–2 minutos sobre un recuerdo de infancia. Di dónde estabas, quién te acompañaba, qué solías hacer y qué ocurrió mientras hacías otra actividad. Usa used to, past continuous, when y while.'],
+        3 => ['name'=>'Speaking practice — Unit 15: Technology and the future','prompt'=>'Explica cómo la tecnología ha cambiado una actividad y qué podría ocurrir en el futuro. Usa first conditional, unless y may/might. Da un ejemplo y una tendencia observada.'],
+        4 => ['name'=>'Speaking practice — Unit 16: A problem and a solution','prompt'=>'Expresa una opinión sobre un problema de tu comunidad y propone una solución hipotética. Usa in my opinion, because, for example y second conditional. Responde una pregunta de seguimiento.'],
+        5 => ['name'=>'Speaking practice — Unit 17: How a product is made','prompt'=>'Explica un proceso de 5–6 etapas de un producto que conozcas. Usa pasiva en presente o pasado y first, then, after that y finally.'],
+        6 => ['name'=>'Speaking practice — Unit 18: News and society','prompt'=>'Resume una noticia o iniciativa comunitaria. Di qué anunciaron dos personas y comenta por qué importa. Usa reported speech y relative clauses. Añade una opinión con razón y ejemplo.'],
     ];
 }
-
 function udo_english_b1_ensure_speaking_practice(stdClass $course, int $unit, array $task): bool {
     global $CFG, $DB, $USER;
 
