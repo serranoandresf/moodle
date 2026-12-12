@@ -405,3 +405,12 @@ La auditoría del lenguaje de los reactivos confirmó un defecto de respuesta co
 - Hay feedback con errores de redacción: A2 U12 “They takes have…” y B1 U17 “Machine means machine”.
 
 Se añadieron R-66 a R-71, DEC-64 a DEC-68 y E2E-33/E2E-34/E2E-36 al protocolo. El nuevo E2E-36 debe revisar los distractores de selección única bajo el registro objetivo, además de los casos concretos mencionados. No se cambiaron bancos ni cuestionarios en producción.
+
+
+## 22. Validez de rúbrica y diferenciación C1/C2 — 12 de diciembre de 2026
+
+La lectura de las seis rúbricas confirmó cuatro criterios con puntuaciones 0–4 y un gradepass total nominal de 11,2/16. No existen mínimos por criterio. En consecuencia, el perfil 4+4+4+0 totaliza 12/16 y puede completar el gate aunque un criterio esencial tenga puntuación cero. La institución debe decidir si desea un modelo compensatorio o mínimos por criterio/destreza; no se debe imponer un valor mínimo sin aprobación académica. E2E-37 probará perfiles de frontera.
+
+También se compararon las tareas abiertas finales C1 y C2: ambas usan la misma consigna de Writing (bibliotecas públicas, mínimo 200 palabras, hedging, nominalización y cleft/inversión) y la misma consigna de Speaking (describir un servicio público local y discutir gasto/impuestos). Las rúbricas C1/C2 son distintas, pero las tareas visibles no exigen explícitamente una demanda adicional C2 de síntesis, matiz, interpretación de ambigüedad o respuesta a desafíos complejos. Puede ser un estímulo ancla intencional, pero la institución debe justificarlo y demostrar cómo el procedimiento permite discriminar ambos niveles. Se añaden R-72/R-73, DEC-69/DEC-70 y E2E-37/E2E-38.
+
+No se cambió ninguna rúbrica, tarea, umbral, calificación o actividad de producción. La aceptación de estas decisiones sigue pendiente de Coordinación Académica y pilotaje.
