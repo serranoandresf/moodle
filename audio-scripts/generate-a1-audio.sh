@@ -78,4 +78,15 @@ B|Yes, great! What time?
 A|At seven o'clock.
 DIALOGUE
 
-echo "udo-audio: generated six slow en-US A1 dialogue MP3 files"
+make_dialogue udo_a1_achievement_phone_call <<'DIALOGUE'
+A|Hello, Carla? It's Jon.
+B|Hi, Jon!
+A|Do you want to meet on Saturday?
+B|Yes! What time?
+A|At half past ten at Café Sol. It's next to the library.
+B|OK. Can I bring my sister?
+A|Yes, of course. A coffee is three dollars.
+B|Great. See you on Saturday.
+DIALOGUE
+
+echo "udo-audio: generated six unit dialogues and the A1 achievement-test phone call"
