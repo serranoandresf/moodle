@@ -582,3 +582,20 @@ Ejecutar en staging con cuentas ficticias de admisiones, estudiante, docente y c
 **Aprobado cuando:** existe política formal de ubicación/progresión, cada asignación tiene evidencia y autorizador, no hay saltos no justificados y la matrícula real respeta el procedimiento.
 
 **Estado:** Not run. No crear usuarios ni hacer matrículas en producción.
+
+
+### E2E-44 — Correspondencia pregunta, fuente y nivel de unidad (C1 U25 / banco completo)
+
+1. Abrir C1 U25 en staging y registrar la página, texto de Reading y guion/MP3 de Listening.
+2. Confirmar que C1 U25 no contiene Greenfield Eco-Park, visitor centre ni recycling workshop, mientras Q09/Q10 sí preguntan por esos datos.
+3. Comparar con B2 U19: confirmar que el diálogo Greenfield sí contiene esos datos y que B2 U19 Q06 corresponde a su fuente original.
+4. En C1 U25, retirar Q09/Q10 de la versión de prueba y sustituir por preguntas basadas en el diálogo Harbour Street y/o lectura Corvane, con evidencia explícita y feedback alineado.
+5. Verificar que las preguntas nuevas miden los objetivos C1 U25 (inversión, condicionales invertidos, planificación urbana y comprensión de opiniones) y que mantienen la cantidad/ponderación aprobadas.
+6. Comparar el duplicado B1 U18/B2 U23 “He ___ me that he was busy.”, decidir si es refuerzo espiral y comprobar que B2 incluye evidencia adicional de mayor demanda en reported speech.
+7. Completar una matriz para los 432 reactivos: ID/nivel/unidad, objetivo, tipo de fuente, texto/medio exacto, clave, justificación y feedback.
+8. Revisar que ninguna pregunta dependa de un audio/texto de otra unidad/nivel; probar el quiz con cuenta estudiante ficticia y verificar las claves en revisión.
+9. Ejecutar tras E2E-33 y E2E-42 para evitar confundir una discrepancia de contenido con errores de importación/escape GIFT.
+
+**Aprobado cuando:** cada pregunta está vinculada a un objetivo y fuente presentes en su unidad, la clave/feedback son verificables, no hay reactivos huérfanos o copiados de otro nivel sin justificación y las 36 unidades tienen matriz completa.
+
+**Estado:** Not run. No modificar cuestionarios ni bancos del campus activo.
