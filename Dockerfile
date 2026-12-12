@@ -77,10 +77,11 @@ COPY udo-english-a1.php /var/www/moodle/admin/cli/udo-english-a1.php
 COPY udo-english-a1-audio.php /var/www/moodle/admin/cli/udo-english-a1-audio.php
 COPY udo-english-a1-open-assessments.php /var/www/moodle/admin/cli/udo-english-a1-open-assessments.php
 COPY udo-english-a1-assessments.php /var/www/moodle/admin/cli/udo-english-a1-assessments.php
-RUN php -l /var/www/moodle/admin/cli/udo-configure.php && php -l /var/www/moodle/admin/cli/udo-english-a1.php && php -l /var/www/moodle/admin/cli/udo-english-a1-audio.php && php -l /var/www/moodle/admin/cli/udo-english-a1-open-assessments.php && php -l /var/www/moodle/admin/cli/udo-english-a1-assessments.php
+COPY udo-english-a1-final-assessment.php /var/www/moodle/admin/cli/udo-english-a1-final-assessment.php
+RUN php -l /var/www/moodle/admin/cli/udo-configure.php && php -l /var/www/moodle/admin/cli/udo-english-a1.php && php -l /var/www/moodle/admin/cli/udo-english-a1-audio.php && php -l /var/www/moodle/admin/cli/udo-english-a1-open-assessments.php && php -l /var/www/moodle/admin/cli/udo-english-a1-assessments.php && php -l /var/www/moodle/admin/cli/udo-english-a1-final-assessment.php
 COPY --chmod=0755 railway-entrypoint.sh /railway-entrypoint.sh
 COPY audio-scripts/generate-a1-audio.sh /usr/local/share/udo-audio/generate-a1-audio.sh
-RUN set -eux; chmod 0755 /usr/local/share/udo-audio/generate-a1-audio.sh; /usr/local/share/udo-audio/generate-a1-audio.sh; apt-get purge -y --auto-remove espeak-ng ffmpeg; rm -rf /var/lib/apt/lists/*; for f in /usr/local/share/udo-audio/udo_a1_u0*_dialogue.mp3; do test -s "$f"; done
+RUN set -eux; chmod 0755 /usr/local/share/udo-audio/generate-a1-audio.sh; /usr/local/share/udo-audio/generate-a1-audio.sh; apt-get purge -y --auto-remove espeak-ng ffmpeg; rm -rf /var/lib/apt/lists/*; for f in /usr/local/share/udo-audio/udo_a1_u0*_dialogue.mp3; do test -s "$f"; done; test -s /usr/local/share/udo-audio/udo_a1_achievement_phone_call.mp3
 WORKDIR /var/www/moodle
 ENTRYPOINT ["/railway-entrypoint.sh"]
 # The PHP image stops Apache with SIGWINCH; the entrypoint handles SIGTERM, which is

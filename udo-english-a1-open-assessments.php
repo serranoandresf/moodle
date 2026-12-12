@@ -216,8 +216,9 @@ function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit): bool 
         $criterionindex++;
     }
 
+    $rubriclabel = $unit > 0 ? 'Unit ' . $unit : 'Final achievement task';
     $definition = (object)[
-        'name' => 'A1 ' . ucfirst($type) . ' — Unit ' . $unit . ' (pilot rubric)',
+        'name' => 'A1 ' . ucfirst($type) . ' — ' . $rubriclabel . ' (pilot rubric)',
         'description' => '<p><strong>Formative pilot rubric.</strong> Four criteria are scored from 0 to 4 (maximum 16). This rubric supports feedback and consistent observation; it is not a validated CEFR assessment or a certification decision. Academic Coordination must approve the descriptors, weighting and any pass threshold before they are used as a formal progression or award rule.</p>',
         'descriptionformat' => FORMAT_HTML,
         'status' => gradingform_controller::DEFINITION_STATUS_READY,

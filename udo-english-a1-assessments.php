@@ -96,18 +96,28 @@ function udo_english_a1_to_gift(array $questions, string $prefix): string {
     $gift = "// UDO A1 autocorrected assessment\n";
     foreach ($questions as $index => $question) {
         [$stem, $options, $correct, $explanation] = $question;
+        $type = $question[4] ?? 'multichoice';
         $gift .= '::' . $prefix . '_Q' . sprintf('%02d', $index + 1) . ':: ' . $stem . ' {';
-        foreach ($options as $optionindex => $option) {
-            $marker = ($optionindex === $correct) ? '=' : '~';
-            $gift .= $marker . $option . '#' . $explanation . ' ';
+
+        if ($type === 'shortanswer') {
+            foreach (array_unique($options) as $answer) {
+                $gift .= '=' . $answer . '#' . $explanation . ' ';
+            }
+        } else if ($type === 'truefalse') {
+            $gift .= ($correct ? 'T' : 'F') . '#' . $explanation . ' ';
+        } else {
+            foreach ($options as $optionindex => $option) {
+                $marker = ($optionindex === $correct) ? '=' : '~';
+                $gift .= $marker . $option . '#' . $explanation . ' ';
+            }
         }
+
         $gift .= "}\n\n";
     }
     return $gift;
 }
-
 function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, string $idnumber,
-        string $name, string $intro, array $questions, int $passmark): array {
+        string $name, string $intro, array $questions, ?int $passmark, int $questionsperpage = 1): array {
     global $CFG, $DB, $USER;
 
     require_once($CFG->dirroot . '/course/modlib.php');
@@ -139,7 +149,7 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
             'graceperiod' => 0,
             'attempts' => 0,
             'grademethod' => QUIZ_GRADEHIGHEST,
-            'questionsperpage' => 1,
+            'questionsperpage' => $questionsperpage,
             'navmethod' => QUIZ_NAVMETHOD_FREE,
             'shuffleanswers' => 1,
             'preferredbehaviour' => 'deferredfeedback',
@@ -190,14 +200,13 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
             'showdescription' => 0,
             'completion' => COMPLETION_TRACKING_AUTOMATIC,
             'completionview' => 0,
-            'completionusegrade' => 1,
+            'completionusegrade' => $passmark === null ? 0 : 1,
             'completiongradeitemnumber' => 0,
-            'completionpassgrade' => 1,
+            'completionpassgrade' => $passmark === null ? 0 : 1,
+            'completionminattempts' => $passmark === null ? 1 : 0,
+            'completionattemptsexhausted' => 0,
             'completionexpected' => 0,
             'completionunlocked' => 1,
-            'completionattemptsexhausted' => 0,
-            'completionminattempts' => 0,
-            'completionminattemptsenabled' => 0,
         ];
 
         $previoususer = $USER;
@@ -211,6 +220,17 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
     }
 
     $quiz = $DB->get_record('quiz', ['id' => $cm->instance], '*', MUST_EXIST);
+    // Module-specific completion rules are stored on {quiz}, not {course_modules}.
+    $minimumattempts = $passmark === null ? 1 : 0;
+    if ((int)$quiz->completionminattempts !== $minimumattempts) {
+        $quiz->completionminattempts = $minimumattempts;
+        $quiz->completionattemptsexhausted = 0;
+        $DB->update_record('quiz', $quiz);
+    }
+    if ((int)$quiz->questionsperpage !== $questionsperpage) {
+        $quiz->questionsperpage = $questionsperpage;
+        $DB->update_record('quiz', $quiz);
+    }
     $quiz->cmid = (int)$cm->id;
     $context = context_module::instance($cm->id);
     $category = question_get_default_category($context->id, true);
@@ -222,8 +242,8 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
            JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
           WHERE qbe.questioncategoryid = :categoryid
             AND qv.version = 1
-            AND q.qtype = :qtype",
-        ['categoryid' => $category->id, 'qtype' => 'multichoice']
+            AND q.qtype IN ('multichoice', 'shortanswer', 'truefalse')",
+        ['categoryid' => $category->id]
     );
     $expectedquestions = count($questions);
 
@@ -266,9 +286,9 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
            JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
           WHERE qbe.questioncategoryid = :categoryid
             AND qv.version = 1
-            AND q.qtype = :qtype
+            AND q.qtype IN ('multichoice', 'shortanswer', 'truefalse')
        ORDER BY q.name ASC",
-        ['categoryid' => $category->id, 'qtype' => 'multichoice']
+        ['categoryid' => $category->id]
     );
 
     foreach ($questionrecords as $questionrecord) {
@@ -284,14 +304,15 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
         'itemnumber' => 0,
     ]);
     if ($gradeitem) {
-        $gradeitem->gradepass = $passmark;
-        $gradeitem->update('UDO A1 unit pass mark');
+        $gradeitem->gradepass = $passmark ?? 0;
+        $gradeitem->update($passmark === null ? 'UDO A1 attempt-based completion' : 'UDO A1 unit pass mark');
     }
 
     // Moodle activity completion now requires the defined pass grade.
     $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
+    $DB->set_field('course_modules', 'completionusegrade', $passmark === null ? 0 : 1, ['id' => $cm->id]);
     $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $cm->id]);
+    $DB->set_field('course_modules', 'completionpassgrade', $passmark === null ? 0 : 1, ['id' => $cm->id]);
     rebuild_course_cache($course->id, true);
 
     return [
