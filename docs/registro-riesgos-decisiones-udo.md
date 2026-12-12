@@ -126,3 +126,34 @@ Fuente de detalle: `docs/auditoria-bancos-gift-a1-udo.md` y `INFORME_VALIDACION_
 - No hay evidencia de importación A2 en el Moodle de producción.
 
 Fuente de detalle: `docs/auditoria-paquetes-a2-udo.md` y `docs/matriz-trazabilidad-paquetes-a2-udo.csv`.
+
+## 7. Actualización de decisiones y riesgos B1 — 12 de diciembre de 2026
+
+### Decisiones pendientes
+
+| ID | Decisión | Evidencia / criterio | Estado |
+|---|---|---|---|
+| DEC-27 | Adoptar y autorizar los paquetes B1.1–B1.6 y su evaluación acumulativa | Paquete maestro con 6 unidades y evaluación acumulativa; derechos UMI/UDO y aprobación académica aún no acreditados | No aprobado |
+| DEC-28 | Aprobar umbrales B1 por unidad y acumulativos | 75% objetivo propuesto; B1.1 usa 3/4 por criterio de escritura, B1.2–B1.6 proponen 14/20; acumulativa 45/60 y 14/20 en cada escrito | En revisión |
+| DEC-29 | Resolver el modelo de cuatro destrezas B1 | El paquete maestro y seis unidades no incluyen audio/video ni prueba oral grabada | Bloqueado |
+| DEC-30 | Adoptar el paquete maestro como referencia y evitar duplicados individuales | B1.1, B1.2 y B1.6 tienen copias ZIP idénticas; contenido de seis unidades coincide con maestro | Resuelto técnicamente; aprobación pendiente |
+
+### Nuevos riesgos
+
+| ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| R-26 | B1 carece de evidencia de Listening/Speaking | Alto | No demuestra competencia B1 integral ni permite certificar cuatro destrezas | Incorporar audio, tareas de escucha, producción/interacción oral, rúbricas, evaluadores y moderación | Abierto |
+| R-27 | Umbrales y rúbricas B1 difieren por unidad y siguen siendo provisionales | Alto | Promoción no uniforme y decisiones inconsistentes | Aprobar blueprint y política por habilidad; calibrar muestras y doble corrección | Abierto |
+| R-28 | Categorías GIFT no embebidas en B1.4–B1.6 ni en acumulativa | Medio | Importación a categoría incorrecta o mezcla práctica/final | Seleccionar destino manualmente y verificar separación en staging | Abierto |
+| R-29 | Archivos ZIP B1.1, B1.2 y B1.6 duplicados en Biblioteca | Medio | Duplicación de preguntas/actividades si ambas copias se importan | Utilizar una sola copia; hashes idénticos confirmados | Controlado |
+
+### Evidencia técnica
+
+- Paquete maestro: manifiesto de 53 archivos, 53/53 SHA-256 correctos.
+- Copias internas de seis unidades coinciden con seis ZIP individuales.
+- Bancos unitarios: 240 preguntas de práctica y 120 de evaluación objetiva; evaluación acumulativa: 60 ítems, 10 por unidad.
+- Todos los GIFT analizados contienen una marca correcta por pregunta; no faltan marcas estructurales.
+- No se localizaron archivos de audio/video ni evidencia oral calificada en los paquetes.
+- No se encontró evidencia de importación B1 a Moodle producción.
+
+Fuente de detalle: `docs/auditoria-paquetes-b1-udo.md` y `docs/matriz-trazabilidad-paquetes-b1-udo.csv`.
