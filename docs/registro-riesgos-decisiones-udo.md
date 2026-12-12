@@ -597,3 +597,12 @@ A1 examen de logro Q02 (“Where is Café Sol?”) define como respuesta alterna
 | R-83 | El intento único puede dejar sin solución una incidencia legítima | Alto | Fallo técnico, corte de conexión, emergencia o ajuste razonable pueden consumir el único intento; el código no regula reintento excepcional | Implantar flujo controlado de override y auditoría después de aprobación institucional, y probarlo con cuentas ficticias | Abierto |
 
 **Evidencia:** `umi_english_quality_capstone_quiz()` asigna `attempts=1`, feedback diferido y revisión de claves desactivada. No se encontró en el constructor UDO una regla de recuperación o reintento justificado.
+
+
+## 42. Preguntas de encuesta de alfabetización mediática insertadas en C2 U32 — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-81 | Reemplazar C2 U32 Q06–Q08 con reactivos de bienestar o restaurar la fuente curricular correcta | Pendiente | Tres preguntas se refieren a confianza en noticias compartidas, consulta de fuentes y muestra de primer año; esos datos pertenecen al audio C1 U27, no a C2 U32 | Retirar los reactivos de la siguiente versión y sustituirlos con contenido sobre bienestar/aislamiento/apoyo social, con fuente y feedback verificables | Bloqueado para aceptación C2 |
+| R-84 | C2 U32 incluye tres preguntas copiadas de C1 U27 sin fuente en su unidad | Alto | El alumno responde sobre una encuesta de media literacy que no aparece en audio/reading de Health, mind and society; puede ser penalizado por información no entregada | Corregir Q06–Q08, validar el nuevo banco y recorrer todos los reactivos contra el audio/pasaje de su unidad mediante E2E-44 | Abierto |
+
