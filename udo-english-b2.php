@@ -371,7 +371,7 @@ function udo_english_b2_attach_unit_audio(stdClass $course): array {
             $filename = s($item['filename']);
             $audiohtml = $marker
                 . '<section class="udo-b2-listening-practice">'
-                . '<h3>Listening practice — Unit ' . (12 + $unit) . '</h3>'
+                . '<h3>Listening practice — Unit ' . (18 + $unit) . '</h3>'
                 . '<p>Primero escucha sin leer. Después sigue el diálogo y repite cada frase. Puedes reproducirlo de nuevo para practicar.</p>'
                 . '<audio controls preload="none" style="width:100%;max-width:640px">'
                 . '<source src="@@PLUGINFILE@@/' . $filename . '" type="audio/mpeg">'
@@ -472,11 +472,11 @@ function udo_english_b2_final_questions(): array {
         ["Where is the library on the ground-floor plan?", ["On the left of the entrance","On the right of the entrance","At the end of the corridor","Halfway along the corridor"], 2, "The library is at the end of the corridor, facing the entrance."],
         ["According to the community-garden speaker, what is the main difficulty?", ["A lack of volunteers","The cost of seeds","Keeping the land","Bad weather"], 2, "The speaker says the main difficulty is keeping the land."],
         ["One in ______ projects closes within five years.", ["three"], 0, "The speaker says one in three projects closes within five years.", "shortanswer"],
-        ["Night trains now carry more passengers than daytime trains.", ["True","False","Not Given"], 2, "The passage does not compare passenger numbers for night and day trains."],
         ["Which heading best matches paragraph C?", ["The reasons services closed","A change in public attitude","Problems that slow progress","Ideas to make tickets cheaper"], 2, "Paragraph C explains obstacles: cost, freight timetables and ticket prices."],
-        ["Supporters say governments could help by reducing ______.", ["track charges"], 0, "Paragraph D mentions reducing track charges.", "shortanswer"],
+        ["What makes night-train timetables difficult to arrange?", ["The trains stop at too many stations.","The tracks are also used by freight trains at night.","There are too few passengers.","The railway companies have no new carriages."], 1, "The passage says tracks are often used by freight trains at night."],
+        ["Tickets for night trains can cost more than a budget flight.", [], 1, "Paragraph C says tickets can cost more than a budget flight.", "truefalse"],
         ["If I ___ harder at school, I would have a better job now.", ["studied","had studied","would study","study"], 1, "Mixed conditional: past cause (past perfect) and present result."],
-        ["It ___ that the museum will reopen next year.", ["expects","was expecting","has expect","is expected"], 3, "Reporting passive: It is expected that…" ],
+        ["It ___ that the museum will reopen next year.", ["expects","was expecting","has expect","is expected"], 3, "Reporting passive: It is expected that…"],
         ["'Where did you park?' she asked me. → She asked me where ___.", ["I had parked","did I park","I park","had I parked"], 0, "Reported question: no inversion and past simple backshifts."],
         ["I wish I ___ more money last year; now I can't afford the trip.", ["saved","would save","had saved","save"], 2, "Wish + past perfect expresses a past regret."],
         ["The lights were on and the car was outside, so they ___ left yet.", ["can't have","must have","might have","should have"], 0, "Can't have expresses a strong deduction that something did not happen."],
@@ -604,9 +604,9 @@ function udo_english_b2_verify_integrity(stdClass $course, array $build): array 
         $unitid=sprintf('%02d',$unit);
         $pagecm=$getcm('UDO-ENG-B2-U'.$unitid);
         $page=$DB->get_record('page',['id'=>$pagecm->instance],'*',MUST_EXIST);
-        $assert('unit '.$unit.' lesson page exists',str_contains((string)$page->name,'Unidad '.(12+$unit)));
+        $assert('unit '.$unit.' lesson page exists',str_contains((string)$page->name,'Unidad '.(18+$unit)));
         $pagecontext=context_module::instance((int)$pagecm->id);
-        $filename='udo_b2_u'.sprintf('%02d',12+$unit).'_dialogue.mp3';
+        $filename='udo_b2_u'.sprintf('%02d',18+$unit).'_dialogue.mp3';
         $audio=$fs->get_file($pagecontext->id,'mod_page','content',0,'/',$filename);
         $assert('unit '.$unit.' audio player and MP3 exist',
             str_contains((string)$page->content,'UDO_B2_AUDIO_U'.$unitid) && (bool)$audio && !$audio->is_directory());
@@ -648,8 +648,8 @@ function udo_english_b2_verify_integrity(stdClass $course, array $build): array 
     $finalcm=$getcm('UDO-ENG-B2-Q-ACHIEVEMENT');
     $finalquiz=$DB->get_record('quiz',['id'=>$finalcm->instance],'*',MUST_EXIST);
     $assert('B2 achievement quiz has 15 objective questions',(int)$DB->count_records('quiz_slots',['quizid'=>$finalquiz->id])===15);
-    $assert('B2 achievement quiz is 25 minutes, one page and unlimited attempts',
-        (int)$finalquiz->timelimit===1500 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts===0);
+    $assert('B2 achievement quiz is 28 minutes, one page and unlimited attempts',
+        (int)$finalquiz->timelimit===1680 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts===0);
     $assert('B2 objective capstone completes on attempt, not an unapproved pass grade',
         (int)$finalquiz->completionminattempts===1 && $finalcm->completiongradeitemnumber===null && (int)$finalcm->completionpassgrade===0);
 
@@ -661,8 +661,8 @@ function udo_english_b2_verify_integrity(stdClass $course, array $build): array 
             ['categoryid'=>(int)$build['categoryid'],'questionname'=>$name],MUST_EXIST);
     };
     foreach([
-        ['Q01','udo_b2_achievement_volunteer.mp3','UDO_B2_ACHIEVEMENT_LISTENING_ONE'],
-        ['Q04','udo_b2_achievement_bus.mp3','UDO_B2_ACHIEVEMENT_LISTENING_TWO'],
+        ['Q01','udo_b2_achievement_map.mp3','UDO_B2_ACHIEVEMENT_LISTENING_ONE'],
+        ['Q04','udo_b2_achievement_gardens.mp3','UDO_B2_ACHIEVEMENT_LISTENING_TWO'],
     ] as [$number,$filename,$marker]) {
         $q=$question('UDO-ENG-B2-Q-ACHIEVEMENT_'.$number);
         $file=$fs->get_file(context_module::instance((int)$finalcm->id)->id,'question','questiontext',(int)$q->id,'/',$filename);
@@ -670,7 +670,7 @@ function udo_english_b2_verify_integrity(stdClass $course, array $build): array 
             (bool)$file && str_contains((string)$q->questiontext,$marker));
     }
     $q06=$question('UDO-ENG-B2-Q-ACHIEVEMENT_Q06');
-    $assert('final Reading text and chart are embedded in question 6',
+    $assert('final Reading passage is embedded in question 6',
         str_contains((string)$q06->questiontext,'UDO_B2_ACHIEVEMENT_READING'));
 
     $types=$DB->get_records_sql(
@@ -734,7 +734,7 @@ function udo_english_b2_build_course(): void {
     $language=$DB->get_record('course_categories',['idnumber'=>'UDO-ENG'],'id',MUST_EXIST);
     $categoryid=udo_english_ensure_category(
         'Nivel B2',(int)$language->id,'UDO-ENG-B2',
-        'Curso piloto B2: unidades 13–18 sobre aprendizaje, recuerdos, tecnología, opiniones, procesos y sociedad. Pendiente de aprobación y calibración académica.'
+        'Curso piloto B2: unidades 19–24 sobre medioambiente, trabajo, ciencia, salud, sociedad y globalización. Pendiente de aprobación y calibración académica.'
     );
     $course=$DB->get_record('course',['idnumber'=>'UDO-ENG-B2'],'*',IGNORE_MISSING);
     $created=false;
@@ -811,13 +811,13 @@ function udo_english_b2_build_course(): void {
         foreach($sets as $unit=>$questions) {
             $quiz=udo_english_a1_build_one_quiz(
                 $course,$unit,'UDO-ENG-B2-Q-U'.sprintf('%02d',$unit),
-                'Evaluación autocorregible — B2 Unidad '.(12+$unit),
+                'Evaluación autocorregible — B2 Unidad '.(18+$unit),
                 '<p>Responde las 12 preguntas después de estudiar la lección. Tienes intentos ilimitados para practicar. La referencia formativa para completar la unidad es 70%. Revisa las explicaciones y entrega el Writing para recibir comentarios docentes.</p>',
                 $questions,70
             );
-            if((int)$quiz['questions']!==12)throw new coding_exception('B2 unit '.(12+$unit).' quiz must have 12 questions.');
+            if((int)$quiz['questions']!==12)throw new coding_exception('B2 unit '.(18+$unit).' quiz must have 12 questions.');
             $quizcmids[$unit]=(int)$quiz['cmid'];
-            mtrace('udo: B2 unit '.(12+$unit).' assessment ready; questions=12; pass=70% formative.');
+            mtrace('udo: B2 unit '.(18+$unit).' assessment ready; questions=12; pass=70% formative.');
         }
         foreach($sets as $unit=>$questions) {
             if($unit>1) {
@@ -831,17 +831,17 @@ function udo_english_b2_build_course(): void {
         $finalquestions=udo_english_b2_final_questions();
         $final=udo_english_a1_build_one_quiz(
             $course,7,'UDO-ENG-B2-Q-ACHIEVEMENT','Prueba de logro B2 — Listening, Reading y Language',
-            '<p>Prueba de logro piloto: cinco preguntas de Listening (dos audios), cinco de Reading y gráfico, y cinco de uso del idioma. Tiempo de referencia: 25 minutos. El audio 1 aparece en la pregunta 1, el audio 2 en la pregunta 4 y la lectura con gráfico en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. La producción escrita y la entrevista oral se completan después con revisión docente.</p>',
+            '<p>Prueba de logro B2 basada en EX-B2-1. Tiempo total de referencia: 45 minutos: Listening (10 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (12 min) y Speaking docente (5 min) en las actividades siguientes. Los dos audios aparecen en las preguntas 1 y 4; el texto de lectura y sus párrafos aparecen en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
             $finalquestions,null,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('B2 achievement quiz must have 15 questions.');
         $quizrecord=$DB->get_record('quiz',['id'=>$final['quizid']],'*',MUST_EXIST);
-        $quizrecord->timelimit=25*60;$quizrecord->attempts=0;$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
+        $quizrecord->timelimit=28*60;$quizrecord->attempts=0;$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
         $DB->update_record('quiz',$quizrecord);
 
         foreach([
-            ['UDO-ENG-B2-Q-ACHIEVEMENT_Q01','udo_b2_achievement_volunteer.mp3','<!-- UDO_B2_ACHIEVEMENT_LISTENING_ONE -->','Listening — Joining a beach clean-up'],
-            ['UDO-ENG-B2-Q-ACHIEVEMENT_Q04','udo_b2_achievement_bus.mp3','<!-- UDO_B2_ACHIEVEMENT_LISTENING_TWO -->','Listening — The new bus route'],
+            ['UDO-ENG-B2-Q-ACHIEVEMENT_Q01','udo_b2_achievement_map.mp3','<!-- UDO_B2_ACHIEVEMENT_LISTENING_ONE -->','Listening — Northbridge Language Centre map'],
+            ['UDO-ENG-B2-Q-ACHIEVEMENT_Q04','udo_b2_achievement_gardens.mp3','<!-- UDO_B2_ACHIEVEMENT_LISTENING_TWO -->','Listening — Community gardens in cities'],
         ] as [$name,$filename,$marker,$heading]) {
             $question=$DB->get_record_sql(
                 "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
@@ -860,7 +860,7 @@ function udo_english_b2_build_course(): void {
             "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
              JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
              WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
-            ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-B2-Q-ACHIEVEMENT_Q11'],MUST_EXIST);
+            ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-B2-Q-ACHIEVEMENT_Q09'],MUST_EXIST);
         udo_english_b2_attach_final_language_heading((int)$languagequestion->id);
 
         $core=array_merge(array_values($quizcmids),array_values($writingcmids));
@@ -868,13 +868,13 @@ function udo_english_b2_build_course(): void {
 
         $finalwriting=udo_english_a1_ensure_final_skill_assignment(
             $course,7,'writing','UDO-ENG-B2-FINAL-WRITING','Writing — Prueba de logro B2',
-            '<h2>Writing — B2 achievement task</h2><p><strong>Tiempo de referencia:</strong> 25 minutos. Escribe un ensayo de 120–150 palabras: “Should young people do volunteer work while they study, or should they concentrate only on education?” Presenta una opinión, desarrolla dos razones, añade ejemplos y concluye. Usa conectores, al menos una relative clause y una estructura condicional apropiada.</p><p>Entrega el texto en el editor de Moodle. El docente revisará la respuesta con la rúbrica B2 piloto y dejará comentarios. No adjuntes archivos. La rúbrica no es una certificación MCER oficial.</p>',
+            '<h2>Writing — B2 achievement task (12 min)</h2><p>Escribe la introducción y un párrafo central (120–150 palabras) sobre: “Some people think that governments should spend money on public transport rather than on roads. To what extent do you agree or disagree?” Parafrasea la pregunta, expresa tu postura, desarrolla una razón y añade un ejemplo. Usa vocabulario de transporte y ambiente y al menos una estructura B2.</p><p>Entrega el texto en el editor de Moodle. El docente revisará la respuesta con la rúbrica B2 piloto y dejará comentarios. No adjuntes archivos.</p>',
             'B2'
         );
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
             $course,7,'speaking','UDO-ENG-B2-FINAL-SPEAKING','Speaking — Prueba oral B2 (observación docente)',
-            '<h2>Speaking — B2 live oral assessment</h2><p><strong>Tiempo de referencia:</strong> 5–7 minutos. En una sesión en directo con un docente, habla durante 1–2 minutos sobre una persona que te ayudó cuando eras más joven. Explica quién era, qué solía hacer, un recuerdo concreto y por qué lo recuerdas. Después responde preguntas sobre voluntariado y comunidad.</p><p>El docente observará fluidez, organización, inteligibilidad, vocabulario y control de estructuras B2 y registrará la rúbrica y sus comentarios en Moodle. No se solicitan ni se aceptan archivos de voz. Puedes usar nombres y detalles ficticios.</p><p>La rúbrica es un instrumento piloto y no constituye una certificación oficial.</p>',
+            '<h2>Speaking — B2 live oral assessment (5 min)</h2><p>En una sesión en directo con un docente, describe un lugar que te gustaría visitar. Explica dónde está, qué harías allí, con quién viajarías y por qué te atrae. Después responde: ¿por qué viaja la gente y el turismo siempre beneficia a un país? Desarrolla respuestas y usa estructuras B2 como condicionales, pasiva, wish, gerund/infinitive o paráfrasis.</p><p>El docente observará fluidez, desarrollo, interacción, inteligibilidad, vocabulario y control gramatical, y registrará la rúbrica B2 y los comentarios en Moodle. No se solicitan ni se aceptan archivos de voz.</p><p>La rúbrica es piloto y no constituye una certificación oficial.</p>',
             'B2'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
