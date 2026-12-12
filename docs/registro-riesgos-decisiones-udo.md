@@ -295,3 +295,11 @@ Fuente de detalle: `docs/anexo-privacidad-verificacion-certificados-2026-12-12.m
 - No se ejecutó prueba de frontera con usuario ficticio; E2E-17 queda Not run.
 
 Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md, docs/anexo-auditoria-constructores-moodle-36-unidades-2026-12-12.md y docs/protocolo-pruebas-moodle-ingles-a1-c2-udo.md.
+
+
+## 13. Evidencia verificable de Speaking final — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-47 | Aprobar un registro obligatorio de observación oral | Pendiente | La tarea final es offline; el texto pide fecha, duración y evaluador, pero la finalización técnica depende de la nota y no valida que el comentario contenga esos campos | Aprobar ficha, permisos, retención, moderación y flujo de apelación; exigir el registro antes de aprobar | Bloqueado |
+| R-47 | Speaking puede completarse con una nota sin evidencia estructurada de observación | Alto | Moodle usa una tarea sin entrega, con comentarios docentes habilitados pero no obligatorios; el gate de finalización solo valida nota aprobatoria | Incorporar registro obligatorio enlazado al estudiante/actividad y prueba E2E-18; validar permisos e historial sin requerir grabación automática | Abierto |
