@@ -629,3 +629,13 @@ Además de Q10, la tarea Writing B1 U15 dice “Describe the fictional trend dat
 |---|---|---|---|---|---|
 | DEC-83 | Adjuntar gráfico/tabla de transporte a la tarea Writing C1 U25 o trasladar explícitamente los datos a la consigna | Pendiente | La consigna contiene 62→41%, 24→27%, 4→22% entre 2000–2025, pero esos valores solo aparecen en la propia consigna; la página/reading/listening C1 U25 no los aporta | Entregar gráfico legible, tabla accesible y alt text en la lección y tarea, o rediseñar el estímulo con fuente completa; revisar consistencia | Abierto |
 | R-86 | Writing C1 U25 pide describir datos de un gráfico que no se entrega como recurso | Alto | El estudiante no recibe el gráfico visual ni la tabla fuente de la que supuestamente salen las tendencias; la consigna ya da todos los valores | Adjuntar/restaurar el recurso accesible y validar que página/tarea/feedback usan la misma serie; incluirlo en E2E-44 | Abierto |
+
+
+## 45. Marcado del idioma de fragmentos en el contenido bilingüe — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-84 | Adoptar marcado programático del inglés dentro de las páginas y actividades españolas | Pendiente | El sitio fija idioma predeterminado es; los seis constructores no asignan lang de curso y los bloques ingleses no tienen atributos lang | Añadir lang=en por bloques/frases, conservando es heredado para instrucciones; probar que Moodle no elimina el atributo | Bloqueado para aceptación accesible |
+| R-87 | Los lectores de pantalla pueden pronunciar texto inglés con reglas de español | Alto | No hay lang="en" en diálogos, lecturas, vocabulario, preguntas/opciones/feedback ni tareas en los constructores revisados; WCAG 2.2 SC 3.1.2 exige idioma de partes determinable programáticamente | Marcar idioma por fragmento y probar HTML servido con lector de pantalla/árbol accesible en E2E-48 | Abierto |
+
+**Evidencia:** udo-configure.php fija lang=es; no se encontraron atributos lang en HTML de seis niveles/bancos y tareas. Fuente normativa: W3C WCAG 2.2 SC 3.1.2 (Language of Parts).
