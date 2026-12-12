@@ -331,27 +331,32 @@ function udo_english_a1_ensure_course_completion(stdClass $course, array $requir
     require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
     require_once($CFG->dirroot . '/completion/completion_aggregation.php');
 
-    $quizcmids = array_values(array_unique(array_map('intval', $quizcmids)));
-    if (count($quizcmids) !== 7) {
-        throw new \coding_exception('A1 course completion expects six unit quizzes and one final quiz.');
+    $requiredcmids = array_values(array_unique(array_map('intval', $requiredcmids)));
+    if (count($requiredcmids) !== 13) {
+        throw new \coding_exception('A1 course completion expects six unit quizzes, six graded writing assignments and one final quiz.');
     }
 
     $createdcriteria = 0;
-    foreach ($quizcmids as $cmid) {
+    foreach ($requiredcmids as $cmid) {
         $cm = $DB->get_record('course_modules', [
             'id' => $cmid,
             'course' => $course->id,
-        ], 'id, module, completion, completiongradeitemnumber, completionpassgrade', IGNORE_MISSING);
+        ], 'id, module, completion, completionusegrade, completiongradeitemnumber, completionpassgrade', IGNORE_MISSING);
 
         if (!$cm) {
-            throw new \coding_exception('Missing A1 quiz activity for course completion: ' . $cmid);
+            throw new \coding_exception('Missing A1 graded activity for course completion: ' . $cmid);
+        }
+
+        $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
+        if (!in_array($modulename, ['quiz', 'assign'], true)) {
+            throw new \coding_exception('Unexpected A1 completion activity type ' . $modulename . ' for module ' . $cmid);
         }
 
         if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                || (int)$cm->completionusegrade !== 1
                 || (int)$cm->completionpassgrade !== 1) {
-            // Fail closed: a course is never marked complete unless its assessments
-            // have automatic grade-based completion enabled.
-            throw new \coding_exception('A1 quiz does not have pass-grade completion enabled: ' . $cmid);
+            // Fail closed: completion requires a passed quiz or a human-graded writing submission.
+            throw new \coding_exception('A1 activity does not have pass-grade completion enabled: ' . $cmid);
         }
 
         $criterion = completion_criteria_activity::fetch([
@@ -362,15 +367,15 @@ function udo_english_a1_ensure_course_completion(stdClass $course, array $requir
         if (!$criterion) {
             $criterion = new completion_criteria_activity();
             $criterion->course = $course->id;
-            $criterion->module = 'quiz';
+            $criterion->module = $modulename;
             $criterion->moduleinstance = $cmid;
             $criterion->insert();
             $createdcriteria++;
         }
     }
 
-    // All seven passed quizzes are required. This reports course progress only;
-    // it is not a CEFR attainment decision or a certificate of competence.
+    // Every objective quiz and teacher-graded writing assignment is required.
+    // This is formative course progress, not a CEFR attainment decision or certificate.
     $aggregationdata = [
         'course' => $course->id,
         'criteriatype' => null,
