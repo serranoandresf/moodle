@@ -74,7 +74,7 @@ A|Further research is required before causal claims can be made.
 DIALOGUE
 
 make_dialogue udo_c2_achievement_train <<'DIALOGUE'
-A|I had the most wonderful timing. I reached the platform just as the train left.
+A|I reached the platform just as the train left. I had the most wonderful timing, didn't I?
 B|Oh, brilliant. Did you manage to speak to the station manager?
 A|Yes. She said the next service would be delayed by forty minutes, but she could not guarantee a seat.
 B|And what did you decide?
@@ -84,7 +84,7 @@ A|It was, provided I paid a small supplement. At least something went right.
 DIALOGUE
 
 make_dialogue udo_c2_achievement_panel <<'DIALOGUE'
-A|The review panel has completed its assessment of the proposal.
+A|The review panel has completed its assessment of the proposal. All participants completed a confidential questionnaire.
 B|And what is the recommendation?
 A|They advise that the proposal be revised before publication.
 B|On what grounds?
