@@ -177,3 +177,19 @@ Consulte `docs/auditoria-paquetes-b1-udo.md` para el inventario, controles y lí
 **Nota de producción:** ninguno de los bancos GIFT B2 se ha demostrado importado en Moodle producción UDO. No publicar ni abrir matrículas B2 con el paquete actual.
 
 Consulte `docs/auditoria-paquetes-b2-udo.md` para los hallazgos y la matriz por módulo.
+
+## 12. Actualización de preparación C1 — 12 de diciembre de 2026
+
+| ID | Tarea | Evidencia de salida | Dependencia | Estado |
+|---|---|---|---|---|
+| ACAD-05E | Auditar paquetes C1.1–C1.6 | Seis ZIP; 48/48 hashes; 360 GIFT y 66 actividades; claves docentes cotejadas | ACAD-01, DEC-37 | Auditoría documental terminada; derechos/adopción pendientes |
+| QA-02I | Reconciliar bancos GIFT C1 | 240 práctica +120 finales; IDs únicos, un bloque por pregunta, 360 claves concordantes | DEC-37 | Estructuralmente conforme; revisión académica y pilotaje pendientes |
+| QA-03D | Completar medios y evaluación oral/auditiva C1 | Seis audios licenciados y reproducibles, transcripción accesible, tareas Speaking, rúbricas y moderación | DEC-39 | Bloqueado; no hay archivos sonoros |
+| QA-04E | Reconciliar ponderaciones de mapas C1 | Definir y justificar sumas C1.1=120, C1.2=120, C1.3=110 frente a C1.4–C1.6=100; aprobación académica | DEC-38 | Bloqueado |
+| QA-04F | Aprobar umbral de pruebas objetivas C1 | Pilotaje de propuesta 14/20 y separación de prueba de unidad frente a logro de nivel C1 | DEC-40 | No aprobado |
+| TI-03I | Importar C1 en staging | Importar los 12 GIFT con categorías embebidas; verificar 240/120 preguntas, acentos, feedback, respuestas y roles | TI-01, QA-02I | No ejecutado |
+| TI-03J | Montar 66 actividades C1 en staging | Conservar IDs C1.1-00..10 a C1.6-00..10; restringir claves y mantener audio-dependent tasks bloqueadas | TI-03I, QA-03D, QA-04E | No ejecutado |
+
+**Nota:** el nivel C1 tiene seis paquetes completos y estructuralmente coherentes, pero no está importado en producción. Las pruebas finales de 20 reactivos y umbral orientativo 14/20 son propuestas por unidad; no son un examen oficial de logro integral ni certificación MCER.
+
+Consulte `docs/auditoria-paquetes-c1-udo.md` antes de cualquier montaje.

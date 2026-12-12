@@ -193,3 +193,35 @@ Fuente de detalle: `docs/auditoria-paquetes-b1-udo.md` y `docs/matriz-trazabilid
 - No existe evidencia de importación de B2 a Moodle producción.
 
 Fuente de detalle: `docs/auditoria-paquetes-b2-udo.md` y `docs/matriz-trazabilidad-paquetes-b2-udo.csv`.
+
+## 9. Actualización de decisiones y riesgos C1 — 12 de diciembre de 2026
+
+### Decisiones pendientes
+
+| ID | Decisión | Evidencia / criterio | Estado |
+|---|---|---|---|
+| DEC-37 | Aprobar la adopción y derechos de uso de seis paquetes C1 | Seis unidades completas, 48/48 hashes correctos; titularidad/adopción UMI→UDO no verificada | No aprobado |
+| DEC-38 | Reconciliar las ponderaciones `grade_or_weight` C1.1–C1.3 | Sumas numéricas 120, 120 y 110, frente a 100 en C1.4–C1.6; el significado no está explicado en los archivos | Bloqueado |
+| DEC-39 | Definir y aprobar recursos/evaluación de Listening y Speaking C1 | Los guiones son texto; no hay MP3/WAV/video ni evidencia oral final; algunas actividades están ocultas hasta habilitar audio | Bloqueado |
+| DEC-40 | Adoptar el umbral orientativo 14/20 de los quizzes C1 | El README lo declara propuesta no validada; diferenciar quiz de unidad de prueba de logro de nivel | No aprobado |
+
+### Nuevos riesgos
+
+| ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| R-36 | C1 no tiene archivos de audio ni evidencia oral verificable | Crítico | No se demuestra Listening/Speaking integral; los mapas incluyen actividades audio dependientes | Producir/licenciar audios y tareas orales, transcripción, rúbricas, evaluadores, moderación y pruebas; no activar calificación hasta validación | Abierto |
+| R-37 | Ponderaciones de C1.1–C1.3 no suman 100 | Alto | El gradebook puede sobreponderar algunas actividades o generar resultados distintos a las guías; no está claro si son puntos brutos | Aclarar si los valores son puntos o porcentajes, definir denominador y documentar acta antes de importar al gradebook | Abierto |
+| R-38 | Umbral 14/20 en cada prueba objetiva C1 es propuesta de unidad y no aprobación de nivel | Alto | Riesgo de presentar el quiz de una unidad como logro integral C1 o como certificación | Mantener 14/20 como propuesta de pilotaje; separar criterios de unidad (70%+abiertas) de nivel (75%+abiertas) y aprobar oficialmente | Abierto |
+| R-39 | Gráficos C1 contienen escenarios/datos ficticios | Medio | El estudiante o docente puede citarlos como estadísticas reales si se pierde el aviso de ficción | Mantener el aviso de datos sintéticos, fuente didáctica y texto alternativo al importar | Control definido; vigilar al adaptar |
+
+### Evidencia técnica registrada
+
+- Seis ZIP C1 sin error CRC; 48/48 entradas SHA-256 correctas.
+- GIFT: 240 preguntas de práctica +120 finales; 360 IDs únicos, 360/360 respuestas cotejadas con claves docentes.
+- Tipos: 320 opción múltiple y 40 verdadero/falso; un solo bloque de respuesta por ítem.
+- Mapas: 66 filas e IDs únicos.
+- Seis gráficos PNG; cero archivos de audio/video.
+- Valores numéricos de `grade_or_weight`: 120, 120, 110, 100, 100 y 100.
+- No se aportó evidencia de importación C1 en Moodle producción.
+
+Fuente: `docs/auditoria-paquetes-c1-udo.md` y `docs/matriz-trazabilidad-paquetes-c1-udo.csv`.
