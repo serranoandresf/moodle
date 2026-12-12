@@ -652,3 +652,13 @@ Además de Q10, la tarea Writing B1 U15 dice “Describe the fictional trend dat
 
 
 **Aclaración:** el configurador además activa langmenu=1. El riesgo de idioma de partes existe en ambos sentidos: con preferencia española, el texto inglés hereda es; con preferencia inglesa, las instrucciones españolas pueden heredar en. E2E-48 debe probar ambas selecciones.
+
+
+## 47. Mapa espacial B2 sin descripción textual equivalente — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-86 | Añadir descripción espacial equivalente del mapa B2 sin revelar correspondencias del Listening | Pendiente | El mapa Northbridge en B2 Q03 usa celdas td vacías y posición visual; no tiene caption ni descripción lineal. El audio da las funciones de las habitaciones | Proveer geometría lineal/alternativa accesible con posiciones de Room 1–5 y entrada, sin decir qué función corresponde a cada número | Abierto |
+| R-89 | Estudiante que usa lector de pantalla puede no percibir la disposición espacial del mapa B2 | Medio/alto | La tabla representa geometría mediante celdas y espacios, sin encabezados/estructura o descripción espacial textual equivalente; Q03 depende de relacionar mapa y audio | Añadir texto/descrición programática y probar con lector de pantalla/teclado, preservando la validez del test | Abierto |
+
+**Evidencia:** `udo-english_b2_attach_final_map()` inserta el mapa en Q03 usando una tabla de celdas `td` sin `caption`, `th` o texto lineal alternativo. El audio de Q01 aporta las correspondencias entre función y habitación. La alternativa debe describir solo posiciones para no revelar la respuesta.
