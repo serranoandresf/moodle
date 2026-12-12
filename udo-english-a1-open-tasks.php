@@ -12,7 +12,7 @@ function udo_english_a1_open_task_data(): array {
 <p><strong>Entrega:</strong> escribe una presentación de <strong>30–45 palabras</strong> en inglés. Puedes utilizar datos reales o inventados.</p>
 <p>Incluye: un saludo, tu nombre, tu edad, tu país o ciudad de origen, tu ocupación o condición de estudiante y una despedida sencilla.</p>
 <p>Usa como referencia las estructuras de la unidad: <em>Hello, my name is… / I am… / I am from… / I am a student… / Goodbye.</em> No necesitas utilizar estructuras que todavía no hayas estudiado.</p>
-<h4>Cómo entregar</h4><ol><li>Escribe tu texto en el editor de Moodle o adjunta un archivo DOCX/PDF/TXT.</li><li>Cuenta las palabras y revisa las mayúsculas y los puntos.</li><li>Lee tu presentación en voz alta para practicar; esa práctica oral no se califica en esta actividad.</li></ol>
+<h4>Cómo entregar</h4><ol><li>Escribe tu texto directamente en el editor de Moodle.</li><li>Cuenta las palabras y revisa las mayúsculas y los puntos.</li><li>Lee tu presentación en voz alta para practicar; esa práctica oral no se califica en esta actividad.</li></ol>
 <h4>Rúbrica de escritura — 12 puntos</h4>
 <table><thead><tr><th>Criterio</th><th>0 puntos</th><th>1 punto</th><th>2 puntos</th><th>3 puntos</th></tr></thead><tbody>
 <tr><th>Cumplimiento</th><td>No entrega o no aborda la tarea.</td><td>Incluye uno o dos datos.</td><td>Incluye la mayoría de los datos solicitados.</td><td>Incluye todos los datos solicitados.</td></tr>
@@ -20,7 +20,7 @@ function udo_english_a1_open_task_data(): array {
 <tr><th>Gramática</th><td>No demuestra control de las estructuras objetivo.</td><td>Uso de <em>be</em> muy irregular.</td><td>Usa pronombres y <em>be</em> correctamente en buena parte del texto.</td><td>Usa pronombres y <em>be</em> correctamente casi siempre.</td></tr>
 <tr><th>Vocabulario y escritura</th><td>Vocabulario insuficiente para comunicar.</td><td>Errores frecuentes impiden comprender partes.</td><td>Vocabulario básico adecuado; algunos errores.</td><td>Vocabulario apropiado y ortografía generalmente clara.</td></tr>
 </tbody></table>
-<p><strong>Criterio de referencia del piloto:</strong> 9/12 puntos y ningún criterio con 0. Es una propuesta sujeta a calibración y aprobación académica; no es un umbral de certificación oficial.</p>
+<p><strong>Criterio de referencia del piloto:</strong> 9/12 puntos y ningún criterio con 0. Es una propuesta sujeta a calibración y aprobación académica; no es un umbral de certificación oficial.</p><p><strong>Nota para el docente:</strong> si cualquier criterio obtiene 0, no registres la actividad como aprobada aunque la suma alcance 9/12; solicita una corrección y reabre el intento.</p>
 <p><strong>Retroalimentación:</strong> el docente revisará tu entrega, registrará la nota y dejará comentarios. Cuando necesites corregirla, podrá reabrir el intento.</p>',
             'gradepass' => 75,
             'speakingname' => 'Speaking practice — Introduce yourself',
@@ -40,7 +40,7 @@ function udo_english_a1_open_task_data(): array {
 <tr><th>Vocabulario</th><td>Usa vocabulario familiar variado y adecuado.</td><td>Vocabulario básico repetido.</td><td>Vocabulario muy limitado o mal usado.</td><td>No hay vocabulario pertinente.</td></tr>
 <tr><th>Organización y mecánica</th><td>Ideas ordenadas; mayúsculas y puntuación suficientes.</td><td>Algunos problemas menores.</td><td>Orden confuso y varios problemas.</td><td>Sin organización comprensible.</td></tr>
 </tbody></table>
-<p><strong>Criterio de referencia del piloto:</strong> 9/12 puntos y ningún criterio con 0. Es provisional y requiere calibración con muestras reales antes de convertirse en política institucional.</p>
+<p><strong>Criterio de referencia del piloto:</strong> 9/12 puntos y ningún criterio con 0. Es provisional y requiere calibración con muestras reales antes de convertirse en política institucional.</p><p><strong>Nota para el docente:</strong> si cualquier criterio obtiene 0, no registres la actividad como aprobada aunque la suma alcance 9/12; solicita una corrección y reabre el intento.</p>
 <p><strong>Retroalimentación:</strong> el docente revisará la rúbrica, registrará la nota y dejará comentarios específicos. Podrá reabrir la entrega para corregirla.</p>',
             'gradepass' => 75,
             'speakingname' => 'Speaking practice — Describe a family',
@@ -61,7 +61,7 @@ function udo_english_a1_open_task_data(): array {
 <tr><th>Vocabulario y tiempo</th><td>Vocabulario muy limitado o expresiones de tiempo incorrectas.</td><td>Usa vocabulario básico con algunos errores.</td><td>Usa vocabulario de rutinas y expresiones temporales adecuadas.</td></tr>
 <tr><th>Comprensibilidad</th><td>El lector no puede recuperar el mensaje.</td><td>El mensaje se comprende con esfuerzo.</td><td>El mensaje se comprende con facilidad.</td></tr>
 </tbody></table>
-<p><strong>Criterio de referencia del piloto:</strong> al menos 7/10 y ningún criterio con 0. Es un umbral inicial sujeto a calibración académica. El evaluador debe revisar la muestra real, no solo el número de palabras.</p>
+<p><strong>Criterio de referencia del piloto:</strong> al menos 7/10 y ningún criterio con 0. Es un umbral inicial sujeto a calibración académica. El evaluador debe revisar la muestra real, no solo el número de palabras.</p><p><strong>Nota para el docente:</strong> si cualquier criterio obtiene 0, no registres aprobado aunque el total alcance 7/10; devuelve la tarea con comentarios y permite la corrección.</p>
 <p><strong>Retroalimentación:</strong> el docente registrará la nota y comentarios concretos; podrá reabrir una entrega para recuperación.</p>',
             'gradepass' => 70,
             'speakingname' => 'Speaking practice — Talk about your day',
@@ -81,7 +81,7 @@ function udo_english_a1_open_task_data(): array {
 <tr><th>Gramática</th><td>Usa correctamente <em>some/any</em>, cantidades, <em>like/would like</em> y preguntas de precio.</td><td>Hay errores menores que no dificultan el sentido.</td><td>Los errores aparecen con frecuencia y a veces confunden.</td><td>Los errores impiden comprender buena parte del mensaje.</td></tr>
 <tr><th>Claridad y cortesía</th><td>El diálogo/lista tiene orden, se entiende y usa fórmulas educadas.</td><td>La secuencia es comprensible y generalmente cortés.</td><td>La secuencia es irregular o faltan fórmulas de cortesía.</td><td>La comunicación resulta difícil de seguir.</td></tr>
 </tbody></table>
-<p><strong>Criterio de referencia del piloto:</strong> mínimo 3 en cada criterio (12/16 en total). Es una propuesta inicial que debe validarse con pruebas piloto. El revisor debe dejar comentarios y permitir una nueva entrega.</p>
+<p><strong>Criterio de referencia del piloto:</strong> mínimo 3 en cada criterio (12/16 en total). Es una propuesta inicial que debe validarse con pruebas piloto. El revisor debe dejar comentarios y permitir una nueva entrega.</p><p><strong>Nota para el docente:</strong> exige al menos 3 puntos en cada criterio; si uno queda por debajo de 3, registra una calificación inferior al aprobado y solicita revisión aunque la suma sea 12/16 o superior.</p>
 <p><strong>Retroalimentación:</strong> la nota refleja ambas partes. El docente podrá reabrir la actividad si necesitas corregirla.</p>',
             'gradepass' => 75,
             'speakingname' => 'Speaking practice — Order at a café',
@@ -101,7 +101,7 @@ function udo_english_a1_open_task_data(): array {
 <tr><th>Gramática</th><td>Usa <em>there is/are</em>, preposiciones e imperativos con buen control.</td><td>Hay errores menores que no dificultan el sentido.</td><td>Errores frecuentes dificultan algunas instrucciones.</td><td>Los errores impiden comprender gran parte de la ruta.</td></tr>
 <tr><th>Orden y claridad</th><td>Pasos lógicos, secuenciados y corteses; referencias fáciles de seguir.</td><td>Secuencia comprensible y generalmente clara.</td><td>La secuencia es irregular o faltan referencias.</td><td>Las instrucciones son difíciles de seguir.</td></tr>
 </tbody></table>
-<p><strong>Criterio de referencia del piloto:</strong> mínimo 3 en cada criterio (12/16 en total). Es una propuesta inicial que debe calibrarse en pruebas piloto. El revisor debe dejar comentarios y permitir una nueva entrega.</p>
+<p><strong>Criterio de referencia del piloto:</strong> mínimo 3 en cada criterio (12/16 en total). Es una propuesta inicial que debe calibrarse en pruebas piloto. El revisor debe dejar comentarios y permitir una nueva entrega.</p><p><strong>Nota para el docente:</strong> exige al menos 3 puntos en cada criterio; si uno queda por debajo de 3, registra una calificación inferior al aprobado y solicita revisión aunque la suma sea 12/16 o superior.</p>
 <p><strong>Retroalimentación:</strong> el docente registrará la nota y comentarios concretos; podrá reabrir la entrega para corrección.</p>',
             'gradepass' => 75,
             'speakingname' => 'Speaking practice — Ask for and give directions',
@@ -121,7 +121,7 @@ function udo_english_a1_open_task_data(): array {
 <tr><th>Gramática</th><td>Usa <em>can/can’t</em>, <em>like + -ing</em> y estructuras de invitación con buen control.</td><td>Errores menores que no dificultan el sentido.</td><td>Errores frecuentes dificultan algunas frases.</td><td>Los errores impiden comprender gran parte del texto.</td></tr>
 <tr><th>Organización y cortesía</th><td>Mensaje ordenado, completo y adecuado al destinatario.</td><td>Mensaje comprensible y generalmente amable.</td><td>Orden irregular o tono poco claro.</td><td>No se reconoce la estructura del mensaje.</td></tr>
 </tbody></table>
-<p><strong>Criterio de referencia del piloto:</strong> mínimo 3 en cada criterio (12/16 en total). Es un criterio inicial sujeto a calibración con estudiantes. Se permiten comentarios concretos y una nueva entrega.</p>
+<p><strong>Criterio de referencia del piloto:</strong> mínimo 3 en cada criterio (12/16 en total). Es un criterio inicial sujeto a calibración con estudiantes. Se permiten comentarios concretos y una nueva entrega.</p><p><strong>Nota para el docente:</strong> exige al menos 3 puntos en cada criterio; si uno queda por debajo de 3, registra una calificación inferior al aprobado y solicita revisión aunque la suma sea 12/16 o superior.</p>
 <p><strong>Retroalimentación:</strong> el docente calificará ambas partes en conjunto, registrará la nota y señalará qué corregir.</p>',
             'gradepass' => 75,
             'speakingname' => 'Speaking practice — My abilities and free time',
@@ -186,8 +186,8 @@ function udo_english_a1_build_open_tasks(stdClass $course): array {
                     'grade' => 100,
                     'gradepass' => (int)$item['gradepass'],
                     'assignsubmission_onlinetext_enabled' => 1,
-                    'assignsubmission_file_enabled' => 1,
-                    'assignsubmission_file_maxfiles' => 3,
+                    'assignsubmission_file_enabled' => 0,
+                    'assignsubmission_file_maxfiles' => 0,
                     'assignsubmission_file_maxsizebytes' => 20971520,
                     'assignfeedback_comments_enabled' => 1,
                     'assignfeedback_offline_enabled' => 0,
