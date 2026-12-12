@@ -1,0 +1,64 @@
+# Auditoría de navegación, disponibilidad y progresión del estudiante A1–C2
+
+**Corte:** 12 de diciembre de 2026  
+**Alcance:** lectura estática de los seis constructores, la capa común de calidad y la actividad de Speaking autónomo. No se inició sesión con un estudiante ordinario ni se abrieron actividades en un navegador real.
+
+## 1. Resultado favorable: la progresión de las seis unidades está encadenada
+
+Los constructores y verificadores establecen, para A1–C2, esta secuencia:
+
+1. La página/guía de la unidad inicial está disponible.
+2. La unidad siguiente (página de lección y cuestionario) requiere la finalización de los dos componentes anteriores: cuestionario de unidad y Writing de unidad.
+3. La actividad Writing de una unidad se habilita después de completar el cuestionario de esa misma unidad.
+4. La capa común de calidad cambia la finalización de Writing a calificación docente, no mera entrega: grade máximo 16, gradepass 11,2, completion basada en nota y no en submission. El corte real y la validez académica siguen sujetos a los hallazgos R-44/R-45.
+5. La finalización global del curso usa agregación ALL para los criterios de actividad.
+6. Los finales también están condicionados a evidencia anterior y se ordenan como evaluación objetiva → Writing final → Speaking final → aprobación académica/certificado.
+
+### 1.1 Particularidad A1
+
+A1 tiene un repaso integrador separado de 20 preguntas y un examen objetivo de logro de 15 preguntas. El examen objetivo de logro se condiciona además a la finalización del repaso integrador, los seis cuestionarios de unidad y las seis tareas Writing. El Writing final se habilita después de la prueba objetiva y el Speaking final después de Writing final. Este requisito extra del repaso de 20 preguntas no se replica en A2–C2.
+
+### 1.2 A2–C2
+
+Los constructores A2, B1, B2, C1 y C2 comprueban por cada unidad que:
+- la página de la unidad siguiente requiera quiz y Writing de la unidad previa;
+- el quiz siguiente requiera los mismos dos componentes previos;
+- el Writing actual requiera la finalización del quiz actual;
+- la prueba objetiva final espere los seis quizzes y las seis tareas Writing;
+- la tarea Writing final espere el examen objetivo; y
+- Speaking final espere la evaluación escrita final.
+
+Las aserciones están implementadas en los verificadores de los constructores y reflejan la configuración que se pretende al aplicar el proceso completo. Los logs de integridad prueban checks estructurales de constructor, no una experiencia visual de un alumno.
+
+## 2. Páginas de Speaking autónomo: práctica no calificada y no bloqueante
+
+Los seis Speaking de práctica por nivel se crean como páginas (Page), no como tarea evaluada. Los constructores confirman que:
+- no tienen calificación;
+- no solicitan carga de audio;
+- presentan una consigna para hablar en voz alta;
+- no forman parte de los criterios de finalización ALL.
+
+Tampoco se les aplica explícitamente el mismo requisito de disponibilidad que a la página de lección, quiz y Writing. En consecuencia, el estudiante puede potencialmente abrir una página de Speaking de una unidad futura antes de desbloquear la lección correspondiente. Esto puede ser intencional como práctica libre; pero no coincide con una navegación estrictamente secuencial.
+
+**Decisión necesaria:** etiquetar esas páginas como “práctica autónoma opcional” y mantenerlas abiertas, o aplicarles la misma restricción de disponibilidad de la unidad. No se debe hacer obligatoria la práctica oral autónoma sin definir evidencia observable, accesibilidad y propósito; una página vista no acredita Speaking.
+
+## 3. Riesgos que la secuencia no resuelve por sí sola
+
+- Los porcentajes efectivos de aprobación no coinciden con los informados: quiz 12 reactivos exige de hecho 9/12 (75%) pese a gradepass 70; Writing exige 12/16 (75%) pese a 11,2/16; véase la auditoría de umbrales.
+- La progresión de Writing se cumple técnicamente con la nota, pero la rúbrica sigue descrita como piloto/formativa y aún no tiene ratificación académica.
+- La disponibilidad condicionada muestra estados y requisitos que deben revisarse en la vista del alumno; una configuración correcta no prueba que los mensajes visibles sean comprensibles o que la navegación no oculte recursos necesarios.
+- Speaking de práctica es un recurso de aprendizaje, no una evidencia evaluable; el Speaking final sigue dependiendo de observación docente.
+- La cuenta administrador inscrita como Student no sirve para probar esta navegación como alumno, porque conserva privilegios de sitio.
+
+## 4. Prueba de aceptación añadida
+
+E2E-35 prueba las seis rutas con cuenta estudiante ficticia: bloqueos iniciales, desbloqueo al completar quiz y Writing, notas insuficientes, mensajes visibles, Speaking autónomo y etapas finales. Se debe probar tanto la finalización de actividad como la restricción de disponibilidad, porque son mecanismos distintos.
+
+## 5. Estado
+
+- Restricciones de secuencia de unidades A1–C2: **confirmadas estáticamente en los constructores**.
+- Writing como requisito de progresión: **confirmado estáticamente; depende de calificación docente tras la capa de calidad**.
+- Speaking autónomo: **no calificado, sin carga de voz, no bloqueante y no incluido en ALL**.
+- Experiencia de disponibilidad con estudiante ordinario: **Not run**.
+- Mensajes/indicadores de desbloqueo y curso completo: **Not run**.
+- No se modificaron restricciones ni actividades en producción.
