@@ -600,3 +600,20 @@ try {
     mtrace('udo: A1 assessment builder failed safely: ' . get_class($e) . ': ' . $e->getMessage());
     mtrace($e->getTraceAsString());
 }
+
+
+// Add authentic student writing and speaking submissions with teacher feedback rubrics.
+require_once(__DIR__ . '/udo-english-a1-open-assessments.php');
+try {
+    $openresult = udo_english_a1_build_open_assessments($englishcourse);
+    mtrace('udo: A1 open evidence activities ensured; created=' . $openresult['created']
+        . '; assignments=' . $openresult['assignments']
+        . '; writing=' . $openresult['writing']
+        . '; speaking=' . $openresult['speaking']
+        . '; rubrics created=' . $openresult['rubricscreated']
+        . '; new completion criteria=' . $openresult['newcriteria']
+        . '; completion tracks submission only; no unapproved pass threshold applied.');
+} catch (Throwable $e) {
+    mtrace('udo: A1 open evidence builder failed safely: ' . get_class($e) . ': ' . $e->getMessage());
+    mtrace($e->getTraceAsString());
+}
