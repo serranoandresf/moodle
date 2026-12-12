@@ -394,3 +394,14 @@ La lectura del exportador GIFT compartido encontró que el tipo shortanswer marc
 ## 20. Navegación y desbloqueo de unidades — 12 de diciembre de 2026
 
 El cotejo estático de los seis constructores confirma que la página y el quiz de cada unidad posterior requieren completar el quiz y Writing de la unidad anterior; el Writing de la unidad actual se desbloquea después de su quiz. La capa común establece finalización de Writing por calificación docente, no por mera entrega, y agregación ALL para terminar el curso. A1 añade su repaso formativo de 20 preguntas como prerrequisito del examen objetivo final; A2–C2 esperan los seis quizzes y las seis tareas Writing. Las páginas Speaking autónomo son Page no calificadas, sin carga de voz, fuera de ALL y sin la misma restricción secuencial; deben etiquetarse como práctica opcional o restringirse conforme a decisión institucional. La navegación real con cuenta estudiante ordinaria continúa Not run; E2E-35 define esa prueba.
+
+
+## 21. Ambigüedad adicional en distractores y variantes de inglés — 12 de diciembre de 2026
+
+La auditoría del lenguaje de los reactivos confirmó un defecto de respuesta corta y una ambigüedad clara de selección única:
+- El exportador GIFT marca todas las opciones de shortanswer como correctas e ignora el índice de respuesta. A2 U11 puede aceptar tres distractores gramaticalmente incorrectos; A1 final Q02 puede aceptar “next to library” sin el artículo esperado.
+- C1 U02 Q12 tiene dos opciones it-cleft gramaticalmente correctas aunque la pregunta exige una sola.
+- La segunda pasada detectó dos casos dependientes de registro: A2 U11 de nuevo “I never am late” puede funcionar enfáticamente, aunque el orden neutral sea “I am never late”; C2 U01 “quite unique” puede funcionar como intensificador de un no-graduable en ciertos usos/guías. No se marcan como defectos definitivos sin una política editorial de registro.
+- Hay feedback con errores de redacción: A2 U12 “They takes have…” y B1 U17 “Machine means machine”.
+
+Se añadieron R-66 a R-71, DEC-64 a DEC-68 y E2E-33/E2E-34/E2E-36 al protocolo. El nuevo E2E-36 debe revisar los distractores de selección única bajo el registro objetivo, además de los casos concretos mencionados. No se cambiaron bancos ni cuestionarios en producción.
