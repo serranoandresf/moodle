@@ -28,12 +28,10 @@ function udo_english_a1_final_skill_questions(): array {
         ["I ___ swim.", ["don't can", "no can", "not can", "can't"], 3, "The negative form of can is cannot or can't."]
     ];
 }
-function udo_english_a1_attach_final_quiz_audio(int $cmid, string $intro): void {
+function udo_english_a1_attach_final_quiz_audio(int $cmid, int $questionid): void {
     global $CFG, $DB;
 
     require_once($CFG->dirroot . '/lib/filelib.php');
-    $cm = get_coursemodule_from_id('quiz', $cmid, 0, false, MUST_EXIST);
-    $quiz = $DB->get_record('quiz', ['id' => $cm->instance], '*', MUST_EXIST);
     $context = context_module::instance($cmid);
     $filename = 'udo_a1_achievement_phone_call.mp3';
     $source = '/usr/local/share/udo-audio/' . $filename;
@@ -42,27 +40,38 @@ function udo_english_a1_attach_final_quiz_audio(int $cmid, string $intro): void 
         throw new moodle_exception('A1 achievement listening audio is missing or invalid: ' . $source);
     }
 
+    $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
     $fs = get_file_storage();
-    $stored = $fs->get_file($context->id, 'mod_quiz', 'intro', 0, '/', $filename);
+    $stored = $fs->get_file($context->id, 'question', 'questiontext', $questionid, '/', $filename);
     if (!$stored) {
         $fs->create_file_from_pathname([
             'contextid' => $context->id,
-            'component' => 'mod_quiz',
-            'filearea' => 'intro',
-            'itemid' => 0,
+            'component' => 'question',
+            'filearea' => 'questiontext',
+            'itemid' => $questionid,
             'filepath' => '/',
             'filename' => $filename,
         ], $source);
     }
 
-    if ((string)$quiz->intro !== $intro || (int)$quiz->introformat !== FORMAT_HTML) {
-        $quiz->intro = $intro;
-        $quiz->introformat = FORMAT_HTML;
-        $quiz->timemodified = time();
-        $DB->update_record('quiz', $quiz);
+    $marker = '<!-- UDO_A1_ACHIEVEMENT_LISTENING_AUDIO -->';
+    if (!str_contains((string)$question->questiontext, $marker)) {
+        $audiohtml = $marker
+            . '<section class="udo-a1-achievement-listening">'
+            . '<h3>Listening — listen to the phone call</h3>'
+            . '<p>En una aplicación supervisada del ejercicio, escucha una sola vez. En este cuestionario de autoestudio puedes reproducir el audio de nuevo; Moodle no impide repetirlo.</p>'
+            . '<audio controls preload="none" style="width:100%;max-width:640px">'
+            . '<source src="@@PLUGINFILE@@/' . s($filename) . '" type="audio/mpeg">'
+            . 'Tu navegador no admite audio HTML5. '
+            . '<a href="@@PLUGINFILE@@/' . s($filename) . '">Abrir audio</a>.'
+            . '</audio>'
+            . '<p><small>Audio sintético en inglés estadounidense para práctica. No representa acentos variados ni una grabación de examen externo.</small></p>'
+            . '</section><hr>';
+        $question->questiontext = $audiohtml . (string)$question->questiontext;
+        $question->questiontextformat = FORMAT_HTML;
+        $DB->update_record('question', $question);
     }
 }
-
 function udo_english_a1_set_assignment_plugin(
     int $assignmentid,
     string $plugin,
@@ -310,12 +319,8 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
         . '<h2>Prueba de logro A1 — Listening, Reading y Language</h2>'
         . '<p><strong>Tiempo de referencia de esta parte:</strong> 20 minutos (Listening: 8 min; Reading y gramática: 12 min). Responde las 15 preguntas.</p>'
         . '<h3>Part 1 — Listening</h3>'
-        . '<p>Escucha la llamada entre Jon y Carla. En una aplicación supervisada del formato de práctica, intenta escuchar una sola vez. En el autoestudio puedes volver a reproducir el audio; Moodle no bloquea las repeticiones.</p>'
-        . '<audio controls preload="none" style="width:100%;max-width:640px">'
-        . '<source src="@@PLUGINFILE@@/udo_a1_achievement_phone_call.mp3" type="audio/mpeg">'
-        . 'Tu navegador no admite audio HTML5. <a href="@@PLUGINFILE@@/udo_a1_achievement_phone_call.mp3">Abrir audio</a>.'
-        . '</audio>'
-        . '<p><small>Este audio usa voz sintética para práctica formativa. No es una grabación de examen externo ni una muestra validada de distintos acentos.</small></p>'
+        . '<p>La grabación aparece en la parte superior de la primera pregunta. Escucha la llamada entre Jon y Carla y responde las cinco preguntas de Listening. En Moodle puedes reproducirla de nuevo; el sistema no impone un único intento de reproducción.</p>'
+        . '<p><small>Audio sintético en inglés estadounidense para práctica formativa; no es una grabación externa ni representa una muestra de acentos variados.</small></p>'
         . '<h3>Part 2 — Reading</h3>'
         . '<blockquote><p>Hi Ana! I\'m Tom. I\'m 20 and I\'m from Leeds. I get up at seven and I study at university. At the weekend I play football and I like music. I can\'t swim, but I can cook. Do you want to have lunch on Sunday?</p></blockquote>'
         . '<h3>Part 3 — Language use</h3>'
@@ -337,7 +342,21 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
             . count($questions) . ', got ' . $quizinfo['questions']);
     }
 
-    udo_english_a1_attach_final_quiz_audio((int)$quizinfo['cmid'], $intro);
+    $listeningquestion = $DB->get_record_sql(
+        "SELECT q.*
+           FROM {question} q
+           JOIN {question_versions} qv ON qv.questionid = q.id
+           JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
+          WHERE qbe.questioncategoryid = :categoryid
+            AND qv.version = 1
+            AND q.name = :questionname",
+        [
+            'categoryid' => $quizinfo['categoryid'],
+            'questionname' => 'UDO-ENG-A1-Q-ACHIEVEMENT_Q01',
+        ],
+        MUST_EXIST
+    );
+    udo_english_a1_attach_final_quiz_audio((int)$quizinfo['cmid'], (int)$listeningquestion->id);
     $quiz = $DB->get_record('quiz', ['id' => $quizinfo['quizid']], '*', MUST_EXIST);
     $quiz->questionsperpage = 0;
     $quiz->timelimit = 20 * 60;
