@@ -323,7 +323,7 @@ La sede jurídica y académica exacta del titular aún no está acreditada en el
 
 ## 17. Privacidad de la verificación pública de certificados — 12 de diciembre de 2026
 
-La revisión del Dockerfile confirma que el plugin Custom Certificate está fijado al commit `0bb261441e65cb020e2361aea234482f0850409e`, cuyo `version.php` declara release 5.2.14 y requisito Moodle 5.2. El constructor UDO establece `verifyany=1` y `issueautomatically=1`; por tanto, el flujo permite que cualquier persona con el enlace/código verifique el documento sin autenticarse, una vez emitido.
+La revisión del Dockerfile confirma que el plugin Custom Certificate está fijado al commit `0bb261441e65cb020e2361aea234482f0850409e`, cuyo `version.php` declara release 5.2.14 y requisito Moodle 5.2. El constructor UDO establece `verifyany=1` y `issueautomatically=1`; además, `udo-configure.php` fuerza `customcert/verifyallcertificates=1`. Por ello, los QR apuntan al verificador de contexto del sitio y cualquier persona que tenga un código válido puede consultar una coincidencia entre los certificados marcados para verificación, sin autenticarse.
 
 El resultado estándar del plugin incluye nombre completo, enlace al perfil Moodle, nombre del curso y enlace al curso, nombre del certificado y fecha de expedición; si existe un elemento de expiración, también muestra esa fecha. La consulta no incluye nota, respuestas ni entregas en la vista estándar. Aun así, la salida vincula a una persona identificable con un curso y una fecha, por lo que la liberación pública exige una decisión formal de minimización, aviso de privacidad, base/autorización aplicable, controles contra enumeración y abuso, y procedimiento de revocación/corrección.
 
