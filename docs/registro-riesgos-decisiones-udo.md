@@ -252,3 +252,8 @@ Fuente: `docs/auditoria-paquetes-c1-udo.md` y `docs/matriz-trazabilidad-paquetes
 - E2E-13 permanece Not run; no se ha hecho una prueba anónima con certificado ficticio en la instancia real ni se ha cambiado `verifyany`.
 
 Fuente de detalle: `docs/anexo-privacidad-verificacion-certificados-2026-12-12.md` y `docs/protocolo-pruebas-moodle-ingles-a1-c2-udo.md`.
+
+
+| DEC-43 | Aprobar el texto, emisor y alcance de la plantilla PDF | La plantilla usa “CERTIFICADO DE FINALIZACIÓN”, “UNIVERSIDAD DEL ORIENTE” y “acredita la finalización”; la identidad legal y ruta aún no están verificadas | Bloqueado |
+
+| R-42 | La plantilla PDF usa denominación de emisor y término “certificado” sin identidad legal/registro acreditados | Alto | El público podría interpretar la credencial interna como un certificado de una institución/programa legalmente habilitado | Antes de emisión real, aprobar titular, denominación, alcance, texto y actos aplicables; considerar constancia interna de piloto mientras no exista registro, sin presentar reconocimiento oficial | Bloqueo de liberación |
