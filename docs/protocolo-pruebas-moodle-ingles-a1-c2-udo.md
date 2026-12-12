@@ -425,3 +425,25 @@ Ejecutar en staging con una importación nueva de prueba; no reutilizar bancos c
 **Aprobado cuando:** cada reactivo tiene feedback claro, correcto, pedagógicamente útil y consistente con su clave, con doble revisión documentada.
 
 **Estado:** Not run. No reescribir feedback de bancos en producción.
+
+
+### E2E-35 — Navegación secuencial y desbloqueo del curso A1–C2
+
+Ejecutar en staging con una cuenta estudiante ordinaria independiente por nivel; no utilizar la cuenta global admin inscrita como Student.
+
+1. Iniciar con el curso recién matriculado y confirmar que solo está disponible la unidad inicial, los mensajes explican cómo avanzar y no aparecen enlaces engañosos a tareas internas.
+2. Intentar abrir directamente la página y el quiz de la unidad 2 sin completar el quiz y Writing de unidad 1; confirmar bloqueo y mensaje visible.
+3. Completar el quiz de la unidad 1, pero dejar Writing sin calificar; confirmar que la unidad 2 sigue bloqueada.
+4. Entregar Writing sin calificación/aprobación; confirmar que sigue bloqueada.
+5. Calificar Writing con resultado por debajo del umbral efectivo y confirmar que sigue bloqueada; repetir con nota aprobatoria conforme a política ratificada y comprobar desbloqueo.
+6. Repetir el ciclo en las seis unidades, verificando que las páginas, quizzes y Writing se desbloqueen en el orden previsto y que no se pueda saltar una condición.
+7. Comprobar las páginas Speaking autónomo: están sin nota, no aceptan carga de audio, no forman parte de ALL y actualmente no están atadas a los mismos prerequisitos. Confirmar con la institución si deben permanecer abiertas como práctica opcional o seguir la secuencia.
+8. A1: verificar que el repaso integrador de 20 preguntas sea prerrequisito del examen objetivo final además de los seis quizzes y seis Writing.
+9. A2–C2: verificar que los seis quizzes y seis Writing sean prerrequisito de la prueba objetiva final.
+10. Comprobar orden de Writing final y Speaking final, más el control académico interno/certificado; revisar que el alumno no pueda calificar ni completar procesos internos.
+11. Inspeccionar la vista móvil, accesibilidad de controles, mensajes de restricción y progreso del curso; comprobar la página de calificaciones y que el control académico permanezca oculto.
+12. Concluir un nivel ficticio para confirmar finalización ALL, sin emitir certificado real; el certificado de prueba debe permanecer bloqueado hasta la autorización de un revisor designado.
+
+**Aprobado cuando:** las seis rutas funcionan en cuentas de estudiante ordinarias, no hay saltos indebidos, los mensajes son claros, la práctica Speaking tiene estado institucional definido y el final se libera solo después de todas las condiciones.
+
+**Estado:** Not run. No alterar restricciones, matrículas o calificaciones en producción.
