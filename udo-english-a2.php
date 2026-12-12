@@ -597,6 +597,239 @@ function udo_english_a2_attach_final_language_heading(int $questionid): void {
     }
 }
 
+function udo_english_a2_verify_integrity(stdClass $course, array $build): array {
+    global $CFG, $DB;
+
+    require_once($CFG->dirroot . '/grade/grading/lib.php');
+    require_once($CFG->dirroot . '/grade/grading/form/rubric/lib.php');
+    require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
+
+    $checks = [];
+    $assert = static function(string $name, bool $passed) use (&$checks): void {
+        $checks[$name] = $passed;
+        if (!$passed) {
+            throw new coding_exception('A2 course integrity check failed: ' . $name);
+        }
+    };
+
+    $getcm = static function(string $idnumber) use ($DB, $course): stdClass {
+        return $DB->get_record('course_modules', [
+            'course' => $course->id,
+            'idnumber' => $idnumber,
+        ], '*', MUST_EXIST);
+    };
+    $rubricready = static function(int $cmid): bool {
+        $manager = get_grading_manager(context_module::instance($cmid), 'mod_assign', 'submissions');
+        $controller = $manager->get_controller('rubric');
+        return (bool)$controller->get_definition(true);
+    };
+    $hasrequirements = static function(int $cmid, array $required): bool {
+        global $DB;
+        $cm = $DB->get_record('course_modules', ['id' => $cmid], 'id,availability', MUST_EXIST);
+        $availability = json_decode((string)$cm->availability, true);
+        $conditions = $availability['c'] ?? [];
+        $actual = [];
+        foreach ($conditions as $condition) {
+            if (($condition['type'] ?? '') === 'completion' && (int)($condition['e'] ?? 0) === 1) {
+                $actual[] = (int)$condition['cm'];
+            }
+        }
+        foreach ($required as $id) {
+            if (!in_array((int)$id, $actual, true)) {
+                return false;
+            }
+        }
+        return true;
+    };
+    $pluginvalue = static function(int $assignmentid, string $plugin) use ($DB): string {
+        return (string)$DB->get_field('assign_plugin_config', 'value', [
+            'assignment' => $assignmentid,
+            'subtype' => 'assignsubmission',
+            'plugin' => $plugin,
+            'name' => 'enabled',
+        ], IGNORE_MISSING);
+    };
+
+    $assert('course is the separate UDO A2 pilot', (string)$course->idnumber === 'UDO-ENG-A2');
+    $fs = get_file_storage();
+    $unitquizcmids = [];
+    $unitwritingcmids = [];
+    $allcoursecmids = [];
+
+    for ($unit = 1; $unit <= 6; $unit++) {
+        $unitid = sprintf('%02d', $unit);
+        $pagecm = $getcm('UDO-ENG-A2-U' . $unitid);
+        $page = $DB->get_record('page', ['id' => $pagecm->instance], '*', MUST_EXIST);
+        $assert('unit ' . $unit . ' lesson page exists', (bool)$page);
+        $pagecontext = context_module::instance((int)$pagecm->id);
+        $filename = 'udo_a2_u' . sprintf('%02d', 6 + $unit) . '_dialogue.mp3';
+        $audiofile = $fs->get_file($pagecontext->id, 'mod_page', 'content', 0, '/', $filename);
+        $audiomarker = '<!-- UDO_A2_AUDIO_U' . $unitid . ' -->';
+        $assert('unit ' . $unit . ' audio player and MP3 exist',
+            str_contains((string)$page->content, $audiomarker)
+            && (bool)$audiofile && !$audiofile->is_directory());
+
+        $quizcm = $getcm('UDO-ENG-A2-Q-U' . $unitid);
+        $quiz = $DB->get_record('quiz', ['id' => $quizcm->instance], '*', MUST_EXIST);
+        $slots = (int)$DB->count_records('quiz_slots', ['quizid' => $quiz->id]);
+        $assert('unit ' . $unit . ' quiz has 12 questions', $slots === 12);
+        $gradeitem = grade_item::fetch([
+            'itemtype' => 'mod',
+            'itemmodule' => 'quiz',
+            'iteminstance' => $quiz->id,
+            'itemnumber' => 0,
+        ]);
+        $assert('unit ' . $unit . ' quiz has formative 70 percent grade reference',
+            $gradeitem && abs((float)$gradeitem->gradepass - 70.0) < 0.001
+            && (int)$quizcm->completion === COMPLETION_TRACKING_AUTOMATIC
+            && (int)$quizcm->completionpassgrade === 1
+            && (int)$quizcm->completiongradeitemnumber === 0);
+        $unitquizcmids[$unit] = (int)$quizcm->id;
+        $allcoursecmids[] = (int)$quizcm->id;
+
+        $writingcm = $getcm('UDO-ENG-A2-U' . $unitid . '-WRITING');
+        $writing = $DB->get_record('assign', ['id' => $writingcm->instance], '*', MUST_EXIST);
+        $assert('unit ' . $unit . ' Writing accepts online text only',
+            $pluginvalue((int)$writing->id, 'onlinetext') === '1'
+            && $pluginvalue((int)$writing->id, 'file') === '0'
+            && (int)$writing->completionsubmit === 1);
+        $assert('unit ' . $unit . ' Writing has active A2 rubric', $rubricready((int)$writingcm->id));
+        $unitwritingcmids[$unit] = (int)$writingcm->id;
+        $allcoursecmids[] = (int)$writingcm->id;
+
+        $speakingid = 'UDO-ENG-A2-U' . $unitid . '-SPEAKING-PRACTICE';
+        $speakingcm = $getcm($speakingid);
+        $speakingpage = $DB->get_record('page', ['id' => $speakingcm->instance], '*', MUST_EXIST);
+        $assert('unit ' . $unit . ' Speaking is ungraded no-upload practice',
+            str_contains((string)$speakingpage->content, 'sin calificación')
+            && str_contains((string)$speakingpage->content, 'No se suben grabaciones de voz'));
+        
+        if ($unit > 1) {
+            $assert('unit ' . $unit . ' lesson unlocks after prior quiz and Writing',
+                $hasrequirements((int)$pagecm->id, [$unitquizcmids[$unit - 1], $unitwritingcmids[$unit - 1]]));
+            $assert('unit ' . $unit . ' quiz unlocks after prior quiz and Writing',
+                $hasrequirements((int)$quizcm->id, [$unitquizcmids[$unit - 1], $unitwritingcmids[$unit - 1]]));
+        }
+        $assert('unit ' . $unit . ' Writing unlocks after its quiz',
+            $hasrequirements((int)$writingcm->id, [(int)$quizcm->id]));
+    }
+
+    $finalquizcm = $getcm('UDO-ENG-A2-Q-ACHIEVEMENT');
+    $finalquiz = $DB->get_record('quiz', ['id' => $finalquizcm->instance], '*', MUST_EXIST);
+    $assert('A2 achievement quiz has 15 objective questions',
+        (int)$DB->count_records('quiz_slots', ['quizid' => $finalquiz->id]) === 15);
+    $assert('A2 achievement quiz is 20 minutes, one page, unlimited attempts',
+        (int)$finalquiz->timelimit === 1200
+        && (int)$finalquiz->questionsperpage === 0
+        && (int)$finalquiz->attempts === 0);
+    $assert('A2 achievement quiz completion requires an attempt, not a pass grade',
+        (int)$finalquiz->completionminattempts === 1
+        && $finalquizcm->completiongradeitemnumber === null
+        && (int)$finalquizcm->completionpassgrade === 0);
+
+    $questionbyname = static function(string $name) use ($DB, $build): stdClass {
+        return $DB->get_record_sql(
+            "SELECT q.*
+               FROM {question} q
+               JOIN {question_versions} qv ON qv.questionid = q.id
+               JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
+              WHERE qbe.questioncategoryid = :categoryid
+                AND qv.version = 1
+                AND q.name = :questionname",
+            [
+                'categoryid' => (int)$build['categoryid'],
+                'questionname' => $name,
+            ],
+            MUST_EXIST
+        );
+    };
+    $q01 = $questionbyname('UDO-ENG-A2-Q-ACHIEVEMENT_Q01');
+    $q06 = $questionbyname('UDO-ENG-A2-Q-ACHIEVEMENT_Q06');
+    $q11 = $questionbyname('UDO-ENG-A2-Q-ACHIEVEMENT_Q11');
+    $audiofile = $fs->get_file(
+        context_module::instance((int)$finalquizcm->id)->id,
+        'question',
+        'questiontext',
+        (int)$q01->id,
+        '/',
+        'udo_a2_achievement_travel_booking.mp3'
+    );
+    $assert('final Listening MP3 is attached inside question 1',
+        (bool)$audiofile && !$audiofile->is_directory()
+        && str_contains((string)$q01->questiontext, 'UDO_A2_ACHIEVEMENT_LISTENING'));
+    $assert('final Reading passage is attached inside question 6',
+        str_contains((string)$q06->questiontext, 'UDO_A2_ACHIEVEMENT_READING'));
+    $assert('final Language section is attached inside question 11',
+        str_contains((string)$q11->questiontext, 'UDO_A2_ACHIEVEMENT_LANGUAGE'));
+
+    $types = $DB->get_records_sql(
+        "SELECT q.qtype, COUNT(1) AS total
+           FROM {question} q
+           JOIN {question_versions} qv ON qv.questionid = q.id
+           JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
+          WHERE qbe.questioncategoryid = :categoryid
+            AND qv.version = 1
+          GROUP BY q.qtype",
+        ['categoryid' => (int)$build['categoryid']]
+    );
+    $typed = [];
+    foreach ($types as $type) {
+        $typed[$type->qtype] = (int)$type->total;
+    }
+    $assert('A2 achievement quiz has short-answer items', !empty($typed['shortanswer']));
+    $assert('A2 achievement quiz has true/false items', !empty($typed['truefalse']));
+    $assert('A2 achievement quiz has multiple-choice items', !empty($typed['multichoice']));
+
+    $core = array_merge(array_values($unitquizcmids), array_values($unitwritingcmids));
+    $assert('final quiz waits for all six unit quizzes and six Writing submissions',
+        $hasrequirements((int)$finalquizcm->id, $core));
+
+    $finalwritingcm = $getcm('UDO-ENG-A2-FINAL-WRITING');
+    $finalwriting = $DB->get_record('assign', ['id' => $finalwritingcm->instance], '*', MUST_EXIST);
+    $assert('final Writing accepts online text only',
+        $pluginvalue((int)$finalwriting->id, 'onlinetext') === '1'
+        && $pluginvalue((int)$finalwriting->id, 'file') === '0'
+        && (int)$finalwriting->nosubmissions === 0);
+    $assert('final Writing has active A2 rubric and teacher grading completion',
+        $rubricready((int)$finalwritingcm->id)
+        && $finalwritingcm->completiongradeitemnumber !== null);
+    $assert('final Writing waits for all unit evidence and the objective capstone',
+        $hasrequirements((int)$finalwritingcm->id, array_merge($core, [(int)$finalquizcm->id])));
+
+    $finalspeakingcm = $getcm('UDO-ENG-A2-FINAL-SPEAKING');
+    $finalspeaking = $DB->get_record('assign', ['id' => $finalspeakingcm->instance], '*', MUST_EXIST);
+    $assert('final Speaking is teacher-graded and accepts no text or file uploads',
+        (int)$finalspeaking->nosubmissions === 1
+        && $pluginvalue((int)$finalspeaking->id, 'onlinetext') === '0'
+        && $pluginvalue((int)$finalspeaking->id, 'file') === '0');
+    $assert('final Speaking has active A2 rubric and teacher grading completion',
+        $rubricready((int)$finalspeakingcm->id)
+        && $finalspeakingcm->completiongradeitemnumber !== null);
+    $assert('final Speaking waits for final Writing to be graded',
+        $hasrequirements((int)$finalspeakingcm->id,
+            array_merge($core, [(int)$finalquizcm->id, (int)$finalwritingcm->id])));
+
+    $allcoursecmids = array_merge($allcoursecmids, [
+        (int)$finalquizcm->id,
+        (int)$finalwritingcm->id,
+        (int)$finalspeakingcm->id,
+    ]);
+    foreach ($allcoursecmids as $cmid) {
+        $criterion = completion_criteria_activity::fetch([
+            'course' => $course->id,
+            'moduleinstance' => $cmid,
+        ]);
+        $assert('A2 activity has a course completion criterion (' . $cmid . ')', (bool)$criterion);
+    }
+
+    return [
+        'passed' => count(array_filter($checks)),
+        'total' => count($checks),
+        'questiontypes' => $typed,
+        'checks' => $checks,
+    ];
+}
+
 function udo_english_a2_build_course(): void {
     global $CFG, $DB, $USER, $PAGE;
 
@@ -834,6 +1067,11 @@ function udo_english_a2_build_course(): void {
             [(int)$finalquizinfo['cmid'], (int)$finalwriting['cmid'], (int)$finalspeaking['cmid']]
         );
         $criteriaadded = udo_english_a1_add_final_completion_criteria($course, $allcriteria);
+        $verification = udo_english_a2_verify_integrity($course, [
+            'categoryid' => (int)$finalquizinfo['categoryid'],
+        ]);
+        mtrace('udo: A2 integrity checks passed=' . $verification['passed']
+            . '/' . $verification['total'] . '; qtypes=' . json_encode($verification['questiontypes']));
     } finally {
         $USER = $previoususer;
     }
@@ -853,5 +1091,6 @@ function udo_english_a2_build_course(): void {
         . '; final Speaking cmid=' . $finalspeaking['cmid']
         . '; course completion criteria=' . count($allcriteria)
         . '; new criteria=' . $criteriaadded
+        . '; integrity checks=' . $verification['passed'] . '/' . $verification['total']
         . '; provisional pilot; no certificate issued.');
 }
