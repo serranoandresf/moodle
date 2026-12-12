@@ -240,7 +240,7 @@ Fuente: `docs/auditoria-paquetes-c1-udo.md` y `docs/matriz-trazabilidad-paquetes
 | ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
 |---|---|---|---|---|---|
 | R-40 | Verificación anónima de certificados revela atributos identificables | Alto | El QR/enlace puede divulgar nombre completo, relación educativa, fecha, nombre del curso y enlaces a perfil/curso | Reducir atributos públicos, aprobar aviso/base/autorización aplicable y probar como anónimo; no liberar certificados reales antes de cerrar E2E-13 | Bloqueo de liberación |
-| R-41 | Código público podría ser objeto de enumeración si no hay límites externos | Alto | Consultas repetidas pueden intentar descubrir códigos válidos y confirmar relaciones educativas | Verificar método de generación efectivo (10 alfanuméricos o 12 dígitos), rate limit, detección de abuso y revocación; el handler fuente consulta por código exacto y no muestra un throttle local por IP | No verificado |
+| R-41 | Alcance global y protección contra enumeración de códigos no verificados | Alto | Si `verifyallcertificates` está activo, el QR puede resolver en contexto de sitio; sin límites externos, consultas repetidas pueden intentar descubrir códigos válidos y confirmar relaciones educativas | Confirmar `customcert/verifyallcertificates`, método efectivo de generación (10 alfanuméricos o 12 dígitos), rate limit, detección de abuso y revocación; el handler busca por código exacto y no evidencia throttle local por IP | No verificado |
 
 ### Evidencia técnica registrada
 
