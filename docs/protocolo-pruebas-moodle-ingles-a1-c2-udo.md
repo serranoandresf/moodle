@@ -494,3 +494,21 @@ Ejecutar en staging por cada nivel A1–C2, con docentes/evaluadores ficticios.
 **Aprobado cuando:** existe blueprint y procedimiento diferenciado o estímulo ancla validado, los jueces reconocen y califican la diferencia con consistencia y las evidencias justifican decisiones C1/C2 distintas.
 
 **Estado:** Not run. No modificar consignas de producción sin aprobación y pilotaje.
+
+
+### E2E-39 — Calibración interevaluador de rúbricas A1–C2
+
+Ejecutar antes de utilizar notas de Writing/Speaking como gate de progresión o certificado.
+
+1. Seleccionar muestras ancla ficticias o autorizadas de Writing y Speaking representativas de resultados por debajo, en y por encima del umbral de cada nivel A1–C2. No usar datos personales innecesarios.
+2. Preparar una guía de aplicación que explique cada criterio 0–4 con evidencias observables, y definir por adelantado cómo se decide “no evidence/no assessable”.
+3. Asignar cada muestra a por lo menos dos evaluadores que no vean la calificación del otro.
+4. Registrar puntuación de cada criterio, puntuación total, feedback, recomendación de progreso y discrepancias.
+5. Calcular acuerdo exacto y acuerdo dentro de un punto por criterio; examinar acuerdo de aprobación/rechazo y el tipo de desacuerdo. Aplicar un estadístico apropiado de concordancia/acuerdo para la escala y diseño elegidos, definido en el plan metodológico.
+6. Cuando haya discrepancias superiores a la tolerancia que apruebe la institución, hacer moderación/adjudicación, registrar motivos, ajustar descriptores y repetir la calibración.
+7. Repetir para Speaking con muestras orales/evidencia en vivo, asegurando consistencia de observación, interacción y pronunciación sin imponer un único acento modelo.
+8. Documentar formación inicial, autorización del evaluador, revisiones periódicas y plan de reentrenamiento.
+
+**Aprobado cuando:** hay un protocolo aprobado, muestras ancla y registros de doble calificación; los niveles de acuerdo cumplen los criterios previamente definidos por la institución y los desacuerdos críticos son adjudicados con trazabilidad.
+
+**Estado:** Not run. No calificar alumnos reales ni cambiar gates de producción durante el piloto.
