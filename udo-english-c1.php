@@ -447,21 +447,21 @@ function udo_english_c1_ensure_speaking_practice(stdClass $course, int $unit, ar
 
 function udo_english_c1_final_questions(): array {
     return [
-        ["When does the cafeteria close?", ["At two o'clock","At three o'clock","At four o'clock","At five o'clock"], 1, "The guide says the cafeteria closes at three."],
-        ["Classes start at ______.", ["nine"], 0, "The guide says classes start at nine.", "shortanswer"],
-        ["Where is the library on the ground-floor plan?", ["On the left of the entrance","On the right of the entrance","At the end of the corridor","Halfway along the corridor"], 2, "The library is at the end of the corridor, facing the entrance."],
-        ["According to the community-garden speaker, what is the main difficulty?", ["A lack of volunteers","The cost of seeds","Keeping the land","Bad weather"], 2, "The speaker says the main difficulty is keeping the land."],
-        ["One in ______ projects closes within five years.", ["three"], 0, "The speaker says one in three projects closes within five years.", "shortanswer"],
-        ["Which heading best matches paragraph C?", ["The reasons services closed","A change in public attitude","Problems that slow progress","Ideas to make tickets cheaper"], 2, "Paragraph C explains obstacles: cost, freight timetables and ticket prices."],
-        ["What makes night-train timetables difficult to arrange?", ["The trains stop at too many stations.","The tracks are also used by freight trains at night.","There are too few passengers.","The railway companies have no new carriages."], 1, "The passage says tracks are often used by freight trains at night."],
-        ["Tickets for night trains can cost more than a budget flight.", [], 1, "Paragraph C says tickets can cost more than a budget flight.", "truefalse"],
-        ["If I ___ harder at school, I would have a better job now.", ["studied","had studied","would study","study"], 1, "Mixed conditional: past cause (past perfect) and present result."],
-        ["It ___ that the museum will reopen next year.", ["expects","was expecting","has expect","is expected"], 3, "Reporting passive: It is expected that…"],
-        ["'Where did you park?' she asked me. → She asked me where ___.", ["I had parked","did I park","I park","had I parked"], 0, "Reported question: no inversion and past simple backshifts."],
-        ["I wish I ___ more money last year; now I can't afford the trip.", ["saved","would save","had saved","save"], 2, "Wish + past perfect expresses a past regret."],
-        ["The lights were on and the car was outside, so they ___ left yet.", ["can't have","must have","might have","should have"], 0, "Can't have expresses a strong deduction that something did not happen."],
-        ["Which is the best paraphrase of 'Many students gave up studying because of the high fees'?", ["Fees fell and more students enrolled.","Students are happy to pay high fees.","Many students study because fees are high.","High fees caused many students to abandon their studies."], 3, "The paraphrase preserves the original meaning using synonyms and a new structure."],
-        ["___ the heavy traffic, we arrived on time.", ["Despite","Although","However","Whereas"], 0, "Despite + noun phrase; the other options need different structures."]
+        ["What does Maya say about the cost of the community-garden project?",["It will be too high for the pilot.","The project should rely only on donations.","A council grant could cover most of it.","The land should be bought, not rented."],2,"Maya says the city council grant could cover most of the costs."],
+        ["The grant application must be submitted before the ______ of March.",["ninth"],0,"The application deadline is the ninth of March.","shortanswer"],
+        ["Why does the tutor recommend a small pilot?",["To test local interest before asking for large sums of money.","To avoid applying for the grant.","To shorten the written report.","To replace the budget table."],0,"The tutor says a pilot tests local interest before asking for large sums."],
+        ["Compliance is higher where citizens believe taxes are spent wisely on ______.",["public services"],0,"The lecture says public services.","shortanswer"],
+        ["What is the lecturer's main conclusion?",["Penalties are useless.","Inspectors are unnecessary.","Corruption is impossible to measure.","Trust and enforcement work together."],3,"The lecturer concludes that trust and enforcement work together."],
+        ["The writer believes that libraries should be closed when borrowing declines.",[],0,"The text says it would be unwise to treat libraries as outdated just because borrowing has declined.","truefalse"],
+        ["The writer says that most library users are over sixty years old.",["True","False","Not Given"],2,"The text never refers to the age of library users."],
+        ["The writer argues that a library's value depends on what people can do ______ the building.",["inside"],0,"The final paragraph says what people can do once they are inside.","shortanswer"],
+        ["___ the library closed, many residents would have lost their only free internet access.",["Did","Had","Would","If had"],1,"Inverted third conditional: Had + subject + past participle."],
+        ["Put in order: it / that / the / was / lack / funding / of / closed / the / library.",["It was the lack of funding that closed the library."],0,"It-cleft emphasises the lack of funding.","shortanswer"],
+        ["Which sentence is the most appropriately cautious?",["Libraries will always disappear.","Everyone uses the internet instead of libraries.","The evidence proves that libraries are useless.","Libraries may become less relevant in some areas."],3,"May and in some areas qualify the claim."],
+        ["Nominalise: The quick ______ of funding alarmed users.",["reduction"],0,"Reduction is the noun form that fits after quick.","shortanswer"],
+        ["The new service attracted many visitors; ______, its costs rose sharply.",["moreover","however","consequently"],1,"However expresses contrast."],
+        ["Which sentence uses the most formal register?",["It is essential that the council reconsider the proposal.","The council has got to think about it again.","The council should look into the thing again.","The council really needs to sort this out."],0,"The mandative subjunctive and reconsider are formal."],
+        ["Which is the best overview of the library data?",["Library visits were 120 million in 2000, 95 million in 2010 and 60 million in 2020.","I think libraries are becoming less important in modern cities.","Overall, library visits declined steadily, whereas online borrowing rose sharply and overtook visits by 2020.","Online borrowing fell while library visits rose."],2,"An overview identifies the main trends without listing all figures or giving an opinion."]
     ];
 }
 function udo_english_c1_attach_question_audio(
@@ -524,12 +524,17 @@ function udo_english_c1_attach_final_reading(int $questionid): void {
     $marker='<!-- UDO_C1_ACHIEVEMENT_READING -->';
     if(!str_contains((string)$question->questiontext,$marker)) {
         $html=$marker
-            . '<section><h3>Reading — The return of the night train</h3>'
-            . '<p><strong>Paragraph A.</strong> Night trains were once expected to disappear. During the 1990s, cheap flights and fast motorways led several countries to close their sleeper services, and many carriages were sold.</p>'
-            . '<p><strong>Paragraph B.</strong> Recently, however, demand has grown again. Passengers who are worried about carbon emissions say that a train journey produces far less pollution than the same flight. Several railway companies have therefore ordered new carriages, and some routes have been restored.</p>'
-            . '<p><strong>Paragraph C.</strong> Yet there are obstacles. Building new carriages is expensive, and the tracks are often used by freight trains at night, which makes timetables difficult to arrange. Tickets can also cost more than a budget flight, so critics argue that night trains will attract only wealthy travellers.</p>'
-            . '<p><strong>Paragraph D.</strong> Supporters reply that governments could help by reducing track charges. They also point out that passengers save the cost of a hotel room, because they sleep on the train. If these measures were introduced, night trains might become a realistic alternative for millions of people.</p>'
-            . '<p>Read the four paragraphs and answer questions 6–8.</p></section><hr>';
+            . '<section><h3>Reading — Public libraries: closing or reinventing?</h3>'
+            . '<p><strong>Paragraph A.</strong> When councils face budget cuts, public libraries are often among the first services to be reduced. The logic seems simple: if fewer people borrow books, fewer buildings are needed. Yet this reasoning overlooks what libraries have gradually become.</p>'
+            . '<p><strong>Paragraph B.</strong> In many towns, the library is now the only free indoor space where people can sit for hours without being expected to buy anything. Visitors use it to apply for jobs, access the internet and attend classes for adults learning to read. For these users, a book is no longer the main attraction.</p>'
+            . '<p><strong>Paragraph C.</strong> Some councils have responded by reinventing the building. Several have added meeting rooms, small studios for local musicians and spaces where children can learn to program computers. Such changes are said to attract people who had never entered a library before. Critics, however, argue that these additions may dilute the core purpose of lending books.</p>'
+            . '<p><strong>Paragraph D.</strong> The financial case is not straightforward. Libraries rarely generate income, so their value is difficult to express in figures. Nevertheless, a recent study estimated that every pound spent on a library returns several pounds to the local economy through improved skills and employment. The writer admitted that the estimate rests on assumptions open to question.</p>'
+            . '<p><strong>Paragraph E.</strong> It would therefore be unwise to treat libraries as outdated simply because borrowing has declined. What matters is not how many books leave the building but what people can do once they are inside. Whether councils will accept this broader definition of success remains an open question.</p>'
+            . '<p><strong>Fictional chart data — annual library visits and online borrowing in Marlow (millions)</strong></p>'
+            . '<table class="generaltable"><thead><tr><th>Measure</th><th>2000</th><th>2010</th><th>2020</th></tr></thead><tbody>'
+            . '<tr><th>Library visits</th><td>120</td><td>95</td><td>60</td></tr>'
+            . '<tr><th>Online borrowing</th><td>5</td><td>30</td><td>85</td></tr>'
+            . '</tbody></table><p>Read the passage and use the data to answer questions 6–8 and 15.</p></section><hr>';
         $question->questiontext=$html.(string)$question->questiontext;
         $question->questiontextformat=FORMAT_HTML;
         $DB->update_record('question',$question);
