@@ -233,3 +233,20 @@ Ejecutar con cuenta administradora autorizada y conservar resultados redactando 
 **Aprobado cuando:** los tests funcionales y de seguridad pasan en todos los niveles, el plugin está en la rama mayor correcta, los certificados conservan trazabilidad y el plan de retorno se ha demostrado.
 
 **Estado:** Not run. La plataforma activa permanece en Moodle 5.2.6.
+
+
+### E2E-23 — Umbral objetivo real con 15 preguntas de igual peso
+
+Ejecutar en copia aislada para cada nivel A1–C2 después de aplicar constructores + capa común de calidad.
+
+1. Confirmar en el LMS 15 slots activos y recoger el maxmark de cada uno, sumgrades del cuestionario, grade máximo 100 y gradepass 75.
+2. Revisar que no haya pesos, fracciones, penalties, preguntas aleatorias o escalas adicionales que cambien el cálculo.
+3. Con estudiante ficticio y respuesta controlada, completar un intento con 11 aciertos de 15; registrar grade bruto, porcentaje, gradebook, finalización de actividad y finalización del curso. Resultado matemático esperado bajo pesos iguales: 73,33%, no aprobado.
+4. Repetir con 12/15; resultado esperado: 80%, aprobado con el corte actual.
+5. Comparar ambas experiencias con el texto de la evaluación y la política académica aprobada.
+6. Si se decide conservar 75%, comprobar una escala/ponderación explícita y el blueprint por destreza; repetir pruebas con resultados inmediatamente debajo, en y encima del corte.
+7. Verificar que la nota visible, el registro docente, la condición de finalización y el texto informativo coincidan exactamente.
+
+**Aprobado cuando:** el comité define y firma el umbral real, el LMS y su información al estudiante coinciden, los seis niveles usan el blueprint y escala aprobados y se conserva evidencia de las pruebas 11/15 y 12/15 (o la escala alternativa).
+
+**Estado:** Not run. No modificar notas ni cuestionarios del campus de producción.
