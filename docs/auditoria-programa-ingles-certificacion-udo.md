@@ -444,3 +444,10 @@ Se listaron 58 reactivos shortanswer: A1 unidades 0, A1 final 4, A2 15, B1 11, B
 ## 27. Diagnóstico de entrada y progresión entre cursos — 12 de diciembre de 2026
 
 El código mantiene matrícula manual, autorregistro deshabilitado y seis cursos visibles; no se encontró un placement test ni restricciones técnicas que encadenen la matrícula A1→A2→B1→B2→C1→C2. El procedimiento piloto sí indica que A1 es recomendado para principiantes y que la matrícula A2–C2 requiere decisión académica basada en evidencia del nivel previo. Ese procedimiento aún requiere aprobación institucional y no está validado con roles reales. E2E-43 comprobará diagnóstico/ubicación, evidencia, responsable, registro de decisión y ausencia de saltos arbitrarios. La matrícula del administrador en rol estudiante no constituye prueba de este flujo.
+
+
+## 28. Desalineación de preguntas C1 U25 y duplicación B1/B2 — 12 de diciembre de 2026
+
+La comparación de 432 reactivos detectó seis grupos de stem repetidos. La mayoría son plantillas genéricas con contenidos distintos. Se confirmó un desajuste de fuente: C1 U25 Q09/Q10 pregunta por visitor centre y recycling workshop de Greenfield Eco-Park, pero el material de la unidad C1 es el diálogo sobre cerrar Harbour Street y la lectura sobre la autopista de Corvane. El guion C1 U25 no menciona el mapa ni esos lugares. Las preguntas Q09/Q10 parecen copiadas de B2 U19, donde sí existe el audio Greenfield. Esto puede penalizar al estudiante por información ajena al material asignado; se añade DEC-76/R-79 y E2E-44.
+
+También hay una pregunta idéntica sobre el uso de told en B1 U18 y B2 U23. Podría ser refuerzo espiral, pero requiere justificar la repetición o añadir demanda más avanzada en B2. Se añade DEC-77/R-80. La matriz pregunta→objetivo→fuente→clave→feedback debe completarse para las 36 unidades. No se corrigió el banco activo.
