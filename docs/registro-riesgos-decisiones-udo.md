@@ -94,3 +94,35 @@ Escala cualitativa: Crítico / Alto / Medio / Bajo. La prioridad es una valoraci
 - No hay evidencia de importación de los bancos consolidados en Moodle producción.
 
 Fuente de detalle: `docs/auditoria-bancos-gift-a1-udo.md` y `INFORME_VALIDACION_EVALUACION_A1.md`.
+
+## 6. Actualización de decisiones y riesgos A2 — 12 de diciembre de 2026
+
+### Decisiones pendientes
+
+| ID | Decisión | Evidencia / criterio | Estado |
+|---|---|---|---|
+| DEC-22 | Aprobar adopción curricular y derechos de los seis paquetes A2 | Seis unidades documentadas, seis manifiestos SHA256 correctos; titularidad/licencia y adopción por UDO todavía no verificadas | No aprobado |
+| DEC-23 | Aprobar criterios de evaluación A2 por unidad y tarea escrita | Los cuestionarios proponen 75% (15/20); las rúbricas y tareas escritas varían entre A2.1–A2.6 | En revisión |
+| DEC-24 | Definir cómo se implementarán Listening y Speaking en A2 | Ninguno de los seis paquetes trae audio/video o captura oral evaluable | Bloqueado |
+| DEC-25 | Definir un único paquete de referencia A2.5 | Dos ZIP idénticos con el mismo SHA-256; evitar duplicidad en el proceso de importación | Resuelto técnicamente; conservar un solo paquete |
+| DEC-26 | Aprobar el estándar de categorías y mapas de importación A2 | A2.1–A2.3 incluyen categoría en GIFT; A2.4–A2.6 requieren selección manual; mapas tienen formatos diferentes | Pendiente |
+
+### Nuevos riesgos
+
+| ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| R-21 | A2 no dispone de medios ni evidencia de Listening/Speaking | Alto | No demuestra el perfil integral A2 ni puede sostener certificación de cuatro destrezas | Producir/validar medios con licencia, tareas auténticas, rúbricas, evaluadores, grabación o interacción y moderación | Abierto |
+| R-22 | Umbral 75% y criterios de escritura siguen siendo propuestas | Alto | Aplicación desigual entre unidades; decisión de promoción no aprobada | Aprobar blueprint, política de evaluación, umbrales por componente, recuperación y calibración | Abierto |
+| R-23 | Tema sanitario A2.4 puede confundirse con consejo médico | Medio | Uso del material como orientación clínica o solicitud de información sensible del estudiante | Mantenerlo como inglés funcional; no diagnosticar/tratar/recomendar; no solicitar datos clínicos reales; remitir dudas de medicamentos al farmacéutico/prescriptor | Control definido en el paquete; vigilar al adaptar |
+| R-24 | Diferencias de categorías GIFT en A2.4–A2.6 | Medio | Importación en categoría equivocada o mezcla entre práctica y final | Seleccionar destino explícito y comprobar cada banco en staging antes de crear cuestionarios | Abierto |
+| R-25 | Paquete A2.5 duplicado en Biblioteca | Medio | Importación doble y duplicación de 60 preguntas | Usar un único archivo de referencia; los dos ZIP tienen SHA-256 idéntico | Controlado |
+
+### Evidencia técnica registrada
+
+- Seis ZIP A2 pasan CRC e integridad SHA-256: 36 de 36 entradas de manifiesto verificadas.
+- GIFT: 230 preguntas de práctica y 120 preguntas finales; 350 en total. IDs únicos, una respuesta correcta marcada por pregunta y correspondencia textual con las claves docentes.
+- Mapas: 96 actividades en total, con IDs únicos y sin celdas ID vacías.
+- Ningún paquete incluye archivos de audio o video.
+- No hay evidencia de importación A2 en el Moodle de producción.
+
+Fuente de detalle: `docs/auditoria-paquetes-a2-udo.md` y `docs/matriz-trazabilidad-paquetes-a2-udo.csv`.
