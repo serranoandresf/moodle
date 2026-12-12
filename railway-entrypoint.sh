@@ -57,6 +57,19 @@ for i in $(seq 90); do
   sleep 2
 done
 
+# Optional one-time restore for the free-tier migration. The destination database
+# must be empty and the new moodledata volume must not carry the completion marker.
+# This guard prevents a mistaken setting from overwriting a live Moodle database.
+if [ -n "${MOODLE_RESTORE_BACKUP:-}" ] && [ ! -e "$data/.udo-restore-complete" ]; then
+  if [ "$(q "select to_regclass('mdl_config') is not null")" = t ]; then
+    echo "railway: refusing MOODLE_RESTORE_BACKUP because the destination already contains Moodle data"
+    exit 1
+  fi
+  echo "railway: restoring Moodle backup ${MOODLE_RESTORE_BACKUP} into the empty destination"
+  moodle-restore "$MOODLE_RESTORE_BACKUP"
+  install -o www-data -m 600 /dev/null "$data/.udo-restore-complete"
+fi
+
 # Moodle marks the install finished (rolesactive) at its very end. Tables without it
 # are an install that was cut short, a redeploy during the first boot: no data yet,
 # so clear them and start over.
