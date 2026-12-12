@@ -105,3 +105,10 @@ El descargo evita una equivalencia externa explícita, pero no resuelve por sí 
 - si la credencial debe llamarse “constancia interna de finalización del piloto” mientras el programa no tenga registro aplicable.
 
 **Estado:** plantilla configurada, contenido legal del documento no aprobado. No modificar ni publicar el PDF con estudiantes reales hasta que el titular legal y la autoridad/asesoría competente aprueben emisor, nombre, alcance y leyenda. La identidad de UDO y su ruta IES/IETDH siguen sin estar acreditadas en el expediente.
+
+
+## Verificación complementaria de mensajes al estudiante — 12 de diciembre de 2026
+
+Se comprobó la secuencia del configurador en udo-configure.php: los constructores A1–C2 crean las guías; luego udo-english-certificates.php ejecuta umi_english_build_completion_certificates(); el constructor de certificados llama umi_english_certificate_refresh_course_copy() y reescribe las frases heredadas que decían “no emite certificados”. En su lugar inserta en el resumen del curso y en la guía una nota explícita: Moodle emitirá un certificado institucional de finalización cuando se cumplan las actividades obligatorias, la revisión docente y la aprobación académica; no equivale a MCER/CEFR, IELTS ni TOEFL.
+
+Por tanto, la discrepancia detectada en cadenas antiguas de los constructores/comentarios no basta para concluir que el texto final del alumno diga que no recibe certificado. El propio proceso de configuración intenta armonizar esa comunicación en resumen y guía. Falta verificar el resultado real en los seis cursos con rol estudiante, confirmar que la nota se ve antes de matricularse/inscribirse y que la actividad de certificado mantiene las restricciones y el control de aprobación. Se mantiene E2E-13 Not run.
