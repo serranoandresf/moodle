@@ -193,6 +193,8 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
             'completionusegrade' => $passmark === null ? 0 : 1,
             'completiongradeitemnumber' => 0,
             'completionpassgrade' => $passmark === null ? 0 : 1,
+            'completionminattempts' => $passmark === null ? 1 : 0,
+            'completionattemptsexhausted' => 0,
             'completionexpected' => 0,
             'completionunlocked' => 1,
             'completionattemptsexhausted' => 0,
@@ -211,6 +213,13 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
     }
 
     $quiz = $DB->get_record('quiz', ['id' => $cm->instance], '*', MUST_EXIST);
+    // Module-specific completion rules are stored on {quiz}, not {course_modules}.
+    $minimumattempts = $passmark === null ? 1 : 0;
+    if ((int)$quiz->completionminattempts !== $minimumattempts) {
+        $quiz->completionminattempts = $minimumattempts;
+        $quiz->completionattemptsexhausted = 0;
+        $DB->update_record('quiz', $quiz);
+    }
     $quiz->cmid = (int)$cm->id;
     $context = context_module::instance($cm->id);
     $category = question_get_default_category($context->id, true);
@@ -293,8 +302,6 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
     $DB->set_field('course_modules', 'completionusegrade', $passmark === null ? 0 : 1, ['id' => $cm->id]);
     $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $cm->id]);
     $DB->set_field('course_modules', 'completionpassgrade', $passmark === null ? 0 : 1, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'completionminattempts', $passmark === null ? 1 : 0, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'completionminattemptsenabled', $passmark === null ? 1 : 0, ['id' => $cm->id]);
     rebuild_course_cache($course->id, true);
 
     return [
