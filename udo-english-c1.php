@@ -456,7 +456,7 @@ function udo_english_c1_final_questions(): array {
         ["The writer says that most library users are over sixty years old.",["True","False","Not Given"],2,"The text never refers to the age of library users."],
         ["The writer argues that a library's value depends on what people can do ______ the building.",["inside"],0,"The final paragraph says what people can do once they are inside.","shortanswer"],
         ["___ the library closed, many residents would have lost their only free internet access.",["Did","Had","Would","If had"],1,"Inverted third conditional: Had + subject + past participle."],
-        ["Put in order: it / that / the / was / lack / funding / of / closed / the / library.",["It was the lack of funding that closed the library."],0,"It-cleft emphasises the lack of funding.","shortanswer"],
+        ["Which sentence is correctly formed as an it-cleft?",["It was the lack of funding that closed the library.","It was that the lack of funding closed the library.","It the lack of funding was that closed the library.","It was the lack of funding what closed the library."],0,"It-cleft: It was + focused information + that + clause."],
         ["Which sentence is the most appropriately cautious?",["Libraries will always disappear.","Everyone uses the internet instead of libraries.","The evidence proves that libraries are useless.","Libraries may become less relevant in some areas."],3,"May and in some areas qualify the claim."],
         ["Nominalise: The quick ______ of funding alarmed users.",["reduction"],0,"Reduction is the noun form that fits after quick.","shortanswer"],
         ["The new service attracted many visitors; ______, its costs rose sharply.",["moreover","however","consequently"],1,"However expresses contrast."],
@@ -498,26 +498,6 @@ function udo_english_c1_attach_question_audio(
         $DB->update_record('question', $question);
     }
 }
-function udo_english_c1_attach_final_map(int $questionid): void {
-    global $DB;
-    $question=$DB->get_record('question',['id'=>$questionid],'*',MUST_EXIST);
-    $marker='<!-- UDO_C1_ACHIEVEMENT_MAP -->';
-    if(!str_contains((string)$question->questiontext,$marker)) {
-        $html=$marker
-            . '<section><h3>Listening map — Northbridge Language Centre</h3>'
-            . '<p>Use the audio to identify the rooms. The map is schematic and not to scale.</p>'
-            . '<table class="generaltable" style="max-width:520px;text-align:center">'
-            . '<tbody><tr><td colspan="3"><strong>End of corridor</strong></td></tr>'
-            . '<tr><td></td><td style="border:1px solid;padding:14px"><strong>Room 3</strong></td><td></td></tr>'
-            . '<tr><td style="border:1px solid;padding:14px"><strong>Room 4</strong></td><td><strong>Corridor</strong></td><td style="border:1px solid;padding:14px"><strong>Room 5</strong></td></tr>'
-            . '<tr><td style="border:1px solid;padding:14px"><strong>Room 1</strong></td><td style="border:1px solid;padding:14px"><strong>Main entrance</strong></td><td style="border:1px solid;padding:14px"><strong>Room 2</strong></td></tr>'
-            . '</tbody></table></section><hr>';
-        $question->questiontext=$html.(string)$question->questiontext;
-        $question->questiontextformat=FORMAT_HTML;
-        $DB->update_record('question',$question);
-    }
-}
-
 function udo_english_c1_attach_final_reading(int $questionid): void {
     global $DB;
     $question=$DB->get_record('question',['id'=>$questionid],'*',MUST_EXIST);
@@ -609,9 +589,9 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
         $unitid=sprintf('%02d',$unit);
         $pagecm=$getcm('UDO-ENG-C1-U'.$unitid);
         $page=$DB->get_record('page',['id'=>$pagecm->instance],'*',MUST_EXIST);
-        $assert('unit '.$unit.' lesson page exists',str_contains((string)$page->name,'Unidad '.(18+$unit)));
+        $assert('unit '.$unit.' lesson page exists',str_contains((string)$page->name,'Unidad '.(24+$unit)));
         $pagecontext=context_module::instance((int)$pagecm->id);
-        $filename='udo_c1_u'.sprintf('%02d',18+$unit).'_dialogue.mp3';
+        $filename='udo_c1_u'.sprintf('%02d',24+$unit).'_dialogue.mp3';
         $audio=$fs->get_file($pagecontext->id,'mod_page','content',0,'/',$filename);
         $assert('unit '.$unit.' audio player and MP3 exist',
             str_contains((string)$page->content,'UDO_C1_AUDIO_U'.$unitid) && (bool)$audio && !$audio->is_directory());
@@ -666,17 +646,14 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
             ['categoryid'=>(int)$build['categoryid'],'questionname'=>$name],MUST_EXIST);
     };
     foreach([
-        ['Q01','udo_c1_achievement_map.mp3','UDO_C1_ACHIEVEMENT_LISTENING_ONE'],
-        ['Q04','udo_c1_achievement_gardens.mp3','UDO_C1_ACHIEVEMENT_LISTENING_TWO'],
+        ['Q01','udo_c1_achievement_garden.mp3','UDO_C1_ACHIEVEMENT_LISTENING_ONE'],
+        ['Q04','udo_c1_achievement_tax.mp3','UDO_C1_ACHIEVEMENT_LISTENING_TWO'],
     ] as [$number,$filename,$marker]) {
         $q=$question('UDO-ENG-C1-Q-ACHIEVEMENT_'.$number);
         $file=$fs->get_file(context_module::instance((int)$finalcm->id)->id,'question','questiontext',(int)$q->id,'/',$filename);
         $assert('final '.$number.' contains Listening audio',
             (bool)$file && str_contains((string)$q->questiontext,$marker));
     }
-    $mapquestion=$question('UDO-ENG-C1-Q-ACHIEVEMENT_Q03');
-    $assert('final Listening map is embedded in question 3',
-        str_contains((string)$mapquestion->questiontext,'UDO_C1_ACHIEVEMENT_MAP'));
     $languagequestion=$question('UDO-ENG-C1-Q-ACHIEVEMENT_Q09');
     $assert('final Language section is embedded in question 9',
         str_contains((string)$languagequestion->questiontext,'UDO_C1_ACHIEVEMENT_LANGUAGE'));
@@ -745,7 +722,7 @@ function udo_english_c1_build_course(): void {
     $language=$DB->get_record('course_categories',['idnumber'=>'UDO-ENG'],'id',MUST_EXIST);
     $categoryid=udo_english_ensure_category(
         'Nivel C1',(int)$language->id,'UDO-ENG-C1',
-        'Curso piloto C1: unidades 19–24 sobre medioambiente, trabajo, ciencia, salud, sociedad y globalización. Pendiente de aprobación y calibración académica.'
+        'Curso piloto C1: unidades 25–30 sobre ciudades, mercados, medios, cultura, ciencia, legislación y políticas públicas. Pendiente de aprobación y calibración académica.'
     );
     $course=$DB->get_record('course',['idnumber'=>'UDO-ENG-C1'],'*',IGNORE_MISSING);
     $created=false;
@@ -826,7 +803,7 @@ function udo_english_c1_build_course(): void {
                 '<p>Responde las 12 preguntas después de estudiar la lección. Tienes intentos ilimitados para practicar. La referencia formativa para completar la unidad es 70%. Revisa las explicaciones y entrega el Writing para recibir comentarios docentes.</p>',
                 $questions,70
             );
-            if((int)$quiz['questions']!==12)throw new coding_exception('C1 unit '.(18+$unit).' quiz must have 12 questions.');
+            if((int)$quiz['questions']!==12)throw new coding_exception('C1 unit '.(24+$unit).' quiz must have 12 questions.');
             $quizcmids[$unit]=(int)$quiz['cmid'];
             mtrace('udo: C1 unit '.(18+$unit).' assessment ready; questions=12; pass=70% formative.');
         }
@@ -867,12 +844,6 @@ function udo_english_c1_build_course(): void {
              WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
             ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-C1-Q-ACHIEVEMENT_Q06'],MUST_EXIST);
         udo_english_c1_attach_final_reading((int)$readingquestion->id);
-        $mapquestion=$DB->get_record_sql(
-            "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
-             JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
-             WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
-            ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-C1-Q-ACHIEVEMENT_Q03'],MUST_EXIST);
-        udo_english_c1_attach_final_map((int)$mapquestion->id);
         $languagequestion=$DB->get_record_sql(
             "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
              JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
@@ -885,13 +856,13 @@ function udo_english_c1_build_course(): void {
 
         $finalwriting=udo_english_a1_ensure_final_skill_assignment(
             $course,7,'writing','UDO-ENG-C1-FINAL-WRITING','Writing — Prueba de logro C1',
-            '<h2>Writing — C1 achievement task (12 min)</h2><p>Escribe la introducción y un párrafo central (120–150 palabras) sobre: “Some people think that governments should spend money on public transport rather than on roads. To what extent do you agree or disagree?” Parafrasea la pregunta, expresa tu postura, desarrolla una razón y añade un ejemplo. Usa vocabulario de transporte y ambiente y al menos una estructura C1.</p><p>Entrega el texto en el editor de Moodle. El docente revisará la respuesta con la rúbrica C1 piloto y dejará comentarios. No adjuntes archivos.</p>',
+            '<h2>Writing — C1 achievement task (12 min)</h2><p>Escribe un ensayo de al menos 200 palabras: “Some people believe that public libraries are no longer necessary because information is available online. To what extent do you agree or disagree?” Usa registro formal, al menos dos expresiones de hedging, una topic sentence nominalizada y una oración hendida o una inversión. Desarrolla razones, ejemplos y una conclusión.</p><p>Entrega el texto en el editor de Moodle. El docente revisará la respuesta con la rúbrica C1 piloto y dejará comentarios. No adjuntes archivos.</p>',
             'C1'
         );
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
             $course,7,'speaking','UDO-ENG-C1-FINAL-SPEAKING','Speaking — Prueba oral C1 (observación docente)',
-            '<h2>Speaking — C1 live oral assessment (5 min)</h2><p>En una sesión en directo con un docente, describe un lugar que te gustaría visitar. Explica dónde está, qué harías allí, con quién viajarías y por qué te atrae. Después responde: ¿por qué viaja la gente y el turismo siempre beneficia a un país? Desarrolla respuestas y usa estructuras C1 como condicionales, pasiva, wish, gerund/infinitive o paráfrasis.</p><p>El docente observará fluidez, desarrollo, interacción, inteligibilidad, vocabulario y control gramatical, y registrará la rúbrica C1 y los comentarios en Moodle. No se solicitan ni se aceptan archivos de voz.</p><p>La rúbrica es piloto y no constituye una certificación oficial.</p>',
+            '<h2>Speaking — C1 live oral assessment (5 min)</h2><p>En una sesión en directo con un docente, describe un servicio público importante de tu ciudad (por ejemplo, una biblioteca, un hospital o el transporte público). Explica cómo lo utiliza la gente, qué problemas tiene y por qué importa a la comunidad. Después responde: ¿deberían los gobiernos gastar más en servicios públicos aunque suban los impuestos?</p><p>El docente observará fluidez, desarrollo, interacción, inteligibilidad, vocabulario académico, hedging, nominalización y control de estructuras C1, y registrará la rúbrica C1 y comentarios en Moodle. No se solicitan ni se aceptan archivos de voz.</p><p>La rúbrica es piloto y no constituye una certificación oficial.</p>',
             'C1'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
