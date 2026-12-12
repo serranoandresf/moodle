@@ -563,3 +563,22 @@ Ejecutar exclusivamente en staging con una categoría desechable y fixtures cont
 **Aprobado cuando:** el helper escapa correctamente caracteres reservados, el round-trip conserva el contenido y las claves, el número de preguntas es el esperado y no quedan errores de importación ni duplicados.
 
 **Estado:** Not run. No ejecutar importaciones de prueba en el banco de producción.
+
+
+### E2E-43 — Diagnóstico inicial, asignación de nivel y progresión entre cursos
+
+Ejecutar en staging con cuentas ficticias de admisiones, estudiante, docente y coordinación académica.
+
+1. Confirmar autorregistro deshabilitado, guest oculto y matrícula manual activa en los seis cursos.
+2. Revisar que no existe actualmente placement test ni dependencia técnica entre cursos; documentar la condición inicial.
+3. Simular estudiante sin evidencia previa: verificar que se asigna a A1 conforme a política, no a un nivel superior por simple solicitud.
+4. Simular estudiante que solicita A2, B1, B2, C1 o C2: exigir la evidencia permitida por la política (diagnóstico, prueba, entrevista o certificado previo) y conservar su resultado.
+5. Comprobar que una cuenta administradora/operativa puede matricular solo después de una decisión del responsable académico y que la separación de funciones queda registrada.
+6. Probar resultado desigual por habilidad y confirmar que la decisión utiliza reglas aprobadas, no una media improvisada.
+7. Simular finalización de un nivel; verificar que el paso al siguiente requiere aprobación/progresión formal y que la decisión conserva responsable, fecha, nivel y evidencia.
+8. Probar recuperación/apelación cuando el nivel recomendado no coincida con la solicitud del candidato.
+9. Comprobar que no se matricula automáticamente en A1–C2 de forma indiscriminada.
+
+**Aprobado cuando:** existe política formal de ubicación/progresión, cada asignación tiene evidencia y autorizador, no hay saltos no justificados y la matrícula real respeta el procedimiento.
+
+**Estado:** Not run. No crear usuarios ni hacer matrículas en producción.
