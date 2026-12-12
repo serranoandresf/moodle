@@ -486,3 +486,8 @@ El cuestionario C2 U32 (Health, mind and society) incluye tres preguntas sobre u
 ### Resultado de comparación de feedback/duplicación
 
 La búsqueda exacta de feedback en los 432 reactivos encontró cuatro grupos repetidos: A1 regla de “an” (repaso), A2 present continuous (repaso), B1/B2 reported speech (duplicado exacto pendiente de decisión) y B2/C1 Greenfield visitor centre (desalineación confirmada). C2 U32 Q06–Q08 no comparte siempre el mismo texto literal, pero reproduce el contenido de encuesta de C1 U27 en una unidad de bienestar. No se detectó un gran bloque de feedback duplicado en todo el banco.
+
+
+## 32. Ubicación de Writing por unidad y objetos preexistentes — 12 de diciembre de 2026
+
+El código coloca las tareas Writing nuevas en las secciones 1–6: A1 usa la sección declarada en cada unitdata; A2–C2 pasan la clave de unidad 1–6 como sección al helper compartido. El helper usa `moduleinfo->section` en `add_moduleinfo()`. Las tareas finales se crean en sección 7. Sin embargo, cuando encuentra una tarea existente por idnumber no actualiza section/sequence; no hay prueba en esta auditoría que confirme la sección real de todas las actividades ya presentes en producción. E2E-47 exige un mapa CMID/idnumber/section/sequence por los seis cursos y comprobación visual con estudiante. No se movió ninguna actividad.
