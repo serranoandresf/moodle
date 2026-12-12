@@ -88,3 +88,15 @@ La lectura de los seis constructores y del helper compartido muestra que **cuand
 No se encontró aún una lectura de base de datos que confirme el CMID, sección y posición real de las 36 tareas Writing y las 12 tareas finales en cada curso. La navegación del estudiante debe verificarlo; no basta con inferir la colocación desde el parámetro pasado en el código.
 
 **Resultado estático:** el diseño deseado es consistente (Writing U1–U6 en secciones 1–6; finales en sección 7), con riesgo de residuos de posición en objetos preexistentes. Se añade E2E-47.
+
+
+### 7.1 Speaking de práctica y evaluaciones finales
+
+La lectura complementaria confirma que las páginas Speaking de práctica nuevas también se crean en la sección correspondiente a su unidad:
+- A1 usa `unitdata['section']` (1–6).
+- A2–C2 pasan `$unit` (1–6) a los helpers de Page; estos asignan `moduleinfo->section = $unit`.
+- Las tareas finales Writing/Speaking usan el argumento de sección 7.
+
+La limitación de idempotencia es la misma: los helpers de Speaking práctica retornan cuando encuentran el `idnumber` existente y no actualizan su sección; el helper de tareas finales tampoco vuelve a pasar por `add_moduleinfo()` si encuentra una tarea existente. Por tanto, la posición correcta está demostrada para la ruta de creación nueva, no para todos los registros activos que podrían existir desde versiones anteriores.
+
+**Conclusión de código:** la intención de orden es correcta para nuevos objetos (lección/quiz/Writing/Speaking en sección de unidad, finales en sección 7). Se mantiene E2E-47 para verificar y, si hace falta, normalizar posiciones existentes en staging.
