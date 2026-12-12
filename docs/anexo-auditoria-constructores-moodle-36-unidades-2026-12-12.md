@@ -80,3 +80,10 @@ La lectura estática de los constructores, la fábrica de rúbricas y la capa co
 - **Verificador previo al endurecimiento:** los verificadores de los constructores A2–C2 afirman intentos ilimitados para la prueba objetiva final; el configurador común los cambia después a un intento y 75/100. Los logs del constructor no son un registro completo del estado final por sí solos.
 
 Estos hallazgos no permiten concluir que las notas reales estén incorrectas ni que ya se haya emitido una credencial inválida; identifican una discrepancia de configuración y gobernanza que debe ser resuelta antes de aceptar el sistema. La corrección propuesta y las pruebas están en docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md y E2E-17 del protocolo común. No se modificaron umbrales ni actividades en producción.
+
+
+## 8. Evidencia de Speaking final
+
+La actividad final Speaking A1–C2 es una tarea offline (sin entrega del estudiante), con comentarios docentes habilitados y calificación mediante rúbrica. La descripción ordena observar una interacción oral en vivo y registrar fecha, duración, evaluador y notas en la retroalimentación. Sin embargo, el código de finalización exige la nota, no comprueba que la retroalimentación exista ni valida campos de evidencia. El sistema, por tanto, no impide que una nota aprobatoria cierre Speaking sin una ficha completa registrada. No se afirma que eso haya ocurrido; es un límite de control que debe verificarse y corregirse.
+
+El control propuesto y E2E-18 están en docs/anexo-auditoria-evidencia-speaking-2026-12-12.md y en el protocolo común. No se habilita grabación de voz ni se cambian las actividades existentes.
