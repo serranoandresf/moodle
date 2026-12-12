@@ -649,3 +649,6 @@ Además de Q10, la tarea Writing B1 U15 dice “Describe the fictional trend dat
 | R-88 | Estudiantes con barreras de acceso auditivo/técnico pueden no tener una alternativa de evaluación autorizada | Alto | El código no contiene flujo de ajuste o sustitución del examen de audio; una transcripción durante el intento revelaría la información medida | Definir alternativa válida que no revele respuestas, soporte técnico y ajuste razonable; probar en E2E-49 | Abierto |
 
 **Criterio:** WCAG/W3C reconoce que algunas pruebas requieren una modalidad sensorial para conservar validez; las alternativas no deben incluir la información necesaria para aprobar. Esto no elimina la necesidad de una política institucional de acceso razonable y evaluación equivalente.
+
+
+**Aclaración:** el configurador además activa langmenu=1. El riesgo de idioma de partes existe en ambos sentidos: con preferencia española, el texto inglés hereda es; con preferencia inglesa, las instrucciones españolas pueden heredar en. E2E-48 debe probar ambas selecciones.
