@@ -491,3 +491,8 @@ La búsqueda exacta de feedback en los 432 reactivos encontró cuatro grupos rep
 ## 32. Ubicación de Writing por unidad y objetos preexistentes — 12 de diciembre de 2026
 
 El código coloca las tareas Writing nuevas en las secciones 1–6: A1 usa la sección declarada en cada unitdata; A2–C2 pasan la clave de unidad 1–6 como sección al helper compartido. El helper usa `moduleinfo->section` en `add_moduleinfo()`. Las tareas finales se crean en sección 7. Sin embargo, cuando encuentra una tarea existente por idnumber no actualiza section/sequence; no hay prueba en esta auditoría que confirme la sección real de todas las actividades ya presentes en producción. E2E-47 exige un mapa CMID/idnumber/section/sequence por los seis cursos y comprobación visual con estudiante. No se movió ninguna actividad.
+
+
+### Aclaración de ubicación de actividades
+
+La inspección adicional de los helpers Speaking confirma la misma intención de ubicación: las prácticas Speaking A1–C2 se crean en la sección 1–6 de su unidad; las evaluaciones finales Writing/Speaking se crean en sección 7. No obstante, los helpers idempotentes no mueven una actividad preexistente cuando encuentran su idnumber, por lo que la ubicación real de los objetos históricos sigue pendiente de inspección CMID/section/sequence. E2E-47 cubre también Speaking práctica y evaluaciones finales. No se ha movido actividad alguna.
