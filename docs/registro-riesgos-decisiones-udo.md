@@ -257,3 +257,11 @@ Fuente de detalle: `docs/anexo-privacidad-verificacion-certificados-2026-12-12.m
 | DEC-43 | Aprobar el texto, emisor y alcance de la plantilla PDF | La plantilla usa “CERTIFICADO DE FINALIZACIÓN”, “UNIVERSIDAD DEL ORIENTE” y “acredita la finalización”; la identidad legal y ruta aún no están verificadas | Bloqueado |
 
 | R-42 | La plantilla PDF usa denominación de emisor y término “certificado” sin identidad legal/registro acreditados | Alto | El público podría interpretar la credencial interna como un certificado de una institución/programa legalmente habilitado | Antes de emisión real, aprobar titular, denominación, alcance, texto y actos aplicables; considerar constancia interna de piloto mientras no exista registro, sin presentar reconocimiento oficial | Bloqueo de liberación |
+
+
+## 11. Intensidad horaria y evidencia de horas — 12 de diciembre de 2026
+
+| ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| R-43 | La intensidad propuesta de 1.160 horas no está respaldada por el manual ni por la ruta de 41 semanas | Crítico | El expediente podría declarar horas ETDH no programadas ni impartidas; la ruta de 41 semanas (5 días × 30–60 minutos) suma 102,5–205 horas, mientras el manual estima 22,4 horas guiadas en 36 unidades | Recalcular la duración o diseñar el plan completo de tutoría, sesiones, trabajo autónomo, proyectos y evaluación; aprobar y evidenciar horas reales por nivel antes del registro | Bloqueo académico |
+
