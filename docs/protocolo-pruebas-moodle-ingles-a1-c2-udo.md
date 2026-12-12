@@ -267,3 +267,17 @@ Ejecutar para cada una de las 36 actividades de quiz unitario A1–C2, después 
 **Aprobado cuando:** las reglas, las restricciones entre unidades y la nota visible coinciden con la política formal, las 36 pruebas quedan registradas y la equivalencia que se informa al estudiante es correcta.
 
 **Estado:** Not run. No alterar notas ni restricciones en el campus de producción.
+
+
+### E2E-25 — Orden y accesibilidad del Reading final C2
+
+1. Abrir el examen C2 en entorno aislado con rol estudiante ficticio, en la misma vista y orden que recibe un alumno.
+2. Confirmar que el pasaje sobre museos aparece antes del enunciado Q05 que depende de él, no después.
+3. Confirmar que el texto indique exactamente las preguntas asociadas (Q05–Q07) y la tabla indique su uso en Q15.
+4. Revisar continuidad de lectura y navegación en escritorio, pantalla móvil y lector de pantalla; comprobar que no se pierde respuesta al desplazarse entre pasaje, pregunta y tabla.
+5. Confirmar que el cambio de presentación no altera las claves, ponderaciones, orden lógico ni el total de 15 preguntas.
+6. Repetir el chequeo de texto y clave de Q05–Q07 y Q15 tras la corrección.
+
+**Aprobado cuando:** el material de lectura se muestra antes de la primera pregunta dependiente, las instrucciones corresponden al contenido, la tabla es accesible y se conserva la validez funcional del cuestionario.
+
+**Estado:** Not run. No editar la actividad activa ni cambiar su orden en producción.
