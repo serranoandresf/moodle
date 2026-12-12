@@ -587,3 +587,13 @@ A1 examen de logro Q02 (“Where is Café Sol?”) define como respuesta alterna
 | R-82 | El alumno puede resolver el quiz sin revisar la lección de esa unidad | Bajo/medio | El helper crea Page con completion viewed, pero no aplica la restricción a quiz de la unidad. El progreso mide quiz+Writing, no lectura de la lección | Definir requisito explícito y validar acceso directo en E2E-45; no asumir que la página vista es prerequisito | Abierto |
 
 **Evidencia:** los constructores crean páginas con COMPLETION_VIEWED; los quizzes se crean con el helper común sin campo availability ni llamada a udo_english_a1_apply_completion_restriction para la página de la misma unidad. La condición se aplica a páginas/quizzes de la unidad siguiente (quiz+Writing previos) y a Writing actual (quiz actual), no a contenido→quiz actual.
+
+
+## 41. Recuperación del examen final con intento único — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-80 | Aprobar procedimiento de recuperación/segundo intento extraordinario | Pendiente | El cuestionario final se fija en un solo intento; no se configuró workflow institucional de excepciones, causales, aprobador o forma equivalente | Definir causas justificadas, autoridad, límite, ventana, forma equivalente, documentación, apelación y retención | Bloqueado para uso de alto impacto |
+| R-83 | El intento único puede dejar sin solución una incidencia legítima | Alto | Fallo técnico, corte de conexión, emergencia o ajuste razonable pueden consumir el único intento; el código no regula reintento excepcional | Implantar flujo controlado de override y auditoría después de aprobación institucional, y probarlo con cuentas ficticias | Abierto |
+
+**Evidencia:** `umi_english_quality_capstone_quiz()` asigna `attempts=1`, feedback diferido y revisión de claves desactivada. No se encontró en el constructor UDO una regla de recuperación o reintento justificado.
