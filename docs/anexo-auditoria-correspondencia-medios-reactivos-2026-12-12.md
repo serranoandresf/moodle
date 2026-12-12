@@ -44,3 +44,15 @@ E2E-25 abre el examen C2 con un rol estudiante ficticio y comprueba que el pasaj
 - Orden del pasaje C2 vs. Q05: **mejora pendiente**.
 - Reproducción real, transcripción, accesibilidad y presentación con rol estudiante: Not run.
 - No se modificó código, cuestionarios ni producción.
+
+
+## 6. Hallazgo de blueprint/sección en C1 y C2: Q15 evalúa datos, pero aparece bajo Language use
+
+- **C1:** el pasaje Reading contiene la tabla de visitas a bibliotecas y préstamo digital y ordena usarla para responder Q15. Q15 pregunta por el mejor resumen de los datos. Sin embargo, el encabezado agregado en Q09 define “Language use” y dice responder Q09–Q15.
+- **C2:** el pasaje Reading contiene una tabla de visitantes por estación y dirige a Q15. Q15 pide el mejor resumen del gráfico. Sin embargo, el encabezado agregado en Q08 define “Language use” y dice responder Q08–Q15.
+
+Q15 no evalúa principalmente gramática/vocabulario; evalúa lectura de datos y selección de una visión general. Por tanto, el material y la señalización de sección se contradicen en ambos niveles. La clave de respuesta observada sí coincide con la tendencia de cada tabla.
+
+**Corrección recomendada:** reubicar la sección de interpretación de datos dentro de Reading en el blueprint y en la presentación, o titular Language use solo con los reactivos gramaticales/lexicales (C1 Q09–Q14; C2 Q08–Q14) y rotular Q15 como “Data interpretation / Reading”. Mantener consistencia entre introducción, encabezados, tabla, habilidad objetivo y matriz de especificaciones.
+
+Se añade DEC-57/R-58 y E2E-26. Estado: **abierto; control de validez de contenido de C1/C2**.
