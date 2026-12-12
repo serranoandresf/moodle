@@ -338,7 +338,9 @@ function udo_english_a1_ensure_open_assignment(
     if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
         $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
     }
-    $DB->set_field('course_modules', 'completionusegrade', 0, ['id' => $cm->id]);
+    // Assignment submission completion is stored on {assign}. Do not write the form-only
+    // completionusegrade field to {course_modules}; Moodle stores grade completion via
+    // completiongradeitemnumber and it is intentionally disabled for these submissions.
 
     $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', MUST_EXIST);
     if ((int)$assignment->completionsubmit !== 1) {
