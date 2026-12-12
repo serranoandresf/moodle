@@ -114,3 +114,18 @@ No se detectó un bloque amplio de feedback copiado en todo el banco: los grupos
 ### Impacto en la entrega Writing B1 U15
 
 El mismo faltante de fuente afecta la tarea Writing B1 U15. La consigna solicita “Describe the fictional trend data from the lesson” e indica incluir tres cifras exactas. En el contenido de unidad no se localizó la serie 2010–2025 ni el conjunto de datos 55%→45%; solo hay ejemplos lingüísticos genéricos para describir tendencias. Por tanto, el alumno recibe una tarea de Writing que presupone un gráfico/serie que no aparece en el material de aprendizaje. La corrección debe restaurar una fuente de datos coherente y enlazarla a lección, quiz y Writing, o cambiar la tarea para que use un conjunto de datos proporcionado dentro de la propia consigna.
+
+
+## 5. Desajuste adicional: la tarea Writing C1 U25 menciona un gráfico de transporte que no se entrega
+
+El prompt de Writing C1 U25 (Urban development report) pide describir “fictional transport data from the lesson” y aporta dentro de la propia consigna estos porcentajes:
+- car use: 62% → 41%;
+- public transport: 24% → 27%;
+- cycling: 4% → 22%;
+- periodo: 2000–2025.
+
+Una búsqueda del archivo completo del constructor C1 encontró esas cifras únicamente en la definición de la propia tarea Writing. La página de C1 U25 describe vocabulario, inversión, condicionales, un diálogo sobre cerrar Harbour Street y una lectura sobre la retirada de una autopista elevada en Corvane; no presenta esa tabla/gráfico ni las seis cifras. El diálogo tampoco menciona porcentajes o reparto modal.
+
+El estudiante puede leer los valores dentro de la consigna y escribir algo con ellos, pero no dispone del gráfico fuente que la tarea dice resumir ni de la representación visual cuya comparación pretende medir en una tarea tipo IELTS Academic Task 1. La actividad termina midiendo la transformación de datos que aparecen ya transcritos en el enunciado, no la interpretación de un gráfico recibido.
+
+**Corrección:** adjuntar un gráfico/tabla accesible con todos los valores y años, enlazarlo desde la página de la unidad y desde la tarea Writing, incluir texto alternativo y una tabla de datos equivalente; o rediseñar la tarea para que la fuente esté dentro de la consigna y dejar de afirmar que proviene de la lección. Mantener los valores consistentes en el enunciado, rúbrica y recursos.
