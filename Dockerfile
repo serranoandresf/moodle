@@ -40,6 +40,8 @@ RUN set -eux; \
 	rm -rf /usr/local/bin/composer /tmp/composer
 COPY config.php /var/www/moodle/
 COPY plugins/ /var/www/moodle/public/
+# Pin the stable Moodle 5.2 Custom Certificate plugin release used for verifiable PDFs.
+RUN set -eux; mkdir -p /var/www/moodle/mod/customcert; curl -fLsS "https://github.com/mdjnelson/moodle-mod_customcert/archive/0bb261441e65cb020e2361aea234482f0850409e.tar.gz" | tar -xz --strip-components=1 -C /var/www/moodle/mod/customcert; php -l /var/www/moodle/mod/customcert/version.php
 RUN php -l /var/www/moodle/config.php
 
 # Moodle's recommended PHP settings; OPcache has to hold ~50,000 files.
@@ -83,7 +85,8 @@ COPY udo-english-b1.php /var/www/moodle/admin/cli/udo-english-b1.php
 COPY udo-english-b2.php /var/www/moodle/admin/cli/udo-english-b2.php
 COPY udo-english-c1.php /var/www/moodle/admin/cli/udo-english-c1.php
 COPY udo-english-c2.php /var/www/moodle/admin/cli/udo-english-c2.php
-RUN php -l /var/www/moodle/admin/cli/udo-configure.php && php -l /var/www/moodle/admin/cli/udo-english-a1.php && php -l /var/www/moodle/admin/cli/udo-english-a1-audio.php && php -l /var/www/moodle/admin/cli/udo-english-a1-open-assessments.php && php -l /var/www/moodle/admin/cli/udo-english-a1-assessments.php && php -l /var/www/moodle/admin/cli/udo-english-a1-final-assessment.php && php -l /var/www/moodle/admin/cli/udo-english-a2.php && php -l /var/www/moodle/admin/cli/udo-english-b1.php && php -l /var/www/moodle/admin/cli/udo-english-b2.php && php -l /var/www/moodle/admin/cli/udo-english-c1.php && php -l /var/www/moodle/admin/cli/udo-english-c2.php
+COPY udo-english-certificates.php /var/www/moodle/admin/cli/udo-english-certificates.php
+RUN php -l /var/www/moodle/admin/cli/udo-configure.php && php -l /var/www/moodle/admin/cli/udo-english-certificates.php && php -l /var/www/moodle/admin/cli/udo-english-a1.php && php -l /var/www/moodle/admin/cli/udo-english-a1-audio.php && php -l /var/www/moodle/admin/cli/udo-english-a1-open-assessments.php && php -l /var/www/moodle/admin/cli/udo-english-a1-assessments.php && php -l /var/www/moodle/admin/cli/udo-english-a1-final-assessment.php && php -l /var/www/moodle/admin/cli/udo-english-a2.php && php -l /var/www/moodle/admin/cli/udo-english-b1.php && php -l /var/www/moodle/admin/cli/udo-english-b2.php && php -l /var/www/moodle/admin/cli/udo-english-c1.php && php -l /var/www/moodle/admin/cli/udo-english-c2.php
 COPY --chmod=0755 railway-entrypoint.sh /railway-entrypoint.sh
 COPY audio-scripts/generate-a1-audio.sh /usr/local/share/udo-audio/generate-a1-audio.sh
 COPY audio-scripts/generate-a2-audio.sh /usr/local/share/udo-audio/generate-a2-audio.sh

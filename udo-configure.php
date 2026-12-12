@@ -119,6 +119,10 @@ echo "udo: academic categories ensured; created {$createdacademiccategories} mis
 // Ensure the initial English A1 pilot exists and the administrator can study it.
 require_once(__DIR__ . '/udo-english-a1.php');
 
+// Build gated, verifiable course-completion certificates after A1–C2 course prerequisites exist.
+require_once(__DIR__ . '/udo-english-certificates.php');
+umi_english_build_completion_certificates();
+
 
 // Create the first institutional orientation course in its approved structural category.
 // This is idempotent: deployments reuse the course and preserve any content already edited
