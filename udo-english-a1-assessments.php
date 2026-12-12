@@ -117,7 +117,7 @@ function udo_english_a1_to_gift(array $questions, string $prefix): string {
     return $gift;
 }
 function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, string $idnumber,
-        string $name, string $intro, array $questions, ?int $passmark): array {
+        string $name, string $intro, array $questions, ?int $passmark, int $questionsperpage = 1): array {
     global $CFG, $DB, $USER;
 
     require_once($CFG->dirroot . '/course/modlib.php');
@@ -149,7 +149,7 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
             'graceperiod' => 0,
             'attempts' => 0,
             'grademethod' => QUIZ_GRADEHIGHEST,
-            'questionsperpage' => 1,
+            'questionsperpage' => $questionsperpage,
             'navmethod' => QUIZ_NAVMETHOD_FREE,
             'shuffleanswers' => 1,
             'preferredbehaviour' => 'deferredfeedback',
@@ -225,6 +225,10 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
     if ((int)$quiz->completionminattempts !== $minimumattempts) {
         $quiz->completionminattempts = $minimumattempts;
         $quiz->completionattemptsexhausted = 0;
+        $DB->update_record('quiz', $quiz);
+    }
+    if ((int)$quiz->questionsperpage !== $questionsperpage) {
+        $quiz->questionsperpage = $questionsperpage;
         $DB->update_record('quiz', $quiz);
     }
     $quiz->cmid = (int)$cm->id;
