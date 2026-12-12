@@ -246,3 +246,38 @@ Una segunda lectura de los bancos GIFT comprobó los bloques completos en format
 Un recuento bruto del carácter '=' no es equivalente a contar respuestas correctas, ya que GIFT permite alternativas aceptadas en preguntas cortas y el texto de retroalimentación puede incluir ese signo. Los reactivos MCQ presentan un único marcador de respuesta correcta en la estructura revisada. La revisión semántica humana y la importación real siguen pendientes.
 
 Informe técnico: `docs/auditoria-bancos-gift-a1-udo.md`.
+
+## 13. Comprobación operativa adicional — 12 de diciembre de 2026
+
+La revisión de observabilidad y del despliegue activo se documenta en `docs/anexo-revision-operativa-produccion-2026-12-12.md`.
+
+Hallazgos:
+- Moodle y PostgreSQL están Online, con una réplica activa cada uno y sin advertencias ni notificaciones críticas activas en la lectura de Railway.
+- El despliegue Moodle activo está SUCCESS y no tiene cambios pendientes.
+- La comprobación de sintaxis PHP del despliegue activo pasó para los 13 scripts UDO personalizados, config.php y la versión del plugin Custom Certificate.
+- Los controles de integridad de los seis constructores siguen registrados como aprobados; no sustituyen las pruebas con usuarios ordinarios.
+- Las métricas de las últimas 24 horas no muestran presión de memoria o disco en la carga observada; no demuestran capacidad para alta concurrencia.
+- En logs HTTP existen respuestas 404, 499 y un grupo breve de 503 en el periodo consultado. No se atribuye una causa sin una reproducción funcional.
+- El bucket Backups está live y el código incluye una rutina de respaldo nocturno a S3. Los valores de S3_BUCKET y credenciales están redactados; no se encontró evidencia de un objeto de backup ni de una restauración completada. Los backups nativos de los volúmenes Railway aparecen vacíos.
+
+**Conclusión operativa:** infraestructura activa y construcción técnica comprobada; respaldo real y recuperación siguen No verificados; pruebas end-to-end con estudiante/docente permanecen Not run.
+
+## 14. Revisión de requisitos oficiales y consecuencia para UDO — 12 de diciembre de 2026
+
+La consulta de fuentes oficiales colombianas confirma estos puntos para la ruta ETDH, si esa llega a ser la ruta institucional aplicable:
+
+1. El Decreto 923 de 2024 establece una duración mínima de 160 horas para cada programa de formación académica que se registre y exige anteponer a su denominación la expresión «Conocimientos Académicos en ...». Las intensidades heredadas A1–C2 (180–220 horas) superan ese mínimo solo en el cálculo; siguen siendo propuestas sin aprobación institucional ni evidencia de horas impartidas.
+2. El MEN señala que el nombre propuesto para una institución ETDH no puede utilizar nombres o siglas de educación superior. Por tanto, la denominación «Universidad del Oriente» representa un riesgo de compatibilidad si la ruta escogida fuera crear una IETDH. No cambiar el nombre legal ni afirmar que es admisible sin resolver primero si existe una IES reconocida o cuál será el titular legal de la oferta.
+3. La Resolución MEN 015177 de 2022 exige, para ETDH a distancia con estrategia de educación virtual, un mínimo de 80% de contenido virtual en el plan de estudios. La metodología presupone trabajo autónomo acompañado de sesiones grupales y tutorías con horas docentes; no se cumple simplemente por alojar archivos en Moodle.
+4. Para esa modalidad, la Resolución 015177 exige portal institucional propio bajo dominio .edu.co, infraestructura y plataformas sin publicidad de terceros, docentes idóneos, evaluación y verificación de identidad y participación, contenidos/licencias adecuados y soporte técnico, académico y administrativo. El dominio actual de Railway (*.up.railway.app) no acredita ese requisito.
+5. El artículo 7 de la Resolución 015177 dispone que la institución ETDH solo puede publicitar y ofrecer programas una vez obtenga su registro vigente. Por ello, los cursos actuales deben mantenerse como pilotos internos mientras no exista el acto aplicable.
+6. El artículo 6 de la Ley 1651 de 2013 dispone que las instituciones ETDH que decidan ofrecer programas de idiomas deben obtener certificación de gestión de calidad de la institución y del programa. El MEN identifica NTC 5555 para sistemas de gestión de instituciones de formación para el trabajo y NTC 5580 para programas de idiomas. La ruta, el alcance y los organismos certificadores deben confirmarse con la autoridad y organismo competente.
+
+Fuentes oficiales consultadas:
+- Función Pública, Decreto 923 de 2024: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=245116
+- MEN, Creación de instituciones y programas ETDH: https://www.mineducacion.gov.co/portal/micrositios-superior/Educacion-para-el-Trabajo-y-el-Desarrollo-Humano/Educacion-para-el-Trabajo-y-el-Desarrollo-Humano/410733:Creacion-de-instituciones-y-programas
+- MEN, Resolución 015177 de 2022: https://www.mineducacion.gov.co/1780/articles-411575_pdf.pdf
+- Función Pública, Ley 1651 de 2013: https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=53770
+- MEN, Sistema de Calidad ETDH: https://www.mineducacion.gov.co/portal/micrositios-superior/Educacion-para-el-Trabajo-y-el-Desarrollo-Humano/Sistema-de-Calidad/
+
+Esta revisión documental no reemplaza concepto jurídico ni confirma que UDO sea una IES o IETDH. La ruta A (IES reconocida) y la ruta B (IETDH) siguen separadas y requieren documentos del titular legal. No se debe presentar como hecho el reconocimiento de la institución, el registro de programa o una certificación de calidad no aportada.
