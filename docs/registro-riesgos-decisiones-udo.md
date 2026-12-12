@@ -417,3 +417,13 @@ Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md (secció
 | R-60 | Parte de los audios de práctica no coincide palabra por palabra con su transcripción | Alto | B1 U14/U16/U17/U18, B2 U20/U22/U23, C1 U27 y C2 U31 presentan diferencias; puede confundir y limitar la accesibilidad | Reconciliar los 36 pares; generar diff textual y verificar MP3, transcripción y reproducción antes de liberar | Abierto |
 
 **Resultado favorable:** A1 tiene coincidencia textual 6/6 y A2 coincide en el contenido salvo rótulos de hablante. Esto no elimina las discrepancias de B1–C2.
+
+
+## 24. Suficiencia del tiempo en Writing final — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-60 | Ratificar tiempos y extensión de Writing final por nivel | Pendiente | B2 120–150 palabras en 12 min; C1/C2 al menos 200 palabras en 12 min con recursos lingüísticos complejos; no hay datos de pilotaje | Realizar piloto cronometrado y decidir tiempo/longitud con evidencia y revisión de accesibilidad | Bloqueado para aceptación |
+| R-61 | El tiempo de Writing C1/C2 puede no permitir demostrar competencia de forma equitativa | Medio/alto | La tarea pide 200+ palabras y varias estructuras académicas en 12 min; puede medir velocidad/teclado además de producción lingüística | Registrar mediana/rango, calidad, abandono, tecnología y ajustes; ratificar antes de usarlo como gate de aprobación | Abierto |
+
+**Tiempos:** A1 3–5 frases/10 min; A2 60–80 palabras/15 min; B1 120–150/25 min; B2 120–150/12 min; C1/C2 200+/12 min. No hay piloto de tiempos ejecutado.
