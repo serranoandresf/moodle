@@ -447,3 +447,18 @@ Ejecutar en staging con una cuenta estudiante ordinaria independiente por nivel;
 **Aprobado cuando:** las seis rutas funcionan en cuentas de estudiante ordinarias, no hay saltos indebidos, los mensajes son claros, la práctica Speaking tiene estado institucional definido y el final se libera solo después de todas las condiciones.
 
 **Estado:** Not run. No alterar restricciones, matrículas o calificaciones en producción.
+
+
+### E2E-36 — Revisión de distractores gramaticalmente discutibles y registro
+
+1. Revisar C1 U02 Q12 y confirmar que exista exactamente una alternativa gramaticalmente válida en el registro objetivo; reescribir si persiste otra it-cleft aceptable.
+2. Revisar A2 U11 “I am never late” / “I never am late”. Definir si se evalúa orden neutral o si se admiten cláusulas enfáticas; ajustar el enunciado para eliminar dependencia del contexto.
+3. Revisar C2 U01 “absolutely unique” / “quite unique”. Definir el registro/estilo prescrito y asegurar que el distractor no pueda defenderse como forma correcta en el uso seleccionado.
+4. Para cada reactivo, solicitar doble lectura por profesionales competentes en el nivel y registrar la justificación gramatical de cada distractor.
+5. Probar la clave y el feedback en un quiz importado en staging, incluyendo explicación a estudiante que seleccione cada alternativa.
+6. Buscar en todos los reactivos de selección única patrones similares: alternativas de sintaxis gramaticalmente válidas, variaciones de orden enfático, intensificadores, variantes de inglés británico/estadounidense y usos de registro.
+7. Mantener una sola clave salvo que el formato y la política permitan explícitamente respuestas múltiples.
+
+**Aprobado cuando:** cada reactivo de respuesta única tiene una alternativa correcta inequívoca dentro del registro indicado y los distractores pueden justificarse como incorrectos con referencia a la regla enseñada.
+
+**Estado:** Not run. No editar bancos de producción.
