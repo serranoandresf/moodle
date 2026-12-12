@@ -637,3 +637,22 @@ Ejecutar en staging con estudiante, docente, soporte y coordinador académicos f
 **Aprobado cuando:** existe política firmada, el único intento se mantiene como regla general, las excepciones tienen autoridad/motivo/registro, los permisos se limitan y el resultado afecta al gradebook y progresión de forma reproducible.
 
 **Estado:** Not run. No conceder overrides ni cambiar el número de intentos en producción.
+
+
+### E2E-47 — Ubicación y orden real de las actividades dentro de cada curso
+
+Ejecutar en staging con cuenta de estudiante ficticia para A1, A2, B1, B2, C1 y C2; además conservar inventario de CMID/section en la base de datos de pruebas.
+
+1. Para cada curso, exportar el mapa de actividades con CMID, idnumber, nombre, section ID, sequence/orden y visibilidad.
+2. Confirmar que la guía está en sección 0; lecciones, quizzes, Writing y Speaking de las unidades 1–6 están en las secciones 1–6 respectivas; los exámenes finales Writing/Speaking y demás evaluación final están en la sección 7 prevista.
+3. Verificar específicamente la sección de cada una de las 36 tareas Writing y de las 36 páginas Speaking, no extrapolar desde un nivel.
+4. Abrir el curso como estudiante y comprobar que cada tarea aparece visualmente junto a la unidad correspondiente y que su etiqueta/título coincide con la unidad.
+5. Confirmar que el Writing de una unidad no queda agrupado al final del curso por su idnumber o por una ubicación previa.
+6. Comparar sección/posición de los objetos existentes con el código actual. Recordar que el helper idempotente no mueve una actividad existente a una nueva sección; no asumir que un parámetro section normaliza registros viejos.
+7. Si hay posiciones incorrectas, probar primero el traslado en staging, preservar CMID, entregas, rúbricas, feedback y finalización, y ejecutar una regresión de restricciones antes de corregir.
+8. Verificar en escritorio y móvil que las secciones no estén colapsadas u ocultas de forma que el alumno no encuentre Writing o las páginas de práctica.
+9. Confirmar que las tareas finales están claramente separadas de las seis tareas unitarias y que el alumno puede distinguir el final de nivel.
+
+**Aprobado cuando:** los seis cursos muestran las 36 tareas Writing y las 36 páginas Speaking junto a su unidad, las evaluaciones finales están separadas en la sección prevista, y CMID/sección/sequence coinciden con el mapa esperado sin pérdida de entregas ni restricciones.
+
+**Estado:** Not run. No mover actividades ni reordenar secciones en producción durante esta prueba.
