@@ -60,3 +60,36 @@ Los seis constructores generan una lista fija de 15 reactivos para la evaluació
 **Control propuesto:** aprobar un blueprint de contenidos/destrezas y crear un banco mayor de reactivos por objetivo con dificultad revisada, al menos dos formas paralelas o selección aleatoria por categoría, distractores revisados y análisis de ítems. Conservar mecanismos de supervisión, retroalimentación diferida, rotación/versionado de reactivos y revisión de exposición. La selección aleatoria solo debe implantarse después de verificar que Moodle mantiene iguales ponderaciones y cobertura de cada blueprint.
 
 Este control se prueba mediante E2E-19. El estado actual permanece Not run y no se alteraron bancos ni cuestionarios en producción.
+
+
+## 8. Hallazgo adicional: umbral objetivo 75/100 no coincide con la escala de 15 reactivos
+
+La evaluación final de cada nivel A1–C2 se construye con exactamente 15 preguntas. El helper común udo_english_a1_build_one_quiz():
+- importa los ítems mediante GIFT;
+- no asigna defaultmark personalizado ni fracciones/pesos a los reactivos;
+- añade cada pregunta mediante quiz_add_quiz_question($questionrecord->id, $quiz, 0), sin un cuarto argumento de ponderación;
+- recalcula sumgrades y define el valor total del cuestionario en 100.
+
+En Moodle 5.2, el importador base asigna defaultmark = 1 a una pregunta cuando el formato no define otro valor. quiz_add_quiz_question() usa por defecto ese question.defaultmark como maxmark de la casilla cuando no se indica un peso explícito. Por tanto, con los 15 reactivos actuales el máximo bruto es 15 y cada acierto vale lo mismo; después Moodle escala la nota del cuestionario a 100.
+
+**Consecuencia matemática:** el corte configurado de 75/100 está entre dos resultados alcanzables.
+- 11/15 = 73,33/100: no aprueba.
+- 12/15 = 80/100: aprueba.
+
+El primer resultado aprobatorio real es **80 %**, aunque la instrucción de la prueba afirma 75 %. Esta conclusión se deriva de la estructura fija, el importador GIFT, la ausencia de pesos personalizados y la API Moodle 5.2; aún se debe confirmar con una ejecución de frontera en una copia aislada del campus.
+
+### Opciones de resolución sujetas a aprobación
+
+1. Mantener 15 reactivos iguales y declarar el corte efectivo como 12/15 = 80 %, aprobando la política y actualizando toda comunicación estudiantil.
+2. Mantener un corte de 75/100 mediante ponderaciones explícitas o un diseño con mayor granularidad, documentando el blueprint, la proporción por destreza y los pesos por reactivo. Después verificar que todos los niveles conserven el mismo estándar y que el resultado no introduzca sesgo.
+3. Rediseñar la escala o número de preguntas para que el corte sea representable y psicométricamente defendible.
+
+No se debe cambiar en silencio la nota ni interpretar que el estudiante “sacó 75” cuando el LMS solo permite obtener 73,33 o 80 con el conjunto actual.
+
+### Fuentes técnicas
+
+- Moodle 5.2 stable, importador base: public/question/format.php, defaultquestion() define defaultmark = 1: https://github.com/moodle/moodle/blob/MOODLE_502_STABLE/public/question/format.php
+- Moodle, quiz_add_quiz_question(): la ponderación máxima es opcional y, si no se pasa, toma question.defaultmark: https://github.com/moodle/moodle/blob/main/public/mod/quiz/locallib.php
+- Repositorio UDO, udo-english-a1-assessments.php: genera GIFT sin pesos por pregunta y añade slots sin cuarto argumento; udo-english-certification-quality.php: gradepass=75 y grademax=100.
+
+Se añade DEC-54/R-55 y E2E-23. Estado: **abierto; bloqueo de aceptación de la evaluación objetiva de los seis niveles**.
