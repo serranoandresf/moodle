@@ -91,7 +91,7 @@ No se debe publicitar, matricular públicamente, cobrar matrícula de programa n
 
 ## 7. Reconciliación con expedientes fuente — 12 de diciembre de 2026
 
-El expediente maestro de trazabilidad con línea base del 7 de diciembre registra 18/36 paquetes de unidad completos y verificados por hash (B2.1–B2.6, C1.1–C1.6 y C2.1–C2.6). Los 18 expedientes A1/A2/B1 figuran como no localizados en el espacio compartido examinado; algunos README aislados A1.1–A1.3 no equivalen a los paquetes completos. En los 18 paquetes revisados, 189 controles SHA-256 aparecen aprobados, sin discrepancias registradas.
+El manual maestro integrado `CURSO_COMPLETO_IELTS_TOEFL_A1-C2.md` contiene las 36 unidades. La línea base de trazabilidad del 7 de diciembre registra 18 paquetes individuales completos y hash-verificados (B2.1–B2.6, C1.1–C1.6, C2.1–C2.6); los paquetes individuales A1/A2/B1 no estaban localizados, aunque hay algunos README sueltos. Esto significa que faltan los paquetes/manifiestos de distribución por unidad, no el currículo textual base. En los 18 paquetes revisados, 189 controles SHA-256 aparecen aprobados, sin discrepancias registradas.
 
 El despliegue del 12 de diciembre sí confirma seis cursos piloto técnicos creados por los constructores Moodle. No demuestra la importación de los expedientes originales, sus GIFT, guías, tareas, rúbricas y claves. El kit de implementación aclara que el CSV de cursos solo crea carcasas; los GIFT solo importan preguntas y no crean cuestionarios, tareas, calificaciones, rúbricas, secciones, restricciones ni finalización.
 
