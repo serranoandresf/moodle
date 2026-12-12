@@ -114,3 +114,30 @@ Fuentes de criterio:
 - Cambridge Guide to English Usage, nota sobre la posibilidad de “quite unique” como intensificador: https://content.fimsschools.com/ebooks/English%2001/The%20Cambridge%20Guide%20to%20English%20Usage.pdf
 
 Se añade E2E-36 para la revisión de distractores y registro esperado de las preguntas de selección única.
+
+
+## 9. Inventario completo de respuestas shortanswer — recuento por nivel
+
+Se parsearon todas las líneas de pregunta de los constructores y se listaron todos los reactivos cuyo quinto campo es shortanswer:
+
+| Fuente | Reactivos shortanswer |
+|---|---:|
+| A1 unidades | 0 |
+| A1 examen objetivo | 4 |
+| A2 unidades + final | 15 |
+| B1 unidades + final | 11 |
+| B2 unidades + final | 11 |
+| C1 unidades + final | 10 |
+| C2 unidades + final | 7 |
+| **Total** | **58** |
+
+De los 58 reactivos, **14 contienen más de una cadena en el array options**. El exportador convierte todas esas cadenas en respuestas GIFT válidas:
+- variantes ortográficas/número-palabra que probablemente son legítimas: nine/9, eighteen/18, twelve/12, sixty/60, fourteenth/14th, 3/three, 8/eight, 40/forty;
+- variantes fraseológicas con equivalencia probable que requieren revisar el contexto y la consigna: beach/shore, it rained/because it rained, isn't working/is not working;
+- conjunto claramente defectuoso: am not working/don't working/not work/doesn't work en A2 U11;
+- conjunto con una variante no estándar: next to the library/next to library en A1 final Q02.
+
+El resultado confirma que el problema no consiste en que todas las respuestas múltiples sean incorrectas. El diseño actual mezcla variantes aceptadas con distractores bajo una sola propiedad llamada options y el exportador las interpreta todas como correctas. No es posible corregirlo con una regla universal de “aceptar la primera opción” porque eso rompería variantes legítimas. Se requiere un esquema explícito por reactivo.
+
+**Control recomendado:** revisar individualmente los 58 shortanswer y clasificar cada cadena como accepted answer, distractor, alias de escritura o variante regional/contextual. En los casos sin respuesta múltiple, confirmar igualmente la normalización, espacios, mayúsculas/minúsculas y equivalencias numéricas. El inventario por fuente debe adjuntarse al acta de aprobación del banco.
+
