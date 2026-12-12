@@ -294,3 +294,28 @@ Hay distintas capas de fuente: el manual maestro integrado contiene ejercicios p
 El mapeo candidato B2.1–B2.6 con U19–U24 requiere firma académica. B2.7–B2.10 están fuera de las 36 unidades numeradas y requieren clasificación. La matriz de audio C2 registra solo un MP3 final confirmado; cinco solicitudes sin resultado individual y 17 pistas no enviadas. El audio sintético de práctica actualmente presente no acredita que las pistas originales estén completas ni valida una evaluación de Listening.
 
 El manual completo estima 22,4 horas de contenido guiado para 36 unidades. No debe confundirse con las 1.160 horas que proponen los expedientes de intensidad por nivel: estas últimas no están aprobadas ni acreditadas como horas impartidas. El anexo con detalle y secuencia segura de reconciliación es `docs/anexo-cotejo-curriculo-paquetes-36-unidades-2026-12-12.md`.
+
+
+## 16. Jurisdicción territorial y trámites locales si la sede será Medellín — verificación 12 de diciembre de 2026
+
+**No aplicar por defecto la circular departamental de Antioquia a una sede en Medellín.** La Circular K 2026090000265 de la Secretaría de Educación de Antioquia, fechada 9 de noviembre de 2026, está dirigida expresamente a los municipios NO certificados del departamento. Medellín es entidad territorial certificada en educación y cuenta con su propia Secretaría de Educación y procedimientos locales. La circular departamental puede servir como referencia de expedientes para los municipios no certificados, pero no se debe tratar como la autoridad de trámite de una sede situada en Medellín.
+
+Si el titular y la sede principal de la institución ETDH se ubicarán en Medellín, las páginas oficiales vigentes de la Alcaldía identifican dos trámites separados:
+- licencia de funcionamiento para instituciones privadas ETDH (publica tiempo estimado de 90 días hábiles y un conjunto de soportes institucionales, jurídicos y de inmueble);
+- registro o renovación de cada programa ETDH (publica tiempo estimado de 30 días hábiles, prorrogables por el doble, y exige licencia vigente, PEI y visita de verificación, entre otros requisitos).
+
+La página local de licencia enumera carta de solicitud, PEI, soporte de construcción/reconocimiento, uso del suelo educativo, identificación del representante legal, concepto sanitario, cumplimiento de seguridad, paz y salvo municipal y constitución/representación legal ante Cámara de Comercio. La página local del registro de programa pide carta, PEI y visita; estos requisitos publicados deben contrastarse con el Decreto 1075 de 2015, modificado por el Decreto 923 de 2024, y con la Resolución 015177 de 2022 para modalidad virtual.
+
+**Control de actualización normativa:** el portal de trámites de Medellín todavía cita en algunos apartados el Decreto 4904 de 2009. No usar esas referencias aisladas como sustituto de la regulación nacional vigente. Solicitar a la Secretaría de Educación Distrital el formato/guía actualizado de PEI, denominación e intensidad para idiomas, y confirmar por escrito el checklist que están aplicando tras el Decreto 923 de 2024.
+
+La Circular K 2026090000265 de Antioquia incluye modelos de registro por programa, denominación y proyección de horas para los municipios no certificados. Su fecha reciente no amplía su ámbito territorial. Si se prevé una sede en otro municipio de Antioquia, debe verificarse si el municipio está certificado: la autoridad competente puede ser la secretaría municipal certificada o la Secretaría de Educación de Antioquia según corresponda.
+
+**Fuentes oficiales locales y nacionales:**
+- MEN, relación de Entidades Territoriales Certificadas (incluye Medellín): https://www.mineducacion.gov.co/1780/articles-397374_recurso_6.pdf
+- Alcaldía de Medellín, licencia ETDH: https://www.medellin.gov.co/es/tramites-y-servicios/licencia-de-funcionamiento-para-las-instituciones-particulares-que-ofrezcan-servicio-educativo-para-el-trabajo-y-el-desarrollo-humano/
+- Alcaldía de Medellín, registro/renovación de programas ETDH: https://www.medellin.gov.co/es/tramites-y-servicios/registro-o-renovacion-de-programas-de-las-instituciones-promovidas-por-particulares-que-ofrezcan-el-servicio-educativo-para-el-trabajo-y-el-desarrollo-humano/
+- Gobernación de Antioquia, Circular K 2026090000265 (9 de noviembre de 2026; municipios no certificados): https://www.seduca.gov.co/wp-content/uploads/2026/11/Circular-K2026090000265-orientaciones-y-procedimiento-para-la-obtencion-o-modificacion-de-la-licencia-de-funcionamiento-de-las-instituciones-de-educacion-para-el-trabajo-1.pdf
+- Decreto 923 de 2024: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=245116
+- Resolución 015177 de 2022: https://www.mineducacion.gov.co/1780/articles-422777_recurso_1.pdf
+
+La sede jurídica y académica exacta del titular aún no está acreditada en el expediente. Esta sección es condicional a que la sede principal se ubique en Medellín; no constituye concepto jurídico ni confirma elegibilidad de la persona jurídica.
