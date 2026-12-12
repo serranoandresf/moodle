@@ -648,3 +648,14 @@ try {
     mtrace('udo: A2 pilot builder failed safely: ' . get_class($e) . ': ' . $e->getMessage());
     mtrace($e->getTraceAsString());
 }
+
+
+// Build the separate B1 pilot course after the shared A1/A2 Moodle helpers are loaded.
+// The B1 implementation is formative and does not issue certificates.
+require_once(__DIR__ . '/udo-english-b1.php');
+try {
+    udo_english_b1_build_course();
+} catch (Throwable $e) {
+    mtrace('udo: B1 pilot builder failed safely: ' . get_class($e) . ': ' . $e->getMessage());
+    mtrace($e->getTraceAsString());
+}
