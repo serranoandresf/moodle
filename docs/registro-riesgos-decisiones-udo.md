@@ -436,3 +436,16 @@ Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md (secció
 | DEC-61 | Definir si la evaluación final es una prueba cronometrada o una secuencia en etapas | Pendiente | Quiz objetivo tiene timelimit; Writing permite envío sin duedate/cutoffdate y Speaking es tarea offline con duración de referencia | Definir ventanas, modalidad supervisada y registro de horas, o comunicar que la suma es orientativa y el examen se completa por etapas | Abierto |
 | R-62 | El total anunciado de evaluación no es un límite de tiempo técnicamente impuesto | Medio | Moodle solo cronometra el cuestionario; texto Writing y Speaking no tienen cronómetro. La duración final real depende de entrega y coordinación docente | Alinear el lenguaje visible con comportamiento real; probar el protocolo de supervisión/tiempos en E2E-30, incluyendo accesibilidad | Abierto |
 
+
+
+## 26. Control de autoridad y trazabilidad de aprobación de certificados — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-62 | Designar el rol/órgano que autoriza cada certificado y su suplencia | Pendiente | El código exige una nota oculta 100/100, pero no define rol ni usuario aprobador ni restringe la capacidad de calificar la tarea | Ratificar responsable, suplencia, separación de funciones y matriz mínima de permisos | Bloqueado |
+| DEC-63 | Decidir visibilidad y retención del control interno | Pendiente | La tarea se marca visible/en la página del curso; grade item oculto. Grade history puede ser configurable y no está comprobado | Decidir ocultación a estudiante, definir retención y asegurar historial/exportación de decisiones | Abierto |
+| R-63 | La aprobación de certificado no está restringida técnicamente a un revisor autorizado | Crítico | La tarea se califica con permiso estándar; no hay rol dedicado ni override de `mod/assign:grade` en el código. Moodle permite ese permiso por defecto a Manager, Teacher y Non-editing teacher | Aplicar mínimo privilegio, rol/revisor designado, prueba por rol y separación del docente evaluador | Bloqueo de certificación |
+| R-64 | La tarea interna de aprobación aparece en la página del curso para el alumno | Medio | `visible=1`, `visibleoncoursepage=1`, disponibilidad mostrada; el grade item sí está oculto | Decidir si esconder la actividad del alumno sin bloquear al revisor, y comprobar navegación/terminación | Abierto |
+| R-65 | La trazabilidad/retención de la aprobación no está acreditada | Alto | El código no activa ni verifica Grade history ni establece retención; Moodle permite deshabilitarlo o limitar su periodo | Comprobar historial, logs, exportación, retención y custodia antes de la primera emisión | Abierto |
+
+**Evidencia:** `udo-english-certificates.php` (crea Approval Assignment, no-submissions, visible=1, visibleoncoursepage=1, availability); `udo-english-certification-quality.php` (comprueba gradepass=100, hidden=1, agregación cero). No se encontró en esos constructores creación de rol ni override de capacidades. Fuentes: MoodleDocs `mod/assign:grade` y Grade history; el estado real requiere E2E-31.
