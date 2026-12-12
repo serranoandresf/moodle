@@ -670,3 +670,14 @@ try {
     mtrace('udo: B2 pilot builder failed safely: ' . get_class($e) . ': ' . $e->getMessage());
     mtrace($e->getTraceAsString());
 }
+
+
+// Build the separate C1 pilot course after the shared A1–B2 helpers are loaded.
+// The advanced level remains formative and does not issue institutional certificates.
+require_once(__DIR__ . '/udo-english-c1.php');
+try {
+    udo_english_c1_build_course();
+} catch (Throwable $e) {
+    mtrace('udo: C1 pilot builder failed safely: ' . get_class($e) . ': ' . $e->getMessage());
+    mtrace($e->getTraceAsString());
+}
