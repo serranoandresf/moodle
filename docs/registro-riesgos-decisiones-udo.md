@@ -240,7 +240,7 @@ Fuente: `docs/auditoria-paquetes-c1-udo.md` y `docs/matriz-trazabilidad-paquetes
 | ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
 |---|---|---|---|---|---|
 | R-40 | Verificación anónima de certificados revela atributos identificables | Alto | El QR/enlace puede divulgar nombre completo, relación educativa, fecha, nombre del curso y enlaces a perfil/curso | Reducir atributos públicos, aprobar aviso/base/autorización aplicable y probar como anónimo; no liberar certificados reales antes de cerrar E2E-13 | Bloqueo de liberación |
-| R-41 | Alcance global y protección contra enumeración de códigos no verificados | Alto | Si `verifyallcertificates` está activo, el QR puede resolver en contexto de sitio; sin límites externos, consultas repetidas pueden intentar descubrir códigos válidos y confirmar relaciones educativas | Confirmar `customcert/verifyallcertificates`, método efectivo de generación (10 alfanuméricos o 12 dígitos), rate limit, detección de abuso y revocación; el handler busca por código exacto y no evidencia throttle local por IP | No verificado |
+| R-41 | Verificación pública de contexto global y protección contra enumeración | Alto | `udo-configure.php` fuerza `verifyallcertificates=1`; el QR consulta a nivel del sitio y sin límites externos consultas repetidas podrían intentar descubrir códigos válidos | Mantener bloqueada la liberación; probar el alcance global, método efectivo de generación (10 alfanuméricos o 12 dígitos), rate limit, detección de abuso y revocación; el handler busca por código exacto y no evidencia throttle local por IP | Configuración global establecida; controles E2E no verificados |
 
 ### Evidencia técnica registrada
 
