@@ -673,6 +673,7 @@ Ejecutar en staging para A1–C2 con HTML final servido por Moodle, no solo el P
 7. Repetir en una actividad Quiz (stem, opciones, feedback), una Page, una Assign y la actividad final para comprobar que los cuatro contextos preservan el idioma.
 8. Revisar etiquetas/controles del reproductor de audio y que la transcripción visible está correctamente marcada como inglés; el marcado lang no reemplaza la transcripción.
 9. Ejecutar un escaneo automatizado del HTML final y una revisión manual de ejemplos mixtos.
+10. Revisar la jerarquía de encabezados en el HTML servido (sin saltos de nivel), nombres accesibles de enlaces/controles y orden lógico de foco al recorrer teclado; comprobar que el tema Moodle no reordena ni oculta elementos.
 
 **Aprobado cuando:** las partes inglesas se identifican programáticamente en todo el contenido y un lector de pantalla cambia las reglas de pronunciación correctamente, sin alterar el idioma de la interfaz española.
 
