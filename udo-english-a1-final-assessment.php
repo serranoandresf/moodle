@@ -375,11 +375,9 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
     $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $quizinfo['cmid']]);
     $DB->set_field('course_modules', 'completionusegrade', 0, ['id' => $quizinfo['cmid']]);
     $DB->set_field('course_modules', 'completionpassgrade', 0, ['id' => $quizinfo['cmid']]);
-    $DB->set_field('course_modules', 'completionminattempts', 1, ['id' => $quizinfo['cmid']]);
-    $DB->set_field('course_modules', 'completionminattemptsenabled', 1, ['id' => $quizinfo['cmid']]);
 
-    // The achievement instrument opens only after all six unit tests and the
-    // separate 20-question revision quiz have been completed.
+    // The achievement instrument opens only after all six unit quizzes, all six
+    // unit Writing submissions, and the separate 20-question revision quiz.
     $coreprerequisites = array_merge($unitcmids, $unitwritingcmids, [$practicefinalcmid]);
     udo_english_a1_apply_completion_restriction((int)$quizinfo['cmid'], $coreprerequisites);
 
