@@ -101,3 +101,15 @@ La excepción identificada es B2: la tabla de la pregunta de mapa Northbridge no
 
 No se encontraron etiquetas `img` en los constructores revisados; no se detectaron por esta vía imágenes incrustadas sin atributo alt. Los elementos de audio aparecen mediante `<audio controls>` con alternativa de enlace, pero la operación con teclado/lector de pantalla y la reproducción real siguen pendientes de prueba E2E.
 
+
+
+## 10. Jerarquía de encabezados, enlaces y alternativas de imagen — comprobación estática
+
+Se analizaron los encabezados y enlaces de los seis constructores de unidades y de los helpers comunes de tareas/evaluaciones:
+- Las páginas usan niveles `h2` para los títulos de unidad/sección y `h3` para los subapartados.
+- No se detectaron saltos de jerarquía (por ejemplo, h2 directamente a h4) en los HTML de los constructores revisados.
+- No se detectaron etiquetas `img` en los constructores de contenido revisados; por tanto, no se encontraron imágenes incrustadas sin atributo `alt` en ese código.
+- Los enlaces examinados tienen texto descriptivo (principalmente el enlace de fallback “Abrir audio”); no se localizaron enlaces vacíos ni etiquetas genéricas como “click here/read more”.
+
+**Límite:** esta comprobación es estática y no sustituye el DOM final que Moodle genera con su tema, plugins, filtros y componentes de navegación. La estructura de encabezados del tema, el nombre accesible de controles, el orden de foco y la navegación por teclado deben comprobarse visualmente y con tecnología de asistencia.
+
