@@ -434,3 +434,8 @@ El examen objetivo de logro tiene 15 preguntas, pero la capa común de calidad c
 ## 26. Robustez del exportador GIFT — 12 de diciembre de 2026
 
 La lectura del exportador personalizado confirma que construye GIFT mediante concatenación directa y no escapa explícitamente el contenido de stems, opciones ni feedback. Moodle documenta que ~ = # { } : son caracteres de control del formato y que el contenido literal debe escaparse con barra inversa; el código core Moodle 5.2 hace una pre-sustitución de las secuencias que llegan escapadas. Algunos reactivos incluyen horas y signos en texto. No se ha demostrado que haya preguntas ya dañadas, porque el efecto depende de la posición y falta un round-trip real. Se añade R-77/DEC-74 y E2E-42 para probar fixtures, importación y comparación completa en staging. No se importaron bancos en producción.
+
+
+### Inventario completo de respuestas cortas — 12 de diciembre de 2026
+
+Se listaron 58 reactivos shortanswer: A1 unidades 0, A1 final 4, A2 15, B1 11, B2 11, C1 10 y C2 7. De ellos, 14 contienen múltiples cadenas en options. Varias son variantes válidas (nine/9, eighteen/18, twelve/12, sixty/60, fourteenth/14th, 3/three, 8/eight, 40/forty e isn't/is not); otras requieren evaluación de contexto. Dos grupos están claramente mal especificados: A2 U11 mezcla la clave “am not working” con tres distractores gramaticalmente incorrectos y A1 final Q02 incluye “next to library” como respuesta válida. El exportador GIFT marca cada entrada como correcta. E2E-33 se actualiza para inventariar y clasificar los 58 reactivos uno por uno, conservando equivalencias legítimas y retirando distractores.
