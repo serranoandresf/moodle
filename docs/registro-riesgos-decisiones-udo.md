@@ -330,3 +330,22 @@ Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md, docs/an
 | DEC-51 | Confirmar ajustes efectivos de sesión y seguridad de sitio | Pendiente | config.php activa sslproxy detrás de HTTPS, pero no se leyó cookiesecure, atributos de cookie reales, HTTPOnly/SameSite, password policy, roles, perfil público ni listas cURL del sitio | Ejecutar Security checks y revisar valores efectivos y cabeceras de sesión; no inferirlos de configuración estática | No verificado |
 | R-51 | Seguridad efectiva de sesión/roles y cURL no acreditada | Alto | No se dispone de evidencia del estado de cookies seguras, exposición de perfiles, cuentas privilegiadas, permisos de backup/restore ni bloqueo de cURL a redes internas | Cerrar E2E-21 con reporte de seguridad, evidencia de cookie autenticada y matriz de capacidades/roles | Abierto |
 | R-52 | /healthz no verifica Moodle ni PostgreSQL | Medio | El endpoint es un archivo estático servido por Apache; puede responder aunque login, base de datos o cursos no estén funcionales | Tratarlo como liveness y añadir comprobación de readiness/aceptación funcional separada, sin exponer detalles sensibles | Abierto |
+
+
+## 17. Ciclo de soporte y migración Moodle 5.2 → 5.3 LTS — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-52 | Aprobar calendario de mantenimiento y transición a Moodle 5.3 LTS | Pendiente | El campus fija Moodle 5.2.6; 5.2 tiene soporte de seguridad hasta 4-oct-2027, mientras 5.3 LTS hasta 1-oct-2029 | Mantener parches 5.2 hasta migración; fijar fecha/ventana de staging y plan de salto mayor antes del fin de soporte | Pendiente de planificación |
+| DEC-53 | Alinear Custom Certificate con la rama Moodle durante la migración | Pendiente | El plugin 5.2.14 corresponde a Moodle 5.2; la versión publicada para 5.3 es 5.3.5 (al corte) | Ensayar plugin 5.3 estable compatible con core 5.3, elementos PDF, plantillas, QR y código UDO antes de producción | Bloqueado hasta staging |
+| R-53 | La rama Moodle 5.2 tiene horizonte de soporte más corto que 5.3 LTS | Medio | 5.2.6 sigue soportado, pero soporte general acaba 19-abr-2027 y seguridad 4-oct-2027; retrasar el plan reduce margen de actualización | Establecer vigilancia mensual de releases/avisos y transición probada a 5.3 LTS antes del cierre de soporte | Abierto |
+| R-54 | El plugin Custom Certificate y los scripts UDO pueden tener diferencias de API en el salto mayor | Alto | Los elementos/plantillas y la verificación son críticos para el expediente; no se ha probado la compatibilidad 5.3 de las extensiones/funciones locales | Compatibilidad de código, restauración de staging, pruebas de PDF/QR/emisión y rollback antes de actualizar | Abierto |
+
+### Evidencia
+
+- Dockerfile: Moodle 5.2.6 y checksum SHA-256 fijo; Custom Certificate instalado desde commit específico que declara 5.2.14.
+- Moodle Release Support: 5.2 soporte general hasta 19-abr-2027 y seguridad hasta 4-oct-2027; 5.3 LTS seguridad hasta 1-oct-2029.
+- Marketplace Custom Certificate: 5.2.14 para Moodle 5.2; 5.3.5 para Moodle 5.3, con correcciones específicas en changelog.
+- No se ha hecho migración ni pruebas de compatibilidad mayor.
+
+Fuente: docs/anexo-auditoria-versiones-moodle-plugin-2026-12-12.md.
