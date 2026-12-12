@@ -108,3 +108,15 @@ Los seis constructores hacen visibles los cursos y crean matrícula manual para 
 La lectura anónima automatizada de la URL pública devolvió `login_required`; no permite distinguir entre el comportamiento real del sitio y una restricción del extractor. No marcar la portada como aprobada o fallida hasta probarla en un navegador ordinario sin sesión. El caso E2E-01 permanece Not run.
 
 El procedimiento operativo para crear cuentas ficticias, asignar roles y matricular por nivel está en `docs/procedimiento-acceso-estudiante-piloto-udo.md`. No se crearon cuentas ni se hicieron matrículas durante esta revisión.
+
+
+## 9. Integridad del respaldo y límites del restaurador — auditoría estática
+
+La revisión de moodle-backup y moodle-restore encontró dos controles que deben añadirse al procedimiento de recuperación:
+
+- El backup hace pg_dump primero y comprime moodledata después, sin activar mantenimiento ni detener escrituras de usuarios/tareas durante la captura. Por ello, DB y archivos pueden representar momentos diferentes.
+- El restore es destructivo: elimina schema public, lo recrea, restaura el dump, elimina los datos actuales de moodledata y extrae el backup. Usa una página de mantenimiento y flags de error SQL/extracción, pero no valida un checksum integral antes de reemplazar ni ofrece un rollback conjunto si la restauración falla a mitad.
+
+El script conserva solo siete nombres diarios por día de semana, y el entrypoint intenta el backup a las 03:00 UTC cuando S3_BUCKET tiene valor. Un fallo del backup se ignora para que no detenga Moodle, de modo que debe comprobarse un objeto nuevo y un log de éxito; el cron configurado no prueba que el objeto se subió correctamente.
+
+**Conclusión:** no hay evidencia de objeto real ni restauración completada. No se ejecutó backup/restore en esta revisión. E2E-20 añade checksum, validación integral, consistencia y restauración solo en entorno aislado. No ejecutar moodle-restore en producción.
