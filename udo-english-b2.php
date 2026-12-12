@@ -544,7 +544,7 @@ function udo_english_b2_attach_final_language_heading(int $questionid): void {
         $html = $marker
             . '<section class="udo-b2-achievement-language">'
             . '<h3>Language use — Grammar and everyday English</h3>'
-            . '<p>Answer questions 11–15.</p></section><hr>';
+            . '<p>Answer questions 9–15.</p></section><hr>';
         $question->questiontext = $html . (string)$question->questiontext;
         $question->questiontextformat = FORMAT_HTML;
         $DB->update_record('question', $question);
