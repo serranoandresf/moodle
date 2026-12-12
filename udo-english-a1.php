@@ -581,6 +581,17 @@ mtrace('udo: English A1 pilot ' . ($englishcreated ? 'created' : ($englishmigrat
     . '; admin enrolled=' . ($englishadminenrolled ? 'yes' : 'no') . '.');
 
 
+// Add the six unit listening dialogues to Moodle's protected mod_page file areas.
+require_once(__DIR__ . '/udo-english-a1-audio.php');
+try {
+    $audioresult = udo_english_a1_attach_listening_audio($englishcourse);
+    mtrace('udo: A1 listening audio ensured; files created=' . $audioresult['filescreated']
+        . '; pages updated=' . $audioresult['pagesupdated']
+        . '; skipped=' . $audioresult['skipped'] . '.');
+} catch (Throwable $e) {
+    mtrace('udo: A1 listening audio attachment failed safely: ' . get_class($e) . ': ' . $e->getMessage());
+}
+
 // Make A1 a measurable self-study course with graded progression.
 require_once(__DIR__ . '/udo-english-a1-assessments.php');
 try {
