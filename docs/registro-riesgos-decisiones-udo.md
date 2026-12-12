@@ -662,3 +662,8 @@ Además de Q10, la tarea Writing B1 U15 dice “Describe the fictional trend dat
 | R-89 | Estudiante que usa lector de pantalla puede no percibir la disposición espacial del mapa B2 | Medio/alto | La tabla representa geometría mediante celdas y espacios, sin encabezados/estructura o descripción espacial textual equivalente; Q03 depende de relacionar mapa y audio | Añadir texto/descrición programática y probar con lector de pantalla/teclado, preservando la validez del test | Abierto |
 
 **Evidencia:** `udo-english_b2_attach_final_map()` inserta el mapa en Q03 usando una tabla de celdas `td` sin `caption`, `th` o texto lineal alternativo. El audio de Q01 aporta las correspondencias entre función y habitación. La alternativa debe describir solo posiciones para no revelar la respuesta.
+
+
+### Resultado favorable de estructura estática
+
+La revisión de los seis constructores encontró encabezados H2/H3 sin saltos de nivel, ningún `img` incrustado en el código de las páginas examinadas y ningún enlace genérico/vacío en los anchors localizados. Se mantiene la prueba del HTML final y foco/teclado porque el tema Moodle puede añadir su propia estructura.
