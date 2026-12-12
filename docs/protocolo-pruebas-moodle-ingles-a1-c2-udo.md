@@ -312,3 +312,20 @@ Ejecutar en entorno aislado con una cuenta de estudiante ficticia para cada nive
 **Aprobado cuando:** la autoridad académica firma la tabla de tiempos, el contenido visible coincide con el temporizador y consignas, y el piloto demuestra factibilidad razonable en los seis niveles.
 
 **Estado:** Not run. No cambiar temporizadores ni actividades en producción.
+
+
+### E2E-28 — Sincronización de audio de práctica y transcripción accesible
+
+Ejecutar para los 36 pares unidad/audio A1–C2 en una copia aislada o con revisión de artefactos de build.
+
+1. Recuperar el texto canónico de cada diálogo, la transcripción visible y el archivo MP3 final, vinculados por ID estable.
+2. Normalizar únicamente espacios, puntuación y etiquetas de hablante; no eliminar ni ignorar palabras.
+3. Comparar los 36 pares página/script. Registrar diferencias, líneas omitidas, líneas añadidas y datos cambiados.
+4. Aprobar la versión textual canónica con revisión pedagógica. Actualizar guion o transcripción para que coincidan exactamente y regenerar el MP3 si procede.
+5. Verificar hash, tamaño, duración, tasa de muestreo y que el audio realmente se escucha completo; revisión de inteligibilidad, acento, pausas y velocidad por nivel.
+6. Abrir cada recurso desde rol estudiante en escritorio y móvil. Verificar controles accesibles, transcripción navegable y que el guion no se exponga durante una evaluación sumativa de Listening, salvo decisión de ajuste razonable.
+7. Revisar y ajustar los ejercicios asociados cuando una frase añadida/omitida pueda afectar una respuesta o información que se espera recordar.
+
+**Aprobado cuando:** los 36 pares están versionados y sincronizados, la reproducción es correcta, las transcripciones son equivalentes al MP3 aprobado, y la correspondencia con tareas/feedback no presenta contradicciones.
+
+**Estado:** Not run. No regenerar ni reemplazar medios del campus activo sin autorización.
