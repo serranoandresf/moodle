@@ -34,7 +34,7 @@ No utilizar nombres, documentos, correos, entregas, voces ni datos de personas r
 
 | ID | Prueba | Criterio de aprobación | Estado inicial |
 |---|---|---|---|
-| E2E-01 | Acceso y matrícula manual | Estudiante matriculado ve el curso; cuenta no matriculada no accede; registro público e invitado siguen deshabilitados | Not run |
+| E2E-01 | Acceso, primera visita y matrícula manual | Navegador anónimo presenta una instrucción de acceso comprensible; estudiante matriculado ve el curso; cuenta no matriculada no accede; invitados/autoregistro permanecen según política aprobada | Not run |
 | E2E-02 | Mínimo privilegio | Estudiante no administra cursos, usuarios, categorías, bancos ni calificaciones ajenas | Not run |
 | E2E-03 | Progresión por unidades | Cada unidad siguiente se habilita solo cuando se cumple el requisito anterior; abrir una página no basta | Not run |
 | E2E-04 | Cuestionarios de unidad | 69% no aprueba; 70% sí completa según regla técnica; práctica respeta intentos ilimitados y feedback configurado | Not run |
@@ -120,6 +120,10 @@ La lista de respaldos nativos de volúmenes de Railway estaba vacía al corte de
 El Dockerfile fija Custom Certificate release 5.2.14 (Moodle 5.2). El constructor UDO establece `verifyany=1` y emite automáticamente una vez cumplidos los requisitos y el visto bueno académico. En esa versión del plugin, la verificación anónima mediante enlace/código expone en la respuesta estándar el nombre completo, enlace a perfil Moodle, nombre y enlace del curso, denominación del certificado, fecha de expedición y, cuando exista, expiración. No expone notas, respuestas ni entregas en esa vista estándar.
 
 **Bloqueo de liberación:** no expedir credenciales a estudiantes reales ni publicar QR hasta probar la vista anónima real, aprobar la base jurídica/aviso de privacidad y decidir una minimización institucional de datos. La recomendación de control es no mostrar nombre completo ni enlaces a perfiles/cursos si no son necesarios. No se ha cambiado `verifyany` en producción; el riesgo y la prueba quedan pendientes. El detalle está en `docs/anexo-privacidad-verificacion-certificados-2026-12-12.md`.
+
+### Nota de primera visita — observación preliminar
+
+La URL de Moodle de producción es `https://moodle-production-6d50f2ff.up.railway.app`. Una extracción automatizada de solo lectura y sin sesión devolvió `login_required`; no se pudo distinguir si se trata de un requisito de login del sitio o de una restricción del extractor. **No es un Pass ni un Fail.** E2E-01 debe completarse con un navegador normal en sesión nueva, sin usuario administrador, registrando la pantalla que ve el estudiante y las instrucciones para iniciar sesión y acceder al curso asignado.
 
 ## 7. Puerta de aceptación
 
