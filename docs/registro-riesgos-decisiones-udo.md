@@ -427,3 +427,12 @@ Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md (secció
 | R-61 | El tiempo de Writing C1/C2 puede no permitir demostrar competencia de forma equitativa | Medio/alto | La tarea pide 200+ palabras y varias estructuras académicas en 12 min; puede medir velocidad/teclado además de producción lingüística | Registrar mediana/rango, calidad, abandono, tecnología y ajustes; ratificar antes de usarlo como gate de aprobación | Abierto |
 
 **Tiempos:** A1 3–5 frases/10 min; A2 60–80 palabras/15 min; B1 120–150/25 min; B2 120–150/12 min; C1/C2 200+/12 min. No hay piloto de tiempos ejecutado.
+
+
+## 25. Tiempo no cronometrado de Writing/Speaking finales — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-61 | Definir si la evaluación final es una prueba cronometrada o una secuencia en etapas | Pendiente | Quiz objetivo tiene timelimit; Writing permite envío sin duedate/cutoffdate y Speaking es tarea offline con duración de referencia | Definir ventanas, modalidad supervisada y registro de horas, o comunicar que la suma es orientativa y el examen se completa por etapas | Abierto |
+| R-62 | El total anunciado de evaluación no es un límite de tiempo técnicamente impuesto | Medio | Moodle solo cronometra el cuestionario; texto Writing y Speaking no tienen cronómetro. La duración final real depende de entrega y coordinación docente | Alinear el lenguaje visible con comportamiento real; probar el protocolo de supervisión/tiempos en E2E-30, incluyendo accesibilidad | Abierto |
+
