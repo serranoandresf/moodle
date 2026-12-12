@@ -81,3 +81,13 @@ El caso E2E-13 del protocolo común A1–C2 debe ejecutarse con un certificado d
 - confirmar que el resultado coincide con la política institucional aprobada y el aviso entregado al estudiante.
 
 **Estado actual:** E2E-13 permanece **Not run**. No hay evidencia de certificados reales emitidos en el despliegue revisado. Hasta que el conjunto E2E y el gobierno de datos estén aprobados, mantener la oferta como piloto interno y no expedir credenciales a estudiantes reales.
+
+
+## 6. Referencia normativa colombiana para la revisión de datos
+
+La Ley 1581 de 2012 define dato personal como información vinculada o asociable a una persona natural identificada o identificable; establece los principios de finalidad, libertad, transparencia y acceso/circulación restringida. Su artículo 4 exige una finalidad legítima informada al titular y establece que los datos personales no públicos no deben estar disponibles en internet u otros medios de divulgación masiva, salvo que exista acceso técnicamente controlable para limitarlo a los titulares o terceros autorizados conforme a la ley. El artículo 9 regula la autorización previa e informada, sin perjuicio de las excepciones legales.
+
+El nombre completo, fecha de expedición, nombre del curso y enlace de perfil que devuelve el verificador son datos vinculables a una persona y revelan una relación educativa. Esto requiere que el titular legal de UDO y su responsable de datos definan y documenten la finalidad, la base jurídica aplicable, el aviso, los atributos mínimos y el control de acceso. Esta revisión no declara que el plugin o el flujo sean ilegales: identifica una cuestión de cumplimiento que debe resolver la persona responsable y asesoría competente antes de la liberación.
+
+Fuente oficial:
+- Función Pública, Ley 1581 de 2012: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981
