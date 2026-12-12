@@ -440,21 +440,21 @@ function udo_english_c2_ensure_speaking_practice(stdClass $course, int $unit, ar
 
 function udo_english_c2_final_questions(): array {
     return [
-        ["What does Maya say about the cost of the community-garden project?",["It will be too high for the pilot.","The project should rely only on donations.","A council grant could cover most of it.","The land should be bought, not rented."],2,"Maya says the city council grant could cover most of the costs."],
-        ["The grant application must be submitted before the ______ of March.",["ninth"],0,"The application deadline is the ninth of March.","shortanswer"],
-        ["Why does the tutor recommend a small pilot?",["To test local interest before asking for large sums of money.","To avoid applying for the grant.","To shorten the written report.","To replace the budget table."],0,"The tutor says a pilot tests local interest before asking for large sums."],
-        ["Compliance is higher where citizens believe taxes are spent wisely on ______.",["public services"],0,"The lecture says public services.","shortanswer"],
-        ["What is the lecturer's main conclusion?",["Penalties are useless.","Inspectors are unnecessary.","Corruption is impossible to measure.","Trust and enforcement work together."],3,"The lecturer concludes that trust and enforcement work together."],
-        ["The writer believes that libraries should be closed when borrowing declines.",[],0,"The text says it would be unwise to treat libraries as outdated just because borrowing has declined.","truefalse"],
-        ["The writer says that most library users are over sixty years old.",["True","False","Not Given"],2,"The text never refers to the age of library users."],
-        ["The writer argues that a library's value depends on what people can do ______ the building.",["inside"],0,"The final paragraph says what people can do once they are inside.","shortanswer"],
-        ["___ the library closed, many residents would have lost their only free internet access.",["Did","Had","Would","If had"],1,"Inverted third conditional: Had + subject + past participle."],
-        ["Which sentence is correctly formed as an it-cleft?",["It was the lack of funding that closed the library.","It was that the lack of funding closed the library.","It the lack of funding was that closed the library.","It was the lack of funding what closed the library."],0,"It-cleft: It was + focused information + that + clause."],
-        ["Which sentence is the most appropriately cautious?",["Libraries will always disappear.","Everyone uses the internet instead of libraries.","The evidence proves that libraries are useless.","Libraries may become less relevant in some areas."],3,"May and in some areas qualify the claim."],
-        ["Nominalise: The quick ______ of funding alarmed users.",["reduction"],0,"Reduction is the noun form that fits after quick.","shortanswer"],
-        ["The new service attracted many visitors; ______, its costs rose sharply.",["moreover","however","consequently"],1,"However expresses contrast."],
-        ["Which sentence uses the most formal register?",["It is essential that the council reconsider the proposal.","The council has got to think about it again.","The council should look into the thing again.","The council really needs to sort this out."],0,"The mandative subjunctive and reconsider are formal."],
-        ["Which is the best overview of the library data?",["Library visits were 120 million in 2000, 95 million in 2010 and 60 million in 2020.","I think libraries are becoming less important in modern cities.","Overall, library visits declined steadily, whereas online borrowing rose sharply and overtook visits by 2020.","Online borrowing fell while library visits rose."],2,"An overview identifies the main trends without listing all figures or giving an opinion."]
+        ["When the train leaves just as the speaker reaches the platform, what does the phrase 'Great timing' express?",["Genuine praise","Sarcasm","An apology","A euphemism"],1,"The positive phrase contrasts with the unfortunate situation and is sarcastic."],
+        ["The application must be submitted before the ______ of September.",["seventh"],0,"The speaker repeats the date: before the seventh of September.","shortanswer"],
+        ["What does the second speaker recommend instead of making a decision immediately?",["Publishing the findings","Consulting an independent panel","Cancelling the project","Increasing the fee"],1,"The speaker recommends an independent review before a decision."],
+        ["The participants were asked to complete a ______ questionnaire.",["confidential"],0,"The speaker says the questionnaire is confidential.","shortanswer"],
+        ["According to the reading, the museum's new policy was intended primarily to:",["increase visitor numbers at any cost","make the collection accessible while protecting fragile works","replace curators with digital displays","reduce the number of exhibitions"],1,"The text says the policy balances access with conservation."],
+        ["The author believes digital access can replace every in-person museum experience.",[],0,"The text argues that digital access complements but does not fully replace the physical experience.","truefalse"],
+        ["The policy was introduced after a period of public ______.",["consultation"],0,"The passage says the policy followed public consultation.","shortanswer"],
+        ["Choose the most precise collocation.",["evoke a memory","make an emotion","do a judgement","challenge a feeling"],0,"Evoke a memory is the natural collocation."],
+        ["Which expression means a small visible part of a much larger issue?",["the tip of the iceberg","a double-edged sword","back to square one","under the weather"],0,"The tip of the iceberg refers to a small visible part of a larger problem."],
+        ["A speaker says 'That was a minor inconvenience' after a building floods. This is:",["hyperbole","understatement","anaphora","antithesis"],1,"The phrase deliberately minimises a serious event."],
+        ["Which sentence contains antithesis?",["We need evidence, courage and commitment.","Not what we promise, but what we deliver matters.","The results may be significant.","The report was published yesterday."],1,"Antithesis places contrasting ideas in a balanced structure."],
+        ["Which is the best paraphrase of 'Some residents may benefit from the proposal'?",["All residents will benefit from the proposal.","A proportion of residents could gain from the plan.","Residents have already benefited from the proposal.","The proposal will benefit no residents."],1,"A proportion and could gain preserve the limited scope and uncertainty."],
+        ["___ reviewed the evidence, the panel issued its recommendation.",["Having","Have","To have","Being"],0,"Having + past participle expresses an action completed before the main clause."],
+        ["Which sentence is most appropriate in a formal academic report?",["The results are pretty good.","The findings provide substantial evidence in support of the hypothesis.","The findings are a big deal.","The results totally prove the point."],1,"The wording is precise, formal and avoids overstatement."],
+        ["Which is the best overview of the seasonal visitor chart?",["Summer attracted the most visitors, while winter figures were consistently lowest.","The figures were identical in every season.","Winter was the busiest season in both years.","Visitor numbers declined in every season."],0,"An overview identifies the main trend without listing every value."]
     ];
 }
 function udo_english_c2_attach_question_audio(
@@ -497,17 +497,17 @@ function udo_english_c2_attach_final_reading(int $questionid): void {
     $marker='<!-- UDO_C2_ACHIEVEMENT_READING -->';
     if(!str_contains((string)$question->questiontext,$marker)) {
         $html=$marker
-            . '<section><h3>Reading — Public libraries: closing or reinventing?</h3>'
-            . '<p><strong>Paragraph A.</strong> When councils face budget cuts, public libraries are often among the first services to be reduced. The logic seems simple: if fewer people borrow books, fewer buildings are needed. Yet this reasoning overlooks what libraries have gradually become.</p>'
-            . '<p><strong>Paragraph B.</strong> In many towns, the library is now the only free indoor space where people can sit for hours without being expected to buy anything. Visitors use it to apply for jobs, access the internet and attend classes for adults learning to read. For these users, a book is no longer the main attraction.</p>'
-            . '<p><strong>Paragraph C.</strong> Some councils have responded by reinventing the building. Several have added meeting rooms, small studios for local musicians and spaces where children can learn to program computers. Such changes are said to attract people who had never entered a library before. Critics, however, argue that these additions may dilute the core purpose of lending books.</p>'
-            . '<p><strong>Paragraph D.</strong> The financial case is not straightforward. Libraries rarely generate income, so their value is difficult to express in figures. Nevertheless, a recent study estimated that every pound spent on a library returns several pounds to the local economy through improved skills and employment. The writer admitted that the estimate rests on assumptions open to question.</p>'
-            . '<p><strong>Paragraph E.</strong> It would therefore be unwise to treat libraries as outdated simply because borrowing has declined. What matters is not how many books leave the building but what people can do once they are inside. Whether councils will accept this broader definition of success remains an open question.</p>'
-            . '<p><strong>Fictional chart data — annual library visits and online borrowing in Marlow (millions)</strong></p>'
-            . '<table class="generaltable"><thead><tr><th>Measure</th><th>2000</th><th>2010</th><th>2020</th></tr></thead><tbody>'
-            . '<tr><th>Library visits</th><td>120</td><td>95</td><td>60</td></tr>'
-            . '<tr><th>Online borrowing</th><td>5</td><td>30</td><td>85</td></tr>'
-            . '</tbody></table><p>Read the passage and use the data to answer questions 6–8 and 15.</p></section><hr>';
+            . '<section><h3>Reading — Reconsidering access to museum collections</h3>'
+            . '<p><strong>Paragraph A.</strong> Museums have traditionally treated conservation and public access as competing aims. Fragile objects require stable conditions, restricted light and careful handling, while visitors understandably expect to see the collections for which institutions are responsible.</p>'
+            . '<p><strong>Paragraph B.</strong> Several museums have introduced a combined approach: a limited number of original objects remain on display, while high-resolution digital representations are made available to schools and researchers. The policy was introduced after public consultation, and an independent panel reviews requests to inspect particularly sensitive items.</p>'
+            . '<p><strong>Paragraph C.</strong> Critics contend that digital displays can flatten the material and historical qualities of an object. Supporters counter that a carefully produced image may reveal details invisible to the naked eye and can reduce the need to transport delicate objects. Neither approach is sufficient on its own.</p>'
+            . '<p><strong>Paragraph D.</strong> The museum therefore regards digital access as complementary rather than substitutive. Its purpose is not to replace the encounter with an original work, but to widen access while protecting items that cannot safely be displayed. The long-term effect will depend on funding, technical maintenance and continuing public trust.</p>'
+            . '<p>Read the passage and answer questions 5–7.</p>'
+            . '<p><strong>Fictional chart — Visitor numbers by season (thousands)</strong></p>'
+            . '<table class="generaltable"><thead><tr><th>Season</th><th>Year 1</th><th>Year 2</th></tr></thead><tbody>'
+            . '<tr><th>Spring</th><td>42</td><td>46</td></tr><tr><th>Summer</th><td>68</td><td>72</td></tr>'
+            . '<tr><th>Autumn</th><td>51</td><td>54</td></tr><tr><th>Winter</th><td>25</td><td>27</td></tr>'
+            . '</tbody></table><p>Use the chart to answer question 15.</p></section><hr>';
         $question->questiontext=$html.(string)$question->questiontext;
         $question->questiontextformat=FORMAT_HTML;
         $DB->update_record('question',$question);
@@ -522,7 +522,7 @@ function udo_english_c2_attach_final_language_heading(int $questionid): void {
         $html = $marker
             . '<section class="udo-c2-achievement-language">'
             . '<h3>Language use — Grammar and everyday English</h3>'
-            . '<p>Answer questions 9–15.</p></section><hr>';
+            . '<p>Answer questions 8–15.</p></section><hr>';
         $question->questiontext = $html . (string)$question->questiontext;
         $question->questiontextformat = FORMAT_HTML;
         $DB->update_record('question', $question);
