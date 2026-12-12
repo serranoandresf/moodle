@@ -45,7 +45,7 @@ No utilizar nombres, documentos, correos, entregas, voces ni datos de personas r
 | E2E-09 | Speaking final | Se agenda observación oral en vivo; se verifica identidad, consigna, rúbrica, evaluador y registro de calificación | Not run |
 | E2E-10 | Agregación ALL | Una actividad obligatoria pendiente impide la finalización; entregar sin aprobar no cuenta como aprobación | Not run |
 | E2E-11 | Aprobación académica | La marca manual oculta solo puede registrarla el revisor autorizado y no la puede conceder el estudiante | Not run |
-| E2E-12 | Certificado interno | No se habilita antes de todos los requisitos y el visto bueno manual; el texto no promete reconocimiento oficial ni equivalencia MCER | Not run |
+| E2E-12 | Certificado interno | No se habilita antes de todos los requisitos y visto bueno; emisor, denominación, alcance, plantilla y leyenda coinciden con los actos/aprobaciones vigentes y no sugieren reconocimiento no acreditado | Not run |
 | E2E-13 | Verificación pública y privacidad | Probar como anónimo código válido/inválido/revocado y QR; registrar todos los campos visibles y enlaces. La política aprobada debe minimizar la exposición de nombre completo, curso, fecha y perfil; no exponer listados, notas, entregas ni datos de terceros | Not run |
 | E2E-14 | Accesibilidad y móvil | Teclado, foco, lector de pantalla, zoom 200%, formularios, audios y pantallas pequeñas se prueban y documentan | Not run |
 | E2E-15 | Respaldo y restauración | Copia comprobable y restauración en entorno aislado, nunca sobre producción; se verifica integridad de cursos y archivos | Not run |
