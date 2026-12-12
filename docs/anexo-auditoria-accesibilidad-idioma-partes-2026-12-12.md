@@ -83,3 +83,21 @@ Se añade DEC-85/R-88 y E2E-49. El estado normativo final depende de la revisió
 ### Efecto del selector de idioma
 
 El configurador establece también langmenu=1. Por tanto, los usuarios pueden escoger el idioma de interfaz; el idioma predeterminado es español, pero una cuenta puede elegir inglés. Sin marcadores lang por fragmento, el problema funciona en ambas direcciones: con página española se pronuncia el inglés como español; con interfaz inglesa se puede pronunciar el español como inglés. La corrección debe marcar explícitamente tanto las instrucciones españolas (lang=es) como los ejemplos, pasajes, opciones y transcripciones ingleses (lang=en), y verificar ambas preferencias.
+
+
+## 9. Revisión de tablas de datos y mapa espacial — 12 de diciembre de 2026
+
+Se inspeccionaron las tablas HTML de los seis constructores de contenido:
+- A1: 13 tablas;
+- A2: 12;
+- B1: 12;
+- B2: 13 tablas de datos y una tabla adicional que representa el mapa espacial del examen final;
+- C1: 8;
+- C2: 7.
+
+Las tablas de datos incluidas en las páginas de unidad tienen `<thead>` y celdas de encabezado `<th>`. No utilizan `scope` ni `caption`; su ausencia no implica automáticamente incumplimiento cuando la estructura es sencilla y las asociaciones se deducen por posición, aunque W3C ofrece `scope`, `id/headers` y `caption` como técnicas para reforzarlas. Se deben comprobar en el HTML final las tablas con más de un eje o encabezados compuestos.
+
+La excepción identificada es B2: la tabla de la pregunta de mapa Northbridge no es una tabla de datos, sino una representación de relaciones espaciales, construida con celdas `td` vacías. Para este caso, añadir solo `th`/scope no bastaría; se necesita una descripción lineal que conserve posiciones y no revele las correspondencias de Listening. Véase el anexo específico y E2E-50.
+
+No se encontraron etiquetas `img` en los constructores revisados; no se detectaron por esta vía imágenes incrustadas sin atributo alt. Los elementos de audio aparecen mediante `<audio controls>` con alternativa de enlace, pero la operación con teclado/lector de pantalla y la reproducción real siguen pendientes de prueba E2E.
+
