@@ -281,3 +281,16 @@ Fuentes oficiales consultadas:
 - MEN, Sistema de Calidad ETDH: https://www.mineducacion.gov.co/portal/micrositios-superior/Educacion-para-el-Trabajo-y-el-Desarrollo-Humano/Sistema-de-Calidad/
 
 Esta revisión documental no reemplaza concepto jurídico ni confirma que UDO sea una IES o IETDH. La ruta A (IES reconocida) y la ruta B (IETDH) siguen separadas y requieren documentos del titular legal. No se debe presentar como hecho el reconocimiento de la institución, el registro de programa o una certificación de calidad no aportada.
+
+
+## 15. Cotejo del currículo fuente y los paquetes Moodle — 12 de diciembre de 2026
+
+El expediente maestro de trazabilidad A1–C2 (línea base documental del 7 de diciembre, alcance: espacio compartido consultado) identifica 18 de 36 paquetes completos y hash-verificados: B2.1–B2.6, C1.1–C1.6 y C2.1–C2.6. Los otros 18 expedientes A1/A2/B1 figuran como no localizados en ese espacio. Se observan algunos README A1 aislados en la biblioteca, pero no los expedientes completos por unidad.
+
+La línea base registra 189 comprobaciones SHA-256 aprobadas sin mismatch, pero cero importaciones Moodle de paquetes fuente confirmadas en esa fecha. La revisión Railway del 12 de diciembre confirma que los constructores personalizados sí crearon los seis cursos piloto; no demuestra que se hayan importado los recursos, cuestionarios, guías y rúbricas originales. La documentación de implementación indica que GIFT solo carga preguntas y no crea tareas, cuestionarios, rúbricas, secciones, restricciones ni libro de calificaciones.
+
+Hay una discrepancia material entre el inventario fuente y el piloto: los paquetes localizados describen normalmente 40 preguntas de práctica y 20 de evaluación final por unidad (A1.1 especifica además 10 respuestas cortas de práctica), mientras que el despliegue actual registra 12 preguntas por cuestionario de unidad y 15 preguntas para la evaluación objetiva final de cada nivel. Debe hacerse cotejo semántico y deduplicación; no se debe importar un banco consolidado directamente encima de los cuestionarios existentes.
+
+El mapeo candidato B2.1–B2.6 con U19–U24 requiere firma académica. B2.7–B2.10 están fuera de las 36 unidades numeradas y requieren clasificación. La matriz de audio C2 registra solo un MP3 final confirmado; cinco solicitudes sin resultado individual y 17 pistas no enviadas. El audio sintético de práctica actualmente presente no acredita que las pistas originales estén completas ni valida una evaluación de Listening.
+
+El manual completo estima 22,4 horas de contenido guiado para 36 unidades. No debe confundirse con las 1.160 horas que proponen los expedientes de intensidad por nivel: estas últimas no están aprobadas ni acreditadas como horas impartidas. El anexo con detalle y secuencia segura de reconciliación es `docs/anexo-cotejo-curriculo-paquetes-36-unidades-2026-12-12.md`.
