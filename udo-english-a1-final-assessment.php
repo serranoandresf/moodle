@@ -249,7 +249,7 @@ function udo_english_a1_ensure_final_skill_assignment(
     $DB->set_field('course_modules', 'visible', 1, ['id' => $cm->id]);
     $DB->set_field('course_modules', 'visibleoncoursepage', 1, ['id' => $cm->id]);
     $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'completionusegrade', 1, ['id' => $cm->id]);
+    
     $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $cm->id]);
     $DB->set_field('course_modules', 'completionpassgrade', 0, ['id' => $cm->id]);
 
@@ -439,7 +439,8 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
     // This objective component is completed by making an attempt, not by an
     // unapproved skill-level pass threshold. The score remains visible in Moodle.
     $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $quizinfo['cmid']]);
-    $DB->set_field('course_modules', 'completionusegrade', 0, ['id' => $quizinfo['cmid']]);
+    $DB->set_field('course_modules', 'completiongradeitemnumber', null, ['id' => $quizinfo['cmid']]);
+    
     $DB->set_field('course_modules', 'completionpassgrade', 0, ['id' => $quizinfo['cmid']]);
 
     // The achievement instrument opens only after all six unit quizzes, all six
