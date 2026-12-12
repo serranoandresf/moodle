@@ -512,3 +512,19 @@ Ejecutar antes de utilizar notas de Writing/Speaking como gate de progresión o 
 **Aprobado cuando:** hay un protocolo aprobado, muestras ancla y registros de doble calificación; los niveles de acuerdo cumplen los criterios previamente definidos por la institución y los desacuerdos críticos son adjudicados con trazabilidad.
 
 **Estado:** Not run. No calificar alumnos reales ni cambiar gates de producción durante el piloto.
+
+
+### E2E-40 — Trazabilidad de rúbricas y tareas al MCER Companion Volume
+
+1. Identificar la edición exacta de los descriptores del Consejo de Europa que adopta la institución (Companion Volume 2020 u otra edición formalmente justificada).
+2. Crear matriz por nivel A1–C2 y por destreza/escala: descriptor oficial, actividad, evidencia observable, pregunta/consigna, criterio 0–4, responsable, decisión y regla de interpretación.
+3. Comprobar que Listening/Reading evalúan recepción e inferencia; Writing/Speaking evalúan producción; Speaking incluye interacción real y no se basa en ver una página o leer una transcripción.
+4. Revisar las escalas de adecuación sociolingüística, competencia pragmática, flexibilidad, turn-taking, desarrollo temático, precisión proposicional, fluidez y control fonológico/ortográfico.
+5. Decidir si mediación e interacción en línea son resultados de aprendizaje declarados; si no, documentar su exclusión del perfil de egreso. Si sí, crear tareas y criterios que generen evidencia evaluable.
+6. Asegurar que los descriptores sean apropiados para cada nivel y no sean simples adjetivos (“excellent”, “sophisticated”, “natural”) sin ejemplos/muestras que definan el comportamiento observable.
+7. Vincular muestras ancla de estudiantes ficticios/autorizados con la escala, calibración E2E-39 y reglas de aprobación por habilidad.
+8. Obtener revisión académica independiente de la matriz y documentar las brechas; no emitir resultados MCER certificados hasta cerrar la decisión y la validación.
+
+**Aprobado cuando:** cada resultado del perfil de egreso está vinculado a un descriptor, tarea, evidencia, criterio y decisión; las escalas incluidas/excluidas están aprobadas y existe evidencia de validez/concordancia apropiada al uso previsto.
+
+**Estado:** Not run. No modificar el perfil público ni emitir etiquetas MCER con base en la matriz aún no aprobada.
