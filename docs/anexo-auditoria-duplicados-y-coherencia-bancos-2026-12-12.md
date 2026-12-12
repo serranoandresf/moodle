@@ -98,3 +98,14 @@ Estos tres reactivos coinciden con datos del audio C1 U27 “A media literacy pr
 
 **Clasificación:** tres preguntas fuera de contexto confirmadas. Deben sustituirse por reactivos basados en el diálogo de bienestar y la lectura de aislamiento social, o restaurar una fuente de C2 U32 si existe y forma parte de la versión curricular aprobada. No se deben conservar las claves actuales por la única razón de que provengan de otra unidad.
 
+
+
+## 4. Comparación adicional de feedback entre los 432 reactivos
+
+La normalización de las cadenas de retroalimentación encontró cuatro grupos exactos reutilizados:
+1. “Use an before a vowel sound.” en A1 U2 y A1 U4. Esto funciona como práctica espiral del mismo punto gramatical, con ejemplos diferentes.
+2. “Present continuous describes what is happening now.” en A2 U2 y A2 U5. También es repetición pedagógica de una regla común con oraciones distintas.
+3. “Tell is followed by a person.” en B1 U18 y B2 U23. Coincide con el reactivo repetido “He ___ me that he was busy.” y requiere ratificar si es refuerzo espiral o reemplazarlo por un ítem de mayor demanda B2.
+4. “The workshop is opposite the visitor centre.” en B2 U19 y C1 U25. B2 U19 está correctamente anclada en el audio Greenfield; C1 U25 no tiene ese material y se trata de la misma copia fuera de contexto descrita en la sección 2.2.
+
+No se detectó un bloque amplio de feedback copiado en todo el banco: los grupos están localizados, y dos son repeticiones didácticas razonables. El cotejo semántico de C2 U32 Q06–Q08 no aparece como feedback literalmente idéntico, pero sí replica tres hechos de la encuesta de C1 U27 en un curso de otra temática, según se describe en la sección 3.
