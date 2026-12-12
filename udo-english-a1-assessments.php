@@ -407,7 +407,7 @@ function udo_english_build_a1_assessments(stdClass $course): void {
     $writingcmids = $opentasks['writing'];
     $speakingcmids = $opentasks['speaking'];
     if (count($writingcmids) !== 6) {
-        throw new \\coding_exception('A1 requires six active writing assignments before progression can be enabled.');
+        throw new \coding_exception('A1 requires six active writing assignments before progression can be enabled.');
     }
     $allquestions = udo_english_a1_question_sets();
     $quizcmids = [];
