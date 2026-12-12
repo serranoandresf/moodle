@@ -329,3 +329,21 @@ Ejecutar para los 36 pares unidad/audio A1–C2 en una copia aislada o con revis
 **Aprobado cuando:** los 36 pares están versionados y sincronizados, la reproducción es correcta, las transcripciones son equivalentes al MP3 aprobado, y la correspondencia con tareas/feedback no presenta contradicciones.
 
 **Estado:** Not run. No regenerar ni reemplazar medios del campus activo sin autorización.
+
+
+### E2E-29 — Suficiencia, equidad y tiempo de Writing final
+
+Ejecutar un piloto de baja consecuencia con participantes autorizados y sin usar sus resultados como decisión de certificación.
+
+1. Registrar la consigna, el tiempo disponible y la extensión esperada en A1–C2.
+2. Medir el tiempo de lectura, planificación, redacción y revisión en cada nivel.
+3. Registrar palabras finales, calidad de respuesta, cumplimiento de tarea, gramática/vocabulario, organización, abandonos y errores causados por teclado/dispositivo.
+4. Obtener mediana, rango y distribución; revisar si la mayoría puede terminar con tiempo razonable para revisar, sin convertir velocidad pura en resultado oculto.
+5. En B2/C1/C2 comprobar especialmente 120–150 palabras/12 min y 200+ palabras/12 min, respectivamente.
+6. Revisar resultados con evaluadores calibrados y verificar si las rúbricas distinguen competencia de velocidad de escritura.
+7. Probar accesibilidad, tiempo adicional aprobado, conexión y dispositivos móviles; documentar cualquier ajuste.
+8. Adoptar formalmente tiempo/longitud o rediseñar la tarea antes de activar su efecto de aprobación.
+
+**Aprobado cuando:** la autoridad académica acepta un estándar apoyado por piloto, con evidencia de terminación, calidad, justicia y consistencia de evaluación por nivel.
+
+**Estado:** Not run. No modificar tareas/tiempos activos.
