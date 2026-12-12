@@ -667,3 +667,13 @@ Además de Q10, la tarea Writing B1 U15 dice “Describe the fictional trend dat
 ### Resultado favorable de estructura estática
 
 La revisión de los seis constructores encontró encabezados H2/H3 sin saltos de nivel, ningún `img` incrustado en el código de las páginas examinadas y ningún enlace genérico/vacío en los anchors localizados. Se mantiene la prueba del HTML final y foco/teclado porque el tema Moodle puede añadir su propia estructura.
+
+
+## 48. Diferenciación limitada de interlocutores en audios sintéticos — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-87 | Aprobar política de perfiles de voz para los audios de práctica | Pendiente | Cada script usa una voz base por nivel; A/B se distinguen por pitch, y los turnos B/C comparten pitch/voz | Definir perfiles de voz locales diferenciables, conservar identidad por hablante y probar inteligibilidad sin requerir API comercial | Abierto |
+| R-90 | Los diálogos sintéticos no representan de forma robusta múltiples interlocutores | Medio | El helper asigna una voz espeak-ng base y cambia solo pitch entre A y resto; C1 B y C se oyen con el mismo perfil. La variedad de timbre/acento es limitada | E2E-51 verifica separación A/B/C, perfiles disponibles, consistencia y comprensión; documentar que son voces sintéticas | Abierto |
+
+**Evidencia:** los seis scripts usan espeak-ng; A1–B1 fijan `en-us`, B2–C2 `en-gb`; una rama aplica pitch a A y otra a cualquier hablante distinto de A. No se han usado voces grabadas ni se ha demostrado variedad de locutores.
