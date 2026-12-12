@@ -265,3 +265,33 @@ Fuente de detalle: `docs/anexo-privacidad-verificacion-certificados-2026-12-12.m
 |---|---|---|---|---|---|
 | R-43 | La intensidad propuesta de 1.160 horas no está respaldada por el manual ni por la ruta de 41 semanas | Crítico | El expediente podría declarar horas ETDH no programadas ni impartidas; la ruta de 41 semanas (5 días × 30–60 minutos) suma 102,5–205 horas, mientras el manual estima 22,4 horas guiadas en 36 unidades | Recalcular la duración o diseñar el plan completo de tutoría, sesiones, trabajo autónomo, proyectos y evaluación; aprobar y evidenciar horas reales por nivel antes del registro | Bloqueo académico |
 
+
+
+## 12. Umbrales, rúbricas y verificación posterior al constructor — 12 de diciembre de 2026
+
+### Decisiones pendientes
+
+| ID | Decisión | Evidencia / criterio | Estado |
+|---|---|---|---|
+| DEC-44 | Aprobar el corte efectivo de Writing/Speaking para A1–C2 | Las rúbricas tienen cuatro criterios con niveles enteros 0–4 (máximo 16); Moodle establece 11,2/16, pero el primer puntaje posible que supera el corte es 12/16 (75%) | Bloqueado |
+| DEC-45 | Ratificar el carácter formativo o sumativo de las rúbricas | La definición las describe como piloto/formativas pendientes de aprobación, mientras la capa común las usa como puertas de finalización del curso | Bloqueado |
+| DEC-46 | Alinear los verificadores con la configuración efectiva final | Los constructores A2–C2 validan intentos ilimitados, pero la capa común cambia a un intento/75%; falta verificación posterior de todos los campos finales | Abierto |
+
+### Nuevos riesgos
+
+| ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| R-44 | El umbral 11,2/16 no coincide con la escala discreta de rúbrica | Alto | El corte comunicado como 70% se comporta como 75%, porque las cuatro puntuaciones por criterio son 0–4 y el total es entero | Aprobar 12/16 (75%) o rediseñar granularidad para 70%; corregir instrucciones y probar 11/16 frente a 12/16 | Bloqueo académico |
+| R-45 | Rúbricas marcadas como formativas se usan como requisitos obligatorios | Crítico | El curso puede bloquear progresión y certificado con un criterio que el propio instrumento declara no aprobado para una decisión formal | Definir si es formativo o sumativo; obtener aprobación, política de recuperación/apelación y calibración antes de mantener la puerta activa | Bloqueo académico |
+| R-46 | Los logs de integridad A2–C2 no reflejan todos los cambios finales | Alto | Los constructores registran intentos ilimitados y cierre por intento antes de que la capa común los sobrescriba; la evidencia de aceptación puede describir un estado intermedio | Añadir asserts posteriores al configurador para todos los campos y regenerar logs de configuración final por nivel | Abierto |
+
+### Evidencia técnica registrada
+
+- udo-english-a1-open-assessments.php: rúbricas A1–C2 con cuatro criterios por tipo y cinco niveles puntuados de 0 a 4; la descripción las declara formativas/piloto y condiciona el uso formal a aprobación académica.
+- udo-english-certification-quality.php: asigna nota máxima 16, corte 11,2 y finalización basada en nota para Writing de unidad y las dos habilidades finales de cada nivel.
+- udo-english-a2.php, udo-english-b1.php, udo-english-b2.php, udo-english-c1.php y udo-english-c2.php: verificadores de constructor aún describen la prueba de logro con intentos ilimitados; la capa común posterior aplica un solo intento y 75/100.
+- udo-english-a1-final-assessment.php: la prueba final A1 ya comprueba 15 preguntas, un solo intento y corte de 75/100.
+- La capa común indica expresamente que Moodle no realiza por sí solo la supervisión ni verifica identidad; esa operación queda a cargo de la institución.
+- No se ejecutó prueba de frontera con usuario ficticio; E2E-17 queda Not run.
+
+Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md, docs/anexo-auditoria-constructores-moodle-36-unidades-2026-12-12.md y docs/protocolo-pruebas-moodle-ingles-a1-c2-udo.md.
