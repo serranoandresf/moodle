@@ -341,7 +341,8 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
         'Prueba de logro A1 — Listening, Reading y Language',
         $intro,
         $questions,
-        null
+        null,
+        0
     );
     if ((int)$quizinfo['questions'] !== count($questions)) {
         throw new coding_exception('A1 achievement quiz question count mismatch: expected '
