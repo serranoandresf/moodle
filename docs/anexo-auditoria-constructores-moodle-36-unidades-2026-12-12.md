@@ -1,0 +1,71 @@
+# Auditoría de constructores Moodle frente al índice curricular A1–C2
+
+**Corte:** 12 de diciembre de 2026  
+**Alcance:** lectura estática de los seis constructores PHP activos en `main`, el índice de 36 unidades y los registros del último despliegue. No se modificó código ni se ejecutó un constructor nuevo en producción.
+
+## 1. Resultado
+
+Los seis constructores contienen seis unidades cada uno y sus nombres/títulos siguen la secuencia del índice curricular maestro de 36 unidades. Esto acredita correspondencia estructural de títulos y orden; no es una comparación pedagógica de cada párrafo o reactivo.
+
+| Curso | ID Moodle observado | Unidades en el constructor | Títulos en orden | Integridad del constructor en logs |
+|---|---:|---:|---|---:|
+| A1 | 3 | 6 | U1–U6 | 25/25 |
+| A2 | 4 | 6 | U7–U12 | 91/91 |
+| B1 | 5 | 6 | U13–U18 | 91/91 |
+| B2 | 6 | 6 | U19–U24 | 93/93 |
+| C1 | 7 | 6 | U25–U30 | 92/92 |
+| C2 | 8 | 6 | U31–U36 | 92/92 |
+
+### 1.1 Mapa de correspondencia observado
+
+| Nivel | Código maestro | Títulos de las seis unidades que construye Moodle |
+|---|---|---|
+| A1 | A1.1–A1.6 | Hello! Nice to meet you; My family; My day; Food and shopping; Places and directions; I can… and my free time |
+| A2 | A2.1–A2.6 | Last weekend; Plans and weather; Travel; Health; Work; Life experiences |
+| B1 | B1.1–B1.6 | Studying and learning; Memories and childhood; Technology and trends; Problems and opinions; How things are made; News and society |
+| B2 | B2.1–B2.6 | Environment and responsibility; Work and careers; Science and technology; Health and lifestyle; Society and education; Travel, culture and globalisation |
+| C1 | C1.1–C1.6 | Cities and the built environment; Money, markets and business; Media, information and truth; Language, culture and identity; Science, ethics and the future; Law, governance and public policy |
+| C2 | C2.1–C2.6 | Art, creativity and taste; Health, mind and society; History, memory and narrative; Education, persuasion and public speaking; Nature, travel and global change; Specialised texts and exam mastery |
+
+## 2. Conjunto funcional que crea cada constructor
+
+Los seis constructores implementan un diseño de varias actividades, no una única página monolítica. Los registros de ejecución describen páginas de unidad, seis cuestionarios formativos de 12 preguntas, Writing separado, Speaking de auto-práctica, audios sintéticos y una evaluación objetiva final de 15 preguntas por nivel. Los cierres también separan una entrega Writing y una evaluación oral observada por docente.
+
+La distinción importa para la trazabilidad: la página de unidad puede ser un resumen web; el contenido que el estudiante realiza incluye además cuestionarios, entregas y recursos. Para validar cobertura se debe cotejar el curso completo por unidad (página + preguntas + tarea + audio + evidencia oral), no únicamente el HTML de la página.
+
+## 3. Muestra de comparación de contenido: A2.1 / Unit 7
+
+Se cotejó el manual maestro en `CURSO_COMPLETO_IELTS_TOEFL_A1-C2.md` con la definición PHP de Unit 7 y `udo_english_a2_question_sets()`.
+
+**Elementos preservados en Moodle:** título y orden; objetivos de pasado simple; vocabulario y reglas de -ed; diálogo sobre el fin de semana; lectura de Sofia; y cuestionario de 12 preguntas sobre objetivos, vocabulario, gramática, escucha y lectura. El diálogo del cuestionario usa audio de práctica sintético.
+
+**Cambios que requieren mapeo:** el reactivo fuente Q04 es de ordenar palabras; el builder convierte el objetivo en una pregunta de selección múltiple. El banco fuente y el builder reorganizan parte de los reactivos, y no todos los tipos originales se conservan 1:1. Este cambio puede ser pedagógicamente válido, pero debe registrarse en el mapa de ítems para conocer la equivalencia y evitar declarar una importación literal.
+
+La comparación de longitud de los archivos no constituye una métrica académica; solo evidencia que el manual tiene una presentación extensa y que Moodle reparte su experiencia entre varios tipos de actividad. La revisión completa de las 36 unidades y de cada reactivo sigue pendiente.
+
+## 4. Riesgos de interpretación que deben evitarse
+
+- 25/25, 91/91, 93/93 y 92/92 son verificaciones estructurales reportadas por los constructores, no pruebas de que los objetivos, claves, rúbricas o ítems sean correctos.
+- Que el título de una unidad coincida no prueba que el contenido completo del manual esté copiado, que los ejercicios sean equivalentes o que los paquetes ZIP/GIFT estén importados.
+- Los seis cuestionarios de 12 preguntas por nivel tienen una relación parcial demostrable con el manual maestro; las versiones ampliadas B2/C1/C2 con bancos 40/20 requieren decisión de versión y mapeo antes de cualquier importación.
+- Speaking de práctica no recoge respuesta oral calificable. La evidencia de logro se registra mediante actividad oral final y observación docente, la cual aún requiere prueba end-to-end.
+- Los audios sintéticos de práctica no son voces de examen externo ni validan por sí solos la destreza Listening.
+- La presencia de tareas y rúbricas en Moodle no demuestra calibración entre evaluadores ni política académica aprobada.
+
+## 5. Pruebas necesarias para cerrar la trazabilidad
+
+Para cada una de las 36 unidades:
+1. Identificar versión normativa del manual/paquete, responsable y hash.
+2. Mapear objetivo por objetivo y recurso por recurso a la página Moodle.
+3. Comparar cada pregunta con el origen: código/ID, enunciado, opciones, respuesta, feedback, tipo, destreza y peso.
+4. Trazar cada tarea Writing a consigna y rúbrica; verificar entrega, evaluación, feedback y re-evaluación.
+5. Trazar Speaking a la pauta y evidencia oral observada, identificando evaluador y fecha.
+6. Verificar audio, versión, licencia, transcripción, accesibilidad y reproducción.
+7. Registrar cualquier adaptación, sustitución, reactivo ausente o duplicado; obtener revisión académica independiente.
+8. Ejecutar los casos de aceptación con cuentas ficticias y de privilegio mínimo, sin usar la cuenta administrativa como estudiante de prueba.
+
+El protocolo común incluye E2E-16 para esta reconciliación. Todos los casos de usuario final permanecen **Not run** hasta la ejecución y conservación de evidencias.
+
+## 6. Conclusión
+
+La arquitectura y la secuencia A1–C2 están representadas en seis cursos piloto técnicos y los constructores pasaron sus controles estructurales. El diseño distribuye el aprendizaje entre varias actividades funcionales. Aún no existe una aceptación independiente de la equivalencia de los 36 cursos con la fuente académica controlada ni evidencia de finalización end-to-end por estudiantes y docentes. Se mantiene el estado de piloto y no se recomienda declarar el expediente de certificación como cerrado.
