@@ -532,3 +532,13 @@ A1 examen de logro Q02 (“Where is Café Sol?”) define como respuesta alterna
 | R-76 | El examen objetivo puede aprobar con resultado bajo en una dimensión | Alto | En un examen 5/5/5, un perfil 2/5 + 5/5 + 5/5 logra 12/15 = 80% y aprueba; no hay corte por bloque | Aprobar regla académica, añadir subescala/mínimo si procede y probar perfiles de frontera en staging | Abierto |
 
 **Evidencia:** `umi_english_quality_capstone_quiz()` crea un único gradepass=75/100 para el quiz completo. Los seis constructores incluyen un único cuestionario objetivo de 15 preguntas. No se encontró scoring separado por categoría ni mínimos por destreza dentro del quiz. La composición explícita de 5+5+5 está en los instrumentos donde el blueprint divide tres bloques; C1/C2 tienen además un error conocido de rótulo de Q15.
+
+
+## 35. Escape de caracteres de control y round-trip GIFT — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-74 | Aprobar un helper de escape GIFT y pruebas round-trip para todos los tipos de reactivo | Pendiente | El exportador concatena directamente stem/options/explanation y no llama un helper que escape los caracteres GIFT reservados | Implementar escape contextual sin tocar los marcadores estructurales y probar export→import→comparación en staging | Abierto |
+| R-77 | El exportador puede producir GIFT frágil ante caracteres de control | Medio | GIFT reserva ~ = # { } : y requiere backslash; la función personalizada no escapa contenido. El fallo en los reactivos actuales no está demostrado | Añadir fixtures de caracteres, round-trip en Moodle 5.2 y comparación de enunciados, opciones, fracciones, Unicode y feedback | Abierto |
+
+**Importante:** este es un riesgo de robustez, no una afirmación de que los bancos actuales ya estén corruptos. El importador procesa ciertos caracteres según su posición; se requiere prueba de round-trip antes de clasificar como defecto de producción.
