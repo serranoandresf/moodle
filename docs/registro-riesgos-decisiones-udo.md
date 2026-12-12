@@ -321,3 +321,12 @@ Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md, docs/an
 | DEC-50 | Aprobar verificación integral antes de restaurar | Pendiente | moodle-restore sustituye schema public y moodledata sin checksum integral previo ni rollback conjunto | Añadir SHA-256, validar el tar y extraer en staging antes de reemplazar datos; restaurar solo en entorno aislado durante QA | Bloqueado |
 | R-49 | El backup puede mezclar estados de DB y moodledata | Alto | La base se vuelca antes de comprimir los archivos, mientras el servicio puede seguir escribiendo; referencias y archivos podrían quedar desincronizados | Coordinar mantenimiento/quiescencia o snapshot; validar integridad de DB + archivos en restauración aislada | Abierto |
 | R-50 | El restaurador es destructivo y no valida el conjunto completo antes de reemplazar datos | Crítico | Borra el esquema PostgreSQL y luego elimina archivos de moodledata; un fallo de extracción/restore puede dejar una recuperación parcial | SHA-256 integral, lectura completa del tar, prevalidación, prueba de restore aislada y plan de rollback antes de cualquier ejecución sensible | Bloqueo de recuperación |
+
+
+## 16. Seguridad HTTP, sesión y roles — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-51 | Confirmar ajustes efectivos de sesión y seguridad de sitio | Pendiente | config.php activa sslproxy detrás de HTTPS, pero no se leyó cookiesecure, atributos de cookie reales, HTTPOnly/SameSite, password policy, roles, perfil público ni listas cURL del sitio | Ejecutar Security checks y revisar valores efectivos y cabeceras de sesión; no inferirlos de configuración estática | No verificado |
+| R-51 | Seguridad efectiva de sesión/roles y cURL no acreditada | Alto | No se dispone de evidencia del estado de cookies seguras, exposición de perfiles, cuentas privilegiadas, permisos de backup/restore ni bloqueo de cURL a redes internas | Cerrar E2E-21 con reporte de seguridad, evidencia de cookie autenticada y matriz de capacidades/roles | Abierto |
+| R-52 | /healthz no verifica Moodle ni PostgreSQL | Medio | El endpoint es un archivo estático servido por Apache; puede responder aunque login, base de datos o cursos no estén funcionales | Tratarlo como liveness y añadir comprobación de readiness/aceptación funcional separada, sin exponer detalles sensibles | Abierto |
