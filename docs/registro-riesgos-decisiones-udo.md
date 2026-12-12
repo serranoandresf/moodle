@@ -577,3 +577,13 @@ A1 examen de logro Q02 (“Where is Café Sol?”) define como respuesta alterna
 |---|---|---|---|---|---|
 | DEC-78 | Restaurar la serie de datos de propiedad de computadores o reescribir B1 U15 Q10 | Pendiente | El reactivo afirma caída 2010–2025 y feedback cita 55%→45%, pero la página solo muestra ejemplos genéricos de tendencias y el audio trata de un teléfono | Adjuntar una tabla/gráfico con años/valores o limitar el reactivo a evidencia visible; verificar desde alumno | Abierto |
 | R-81 | B1 U15 Q10 requiere datos no entregados al estudiante | Alto | El True/False se marca True y feedback dice 55%→45%; no aparece esa serie en la página ni en audio. La dirección genérica está mencionada pero no el periodo ni valores | Corregir fuente/ítem/feedback en nueva versión y verificar en E2E-44; no alterar intentos existentes | Abierto |
+
+
+## 40. La lección de unidad no es prerrequisito del quiz — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-79 | Definir si la página de contenido de cada unidad es obligatoria antes del quiz o recurso recomendado | Pendiente | Las páginas son COMPLETION_VIEWED, pero los quizzes unitarios no tienen availability que exija ver/completar la página; la guía sí instruye leer/escuchar antes del quiz | Aprobar ruta de aprendizaje flexible/obligatoria; si es obligatoria, aplicar prerrequisito y definir excepción/test-out; si opcional, corregir mensajes | Abierto |
+| R-82 | El alumno puede resolver el quiz sin revisar la lección de esa unidad | Bajo/medio | El helper crea Page con completion viewed, pero no aplica la restricción a quiz de la unidad. El progreso mide quiz+Writing, no lectura de la lección | Definir requisito explícito y validar acceso directo en E2E-45; no asumir que la página vista es prerequisito | Abierto |
+
+**Evidencia:** los constructores crean páginas con COMPLETION_VIEWED; los quizzes se crean con el helper común sin campo availability ni llamada a udo_english_a1_apply_completion_restriction para la página de la misma unidad. La condición se aplica a páginas/quizzes de la unidad siguiente (quiz+Writing previos) y a Writing actual (quiz actual), no a contenido→quiz actual.
