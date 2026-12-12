@@ -314,6 +314,187 @@ function udo_english_a1_add_final_completion_criteria(stdClass $course, array $c
     return $created;
 }
 
+function udo_english_a1_verify_final_skill_assessment(
+    stdClass $course,
+    array $build,
+    array $unitcmids,
+    array $unitwritingcmids,
+    int $practicefinalcmid
+): array {
+    global $CFG, $DB;
+
+    require_once($CFG->dirroot . '/grade/grading/lib.php');
+    require_once($CFG->dirroot . '/grade/grading/form/rubric/lib.php');
+    require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
+
+    $checks = [];
+    $assert = static function(string $name, bool $passed) use (&$checks): void {
+        $checks[$name] = $passed;
+        if (!$passed) {
+            throw new coding_exception('A1 final assessment integrity check failed: ' . $name);
+        }
+    };
+
+    $quizcm = $DB->get_record('course_modules', [
+        'id' => (int)$build['quizcmid'],
+        'course' => $course->id,
+    ], '*', MUST_EXIST);
+    $quiz = $DB->get_record('quiz', ['id' => $quizcm->instance], '*', MUST_EXIST);
+    $assert('final quiz has 15 questions', (int)$DB->count_records('quiz_slots', ['quizid' => $quiz->id]) === 15);
+    $assert('final quiz is 20 minutes', (int)$quiz->timelimit === 1200);
+    $assert('final quiz puts all items on one page', (int)$quiz->questionsperpage === 0);
+    $assert('final quiz allows practice attempts', (int)$quiz->attempts === 0);
+    $assert('final quiz completion requires an attempt', (int)$quiz->completionminattempts === 1);
+    $assert('final quiz has no unapproved passing threshold', (int)$quizcm->completionpassgrade === 0
+        && $quizcm->completiongradeitemnumber === null);
+
+    $question = static function(string $name) use ($DB, $build): stdClass {
+        return $DB->get_record_sql(
+            "SELECT q.*
+               FROM {question} q
+               JOIN {question_versions} qv ON qv.questionid = q.id
+               JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
+              WHERE qbe.questioncategoryid = :categoryid
+                AND qv.version = 1
+                AND q.name = :questionname",
+            [
+                'categoryid' => (int)$build['categoryid'],
+                'questionname' => $name,
+            ],
+            MUST_EXIST
+        );
+    };
+
+    $q01 = $question('UDO-ENG-A1-Q-ACHIEVEMENT_Q01');
+    $q06 = $question('UDO-ENG-A1-Q-ACHIEVEMENT_Q06');
+    $q11 = $question('UDO-ENG-A1-Q-ACHIEVEMENT_Q11');
+    $fs = get_file_storage();
+    $audio = $fs->get_file(
+        context_module::instance((int)$build['quizcmid'])->id,
+        'question',
+        'questiontext',
+        (int)$q01->id,
+        '/',
+        'udo_a1_achievement_phone_call.mp3'
+    );
+    $assert('Listening audio is attached to question 1', (bool)$audio && !$audio->is_directory());
+    $assert('Reading passage is attached to question 6', str_contains((string)$q06->questiontext, 'UDO_A1_ACHIEVEMENT_READING_PASSAGE'));
+    $assert('Language section is attached to question 11', str_contains((string)$q11->questiontext, 'UDO_A1_ACHIEVEMENT_LANGUAGE_SECTION'));
+    $qtypes = $DB->get_records_sql(
+        "SELECT q.qtype, COUNT(1) AS total
+           FROM {question} q
+           JOIN {question_versions} qv ON qv.questionid = q.id
+           JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
+          WHERE qbe.questioncategoryid = :categoryid
+            AND qv.version = 1
+          GROUP BY q.qtype",
+        ['categoryid' => (int)$build['categoryid']]
+    );
+    $typed = [];
+    foreach ($qtypes as $type) {
+        $typed[$type->qtype] = (int)$type->total;
+    }
+    $assert('final quiz includes short-answer questions', !empty($typed['shortanswer']));
+    $assert('final quiz includes true-false questions', !empty($typed['truefalse']));
+    $assert('final quiz includes multiple-choice questions', !empty($typed['multichoice']));
+
+    $writingcm = $DB->get_record('course_modules', [
+        'id' => (int)$build['writingcmid'],
+        'course' => $course->id,
+    ], '*', MUST_EXIST);
+    $writing = $DB->get_record('assign', ['id' => $writingcm->instance], '*', MUST_EXIST);
+    $writingtext = $DB->get_field('assign_plugin_config', 'value', [
+        'assignment' => $writing->id,
+        'subtype' => 'assignsubmission',
+        'plugin' => 'onlinetext',
+        'name' => 'enabled',
+    ], IGNORE_MISSING);
+    $writingfile = $DB->get_field('assign_plugin_config', 'value', [
+        'assignment' => $writing->id,
+        'subtype' => 'assignsubmission',
+        'plugin' => 'file',
+        'name' => 'enabled',
+    ], IGNORE_MISSING);
+    $assert('final Writing accepts online text', (string)$writingtext === '1' && (int)$writing->nosubmissions === 0);
+    $assert('final Writing blocks file uploads', (string)$writingfile === '0');
+    $assert('final Writing waits for submission and teacher grade', (int)$writing->completionsubmit === 1
+        && $writingcm->completiongradeitemnumber !== null);
+
+    $speakingcm = $DB->get_record('course_modules', [
+        'id' => (int)$build['speakingcmid'],
+        'course' => $course->id,
+    ], '*', MUST_EXIST);
+    $speaking = $DB->get_record('assign', ['id' => $speakingcm->instance], '*', MUST_EXIST);
+    $speakingtext = $DB->get_field('assign_plugin_config', 'value', [
+        'assignment' => $speaking->id,
+        'subtype' => 'assignsubmission',
+        'plugin' => 'onlinetext',
+        'name' => 'enabled',
+    ], IGNORE_MISSING);
+    $speakingfile = $DB->get_field('assign_plugin_config', 'value', [
+        'assignment' => $speaking->id,
+        'subtype' => 'assignsubmission',
+        'plugin' => 'file',
+        'name' => 'enabled',
+    ], IGNORE_MISSING);
+    $assert('Speaking is an offline teacher-observed activity', (int)$speaking->nosubmissions === 1);
+    $assert('Speaking accepts no text or voice files', (string)$speakingtext === '0' && (string)$speakingfile === '0');
+    $assert('Speaking completion waits for teacher grade', $speakingcm->completiongradeitemnumber !== null
+        && (int)$speakingcm->completionpassgrade === 0);
+
+    foreach ([
+        [(int)$writingcm->id, 'writing'],
+        [(int)$speakingcm->id, 'speaking'],
+    ] as [$cmid, $type]) {
+        $manager = get_grading_manager(context_module::instance($cmid), 'mod_assign', 'submissions');
+        $controller = $manager->get_controller('rubric');
+        $definition = $controller->get_definition(true);
+        $assert('final ' . $type . ' has an active rubric', (bool)$definition);
+    }
+
+    $hasrequirements = static function(int $cmid, array $required): bool {
+        global $DB;
+        $cm = $DB->get_record('course_modules', ['id' => $cmid], 'id,availability', MUST_EXIST);
+        $availability = json_decode((string)$cm->availability, true);
+        $conditions = $availability['c'] ?? [];
+        $actual = [];
+        foreach ($conditions as $condition) {
+            if (($condition['type'] ?? '') === 'completion' && (int)($condition['e'] ?? 0) === 1) {
+                $actual[] = (int)$condition['cm'];
+            }
+        }
+        foreach ($required as $cmidrequired) {
+            if (!in_array((int)$cmidrequired, $actual, true)) {
+                return false;
+            }
+        }
+        return true;
+    };
+
+    $core = array_merge($unitcmids, $unitwritingcmids, [$practicefinalcmid]);
+    $assert('final quiz waits for all six unit quizzes and Writing tasks',
+        $hasrequirements((int)$build['quizcmid'], $core));
+    $assert('final Writing waits for the objective capstone',
+        $hasrequirements((int)$build['writingcmid'], array_merge($core, [(int)$build['quizcmid']])));
+    $assert('final Speaking waits for graded Writing',
+        $hasrequirements((int)$build['speakingcmid'], array_merge($core, [(int)$build['quizcmid'], (int)$build['writingcmid']])));
+
+    foreach ([(int)$build['quizcmid'], (int)$build['writingcmid'], (int)$build['speakingcmid']] as $cmid) {
+        $criterion = completion_criteria_activity::fetch([
+            'course' => $course->id,
+            'moduleinstance' => $cmid,
+        ]);
+        $assert('final activity is included in course completion (' . $cmid . ')', (bool)$criterion);
+    }
+
+    return [
+        'passed' => count(array_filter($checks)),
+        'total' => count($checks),
+        'questiontypes' => $typed,
+        'checks' => $checks,
+    ];
+}
+
 function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
     global $CFG, $DB;
 
@@ -490,7 +671,21 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
         (int)$writing['cmid'],
         (int)$speaking['cmid'],
     ]);
-
+    $verification = udo_english_a1_verify_final_skill_assessment(
+        $course,
+        [
+            'quizcmid' => (int)$quizinfo['cmid'],
+            'writingcmid' => (int)$writing['cmid'],
+            'speakingcmid' => (int)$speaking['cmid'],
+            'categoryid' => (int)$quizinfo['categoryid'],
+        ],
+        $unitcmids,
+        $unitwritingcmids,
+        $practicefinalcmid
+    );
+    mtrace('udo: A1 four-skills integrity checks passed=' . $verification['passed']
+        . '/' . $verification['total'] . '; qtypes=' . json_encode($verification['questiontypes']));
+    
     rebuild_course_cache($course->id, true);
     return [
         'quizcmid' => (int)$quizinfo['cmid'],
@@ -498,6 +693,7 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
         'writingcmid' => (int)$writing['cmid'],
         'speakingcmid' => (int)$speaking['cmid'],
         'criteriaadded' => $criteriaadded,
+        'verification' => $verification,
         'writingcreated' => $writing['created'],
         'speakingcreated' => $speaking['created'],
     ];
