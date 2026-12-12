@@ -22,9 +22,9 @@ if (!is_dir($languagepath)) {
 $site = $DB->get_record('course', ['id' => 1], '*', MUST_EXIST);
 $changed = false;
 
-$fullname = 'Universidad del Oriente';
-$shortname = 'UDO';
-$summary = 'Campus virtual de la Universidad del Oriente. Espacio institucional para la formación, el estudio y el desarrollo de sus programas académicos.';
+$fullname = 'Universidad Masónica Virtual';
+$shortname = 'UMI';
+$summary = 'Campus virtual de la Universidad Masónica Virtual. Espacio institucional para la formación, el estudio y el desarrollo de sus programas académicos.';
 
 if ($site->fullname !== $fullname) {
     $site->fullname = $fullname;
@@ -146,7 +146,7 @@ if (!$inductioncourse) {
         'fullname' => 'Bienvenida e inducción institucional',
         'shortname' => 'UDO-INDUCCION',
         'idnumber' => $inductionidnumber,
-        'summary' => '<p>Curso inicial de orientación para conocer el campus virtual de la Universidad del Oriente y aprender a desenvolverse en Moodle.</p>'
+        'summary' => '<p>Curso inicial de orientación para conocer el campus virtual de la Universidad Masónica Virtual y aprender a desenvolverse en Moodle.</p>'
             . '<p>El recorrido presenta la navegación básica, la organización del espacio académico y recomendaciones generales para estudiar y participar responsablemente.</p>'
             . '<p>La información específica sobre programas, admisiones, autoridades, reglamentos y certificaciones se publicará cuando exista documentación y aprobación institucional correspondiente.</p>',
         'summaryformat' => FORMAT_HTML,
@@ -166,7 +166,7 @@ $inductionsections = [
     1 => [
         'name' => 'Bienvenida',
         'summary' => <<<'HTML'
-<p>Te damos la bienvenida al campus virtual de la Universidad del Oriente.</p>
+<p>Te damos la bienvenida al campus virtual de la Universidad Masónica Virtual.</p>
 <p>Este curso es el punto de partida para familiarizarte con el entorno de aprendizaje. Recorre sus secciones en orden y utiliza el espacio para reconocer dónde se encuentran los cursos, recursos y actividades que se publiquen.</p>
 <p><strong>Objetivo de esta sección:</strong> identificar el propósito de la inducción y conocer la ruta general de navegación.</p>
 HTML,
@@ -237,10 +237,10 @@ if ($inductioncourse->idnumber !== $inductionidnumber) {
     $inductioncourse->idnumber = $inductionidnumber;
     $inductioncoursechanged = true;
 }
-if (str_contains((string)$inductioncourse->summary, 'Universidad Masónica Virtual')) {
+if (str_contains((string)$inductioncourse->summary, 'Universidad del Oriente')) {
     $inductioncourse->summary = str_replace(
-        'Universidad Masónica Virtual',
         'Universidad del Oriente',
+        'Universidad Masónica Virtual',
         $inductioncourse->summary
     );
     $inductioncoursechanged = true;
@@ -258,10 +258,10 @@ foreach ($inductionsections as $sectionnumber => $sectioncontent) {
     ], '*', MUST_EXIST);
 
     $sectionchanged = false;
-    if (str_contains((string)$section->summary, 'Universidad Masónica Virtual')) {
+    if (str_contains((string)$section->summary, 'Universidad del Oriente')) {
         $section->summary = str_replace(
-            'Universidad Masónica Virtual',
             'Universidad del Oriente',
+            'Universidad Masónica Virtual',
             $section->summary
         );
         $sectionchanged = true;

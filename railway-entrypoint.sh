@@ -70,7 +70,7 @@ if [ "$(q "select to_regclass('mdl_config') is not null")" != t ]; then
   moodle install_database --agree-license --lang=es --adminuser=admin \
     --adminpass="${MOODLE_ADMIN_PASSWORD:?MOODLE_ADMIN_PASSWORD is not set}" \
     --adminemail="${MOODLE_ADMIN_EMAIL:-admin@example.com}" \
-    --fullname="Universidad del Oriente" --shortname=UDO \
+    --fullname="Universidad Masónica Virtual" --shortname=UMI \
     | { grep -v -e '^++ Success' -e '^-->' || true; }
 fi
 

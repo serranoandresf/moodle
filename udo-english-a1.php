@@ -1,5 +1,5 @@
 <?php
-// Idempotent Moodle build for the Universidad del Oriente English A1 pilot.
+// Idempotent Moodle build for the Universidad Masónica Virtual English A1 pilot.
 // The six unit outlines and learning sequence follow the existing A1 curriculum files.
 // This is a self-study pilot; it does not issue certificates or claim validated audio tests.
 
@@ -44,8 +44,8 @@ function udo_english_ensure_category(string $name, int $parentid, string $idnumb
 
 // Rename the legacy top category without changing its ID or its existing children.
 $rootcategory = core_course_category::get(1, MUST_EXIST, true);
-if ($rootcategory->name !== 'Oferta académica UDO') {
-    $rootcategory->update(['name' => 'Oferta académica UDO']);
+if ($rootcategory->name !== 'Oferta académica UMI') {
+    $rootcategory->update(['name' => 'Oferta académica UMI']);
 }
 
 $languagecategoryid = udo_english_ensure_category(
@@ -135,10 +135,10 @@ $unitpages = [
         'section' => 'Guía de estudio y ruta A1',
         'idnumber' => 'UDO-ENG-A1-GUIDE',
         'name' => 'Guía de estudio — Inglés A1',
-        'intro' => 'Cómo recorrer el nivel A1 de Inglés de la Universidad del Oriente.',
+        'intro' => 'Cómo recorrer el nivel A1 de Inglés de la Universidad Masónica Virtual.',
         'html' => <<<'HTML'
 <h2>Bienvenido al nivel A1</h2>
-<p>Este curso reúne las seis unidades iniciales del programa de inglés A1 de la Universidad del Oriente. Está pensado para hispanohablantes que comienzan a desarrollar habilidades de comunicación en inglés.</p>
+<p>Este curso reúne las seis unidades iniciales del programa de inglés A1 de la Universidad Masónica Virtual. Está pensado para hispanohablantes que comienzan a desarrollar habilidades de comunicación en inglés.</p>
 <ol>
 <li><strong>Hello! Nice to meet you</strong> — saludos, presentaciones y datos personales.</li>
 <li><strong>My family</strong> — familia, posesión y relaciones personales.</li>
@@ -429,13 +429,68 @@ HTML,
 <li>Escribe una invitación para el fin de semana.</li>
 </ol>
 <h3>Estado de las evaluaciones</h3>
-<p>El currículo A1 dispone de un banco de práctica y un banco de evaluación final en archivos de trabajo. No se han importado aquí como cuestionarios Moodle ni se ha completado su revisión y aceptación en la instancia UDO. Por eso, esta sección es una autoevaluación formativa y no una prueba oficial de logro.</p>
+<p>El curso incluye seis cuestionarios autocorregibles de unidad y evaluaciones integradoras en Moodle. Los cuestionarios registran intentos y resultados; las actividades abiertas de Writing y Speaking requieren revisión humana. En esta etapa, las evaluaciones son formativas y no constituyen por sí solas una acreditación ni una certificación externa.</p>
 <p>El umbral curricular de referencia y las condiciones para la prueba A1 necesitan cierre de control de calidad y aprobación institucional antes de usarse como evaluación final. Esta página no asigna nota final ni emite certificados.</p>
 <h3>Listening y Speaking</h3>
 <p>El curso contiene seis audios de práctica con voz sintética en inglés estadounidense lento, alojados en Moodle y probados en vista de estudiante. Son recursos de entrenamiento auditivo, no una prueba estandarizada ni una medición validada de Listening. Las entregas Speaking aceptan grabaciones de voz auténticas del estudiante y requieren revisión humana con la rúbrica formativa; no se califican automáticamente.</p>
 HTML,
     ],
 ];
+
+
+/* Apply idempotent corrections to existing A1 content without replacing learner work. */
+$existingsectionupdates = 0;
+foreach ($DB->get_records('course_sections', ['course' => $englishcourse->id]) as $existingsection) {
+    if (str_contains((string)$existingsection->summary, 'Universidad del Oriente')) {
+        $existingsection->summary = str_replace(
+            'Universidad del Oriente',
+            'Universidad Masónica Virtual',
+            $existingsection->summary
+        );
+        $existingsection->timemodified = time();
+        $DB->update_record('course_sections', $existingsection);
+        $existingsectionupdates++;
+    }
+}
+$existingpageupdates = 0;
+$oldassessment = 'El currículo A1 dispone de un banco de práctica y un banco de evaluación final en archivos de trabajo. No se han importado aquí como cuestionarios Moodle ni se ha completado su revisión y aceptación en la instancia UDO. Por eso, esta sección es una autoevaluación formativa y no una prueba oficial de logro.';
+$newassessment = 'El curso incluye seis cuestionarios autocorregibles de unidad y evaluaciones integradoras en Moodle. Los cuestionarios registran intentos y resultados; las actividades abiertas de Writing y Speaking requieren revisión humana. En esta etapa, las evaluaciones son formativas y no constituyen por sí solas una acreditación ni una certificación externa.';
+foreach ($unitpages as $unitpage) {
+    $existingcm = $DB->get_record('course_modules', [
+        'course' => $englishcourse->id,
+        'idnumber' => $unitpage['idnumber'],
+    ], 'id,instance', IGNORE_MISSING);
+    if (!$existingcm) {
+        continue;
+    }
+    $existingpage = $DB->get_record('page', [
+        'id' => $existingcm->instance,
+    ], 'id,intro,content', IGNORE_MISSING);
+    if (!$existingpage) {
+        continue;
+    }
+    $pagechanged = false;
+    foreach (['intro', 'content'] as $field) {
+        $updated = str_replace(
+            'Universidad del Oriente',
+            'Universidad Masónica Virtual',
+            (string)$existingpage->{$field}
+        );
+        $updated = str_replace($oldassessment, $newassessment, $updated);
+        if ($updated !== (string)$existingpage->{$field}) {
+            $existingpage->{$field} = $updated;
+            $pagechanged = true;
+        }
+    }
+    if ($pagechanged) {
+        $DB->update_record('page', $existingpage);
+        $existingpageupdates++;
+    }
+}
+if ($existingsectionupdates > 0 || $existingpageupdates > 0) {
+    rebuild_course_cache($englishcourse->id, true);
+    mtrace('udo: A1 content migration applied; sections=' . $existingsectionupdates . '; pages=' . $existingpageupdates . '.');
+}
 
 course_create_sections_if_missing($englishcourse->id, [1, 2, 3, 4, 5, 6, 7]);
 $englishsectionupdates = 0;

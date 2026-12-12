@@ -715,7 +715,7 @@ function udo_english_c2_build_course(): void {
     $language=$DB->get_record('course_categories',['idnumber'=>'UDO-ENG'],'id',MUST_EXIST);
     $categoryid=udo_english_ensure_category(
         'Nivel C2',(int)$language->id,'UDO-ENG-C2',
-        'Curso piloto C2: unidades 25–30 sobre ciudades, mercados, medios, cultura, ciencia, legislación y políticas públicas. Pendiente de aprobación y calibración académica.'
+        'Curso piloto C2: unidades 31–36 sobre arte y creatividad, salud y sociedad, memoria y narrativa, persuasión y oratoria, turismo y cambio global, y textos especializados. Pendiente de aprobación y calibración académica.'
     );
     $course=$DB->get_record('course',['idnumber'=>'UDO-ENG-C2'],'*',IGNORE_MISSING);
     $created=false;
