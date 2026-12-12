@@ -41,7 +41,7 @@ En el plugin fijado:
 - la plantilla `verify_certificate_result.mustache` muestra esos campos como resultado de validación;
 - el generador de códigos tiene dos métodos configurables: `random_string(10)` (10 caracteres alfanuméricos) o 12 dígitos generados mediante `random_int`. El valor efectivo de `codegenerationmethod` en la instancia de producción no quedó confirmado en esta revisión;
 - el manejador de verificación ejecuta una búsqueda por coincidencia exacta del código. No se observó en ese manejador un control de reintentos por IP o bloqueo progresivo; no se ha verificado si existe limitación equivalente en proxy, WAF o infraestructura externa;
-- el plugin tiene un segundo ajuste global `customcert/verifyallcertificates`. Si está desactivado, el QR añade `contextid` y la consulta queda limitada a la actividad/certificado concreto. Si está activado, el QR puede usar contexto del sitio y el verificador busca entre certificados que permitan verificación. El constructor UDO solo fija `verifyany=1` por certificado; el valor global efectivo no fue confirmado.
+- el configurador UDO `udo-configure.php` fuerza `customcert/verifyallcertificates=1` si no está en 1 y registra que la verificación pública por código está habilitada. Como cada certificado también se configura con `verifyany=1`, el generador de QR omite `contextid` y apunta al contexto del sitio. El verificador ejecuta entonces una búsqueda por código en todo el sitio, filtrando los certificados con `verifyany=1`. Esto no publica una lista de certificados, pero el alcance del endpoint sí es global.
 
 ## 3. Controles que faltan antes de liberar
 
@@ -52,7 +52,7 @@ En el plugin fijado:
 | Verificación negativa | Código inexistente/revocado responde sin datos ni filtración de registros | Not run |
 | Exposición mínima | Decisión institucional sobre mostrar nombre completo, curso, fecha, perfil y enlace del curso | No aprobada |
 | Acceso al perfil | El enlace no debe permitir ver datos privados sin autenticación/permiso | Not run |
-| Alcance global / abuso | Confirmar `customcert/verifyallcertificates` (cambia si el QR valida solo la actividad o en todo el sitio); además `codegenerationmethod`, entropía, rate limiting por IP, intentos y registros | Not run |
+| Alcance global / abuso | El configurador fuerza `customcert/verifyallcertificates=1`, por lo que el QR usa verificación a nivel del sitio; comprobar runtime y que no se expongan listados. Confirmar además `codegenerationmethod`, entropía, rate limiting por IP, intentos y registros | Configurado globalmente; E2E Not run |
 | Indexación/caché | Confirmar que los resultados no se indexan ni se guardan en cachés públicas inadecuadas | Not run |
 | Aviso y base jurídica | Aviso de privacidad y base/autorización aplicable para divulgación pública de la constancia | No aportada |
 | Revocación/corrección | Procedimiento para revocar código erróneo, rectificar nombre/fecha y conservar trazabilidad | No aprobado |
@@ -68,7 +68,7 @@ Antes de permitir certificados reales, la autoridad institucional y el responsab
 
 Cualquiera que sea la ruta, el código debe ser impredecible, no debe permitir enumeración de certificados, la consulta debe registrar eventos de abuso sin capturar datos excesivos y la interfaz no debe mostrar notas, resultados de exámenes ni datos de terceros.
 
-**No se recomienda liberar códigos/QR de estudiantes reales con la configuración pública actual hasta cerrar esta decisión.** La revisión actual no modifica `verifyany`, no cambia la generación de certificados ni abre/cierra la verificación en producción. Es una condición documental y de aceptación, no una autorización de cambio técnico.
+**No se recomienda liberar códigos/QR de estudiantes reales con la configuración pública a nivel de sitio hasta cerrar esta decisión.** La revisión actual no modifica `verifyany`, no cambia la generación de certificados ni abre/cierra la verificación en producción. Es una condición documental y de aceptación, no una autorización de cambio técnico.
 
 ## 5. Prueba E2E necesaria
 
