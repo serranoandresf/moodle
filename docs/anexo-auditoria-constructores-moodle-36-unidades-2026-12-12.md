@@ -100,3 +100,8 @@ La lectura de los seis scripts de audio y del Dockerfile aclara la diferencia en
 - La ausencia de audios en determinados ZIP/GIFT de los paquetes fuente sigue siendo una observación válida sobre esos archivos originales; no significa que la imagen Moodle carezca de medios, porque los genera por otra vía durante el build.
 
 **Conclusión:** existe una ruta técnica reproducible y sin API comercial para fabricar y adjuntar audios de práctica y evaluación interna. Esto no sustituye la prueba del reproductor desde el rol estudiante, la transcripción accesible, los derechos/versiones de los guiones ni la validación pedagógica de inteligibilidad, ritmo, pronunciación, variedad de voces y dificultad por nivel. E2E-16 debe probar cada audio real dentro de Moodle; su estado continúa Not run para la aceptación independiente.
+
+
+## 10. Correspondencia estática de guiones y reactivos
+
+Se cotejaron los diez guiones de Listening final con las preguntas y claves asociadas de A1–C2. No se detectó discordancia en el texto y respuesta esperada de los reactivos revisados. Se cotejaron también pasajes y claves Reading. Hallazgo visual C2: la pregunta Q05 pregunta por la lectura, pero el pasaje se inserta en Q06 e indica que responde Q05–Q07. Como questionsperpage=0, el material sigue accesible en la misma página al desplazarse, pero debe ubicarse antes de Q05 para no presentar pregunta antes del pasaje. E2E-25 documenta la prueba de presentación y accesibilidad. Detalle: docs/anexo-auditoria-correspondencia-medios-reactivos-2026-12-12.md.
