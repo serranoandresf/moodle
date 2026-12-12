@@ -429,3 +429,8 @@ El Consejo de Europa mantiene descriptores ilustrativos por nivel y actividad; e
 ## 25. Compensación entre bloques de Listening/Reading/Language use — 12 de diciembre de 2026
 
 El examen objetivo de logro tiene 15 preguntas, pero la capa común de calidad configura una única nota total 0–100 y un único corte 75; no hay grade item ni mínimo por sección. Con preguntas iguales, 12/15=80% es el primer total aprobatorio. En los exámenes de tres bloques de cinco preguntas, el perfil 2/5 + 5/5 + 5/5 suma 12/15 y supera el gate actual, aunque una dimensión quede en 40%. La institución debe decidir si acepta esta compensación o define mínimos por bloque; el expediente no debe presentar un aprobado global como evidencia de dominio mínimo en cada componente sin esa política. E2E-41 añade los perfiles de frontera y la verificación del mapa de preguntas.
+
+
+## 26. Robustez del exportador GIFT — 12 de diciembre de 2026
+
+La lectura del exportador personalizado confirma que construye GIFT mediante concatenación directa y no escapa explícitamente el contenido de stems, opciones ni feedback. Moodle documenta que ~ = # { } : son caracteres de control del formato y que el contenido literal debe escaparse con barra inversa; el código core Moodle 5.2 hace una pre-sustitución de las secuencias que llegan escapadas. Algunos reactivos incluyen horas y signos en texto. No se ha demostrado que haya preguntas ya dañadas, porque el efecto depende de la posición y falta un round-trip real. Se añade R-77/DEC-74 y E2E-42 para probar fixtures, importación y comparación completa en staging. No se importaron bancos en producción.
