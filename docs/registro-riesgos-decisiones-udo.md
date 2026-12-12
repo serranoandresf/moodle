@@ -552,3 +552,20 @@ A1 examen de logro Q02 (“Where is Café Sol?”) define como respuesta alterna
 | R-78 | Asignación de nivel superior depende de juicio manual sin criterios institucionales formalizados | Medio/alto | La matrícula es manual, pero el código no impone evidencia ni autorización a nivel de curso; pueden existir asignaciones inconsistentes si se opera sin el SOP | Ratificar política de ubicación/progresión, registrar evidencia y decisión, probar segregación de funciones en E2E-43 | Abierto |
 
 **Evidencia:** udo-configure.php deshabilita autorregistro; los seis cursos se crean visibles con matrícula manual. No se encontró código de placement test ni condición de disponibilidad que enlace cursos. El procedimiento piloto indica decisión humana basada en evidencia para A2–C2, pero su adopción formal no está verificada.
+
+
+## 37. Desalineación de reactivos C1 U25 con su unidad — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-76 | Sustituir o revalidar C1 U25 Q09/Q10 contra el audio/pasaje correcto | Pendiente | C1 U25 usa audio sobre Harbour Street y reading sobre Corvane; Q09/Q10 preguntan por visitor centre y recycling workshop de Greenfield Eco-Park (material de B2 U19) | Poner en cuarentena para nuevo release y construir ítems basados en el medio C1 aprobado; no alterar intentos existentes | Bloqueado para aceptación de C1 |
+| R-79 | C1 U25 contiene dos reactivos que no tienen fuente en la unidad | Alto | Q09/Q10 evalúan un mapa Greenfield que no aparece en page, reading ni audio C1; Q10 duplica B2 U19 Q06. El alumno puede ser penalizado por información que no recibió | Corregir fuente/clave/feedback, validar replacement en staging y cotejar pregunta→medio→respuesta en las 36 unidades | Abierto |
+
+## 38. Duplicación exacta de reported speech B1/B2 — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-77 | Ratificar si se mantiene el reactivo compartido B1 U18/B2 U23 como refuerzo espiral | Pendiente | Ambos tienen “He ___ me that he was busy.” con las mismas cuatro opciones, clave told y feedback idéntico | Justificar la repetición como prerrequisito/espiral y añadir un ítem B2 más exigente si corresponde | Abierto |
+| R-80 | B2 U23 no eleva la demanda del reactivo de reported speech que ya se usó en B1 U18 | Bajo/medio | Duplicación exacta puede reducir discriminación entre niveles y aportar poca evidencia nueva; no es error si es repaso deliberado | Decisión curricular y reemplazo/compensación con reporting verbs o reporte de preguntas en B2 | Abierto |
+
+**Evidencia complementaria:** seis grupos de stem repetido normalizado fueron identificados entre los 432 reactivos; cuatro grupos corresponden a enunciados genéricos reutilizados con opciones/contenidos distintos, no a duplicados de pregunta. El único desajuste fuente claro entre los duplicados contextuales examinados es C1 U25 Q09/Q10.
