@@ -466,3 +466,8 @@ Los constructores crean las páginas de unidad con finalización “vista”, y 
 ## 30. Intento único y recuperación extraordinaria — 12 de diciembre de 2026
 
 La capa común de calidad fija un solo intento para el examen objetivo final de A1–C2, oculta feedback y claves hasta el momento definido y no configura un flujo de recuperación o reintento justificado. Moodle puede ofrecer herramientas administrativas de override según roles/capacidades, pero los constructores no definen quién autoriza, las causales, una forma equivalente o la trazabilidad de la excepción. Se requiere política institucional para fallos técnicos, enfermedad, ajustes razonables, apelación y reintentos extraordinarios antes de usar el examen como bloqueo de progresión/certificado. Se añade DEC-80/R-83 y E2E-46.
+
+
+## 31. Resultado estructural de los 522 reactivos — 12 de diciembre de 2026
+
+El análisis estático parseó los 432 reactivos de unidad y los 90 reactivos objetivos finales de A1–C2. No se encontraron errores sintácticos de arrays, índices de clave fuera de rango, stems vacíos ni explicaciones vacías. Los tipos MCQ/shortanswer/truefalse presentan estructuras compatibles con los constructores. Este resultado es favorable a la integridad del código, pero no valida la calidad semántica: continúan defectos de shortanswer, ambigüedad C1, preguntas fuera de contexto C1/B1 y la falta de importación round-trip. E2E-33/E2E-34/E2E-42 siguen Not run.
