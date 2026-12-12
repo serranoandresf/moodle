@@ -799,13 +799,13 @@ function udo_english_c1_build_course(): void {
         foreach($sets as $unit=>$questions) {
             $quiz=udo_english_a1_build_one_quiz(
                 $course,$unit,'UDO-ENG-C1-Q-U'.sprintf('%02d',$unit),
-                'Evaluación autocorregible — C1 Unidad '.(18+$unit),
+                'Evaluación autocorregible — C1 Unidad '.(24+$unit),
                 '<p>Responde las 12 preguntas después de estudiar la lección. Tienes intentos ilimitados para practicar. La referencia formativa para completar la unidad es 70%. Revisa las explicaciones y entrega el Writing para recibir comentarios docentes.</p>',
                 $questions,70
             );
             if((int)$quiz['questions']!==12)throw new coding_exception('C1 unit '.(24+$unit).' quiz must have 12 questions.');
             $quizcmids[$unit]=(int)$quiz['cmid'];
-            mtrace('udo: C1 unit '.(18+$unit).' assessment ready; questions=12; pass=70% formative.');
+            mtrace('udo: C1 unit '.(24+$unit).' assessment ready; questions=12; pass=70% formative.');
         }
         foreach($sets as $unit=>$questions) {
             if($unit>1) {
@@ -828,8 +828,8 @@ function udo_english_c1_build_course(): void {
         $DB->update_record('quiz',$quizrecord);
 
         foreach([
-            ['UDO-ENG-C1-Q-ACHIEVEMENT_Q01','udo_c1_achievement_map.mp3','<!-- UDO_C1_ACHIEVEMENT_LISTENING_ONE -->','Listening — Northbridge Language Centre map'],
-            ['UDO-ENG-C1-Q-ACHIEVEMENT_Q04','udo_c1_achievement_gardens.mp3','<!-- UDO_C1_ACHIEVEMENT_LISTENING_TWO -->','Listening — Community gardens in cities'],
+            ['UDO-ENG-C1-Q-ACHIEVEMENT_Q01','udo_c1_achievement_garden.mp3','<!-- UDO_C1_ACHIEVEMENT_LISTENING_ONE -->','Listening — Planning a community garden proposal'],
+            ['UDO-ENG-C1-Q-ACHIEVEMENT_Q04','udo_c1_achievement_tax.mp3','<!-- UDO_C1_ACHIEVEMENT_LISTENING_TWO -->','Listening — Why people pay their taxes'],
         ] as [$name,$filename,$marker,$heading]) {
             $question=$DB->get_record_sql(
                 "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
