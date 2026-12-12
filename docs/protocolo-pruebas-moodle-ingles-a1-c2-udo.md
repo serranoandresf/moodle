@@ -584,7 +584,7 @@ Ejecutar en staging con cuentas ficticias de admisiones, estudiante, docente y c
 **Estado:** Not run. No crear usuarios ni hacer matrículas en producción.
 
 
-### E2E-44 — Correspondencia pregunta, fuente y nivel de unidad (C1 U25 / banco completo)
+### E2E-44 — Correspondencia pregunta, fuente y nivel de unidad (C1 U25 / B1 U15 / banco completo)
 
 1. Abrir C1 U25 en staging y registrar la página, texto de Reading y guion/MP3 de Listening.
 2. Confirmar que C1 U25 no contiene Greenfield Eco-Park, visitor centre ni recycling workshop, mientras Q09/Q10 sí preguntan por esos datos.
@@ -594,7 +594,8 @@ Ejecutar en staging con cuentas ficticias de admisiones, estudiante, docente y c
 6. Comparar el duplicado B1 U18/B2 U23 “He ___ me that he was busy.”, decidir si es refuerzo espiral y comprobar que B2 incluye evidencia adicional de mayor demanda en reported speech.
 7. Completar una matriz para los 432 reactivos: ID/nivel/unidad, objetivo, tipo de fuente, texto/medio exacto, clave, justificación y feedback.
 8. Revisar que ninguna pregunta dependa de un audio/texto de otra unidad/nivel; probar el quiz con cuenta estudiante ficticia y verificar las claves en revisión.
-9. Ejecutar tras E2E-33 y E2E-42 para evitar confundir una discrepancia de contenido con errores de importación/escape GIFT.
+9. Añadir B1 U15 Q10: confirmar que el banco declara True y feedback 55%→45%, pero la unidad solo muestra ejemplos genéricos de tendencia sin años ni valores; incluir la serie si existe en la fuente aprobada o reescribir el reactivo con datos visibles. No dejar el dato del feedback sin respaldo.
+10. Ejecutar tras E2E-33 y E2E-42 para evitar confundir una discrepancia de contenido con errores de importación/escape GIFT.
 
 **Aprobado cuando:** cada pregunta está vinculada a un objetivo y fuente presentes en su unidad, la clave/feedback son verificables, no hay reactivos huérfanos o copiados de otro nivel sin justificación y las 36 unidades tienen matriz completa.
 
