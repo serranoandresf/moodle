@@ -401,18 +401,18 @@ Ejecutar solo en staging con cuentas ficticias: estudiante, teacher, non-editing
 
 Ejecutar en staging con una importación nueva de prueba; no reutilizar bancos con intentos reales.
 
-1. Inspeccionar el array original y el GIFT resultante para los reactivos A2 U11, A1 final Q02 y C1 U02 Q12.
-2. Para A2 U11, comprobar que “am not working” es respuesta aceptada y que “don't working”, “not work” y “doesn't work” no se aceptan como correctas.
-3. Para A1 final Q02, comprobar que “next to the library” se acepta y que “next to library” no se puntúa como respuesta correcta salvo que la política lingüística justifique explícitamente aceptar el fragmento.
-4. Para las variantes numéricas y léxicas legítimas (9/nine, 18/eighteen, isn't/is not, fourteenth/14th), comprobar que todas las formas aprobadas sí se aceptan sin dar por correctos los distractores.
-5. Reescribir C1 U02 Q12 para que exista una sola respuesta claramente correcta, importar la nueva versión y comprobar la clave en revisión y en intento ficticio.
-6. Ejecutar pruebas unitarias a todo el exportador: MCQ respeta el índice, shortanswer solo admite accepted_answers explícitos y truefalse conserva el valor correcto.
-7. Comparar los 432 reactivos de unidad y los finales antes/después; mantener IDs/versiones estables y verificar que no se cambian intentos ni calificaciones históricos.
+1. Inventariar los **58 reactivos shortanswer** del código (A1 unidades 0; A1 final 4; A2 15; B1 11; B2 11; C1 10; C2 7) y marcar cada cadena como respuesta aceptada, variante ortográfica/numérica, alias regional/contextual o distractor.
+2. Inspeccionar el array original y el GIFT resultante para los reactivos A2 U11, A1 final Q02 y los 12 reactivos de respuesta corta restantes que contienen más de una variante.
+3. Para A2 U11, comprobar que “am not working” es respuesta aceptada y que “don't working”, “not work” y “doesn't work” no se aceptan como correctas.
+4. Para A1 final Q02, comprobar que “next to the library” se acepta y que “next to library” no se puntúa como respuesta correcta salvo que la política lingüística justifique explícitamente aceptar el fragmento.
+5. Comprobar explícitamente variantes legítimas: nine/9, eighteen/18, twelve/12, sixty/60, fourteenth/14th, 3/three, eight/8, forty/40, isn't/is not working, y los casos de equivalencia fraseológica que la revisión académica apruebe.
+6. Reescribir C1 U02 Q12 para que exista una sola respuesta claramente correcta, importar la nueva versión y comprobar la clave en revisión y en intento ficticio.
+7. Ejecutar pruebas unitarias a todo el exportador: MCQ respeta el índice, shortanswer solo admite accepted_answers explícitos y truefalse conserva el valor correcto.
+8. Comparar los 432 reactivos de unidad y los 90 reactivos objetivos finales antes/después; mantener IDs/versiones estables y verificar que no se cambian intentos ni calificaciones históricos.
 
-**Aprobado cuando:** el contrato de respuestas separa variantes/distractores, el GIFT contiene únicamente las respuestas aceptadas, las preguntas ambiguas están reescritas y las pruebas unitarias pasan.
+**Aprobado cuando:** el contrato de respuestas separa variantes/distractores, los 58 reactivos han sido clasificados, el GIFT contiene únicamente respuestas aprobadas, las preguntas ambiguas están reescritas y las pruebas unitarias pasan.
 
 **Estado:** Not run. No regenerar ni importar bancos en producción.
-
 ### E2E-34 — Revisión editorial de retroalimentación de los 432 reactivos
 
 1. Exportar texto, clave y feedback de los 432 reactivos de unidad A1–C2 y los 15 reactivos de logro final de cada nivel.
