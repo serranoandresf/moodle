@@ -260,7 +260,7 @@ function udo_english_a1_ensure_final_skill_assignment(
         $DB->update_record('assign', $assignment);
     }
     require_once($CFG->libdir . '/gradelib.php');
-    $gradeitem = \\grade_item::fetch([
+    $gradeitem = \grade_item::fetch([
         'itemtype' => 'mod',
         'itemmodule' => 'assign',
         'iteminstance' => (int)$assignment->id,
@@ -363,7 +363,7 @@ function udo_english_a1_verify_final_skill_assessment(
     $assert('final quiz has 15 questions', (int)$DB->count_records('quiz_slots', ['quizid' => $quiz->id]) === 15);
     $assert('final quiz is 20 minutes', (int)$quiz->timelimit === 1200);
     $assert('final quiz puts all items on one page', (int)$quiz->questionsperpage === 0);
-    $quizgrade = \\grade_item::fetch([
+    $quizgrade = \grade_item::fetch([
         'itemtype' => 'mod',
         'itemmodule' => 'quiz',
         'iteminstance' => (int)$quiz->id,
@@ -445,7 +445,7 @@ function udo_english_a1_verify_final_skill_assessment(
     ], IGNORE_MISSING);
     $assert('final Writing accepts online text', (string)$writingtext === '1' && (int)$writing->nosubmissions === 0);
     $assert('final Writing blocks file uploads', (string)$writingfile === '0');
-    $writinggrade = \\grade_item::fetch([
+    $writinggrade = \grade_item::fetch([
         'itemtype' => 'mod',
         'itemmodule' => 'assign',
         'iteminstance' => (int)$writing->id,
@@ -477,7 +477,7 @@ function udo_english_a1_verify_final_skill_assessment(
     ], IGNORE_MISSING);
     $assert('Speaking is an offline teacher-observed activity', (int)$speaking->nosubmissions === 1);
     $assert('Speaking accepts no text or voice files', (string)$speakingtext === '0' && (string)$speakingfile === '0');
-    $speakinggrade = \\grade_item::fetch([
+    $speakinggrade = \grade_item::fetch([
         'itemtype' => 'mod',
         'itemmodule' => 'assign',
         'iteminstance' => (int)$speaking->id,
@@ -680,7 +680,7 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
     $DB->update_record('quiz', $quiz);
 
     require_once($CFG->libdir . '/gradelib.php');
-    $quizgrade = \\grade_item::fetch([
+    $quizgrade = \grade_item::fetch([
         'itemtype' => 'mod',
         'itemmodule' => 'quiz',
         'iteminstance' => (int)$quiz->id,
