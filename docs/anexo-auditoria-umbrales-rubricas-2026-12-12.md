@@ -49,3 +49,14 @@ Se añade E2E-17 al protocolo común: probar en ambiente aislado los cortes disc
 - No se alteraron calificaciones, rúbricas, intentos, configuración de Moodle, despliegues ni usuarios en producción.
 - No se ejecutaron pruebas con estudiantes ni se emitió certificado alguno.
 - La decisión debe ser tomada por la autoridad académica institucional y validada después en un entorno de pruebas.
+
+
+## 7. Seguridad y equivalencia de la prueba objetiva final
+
+Los seis constructores generan una lista fija de 15 reactivos para la evaluación objetiva final de cada nivel y verifican que el cuestionario contenga esos 15 ítems. La capa común activa el barajado de respuestas y limita la prueba a un intento; la lectura estática no encontró selección aleatoria de preguntas desde un banco mayor ni barajado del orden de preguntas. La prueba A1 también se construye con IDs fijos y 15 espacios; los constructores A2–C2 verifican asimismo 15 reactivos concretos.
+
+**Consecuencia:** cada estudiante recibe esencialmente la misma forma de examen. Barajar las opciones no evita que se compartan los reactivos o una secuencia de respuestas. Este hecho no invalida por sí solo un examen administrado bajo supervisión, pero es un riesgo para la seguridad de una evaluación de alto impacto, especialmente si se usa una sola forma durante varias cohortes.
+
+**Control propuesto:** aprobar un blueprint de contenidos/destrezas y crear un banco mayor de reactivos por objetivo con dificultad revisada, al menos dos formas paralelas o selección aleatoria por categoría, distractores revisados y análisis de ítems. Conservar mecanismos de supervisión, retroalimentación diferida, rotación/versionado de reactivos y revisión de exposición. La selección aleatoria solo debe implantarse después de verificar que Moodle mantiene iguales ponderaciones y cobertura de cada blueprint.
+
+Este control se prueba mediante E2E-19. El estado actual permanece Not run y no se alteraron bancos ni cuestionarios en producción.
