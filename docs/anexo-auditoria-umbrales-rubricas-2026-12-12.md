@@ -106,7 +106,7 @@ Los 36 cuestionarios formativos de unidad tienen 12 reactivos por cuestionario. 
 
 El efecto es más amplio que el de los exámenes finales, porque estos cuestionarios son requisitos de avance y sus actividades también intervienen en la finalización ALL. El sistema puede exigir en la práctica 75 % para pasar de unidad sin que el estudiante reciba esa información.
 
-El cuestionario de repaso A1 de 20 preguntas tiene una granularidad distinta; 14/20 corresponde exactamente a 70% si todos los reactivos conservan el peso uno. Se debe verificar ese cuestionario aparte antes de asumir que hereda o no esta discrepancia.
+El cuestionario integrador/repaso A1 de 20 preguntas está configurado separadamente con passmark 75 y texto visible de 75%. Con 20 reactivos de un punto, 15/20 corresponde exactamente a 75%; 14/20 equivale a 70% y no alcanzaría el corte. Por tanto, no presenta la misma discrepancia de representabilidad que los quizzes de 12 preguntas, sin perjuicio de confirmar el estado final en E2E.
 
 ### Resolución pendiente
 
