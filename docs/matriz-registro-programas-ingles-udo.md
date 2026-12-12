@@ -87,3 +87,16 @@ No se debe inferir que las 1.050 actividades del inventario fuente ni todos los 
 Existen seis cursos piloto técnicos A1–C2 en Moodle; no existe evidencia suficiente para declarar ninguno como programa académico aprobado, registrado o autorizado. La presencia de cursos, cuestionarios, actividades o certificados configurados no equivale a licencia institucional, registro de programa, certificación de calidad ni validación externa MCER.
 
 No se debe publicitar, matricular públicamente, cobrar matrícula de programa ni expedir certificados de conocimientos académicos mientras no estén acreditadas la ruta jurídica, la autorización institucional, el registro del programa y las aprobaciones académicas exigibles. La credencial actualmente configurada se limita a una posible constancia interna de finalización, sujeta a los controles descritos en la auditoría; no acredita oficialmente un nivel MCER ni equivale a IELTS, TOEFL o Cambridge.
+
+
+## 7. Reconciliación con expedientes fuente — 12 de diciembre de 2026
+
+El expediente maestro de trazabilidad con línea base del 7 de diciembre registra 18/36 paquetes de unidad completos y verificados por hash (B2.1–B2.6, C1.1–C1.6 y C2.1–C2.6). Los 18 expedientes A1/A2/B1 figuran como no localizados en el espacio compartido examinado; algunos README aislados A1.1–A1.3 no equivalen a los paquetes completos. En los 18 paquetes revisados, 189 controles SHA-256 aparecen aprobados, sin discrepancias registradas.
+
+El despliegue del 12 de diciembre sí confirma seis cursos piloto técnicos creados por los constructores Moodle. No demuestra la importación de los expedientes originales, sus GIFT, guías, tareas, rúbricas y claves. El kit de implementación aclara que el CSV de cursos solo crea carcasas; los GIFT solo importan preguntas y no crean cuestionarios, tareas, calificaciones, rúbricas, secciones, restricciones ni finalización.
+
+Los paquetes localizados especifican bancos de práctica de 40 preguntas y pruebas objetivas finales de 20 por unidad (A1.1 documenta 40 preguntas de selección múltiple más 10 de respuesta corta y 20 finales). Los constructores actuales registran 12 preguntas por cuestionario de unidad y 15 en la prueba objetiva final del nivel. La equivalencia de contenido no está demostrada y requiere cotejo de ítems; no importar bancos encima del contenido actual sin deduplicación y copia de seguridad.
+
+El crosswalk B2.1–B2.6 → U19–U24 sigue pendiente de firma. B2.7–B2.10 no aparecen en el índice de 36 unidades y necesitan clasificación formal como suplemento, optativa, enriquecimiento o evaluación transversal. El expediente de audio C2 registra una pista final confirmada, cinco solicitudes sin resultado individual verificable y 17 pistas no enviadas; no se debe afirmar que las 23 pistas estén terminadas.
+
+La suma de las 36 unidades del manual fuente es aproximadamente 22,4 horas guiadas. Las intensidades 180–220 horas por nivel son propuestas distintas y no horas acreditadas. El expediente curricular completo y la aceptación del programa siguen bloqueados hasta cerrar cobertura, evaluación, interacción docente y horas reales. Véase `docs/anexo-cotejo-curriculo-paquetes-36-unidades-2026-12-12.md`.
