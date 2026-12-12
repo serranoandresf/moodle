@@ -28,7 +28,7 @@
 - **U23 — Society and education:** el MP3 incluye “How can I help?”, pide deletrear el apellido y pregunta “How much is the course?”; la transcripción visible no contiene todos estos turnos.
 
 ### C1
-- **U27 — Media, information and truth:** el MP3 incluye el marco de “media literacy project”, una pregunta “And what did you find?”, la explicación de las limitaciones de la encuesta y la fecha límite del borrador (22, no 29). La transcripción visible resume/recorta el diálogo y omite estos turnos. Este es un caso importante porque la fecha límite y la limitación de la muestra son datos específicos que podrían utilizarse en tareas de comprensión.
+- **U27 — Media, information and truth:** el MP3 incluye el marco de “media literacy project”, una pregunta “And what did you find?”, la explicación de las limitaciones de la encuesta y una frase adicional que corrige la fecha límite: el día 22, no el 29. La transcripción visible no contiene esa frase ni menciona ninguna de las dos fechas; por tanto, la fecha 22 es audible y coincide con la clave de la pregunta, pero no está disponible en la transcripción accesible. También se omiten otros turnos del proyecto y las limitaciones de la muestra.
 
 ### C2
 - **U31 — Art, creativity and taste:** la transcripción visible incluye la expectativa de que la exhibición fuera convencional, la buena organización de la primera sala y el juicio “unconventional rather than bizarre”; el guion MP3 omite parte de esas frases y cambia otras (“I agree about the sculpture” en lugar de la frase de la transcripción). Es una diferencia sustantiva, no solo de puntuación.
