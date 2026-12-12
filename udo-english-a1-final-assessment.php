@@ -72,6 +72,24 @@ function udo_english_a1_attach_final_quiz_audio(int $cmid, int $questionid): voi
         $DB->update_record('question', $question);
     }
 }
+function udo_english_a1_attach_final_reading_passage(int $questionid): void {
+    global $DB;
+
+    $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
+    $marker = '<!-- UDO_A1_ACHIEVEMENT_READING_PASSAGE -->';
+    if (!str_contains((string)$question->questiontext, $marker)) {
+        $readinghtml = $marker
+            . '<section class="udo-a1-achievement-reading">'
+            . '<h3>Reading — A message from Tom</h3>'
+            . '<blockquote><p>Hi Ana! I\'m Tom. I\'m 20 and I\'m from Leeds. I get up at seven and I study at university. At the weekend I play football and I like music. I can\'t swim, but I can cook. Do you want to have lunch on Sunday?</p></blockquote>'
+            . '<p>Read the message and answer questions 6–10.</p>'
+            . '</section><hr>';
+        $question->questiontext = $readinghtml . (string)$question->questiontext;
+        $question->questiontextformat = FORMAT_HTML;
+        $DB->update_record('question', $question);
+    }
+}
+
 function udo_english_a1_set_assignment_plugin(
     int $assignmentid,
     string $plugin,
@@ -328,7 +346,7 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
         . '<p>La grabación aparece en la parte superior de la primera pregunta. Escucha la llamada entre Jon y Carla y responde las cinco preguntas de Listening. En Moodle puedes reproducirla de nuevo; el sistema no impone un único intento de reproducción.</p>'
         . '<p><small>Audio sintético en inglés estadounidense para práctica formativa; no es una grabación externa ni representa una muestra de acentos variados.</small></p>'
         . '<h3>Part 2 — Reading</h3>'
-        . '<blockquote><p>Hi Ana! I\'m Tom. I\'m 20 and I\'m from Leeds. I get up at seven and I study at university. At the weekend I play football and I like music. I can\'t swim, but I can cook. Do you want to have lunch on Sunday?</p></blockquote>'
+        . '<p>El mensaje de Tom aparece sobre la primera pregunta de Reading. Lee el texto y responde las preguntas 6–10.</p>'
         . '<h3>Part 3 — Language use</h3>'
         . '<p>Las preguntas finales evalúan estructuras básicas de las seis unidades. La calificación automática ofrece una referencia de aprendizaje; no decide por sí sola la obtención de un nivel ni de un certificado.</p>'
         . '</section>';
@@ -364,6 +382,21 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
         MUST_EXIST
     );
     udo_english_a1_attach_final_quiz_audio((int)$quizinfo['cmid'], (int)$listeningquestion->id);
+    $readingquestion = $DB->get_record_sql(
+        "SELECT q.*
+           FROM {question} q
+           JOIN {question_versions} qv ON qv.questionid = q.id
+           JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
+          WHERE qbe.questioncategoryid = :categoryid
+            AND qv.version = 1
+            AND q.name = :questionname",
+        [
+            'categoryid' => $quizinfo['categoryid'],
+            'questionname' => 'UDO-ENG-A1-Q-ACHIEVEMENT_Q06',
+        ],
+        MUST_EXIST
+    );
+    udo_english_a1_attach_final_reading_passage((int)$readingquestion->id);
     $quiz = $DB->get_record('quiz', ['id' => $quizinfo['quizid']], '*', MUST_EXIST);
     $quiz->questionsperpage = 0;
     $quiz->timelimit = 20 * 60;
