@@ -91,3 +91,16 @@ El nombre completo, fecha de expedición, nombre del curso y enlace de perfil qu
 
 Fuente oficial:
 - Función Pública, Ley 1581 de 2012: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981
+
+
+## 7. Denominación y alcance de la credencial del PDF
+
+La plantilla configurada por el constructor también debe pasar revisión jurídico-académica antes de usarse con estudiantes reales. El PDF se titula **“CERTIFICADO DE FINALIZACIÓN”**, muestra como emisor **“UNIVERSIDAD DEL ORIENTE”** y dice “La Universidad del Oriente hace constar que” y “Este documento acredita la finalización del curso en la Universidad del Oriente”. Incluye un descargo que aclara que no equivale a una acreditación externa ni a certificación oficial MCER/CEFR, IELTS o TOEFL.
+
+El descargo evita una equivalencia externa explícita, pero no resuelve por sí solo:
+- la identidad y habilitación legal del emisor;
+- si la denominación legal y la marca son admisibles para la ruta IES o IETDH elegida;
+- si el programa puede publicitarse/ofrecerse y emitir el tipo de certificado indicado;
+- si la credencial debe llamarse “constancia interna de finalización del piloto” mientras el programa no tenga registro aplicable.
+
+**Estado:** plantilla configurada, contenido legal del documento no aprobado. No modificar ni publicar el PDF con estudiantes reales hasta que el titular legal y la autoridad/asesoría competente aprueben emisor, nombre, alcance y leyenda. La identidad de UDO y su ruta IES/IETDH siguen sin estar acreditadas en el expediente.
