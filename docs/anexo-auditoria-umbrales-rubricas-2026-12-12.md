@@ -93,3 +93,28 @@ No se debe cambiar en silencio la nota ni interpretar que el estudiante “sacó
 - Repositorio UDO, udo-english-a1-assessments.php: genera GIFT sin pesos por pregunta y añade slots sin cuarto argumento; udo-english-certification-quality.php: gradepass=75 y grademax=100.
 
 Se añade DEC-54/R-55 y E2E-23. Estado: **abierto; bloqueo de aceptación de la evaluación objetiva de los seis niveles**.
+
+
+## 9. Hallazgo adicional: umbral 70/100 de los cuestionarios de unidad tampoco es representable con 12 preguntas
+
+Los 36 cuestionarios formativos de unidad tienen 12 reactivos por cuestionario. El constructor compartido importa sus preguntas en GIFT, no asigna pesos individuales y agrega cada slot con el peso por defecto. Moodle 5.2 asigna un punto por pregunta en esta ruta. La capa común establece grade máximo 100 y gradepass 70 para cada quiz de unidad; sus instrucciones indican que 70/100 permite progresar.
+
+**Consecuencia matemática bajo el diseño actual de 12 preguntas iguales:**
+- 8/12 = 66,67/100: no aprueba.
+- 9/12 = 75/100: aprueba.
+- No hay resultado entre esos valores; el primer resultado aprobatorio es 75 %, aunque el texto visible anuncie 70 %.
+
+El efecto es más amplio que el de los exámenes finales, porque estos cuestionarios son requisitos de avance y sus actividades también intervienen en la finalización ALL. El sistema puede exigir en la práctica 75 % para pasar de unidad sin que el estudiante reciba esa información.
+
+El cuestionario de repaso A1 de 20 preguntas tiene una granularidad distinta; 14/20 corresponde exactamente a 70% si todos los reactivos conservan el peso uno. Se debe verificar ese cuestionario aparte antes de asumir que hereda o no esta discrepancia.
+
+### Resolución pendiente
+
+Aprobar formalmente si la institución desea:
+1. mantener 12 preguntas de igual peso y declarar un corte operativo de 9/12 (75%);
+2. ajustar la ponderación/escala para que 70% sea alcanzable sin alterar injustificadamente la cobertura del blueprint; o
+3. ampliar el banco, longitud de prueba y blueprint de evaluación por unidad.
+
+No cambiar la nota ni los textos de forma unilateral. Añadir una tabla de conversión visible para el estudiante y probar el comportamiento de finalización/restricciones en entorno aislado.
+
+Se registra DEC-55/R-56 y E2E-24. Estado: **abierto; afecta la progresión de las 36 unidades**.
