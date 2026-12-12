@@ -467,21 +467,21 @@ function udo_english_b2_ensure_speaking_practice(stdClass $course, int $unit, ar
 
 function udo_english_b2_final_questions(): array {
     return [
-        ["What is the volunteer's first name?", ["Camila"], 0, "The caller spells C-A-M-I-L-A.", "shortanswer"],
-        ["On which day will the volunteer come?", ["Friday","Saturday","Sunday","Monday"], 1, "She can only come on Saturday."],
-        ["What will the charity give the volunteers?", ["A sandwich","Gloves","A bottle of water","A T-shirt"], 0, "Volunteers bring gloves and water; the charity gives a sandwich."],
-        ["What changed in January?", ["The tickets became free.","The buses stopped at the park.","The old route closed on Sunday.","A new bus route was introduced."], 3, "The speaker says the new route was introduced in January."],
-        ["The buses are cleaned every ______.", ["night"], 0, "The announcement says every night.", "shortanswer"],
-        ["What did the neighbours create?", ["A community garden"], 0, "The passage says they created a community garden.", "shortanswer"],
-        ["How many people have joined so far?", ["40","forty"], 0, "The passage says about forty people.", "shortanswer"],
-        ["The volunteers meet on Sundays.", [], 1, "The reading says they meet on Sundays.", "truefalse"],
-        ["If more people come, what will the group build?", ["A small greenhouse"], 0, "The text says a small greenhouse.", "shortanswer"],
-        ["How many volunteers were there in 2025?", ["15","25","30","40"], 3, "The chart gives 40 in 2025."],
-        ["I ___ in this town since 2020.", ["lived","have lived","was living","am living"], 1, "Since 2020 requires present perfect."],
-        ["When I was a child, I ___ play in the river.", ["was playing","have played","used to","am used to"], 2, "Used to describes a former habit."],
-        ["If I ___ more free time, I would do volunteer work.", ["have","will have","would have","had"], 3, "Second conditional: if + past simple."],
-        ["Choose the correct passive sentence.", ["Coffee is grown in many countries.","Coffee grows by farmers.","Coffee is grow in many countries.","Coffee were grown in many countries."], 0, "Present passive uses be + past participle."],
-        ["Build the reported sentence.", ["she told me that she was late","she told that me she was late","she said me that she was late","she told me she is late yesterday"], 0, "Tell + person + that + backshifted clause."]
+        ["When does the cafeteria close?", ["At two o'clock","At three o'clock","At four o'clock","At five o'clock"], 1, "The guide says the cafeteria closes at three."],
+        ["Classes start at ______.", ["nine"], 0, "The guide says classes start at nine.", "shortanswer"],
+        ["Where is the library on the ground-floor plan?", ["On the left of the entrance","On the right of the entrance","At the end of the corridor","Halfway along the corridor"], 2, "The library is at the end of the corridor, facing the entrance."],
+        ["According to the community-garden speaker, what is the main difficulty?", ["A lack of volunteers","The cost of seeds","Keeping the land","Bad weather"], 2, "The speaker says the main difficulty is keeping the land."],
+        ["One in ______ projects closes within five years.", ["three"], 0, "The speaker says one in three projects closes within five years.", "shortanswer"],
+        ["Night trains now carry more passengers than daytime trains.", ["True","False","Not Given"], 2, "The passage does not compare passenger numbers for night and day trains."],
+        ["Which heading best matches paragraph C?", ["The reasons services closed","A change in public attitude","Problems that slow progress","Ideas to make tickets cheaper"], 2, "Paragraph C explains obstacles: cost, freight timetables and ticket prices."],
+        ["Supporters say governments could help by reducing ______.", ["track charges"], 0, "Paragraph D mentions reducing track charges.", "shortanswer"],
+        ["If I ___ harder at school, I would have a better job now.", ["studied","had studied","would study","study"], 1, "Mixed conditional: past cause (past perfect) and present result."],
+        ["It ___ that the museum will reopen next year.", ["expects","was expecting","has expect","is expected"], 3, "Reporting passive: It is expected that…" ],
+        ["'Where did you park?' she asked me. → She asked me where ___.", ["I had parked","did I park","I park","had I parked"], 0, "Reported question: no inversion and past simple backshifts."],
+        ["I wish I ___ more money last year; now I can't afford the trip.", ["saved","would save","had saved","save"], 2, "Wish + past perfect expresses a past regret."],
+        ["The lights were on and the car was outside, so they ___ left yet.", ["can't have","must have","might have","should have"], 0, "Can't have expresses a strong deduction that something did not happen."],
+        ["Which is the best paraphrase of 'Many students gave up studying because of the high fees'?", ["Fees fell and more students enrolled.","Students are happy to pay high fees.","Many students study because fees are high.","High fees caused many students to abandon their studies."], 3, "The paraphrase preserves the original meaning using synonyms and a new structure."],
+        ["___ the heavy traffic, we arrived on time.", ["Despite","Although","However","Whereas"], 0, "Despite + noun phrase; the other options need different structures."]
     ];
 }
 function udo_english_b2_attach_question_audio(
@@ -520,19 +520,19 @@ function udo_english_b2_attach_question_audio(
 }
 function udo_english_b2_attach_final_reading(int $questionid): void {
     global $DB;
-    $question = $DB->get_record('question', ['id'=>$questionid], '*', MUST_EXIST);
-    $marker = '<!-- UDO_B2_ACHIEVEMENT_READING -->';
-    if (!str_contains((string)$question->questiontext, $marker)) {
-        $html = $marker
-            . '<section><h3>Reading — A garden for everyone</h3>'
-            . '<blockquote><p>In Brookfield, a group of neighbours has turned an empty piece of land into a community garden. They started the project in March, and about forty people have joined so far. The garden is managed by volunteers, who meet on Sundays. Vegetables are grown there and given to families who need help. The group has not asked the council for money yet, but they plan to do so next year. If more people come, they will build a small greenhouse. According to a local survey, most residents think the garden has improved the neighbourhood.</p></blockquote>'
-            . '<p><strong>Fictional chart data — Number of volunteers in Brookfield</strong></p>'
-            . '<table><thead><tr><th>Year</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th></tr></thead>'
-            . '<tbody><tr><th>Volunteers</th><td>15</td><td>25</td><td>25</td><td>40</td></tr></tbody></table>'
-            . '<p>Read the passage and use the chart to answer questions 6–10.</p></section><hr>';
-        $question->questiontext = $html . (string)$question->questiontext;
-        $question->questiontextformat = FORMAT_HTML;
-        $DB->update_record('question', $question);
+    $question=$DB->get_record('question',['id'=>$questionid],'*',MUST_EXIST);
+    $marker='<!-- UDO_B2_ACHIEVEMENT_READING -->';
+    if(!str_contains((string)$question->questiontext,$marker)) {
+        $html=$marker
+            . '<section><h3>Reading — The return of the night train</h3>'
+            . '<p><strong>Paragraph A.</strong> Night trains were once expected to disappear. During the 1990s, cheap flights and fast motorways led several countries to close their sleeper services, and many carriages were sold.</p>'
+            . '<p><strong>Paragraph B.</strong> Recently, however, demand has grown again. Passengers who are worried about carbon emissions say that a train journey produces far less pollution than the same flight. Several railway companies have therefore ordered new carriages, and some routes have been restored.</p>'
+            . '<p><strong>Paragraph C.</strong> Yet there are obstacles. Building new carriages is expensive, and the tracks are often used by freight trains at night, which makes timetables difficult to arrange. Tickets can also cost more than a budget flight, so critics argue that night trains will attract only wealthy travellers.</p>'
+            . '<p><strong>Paragraph D.</strong> Supporters reply that governments could help by reducing track charges. They also point out that passengers save the cost of a hotel room, because they sleep on the train. If these measures were introduced, night trains might become a realistic alternative for millions of people.</p>'
+            . '<p>Read the four paragraphs and answer questions 6–8.</p></section><hr>';
+        $question->questiontext=$html.(string)$question->questiontext;
+        $question->questiontextformat=FORMAT_HTML;
+        $DB->update_record('question',$question);
     }
 }
 function udo_english_b2_attach_final_language_heading(int $questionid): void {
