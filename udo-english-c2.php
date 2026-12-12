@@ -344,7 +344,7 @@ function udo_english_c2_attach_unit_audio(stdClass $course): array {
             $filename = s($item['filename']);
             $audiohtml = $marker
                 . '<section class="udo-c2-listening-practice">'
-                . '<h3>Listening practice — Unit ' . (24 + $unit) . '</h3>'
+                . '<h3>Listening practice — Unit ' . (30 + $unit) . '</h3>'
                 . '<p>Primero escucha sin leer. Después sigue el diálogo y repite cada frase. Puedes reproducirlo de nuevo para practicar.</p>'
                 . '<audio controls preload="none" style="width:100%;max-width:640px">'
                 . '<source src="@@PLUGINFILE@@/' . $filename . '" type="audio/mpeg">'
@@ -582,9 +582,9 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
         $unitid=sprintf('%02d',$unit);
         $pagecm=$getcm('UDO-ENG-C2-U'.$unitid);
         $page=$DB->get_record('page',['id'=>$pagecm->instance],'*',MUST_EXIST);
-        $assert('unit '.$unit.' lesson page exists',str_contains((string)$page->name,'Unidad '.(24+$unit)));
+        $assert('unit '.$unit.' lesson page exists',str_contains((string)$page->name,'Unidad '.(30+$unit)));
         $pagecontext=context_module::instance((int)$pagecm->id);
-        $filename='udo_c2_u'.sprintf('%02d',24+$unit).'_dialogue.mp3';
+        $filename='udo_c2_u'.sprintf('%02d',30+$unit).'_dialogue.mp3';
         $audio=$fs->get_file($pagecontext->id,'mod_page','content',0,'/',$filename);
         $assert('unit '.$unit.' audio player and MP3 exist',
             str_contains((string)$page->content,'UDO_C2_AUDIO_U'.$unitid) && (bool)$audio && !$audio->is_directory());
@@ -639,8 +639,8 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
             ['categoryid'=>(int)$build['categoryid'],'questionname'=>$name],MUST_EXIST);
     };
     foreach([
-        ['Q01','udo_c2_achievement_garden.mp3','UDO_C2_ACHIEVEMENT_LISTENING_ONE'],
-        ['Q04','udo_c2_achievement_tax.mp3','UDO_C2_ACHIEVEMENT_LISTENING_TWO'],
+        ['Q01','udo_c2_achievement_train.mp3','UDO_C2_ACHIEVEMENT_LISTENING_ONE'],
+        ['Q04','udo_c2_achievement_panel.mp3','UDO_C2_ACHIEVEMENT_LISTENING_TWO'],
     ] as [$number,$filename,$marker]) {
         $q=$question('UDO-ENG-C2-Q-ACHIEVEMENT_'.$number);
         $file=$fs->get_file(context_module::instance((int)$finalcm->id)->id,'question','questiontext',(int)$q->id,'/',$filename);
@@ -792,13 +792,13 @@ function udo_english_c2_build_course(): void {
         foreach($sets as $unit=>$questions) {
             $quiz=udo_english_a1_build_one_quiz(
                 $course,$unit,'UDO-ENG-C2-Q-U'.sprintf('%02d',$unit),
-                'Evaluación autocorregible — C2 Unidad '.(24+$unit),
+                'Evaluación autocorregible — C2 Unidad '.(30+$unit),
                 '<p>Responde las 12 preguntas después de estudiar la lección. Tienes intentos ilimitados para practicar. La referencia formativa para completar la unidad es 70%. Revisa las explicaciones y entrega el Writing para recibir comentarios docentes.</p>',
                 $questions,70
             );
-            if((int)$quiz['questions']!==12)throw new coding_exception('C2 unit '.(24+$unit).' quiz must have 12 questions.');
+            if((int)$quiz['questions']!==12)throw new coding_exception('C2 unit '.(30+$unit).' quiz must have 12 questions.');
             $quizcmids[$unit]=(int)$quiz['cmid'];
-            mtrace('udo: C2 unit '.(24+$unit).' assessment ready; questions=12; pass=70% formative.');
+            mtrace('udo: C2 unit '.(30+$unit).' assessment ready; questions=12; pass=70% formative.');
         }
         foreach($sets as $unit=>$questions) {
             if($unit>1) {
@@ -821,8 +821,8 @@ function udo_english_c2_build_course(): void {
         $DB->update_record('quiz',$quizrecord);
 
         foreach([
-            ['UDO-ENG-C2-Q-ACHIEVEMENT_Q01','udo_c2_achievement_garden.mp3','<!-- UDO_C2_ACHIEVEMENT_LISTENING_ONE -->','Listening — Planning a community garden proposal'],
-            ['UDO-ENG-C2-Q-ACHIEVEMENT_Q04','udo_c2_achievement_tax.mp3','<!-- UDO_C2_ACHIEVEMENT_LISTENING_TWO -->','Listening — Why people pay their taxes'],
+            ['UDO-ENG-C2-Q-ACHIEVEMENT_Q01','udo_c2_achievement_train.mp3','<!-- UDO_C2_ACHIEVEMENT_LISTENING_ONE -->','Listening — Handling a missed train connection'],
+            ['UDO-ENG-C2-Q-ACHIEVEMENT_Q04','udo_c2_achievement_panel.mp3','<!-- UDO_C2_ACHIEVEMENT_LISTENING_TWO -->','Listening — Reviewing a research proposal'],
         ] as [$name,$filename,$marker,$heading]) {
             $question=$DB->get_record_sql(
                 "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
