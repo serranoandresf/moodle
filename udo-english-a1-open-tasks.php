@@ -194,6 +194,7 @@ function udo_english_a1_build_open_tasks(stdClass $course): array {
                     'completion' => COMPLETION_TRACKING_AUTOMATIC,
                     'completionview' => 0,
                     'completionusegrade' => 1,
+                    'completiongradeitemnumber' => 0,
                     'completionpassgrade' => 1,
                     'completionexpected' => 0,
                     'cmidnumber' => $item['idnumber'],
@@ -231,7 +232,7 @@ function udo_english_a1_build_open_tasks(stdClass $course): array {
                     $gradeitem->update('UDO A1 pilot writing threshold');
                 }
                 $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
-                $DB->set_field('course_modules', 'completionusegrade', 1, ['id' => $cm->id]);
+                $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $cm->id]);
                 $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $cm->id]);
             }
 
