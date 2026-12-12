@@ -528,3 +528,20 @@ Ejecutar antes de utilizar notas de Writing/Speaking como gate de progresión o 
 **Aprobado cuando:** cada resultado del perfil de egreso está vinculado a un descriptor, tarea, evidencia, criterio y decisión; las escalas incluidas/excluidas están aprobadas y existe evidencia de validez/concordancia apropiada al uso previsto.
 
 **Estado:** Not run. No modificar el perfil público ni emitir etiquetas MCER con base en la matriz aún no aprobada.
+
+
+### E2E-41 — Puntuación agregada y mínimos por bloque de examen final
+
+Ejecutar en staging para los seis niveles tras formalizar la política académica.
+
+1. Confirmar los 15 slots del cuestionario, defaultmark/maxmark por reactivo, nota máxima 100 y único gradepass 75; comprobar que solo se emite una nota global.
+2. Crear mapeo válido de cada pregunta a su bloque/habilidad (Listening, Reading, Language use). Resolver antes la clasificación de C1/C2 Q15.
+3. En los instrumentos de bloques de cinco preguntas, simular perfiles: 2/5+5/5+5/5, 5/5+2/5+5/5 y 5/5+5/5+2/5; confirmar que el total de 12/15 (80%) supera el corte global actual.
+4. Simular 11/15 (73,33%) y 12/15 (80%) y comparar gradebook, completion, restricción de Writing/Speaking y texto del alumno.
+5. Obtener la decisión institucional sobre compensación o mínimos por bloque. Si se aprueban mínimos, probar resultados inmediatamente debajo/encima de cada umbral y la combinación con el corte global.
+6. Comprobar que las subnotas, si se añaden, tienen suficientes reactivos y precisión para interpretarse y no se anuncian como dominio independiente sin validación.
+7. Revisar la política de recuperación para estudiantes que superan el total pero no un mínimo por sección; documentar cómo se informa el resultado.
+
+**Aprobado cuando:** la política determina la relación entre nota global y bloques/habilidades, Moodle aplica la regla exacta, cada nivel tiene mapeo validado y los perfiles límite producen decisiones consistentes e informadas.
+
+**Estado:** Not run. No cambiar cortes, notas ni cuestionarios de producción.
