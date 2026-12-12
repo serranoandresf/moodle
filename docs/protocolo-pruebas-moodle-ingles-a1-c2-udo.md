@@ -347,3 +347,18 @@ Ejecutar un piloto de baja consecuencia con participantes autorizados y sin usar
 **Aprobado cuando:** la autoridad académica acepta un estándar apoyado por piloto, con evidencia de terminación, calidad, justicia y consistencia de evaluación por nivel.
 
 **Estado:** Not run. No modificar tareas/tiempos activos.
+
+
+### E2E-30 — Cronometrado real frente a tiempos de referencia de Writing/Speaking
+
+1. Revisar cada nivel A1–C2 en entorno aislado y registrar los límites del quiz objetivo y los campos de asignación Writing (allowsubmissionsfromdate, duedate, cutoffdate, maxattempts y workflow).
+2. Confirmar que Writing no implementa un temporizador cuando las fechas están en cero y que el texto la denomina duración de referencia.
+3. Confirmar que Speaking es tarea offline, sin envío de archivo y sin cronómetro Moodle; registrar cómo se agenda y observa la sesión docente.
+4. Comparar el total publicado con el comportamiento real; distinguir la duración del quiz de los tiempos sugeridos de tareas por etapas.
+5. Definir y documentar una de dos modalidades: examen integrado en etapas con duración recomendada, o evaluación supervisada con ventanas temporales verificables para cada parte.
+6. Si se opta por supervisión/ventanas, registrar hora de inicio/cierre, interrupciones, identidad del evaluador y ajustes razonables de acceso; asegurar que la técnica no penalice discapacidad o conectividad.
+7. Verificar consistencia entre política, texto visible y comportamiento para los seis niveles.
+
+**Aprobado cuando:** el modelo por etapas o cronometrado quede firmado, la comunicación sea precisa y el procedimiento sea reproducible y accesible.
+
+**Estado:** Not run. No activar límites de tiempo ni fechas de cierre en producción.
