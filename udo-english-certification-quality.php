@@ -274,18 +274,19 @@ function umi_english_quality_fix_b2_ambiguous_item(): string {
     }
 
     $options = $DB->get_record('qtype_multichoice_options', ['questionid' => $question->id], '*', MUST_EXIST);
-    $answerids = array_values(array_filter(array_map('intval', explode(',', trim((string)$options->answers)))));
-    if (count($answerids) < 4) {
-        return 'HOLD: B2.4 Q11 contains fewer than four linked answer records (' . count($answerids) . '); no edit performed.';
+    // Moodle 5.x stores answer rows directly in question_answers; the options.answers
+    // field may be empty even though linked answer records exist.
+    $answers = array_values($DB->get_records(
+        'question_answers',
+        ['question' => $question->id],
+        'id ASC'
+    ));
+    if (count($answers) < 4) {
+        return 'HOLD: B2.4 Q11 has only ' . count($answers) . ' linked answer records; no edit performed.';
     }
-    $answers = [];
     $correctindex = null;
     $secondcorrectindex = null;
-    foreach ($answerids as $index => $answerid) {
-        $answer = $DB->get_record('question_answers', [
-            'id' => $answerid, 'question' => $question->id,
-        ], '*', MUST_EXIST);
-        $answers[$index] = $answer;
+    foreach ($answers as $index => $answer) {
         $normalized = html_entity_decode(
             strtolower(trim(preg_replace('/\\s+/', ' ', strip_tags((string)$answer->answer)))),
             ENT_QUOTES | ENT_HTML5,
@@ -335,7 +336,7 @@ function umi_english_quality_fix_b2_ambiguous_item(): string {
         throw new coding_exception('B2.4 Q11 did not end with exactly one correct answer.');
     }
     rebuild_course_cache($course->id, true);
-    return 'B2.4 Q11 corrected safely; linked answers=' . count($answerids)
+    return 'B2.4 Q11 corrected safely; linked answers=' . count($answers)
         . '; exactly one correct option; no question attempts existed.';
 }
 

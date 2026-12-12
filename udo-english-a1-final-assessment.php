@@ -203,8 +203,9 @@ function udo_english_a1_ensure_final_skill_assignment(
             'completionview' => 0,
             'completionusegrade' => 1,
             'completiongradeitemnumber' => 0,
-            'completionpassgrade' => 0,
-            'completionsubmit' => $onlinetext ? 1 : 0,
+            'completionpassgrade' => 1,
+            // Completion is grade-based; an online submission alone is not a pass.
+            'completionsubmit' => 0,
             'completionexpected' => 0,
             'completionunlocked' => 1,
         ];
@@ -252,7 +253,25 @@ function udo_english_a1_ensure_final_skill_assignment(
     $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
     
     $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'completionpassgrade', 0, ['id' => $cm->id]);
+    $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $cm->id]);
+    if ((int)$assignment->completionsubmit !== 0) {
+        $assignment->completionsubmit = 0;
+        $assignment->timemodified = time();
+        $DB->update_record('assign', $assignment);
+    }
+    require_once($CFG->libdir . '/gradelib.php');
+    $gradeitem = \\grade_item::fetch([
+        'itemtype' => 'mod',
+        'itemmodule' => 'assign',
+        'iteminstance' => (int)$assignment->id,
+        'itemnumber' => 0,
+    ]);
+    if (!$gradeitem) {
+        throw new coding_exception('Missing final ' . $type . ' grade item for ' . $idnumber);
+    }
+    $gradeitem->grademax = 16;
+    $gradeitem->gradepass = 11.2;
+    $gradeitem->update('UMI curriculum-source open-task pass threshold; institutional ratification pending.');
 
     try {
         udo_english_a1_ensure_rubric((int)$cm->id, $type, 0, $level);
@@ -344,10 +363,18 @@ function udo_english_a1_verify_final_skill_assessment(
     $assert('final quiz has 15 questions', (int)$DB->count_records('quiz_slots', ['quizid' => $quiz->id]) === 15);
     $assert('final quiz is 20 minutes', (int)$quiz->timelimit === 1200);
     $assert('final quiz puts all items on one page', (int)$quiz->questionsperpage === 0);
-    $assert('final quiz allows practice attempts', (int)$quiz->attempts === 0);
-    $assert('final quiz completion requires an attempt', (int)$quiz->completionminattempts === 1);
-    $assert('final quiz has no unapproved passing threshold', (int)$quizcm->completionpassgrade === 0
-        && $quizcm->completiongradeitemnumber === null);
+    $quizgrade = \\grade_item::fetch([
+        'itemtype' => 'mod',
+        'itemmodule' => 'quiz',
+        'iteminstance' => (int)$quiz->id,
+        'itemnumber' => 0,
+    ]);
+    $assert('final level exam is limited to one controlled attempt', (int)$quiz->attempts === 1
+        && (int)$quiz->completionminattempts === 0);
+    $assert('final level exam requires a 75/100 passing grade', $quizgrade
+        && abs((float)$quizgrade->gradepass - 75.0) < 0.001
+        && (int)$quizcm->completiongradeitemnumber === 0
+        && (int)$quizcm->completionpassgrade === 1);
 
     $question = static function(string $name) use ($DB, $build): stdClass {
         return $DB->get_record_sql(
@@ -418,8 +445,18 @@ function udo_english_a1_verify_final_skill_assessment(
     ], IGNORE_MISSING);
     $assert('final Writing accepts online text', (string)$writingtext === '1' && (int)$writing->nosubmissions === 0);
     $assert('final Writing blocks file uploads', (string)$writingfile === '0');
-    $assert('final Writing waits for submission and teacher grade', (int)$writing->completionsubmit === 1
-        && $writingcm->completiongradeitemnumber !== null);
+    $writinggrade = \\grade_item::fetch([
+        'itemtype' => 'mod',
+        'itemmodule' => 'assign',
+        'iteminstance' => (int)$writing->id,
+        'itemnumber' => 0,
+    ]);
+    $assert('final Writing requires a teacher-awarded grade, not submission alone',
+        (int)$writing->completionsubmit === 0
+        && $writinggrade
+        && abs((float)$writinggrade->gradepass - 11.2) < 0.001
+        && (int)$writingcm->completiongradeitemnumber === 0
+        && (int)$writingcm->completionpassgrade === 1);
 
     $speakingcm = $DB->get_record('course_modules', [
         'id' => (int)$build['speakingcmid'],
@@ -440,8 +477,17 @@ function udo_english_a1_verify_final_skill_assessment(
     ], IGNORE_MISSING);
     $assert('Speaking is an offline teacher-observed activity', (int)$speaking->nosubmissions === 1);
     $assert('Speaking accepts no text or voice files', (string)$speakingtext === '0' && (string)$speakingfile === '0');
-    $assert('Speaking completion waits for teacher grade', $speakingcm->completiongradeitemnumber !== null
-        && (int)$speakingcm->completionpassgrade === 0);
+    $speakinggrade = \\grade_item::fetch([
+        'itemtype' => 'mod',
+        'itemmodule' => 'assign',
+        'iteminstance' => (int)$speaking->id,
+        'itemnumber' => 0,
+    ]);
+    $assert('Speaking completion requires a teacher-awarded passing grade',
+        $speakinggrade
+        && abs((float)$speakinggrade->gradepass - 11.2) < 0.001
+        && (int)$speakingcm->completiongradeitemnumber === 0
+        && (int)$speakingcm->completionpassgrade === 1);
 
     foreach ([
         [(int)$writingcm->id, 'writing'],
@@ -614,16 +660,42 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
     $quiz = $DB->get_record('quiz', ['id' => $quizinfo['quizid']], '*', MUST_EXIST);
     $quiz->questionsperpage = 0;
     $quiz->timelimit = 20 * 60;
-    $quiz->attempts = 0;
+    // Certification-style capstone: one controlled attempt, deferred feedback,
+    // and no answer-key disclosure during/immediately after the attempt.
+    $quiz->attempts = 1;
+    $quiz->preferredbehaviour = 'deferredfeedback';
+    $quiz->shuffleanswers = 1;
+    $quiz->completionminattempts = 0;
+    $quiz->completionattemptsexhausted = 0;
+    foreach (['attempt', 'correctness', 'marks', 'specificfeedback', 'generalfeedback',
+        'rightanswer', 'overallfeedback'] as $reviewfield) {
+        foreach (['during', 'immediately', 'open', 'closed'] as $when) {
+            $field = $reviewfield . $when;
+            if (property_exists($quiz, $field)) {
+                $quiz->{$field} = 0;
+            }
+        }
+    }
     $quiz->timemodified = time();
     $DB->update_record('quiz', $quiz);
 
-    // This objective component is completed by making an attempt, not by an
-    // unapproved skill-level pass threshold. The score remains visible in Moodle.
+    require_once($CFG->libdir . '/gradelib.php');
+    $quizgrade = \\grade_item::fetch([
+        'itemtype' => 'mod',
+        'itemmodule' => 'quiz',
+        'iteminstance' => (int)$quiz->id,
+        'itemnumber' => 0,
+    ]);
+    if (!$quizgrade) {
+        throw new coding_exception('Missing A1 level-achievement grade item.');
+    }
+    $quizgrade->grademax = 100;
+    $quizgrade->gradepass = 75;
+    $quizgrade->update('UMI curriculum-source level achievement threshold; institutional ratification pending.');
+
     $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $quizinfo['cmid']]);
-    $DB->set_field('course_modules', 'completiongradeitemnumber', null, ['id' => $quizinfo['cmid']]);
-    
-    $DB->set_field('course_modules', 'completionpassgrade', 0, ['id' => $quizinfo['cmid']]);
+    $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $quizinfo['cmid']]);
+    $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $quizinfo['cmid']]);
 
     // The achievement instrument opens only after all six unit quizzes, all six
     // unit Writing submissions, and the separate 20-question revision quiz.
