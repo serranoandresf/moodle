@@ -681,3 +681,14 @@ try {
     mtrace('udo: C1 pilot builder failed safely: ' . get_class($e) . ': ' . $e->getMessage());
     mtrace($e->getTraceAsString());
 }
+
+
+// Build the separate C2 pilot course after the shared A1–C1 helpers are loaded.
+// C2 remains formative and does not issue institutional or external certificates.
+require_once(__DIR__ . '/udo-english-c2.php');
+try {
+    udo_english_c2_build_course();
+} catch (Throwable $e) {
+    mtrace('udo: C2 pilot builder failed safely: ' . get_class($e) . ': ' . $e->getMessage());
+    mtrace($e->getTraceAsString());
+}
