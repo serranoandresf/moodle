@@ -611,6 +611,7 @@ try {
         . '; writing=' . $openresult['writing']
         . '; speaking=' . $openresult['speaking']
         . '; rubrics created=' . $openresult['rubricscreated']
+        . '; legacy Speaking uploads retired=' . $openresult['legacySpeakingRetired']
         . '; new completion criteria=' . $openresult['newcriteria']
         . '; completion tracks submission only; no unapproved pass threshold applied.');
 } catch (Throwable $e) {
