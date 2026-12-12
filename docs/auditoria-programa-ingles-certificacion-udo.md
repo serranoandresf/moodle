@@ -501,3 +501,8 @@ La inspección adicional de los helpers Speaking confirma la misma intención de
 ### Impacto adicional en Writing B1 U15
 
 La entrega Writing B1 U15 ordena describir “fictional trend data from the lesson” con tres cifras exactas, pero la página no ofrece la serie numérica asociada. El desajuste de fuente afecta por tanto tanto Q10 como la tarea de producción escrita; se debe restaurar un conjunto de datos común y accesible para lesson/quiz/Writing. Se mantiene E2E-44.
+
+
+### Fuente de datos ausente en Writing C1 U25
+
+La tarea Writing de C1 U25 aporta los porcentajes car use 62→41%, public transport 24→27% y cycling 4→22% entre 2000 y 2025, pero una búsqueda del archivo completo del constructor solo encuentra estas cifras dentro del prompt de Writing. La página de la unidad, el diálogo sobre Harbour Street y la lectura de Corvane no presentan la tabla/gráfico. El estudiante puede repetir los valores escritos en la consigna, pero no analizar el gráfico visual ni la fuente anunciada. Se añaden DEC-83/R-86 a E2E-44: restaurar gráfico/tabla accesible o rediseñar el estímulo para incluir la fuente completa.
