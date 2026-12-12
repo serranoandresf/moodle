@@ -301,13 +301,19 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
     }
 
     $unitcmids = [];
+    $unitwritingcmids = [];
     for ($unit = 1; $unit <= 6; $unit++) {
-        $idnumber = 'UDO-ENG-A1-Q-U' . sprintf('%02d', $unit);
-        $cm = $DB->get_record('course_modules', [
+        $unitid = sprintf('%02d', $unit);
+        $quizcm = $DB->get_record('course_modules', [
             'course' => $course->id,
-            'idnumber' => $idnumber,
+            'idnumber' => 'UDO-ENG-A1-Q-U' . $unitid,
         ], 'id', MUST_EXIST);
-        $unitcmids[] = (int)$cm->id;
+        $writingcm = $DB->get_record('course_modules', [
+            'course' => $course->id,
+            'idnumber' => 'UDO-ENG-A1-U' . $unitid . '-WRITING',
+        ], 'id', MUST_EXIST);
+        $unitcmids[] = (int)$quizcm->id;
+        $unitwritingcmids[] = (int)$writingcm->id;
     }
     $practicefinalcm = $DB->get_record('course_modules', [
         'course' => $course->id,
@@ -374,7 +380,7 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
 
     // The achievement instrument opens only after all six unit tests and the
     // separate 20-question revision quiz have been completed.
-    $coreprerequisites = array_merge($unitcmids, [$practicefinalcmid]);
+    $coreprerequisites = array_merge($unitcmids, $unitwritingcmids, [$practicefinalcmid]);
     udo_english_a1_apply_completion_restriction((int)$quizinfo['cmid'], $coreprerequisites);
 
     $writingintro = '<h2>Writing — A1 achievement task</h2>'
