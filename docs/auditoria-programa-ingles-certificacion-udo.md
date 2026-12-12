@@ -524,3 +524,8 @@ El configurador activa también el selector de idioma (langmenu=1), por lo que e
 ## 35. Accesibilidad del mapa de Listening B2 — 12 de diciembre de 2026
 
 La pregunta Q03 del examen B2 utiliza un mapa espacial Northbridge insertado como tabla HTML con celdas td y posiciones visuales, sin encabezados, caption o descripción lineal. El audio aporta las funciones de cada habitación; el mapa aporta su ubicación. No se encontró una alternativa textual que exponga la geometría. Se recomienda describir solo la posición de Room 1–Room 5 y la entrada, sin indicar qué función corresponde a cada número; así se conserva el propósito del Listening. Se añade DEC-86/R-89 y E2E-50 para validar lector de pantalla, teclado y ausencia de revelación de respuestas.
+
+
+### Resultado favorable de jerarquía y enlaces en HTML fuente
+
+La lectura estática de los seis constructores encuentra H2/H3 sin saltos de jerarquía, ningún elemento `img` incrustado y ningún enlace vacío o genérico de “haz clic aquí”. El HTML final del tema y plugins, las etiquetas accesibles y el orden de foco de teclado siguen pendientes de E2E-48.
