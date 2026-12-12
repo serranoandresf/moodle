@@ -377,3 +377,13 @@ Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md (secció
 **Cálculo:** 8 ÷ 12 × 100 = 66,67 (no pasa); 9 ÷ 12 × 100 = 75 (pasa). Primer resultado aprobatorio: 75%.
 
 Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md (sección 9).
+
+
+## 20. Secuencia de pasaje Reading en el examen C2 — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-56 | Aprobar ubicación del pasaje de Reading C2 antes del primer reactivo dependiente | Pendiente | Q05 pregunta por la lectura; el pasaje se adjunta a Q06 y dice responder Q05–Q07. Todo el quiz se muestra en una página, por lo que es recuperable al desplazarse, pero el orden visual es confuso | Insertar pasaje antes de Q05 o reordenar/ajustar preguntas e instrucciones de manera coherente | Abierto |
+| R-57 | El pasaje C2 aparece después del enunciado Q05 que depende de él | Medio | El alumno ve primero la pregunta “According to the reading…” y solo más abajo el texto; puede aumentar confusión/errores por navegación, especialmente en móvil | Corregir orden y confirmar con rol estudiante, pantalla móvil y lector de pantalla en E2E-25 | Abierto |
+
+**Resultado favorable del cotejo de contenido:** la lectura estática de guiones de audio finales y reactivos asociados A1–C2 no detectó discordancias entre la información del audio y las claves revisadas. Los pasajes Reading y las respuestas examinadas también concuerdan con sus datos de fuente. Esto no sustituye reproducción ni prueba de usuario. Fuente: docs/anexo-auditoria-correspondencia-medios-reactivos-2026-12-12.md.
