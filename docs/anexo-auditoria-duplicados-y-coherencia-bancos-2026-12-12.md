@@ -109,3 +109,8 @@ La normalización de las cadenas de retroalimentación encontró cuatro grupos e
 4. “The workshop is opposite the visitor centre.” en B2 U19 y C1 U25. B2 U19 está correctamente anclada en el audio Greenfield; C1 U25 no tiene ese material y se trata de la misma copia fuera de contexto descrita en la sección 2.2.
 
 No se detectó un bloque amplio de feedback copiado en todo el banco: los grupos están localizados, y dos son repeticiones didácticas razonables. El cotejo semántico de C2 U32 Q06–Q08 no aparece como feedback literalmente idéntico, pero sí replica tres hechos de la encuesta de C1 U27 en un curso de otra temática, según se describe en la sección 3.
+
+
+### Impacto en la entrega Writing B1 U15
+
+El mismo faltante de fuente afecta la tarea Writing B1 U15. La consigna solicita “Describe the fictional trend data from the lesson” e indica incluir tres cifras exactas. En el contenido de unidad no se localizó la serie 2010–2025 ni el conjunto de datos 55%→45%; solo hay ejemplos lingüísticos genéricos para describir tendencias. Por tanto, el alumno recibe una tarea de Writing que presupone un gráfico/serie que no aparece en el material de aprendizaje. La corrección debe restaurar una fuente de datos coherente y enlazarla a lección, quiz y Writing, o cambiar la tarea para que use un conjunto de datos proporcionado dentro de la propia consigna.
