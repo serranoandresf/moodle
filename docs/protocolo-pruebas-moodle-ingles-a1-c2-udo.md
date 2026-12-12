@@ -677,3 +677,21 @@ Ejecutar en staging para A1–C2 con HTML final servido por Moodle, no solo el P
 **Aprobado cuando:** las partes inglesas se identifican programáticamente en todo el contenido y un lector de pantalla cambia las reglas de pronunciación correctamente, sin alterar el idioma de la interfaz española.
 
 **Estado:** Not run. No cambiar el idioma predeterminado ni editar contenido de producción.
+
+
+### E2E-49 — Ajustes razonables y acceso a Listening de alto impacto
+
+Ejecutar en staging con cuentas ficticias/escenarios autorizados y revisión de accesibilidad; no usar expedientes médicos ni datos sensibles reales.
+
+1. Documentar el propósito exacto del Listening final y qué competencia pretende medir.
+2. Confirmar que el audio se reproduce con controles operables por teclado/lector de pantalla, que existe descripción clara del propósito y que el alumno puede reportar fallo técnico antes de consumir su intento.
+3. Verificar que no se muestra una transcripción con respuestas durante el intento ordinario; no invalidar el examen publicando el diálogo.
+4. Revisar con especialistas de accesibilidad y autoridad académica una vía equivalente para personas que no pueden percibir audio o necesitan ajuste razonable; definir si corresponde prueba alternativa, ajuste de presentación/tiempo, reprogramación, exclusión justificada o mecanismo externo equivalente.
+5. Asegurar que la alternativa conserva la intención de evaluación cuando sea posible y no expone la clave ni regala el contenido. Documentar qué competencia se mide y cómo se interpreta el resultado.
+6. Probar el proceso de solicitud y decisión sin registrar diagnóstico de salud innecesario: quién recibe, quién aprueba, plazo, confidencialidad, comunicación y apelación.
+7. Comprobar incidentes técnicos: si el audio no carga o se interrumpe, el alumno debe poder reportarlo y solicitar la respuesta institucional antes de agotar/invalidar el único intento.
+8. Verificar que el procedimiento aplica por igual a A1–C2 y no penaliza conectividad/equipo que no forman parte de la habilidad auditiva.
+
+**Aprobado cuando:** existe política de acceso y ajuste razonable firmada, el audio es operable, las contingencias preservan el intento y existe una alternativa válida aprobada sin revelar el contenido evaluado.
+
+**Estado:** Not run. No cambiar el examen ni registrar datos sensibles reales.
