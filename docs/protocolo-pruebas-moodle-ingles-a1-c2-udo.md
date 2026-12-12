@@ -1,0 +1,108 @@
+# Protocolo de aceptación end-to-end — Inglés UDO A1–C2
+
+**Versión:** 1.0 · **Corte de configuración:** 12 de diciembre de 2026  
+**Estado:** plan preparado; todos los casos end-to-end permanecen **Not run** hasta conservar evidencia de ejecución con cuentas ficticias y roles independientes.  
+**Propósito:** comprobar la experiencia real de estudiante y docente, los controles académicos, las actividades abiertas y los certificados internos de los seis pilotos de Moodle. Este protocolo no acredita un nivel MCER, no reemplaza la validación psicométrica y no autoriza una oferta académica.
+
+## 1. Alcance técnico observado
+
+| Nivel | ID Moodle | Nombre corto | Unidades | Integridad de constructor |
+|---|---:|---|---|---:|
+| A1 | 3 | UDO-ENG-A1 | 1–6 | 25/25 |
+| A2 | 4 | UDO-ENG-A2 | 7–12 | 91/91 |
+| B1 | 5 | UDO-ENG-B1 | 13–18 | 91/91 |
+| B2 | 6 | UDO-ENG-B2 | 19–24 | 93/93 |
+| C1 | 7 | UDO-ENG-C1 | 25–30 | 92/92 |
+| C2 | 8 | UDO-ENG-C2 | 31–36 | 92/92 |
+
+Los constructores registran seis cuestionarios formativos de 12 preguntas por nivel, actividades Writing y Speaking, audios sintéticos y una evaluación objetiva final de 15 preguntas. A1 cuenta además con una prueba formativa de repaso de 20 preguntas. Cada nivel tiene tareas abiertas finales de Writing y Speaking; Writing requiere valoración humana y Speaking final requiere observación oral en vivo. Las páginas Speaking de práctica no reciben grabaciones.
+
+Los controles técnicos actuales usan 70% para cuestionarios de unidad, 75% para la prueba objetiva de logro y 11,2/16 en tareas abiertas. Estos umbrales son provisionales y requieren aprobación formal. La finalización técnica usa agregación ALL. En la prueba final se configuró un intento y retroalimentación diferida. No se debe declarar ningún caso aprobado solo por el resultado del constructor.
+
+## 2. Preparación segura de las cuentas
+
+Crear usuarios exclusivamente ficticios y de privilegio mínimo:
+- Estudiante A: matriculado en un curso piloto; sin rol global ni capacidad administrativa.
+- Estudiante B: matriculado por separado para comprobar que el progreso y las notas no se mezclan.
+- Docente: rol de profesor únicamente en el curso de prueba que le corresponda; sin acceso a variables ni credenciales de infraestructura.
+- Revisor académico: permiso específico para revisar y registrar la aprobación manual; no debe ser una cuenta compartida.
+- Administrador: se reserva para diagnóstico y configuración; nunca es evidencia de una experiencia ordinaria de estudiante.
+
+No utilizar nombres, documentos, correos, entregas, voces ni datos de personas reales. Las contraseñas de prueba deben ser temporales y mantenerse fuera del repositorio y de los informes.
+
+## 3. Casos de aceptación
+
+| ID | Prueba | Criterio de aprobación | Estado inicial |
+|---|---|---|---|
+| E2E-01 | Acceso y matrícula manual | Estudiante matriculado ve el curso; cuenta no matriculada no accede; registro público e invitado siguen deshabilitados | Not run |
+| E2E-02 | Mínimo privilegio | Estudiante no administra cursos, usuarios, categorías, bancos ni calificaciones ajenas | Not run |
+| E2E-03 | Progresión por unidades | Cada unidad siguiente se habilita solo cuando se cumple el requisito anterior; abrir una página no basta | Not run |
+| E2E-04 | Cuestionarios de unidad | 69% no aprueba; 70% sí completa según regla técnica; práctica respeta intentos ilimitados y feedback configurado | Not run |
+| E2E-05 | Prueba objetiva final | 74% no alcanza el umbral; 75% sí; se respeta el intento único y la retroalimentación diferida | Not run |
+| E2E-06 | Repaso formativo A1 | Los 20 ítems se identifican como repaso formativo y no se confunden con la evaluación objetiva de logro A1 de 15 ítems | Not run |
+| E2E-07 | Writing de unidad | Estudiante entrega; docente independiente usa rúbrica; nota, comentario, fecha y evaluador quedan trazados; se prueba el umbral 11,2/16 | Not run |
+| E2E-08 | Speaking de práctica | La página solo guía auto-práctica y no aparenta recibir/grabar entregas de voz | Not run |
+| E2E-09 | Speaking final | Se agenda observación oral en vivo; se verifica identidad, consigna, rúbrica, evaluador y registro de calificación | Not run |
+| E2E-10 | Agregación ALL | Una actividad obligatoria pendiente impide la finalización; entregar sin aprobar no cuenta como aprobación | Not run |
+| E2E-11 | Aprobación académica | La marca manual oculta solo puede registrarla el revisor autorizado y no la puede conceder el estudiante | Not run |
+| E2E-12 | Certificado interno | No se habilita antes de todos los requisitos y el visto bueno manual; el texto no promete reconocimiento oficial ni equivalencia MCER | Not run |
+| E2E-13 | Verificación pública | Código válido devuelve solo datos mínimos; no expone listados, notas, entregas, grabaciones ni documentos personales | Not run |
+| E2E-14 | Accesibilidad y móvil | Teclado, foco, lector de pantalla, zoom 200%, formularios, audios y pantallas pequeñas se prueban y documentan | Not run |
+| E2E-15 | Respaldo y restauración | Copia comprobable y restauración en entorno aislado, nunca sobre producción; se verifica integridad de cursos y archivos | Not run |
+
+### 3.1 Variantes por nivel
+
+Ejecutar E2E-01 a E2E-15 para cada uno de los cursos A1, A2, B1, B2, C1 y C2. No extrapolar el resultado de A1 a los otros niveles.
+
+- A1: probar además el repaso de 20 preguntas y la evaluación objetiva de logro de 15 preguntas.
+- A2–C2: comprobar por separado el examen objetivo final de 15 preguntas, la tarea final de Writing y la observación final de Speaking.
+- B2: mantener documentada la corrección de B2.4 Q11 y comprobar ese reactivo en el contexto real del cuestionario.
+- C1: revisar las ponderaciones del material fuente; no aplicar al libro de calificaciones las sumas 120/120/110 sin una decisión académica documentada.
+- Todos los niveles: los audios sintéticos son recursos de práctica; no son prueba validada de Listening ni demuestran diversidad de acentos.
+
+## 4. Umbrales y resultados de prueba
+
+Los umbrales de origen configurados en Moodle (70%, 75% y 11,2/16) son parámetros provisionales. Para cada curso, registrar al menos:
+1. Un intento deliberadamente por debajo del umbral.
+2. Un intento en el umbral exacto.
+3. Un intento por encima del umbral.
+4. El resultado de finalización de actividad y de curso.
+5. La vista de notas del estudiante y del docente.
+6. Evidencia de que las respuestas correctas y los datos de evaluación no se exponen antes del momento autorizado.
+
+Registrar resultados sin manipular notas de usuarios existentes. Usar cursos/usuarios ficticios o un entorno de pruebas aprobado.
+
+## 5. Respaldo y recuperación
+
+La presencia del bucket Backups y la existencia de scripts de respaldo en el repositorio no constituyen evidencia de una copia completa. Antes de aprobar E2E-15:
+- confirmar que S3_BUCKET está configurado sin revelar secretos;
+- localizar una copia real con fecha, tamaño y checksum;
+- restaurarla en un entorno aislado;
+- comprobar base de datos, moodledata, cursos, bancos, restricciones, archivos y registros ficticios;
+- documentar quién ejecutó y verificó la restauración.
+
+La lista de respaldos nativos de volúmenes de Railway estaba vacía al corte de esta revisión. No ejecutar una restauración sobre producción.
+
+## 6. Hoja de evidencia por caso
+
+| Campo | Registro |
+|---|---|
+| ID de prueba y nivel | |
+| Curso Moodle / ID | |
+| Versión Moodle / commit / deployment | |
+| Entorno y fecha/hora | |
+| Usuario ficticio y rol | |
+| Precondiciones y datos de prueba | |
+| Pasos ejecutados | |
+| Resultado esperado | |
+| Resultado observado | |
+| Estado: Pass / Fail / Not run | |
+| Captura, log o exportación | |
+| Responsable y revisor | |
+| Incidencia / acción correctiva / fecha | |
+
+## 7. Puerta de aceptación
+
+El curso solo puede marcarse técnicamente aceptado cuando todos los casos aplicables tengan evidencia reproducible, sin errores críticos y con revisión independiente. Una prueba técnica aprobada no demuestra por sí misma horas cursadas, competencia MCER, idoneidad docente, titularidad de contenidos, licencia institucional, registro de programa ni autorización para emitir certificados con reconocimiento oficial.
+
+Los seis niveles continúan como pilotos técnicos. Mantener bloqueada la oferta pública y cualquier declaración de reconocimiento oficial mientras no se acrediten la ruta legal, la aprobación académica, la validación de cuatro destrezas y los registros aplicables.
