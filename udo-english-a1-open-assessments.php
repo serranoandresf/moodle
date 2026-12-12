@@ -384,8 +384,9 @@ function udo_english_a1_retire_legacy_speaking_assignments(stdClass $course): in
         $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', IGNORE_MISSING);
         if ($assignment) {
             // Close the legacy voice-upload activity without deleting submissions, feedback or rubric records.
-            $assignment->cutoffdate = max((int)$assignment->cutoffdate, time() - 60);
-            $assignment->duedate = max((int)$assignment->duedate, time() - 60);
+            $closedat = time() - 60;
+            $assignment->cutoffdate = $closedat;
+            $assignment->duedate = $closedat;
             $assignment->nosubmissions = 1;
             $assignment->timemodified = time();
             $DB->update_record('assign', $assignment);
