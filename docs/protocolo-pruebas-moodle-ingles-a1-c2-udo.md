@@ -183,3 +183,18 @@ Ejecutar en entorno aislado para los seis niveles y comparar al menos dos cuenta
 **Aprobado cuando:** el comité apruebe blueprint y formas equivalentes, el mecanismo de entrega reduzca exposición, la supervisión quede registrada y la cobertura de destrezas/ponderaciones sea equivalente en A1–C2.
 
 **Estado:** Not run. La implementación actual se basa en 15 reactivos fijos por nivel y barajado de respuestas; no se ha probado un banco aleatorio.
+
+
+### E2E-20 — Integridad del backup y restauración aislada
+
+1. Obtener un objeto real de respaldo y registrar fecha, tamaño, commit/app version y checksum SHA-256.
+2. Comprobar que el proceso de captura coordina base de datos y moodledata; documentar cómo se impiden escrituras mientras se obtiene el conjunto consistente.
+3. Antes de restaurar, comprobar checksum integral, listar el tar, leer/verificar todas las entradas y extraer a un directorio temporal de staging. No ejecutar todavía moodle-restore sobre datos activos.
+4. Crear un entorno aislado con base de datos y volumen propios de pruebas. Restaurar allí, nunca sobre producción.
+5. Comprobar Moodle upgrade, purga de cachés, inicio de sesión y consistencia de cursos, roles, matrículas ficticias, preguntas, notas de prueba, rúbricas, archivos, restricciones y certificados ficticios.
+6. Simular una falla de lectura/extracción en un entorno desechable y confirmar que no reemplaza parcialmente el entorno de referencia o que existe un retorno documentado.
+7. Registrar RPO/RTO observados, responsable, revisor, incidencias y evidencia reproducible.
+
+**Aprobado cuando:** el archivo tiene checksum verificado, el par DB/moodledata corresponde a una captura coordinada, la restauración completa funciona en entorno aislado y se conservan evidencias de integridad y recuperación parcial.
+
+**Estado:** Not run. No invocar moodle-restore en producción.
