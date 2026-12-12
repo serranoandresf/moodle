@@ -462,3 +462,35 @@ Ejecutar en staging con una cuenta estudiante ordinaria independiente por nivel;
 **Aprobado cuando:** cada reactivo de respuesta única tiene una alternativa correcta inequívoca dentro del registro indicado y los distractores pueden justificarse como incorrectos con referencia a la regla enseñada.
 
 **Estado:** Not run. No editar bancos de producción.
+
+
+### E2E-37 — Perfil compensatorio y mínimos por criterio en rúbricas
+
+Ejecutar en staging por cada nivel A1–C2, con docentes/evaluadores ficticios.
+
+1. Confirmar cuatro criterios, escala 0–4, máximo 16, corte nominal 11,2 y primer total aprobatorio 12.
+2. Introducir perfiles de prueba: 4+4+4+0 (12), 4+4+3+1 (12), 4+3+3+2 (12) y 3+3+3+3 (12).
+3. Confirmar qué combinaciones aprueban bajo la regla actual y documentar especialmente si un criterio con cero/no evidencia permite completar el curso.
+4. Obtener la decisión académica firmada sobre modelo compensatorio o mínimo por criterio. No inventar un piso uniforme para A1–C2.
+5. Si hay mínimos, verificar que la actividad/criterio y el curso no se completen cuando una dimensión esencial queda por debajo del mínimo, aunque el total exceda 12.
+6. Probar Writing y Speaking por separado, incluidos “sin evidencia”, no presentación, fallo técnico y recuperación.
+7. Confirmar cómo se reflejan los resultados por criterio en el reporte del alumno, gradebook, feedback y decisión final.
+
+**Aprobado cuando:** la política define la compensación y/o mínimos por criterio, la configuración Moodle aplica fielmente la decisión en seis niveles, y perfiles de frontera producen resultado explicable y consistente.
+
+**Estado:** Not run. No cambiar rúbricas ni notas en producción.
+
+### E2E-38 — Diferenciación de Writing/Speaking final C1 y C2
+
+1. Comparar los estímulos, consignas, preguntas de seguimiento, tiempo y rúbricas de C1 y C2.
+2. Confirmar que Writing final y Speaking final actuales comparten la misma redacción base, aunque las rúbricas tengan descriptores distintos.
+3. Revisar el blueprint y definir si el estímulo común es una pregunta ancla intencional o si hacen falta tareas separadas por nivel.
+4. Para C2, comprobar que las tareas y seguimientos elicitan de manera observable síntesis de perspectivas, evaluación crítica, matices/connotación, inferencia, manejo de ambigüedad y respuesta espontánea a objeciones.
+5. Para C1, comprobar que el estándar exige argumentos complejos, evidencia, hedging, registro, nominalización y respuesta flexible, pero sin convertirlo en una réplica de C2.
+6. Crear muestras ficticias de respuesta C1 y C2 en distintos rangos; pedir doble calificación ciega y medir acuerdo entre evaluadores.
+7. Verificar que un alumno C1 competente no recibe automáticamente la misma decisión que uno C2 por la misma respuesta y que las consignas realmente permiten distinguirlos.
+8. Registrar decisión de política, versión de estímulo, rúbrica, banco de preguntas y guion de entrevista; probar en escritorio y móvil.
+
+**Aprobado cuando:** existe blueprint y procedimiento diferenciado o estímulo ancla validado, los jueces reconocen y califican la diferencia con consistencia y las evidencias justifican decisiones C1/C2 distintas.
+
+**Estado:** Not run. No modificar consignas de producción sin aprobación y pilotaje.
