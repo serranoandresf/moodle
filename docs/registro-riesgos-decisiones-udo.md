@@ -65,3 +65,32 @@ Escala cualitativa: Crítico / Alto / Medio / Bajo. La prioridad es una valoraci
 - Índice maestro UMI A1–C2: 36 unidades, 41 semanas y umbrales curriculares fuente.
 - Catálogo UMI readiness: estados parciales/bloqueados de A1–C2.
 - Decreto 923 de 2024 y Resolución MEN 015177 de 2022: requisitos de registro y modalidad a distancia con estrategia virtual.
+
+
+## 5. Actualización de decisiones y riesgos A1 — 12 de diciembre de 2026
+
+### Nuevas decisiones pendientes
+
+| ID | Decisión | Criterio / evidencia | Estado |
+|---|---|---|---|
+| DEC-19 | Resolver los siete ítems de práctica que no aparecen asignados en el mapa A1 y las 21 referencias repetidas | Informe de validación A1 v5; decidir si se asignan como práctica o se reservan; confirmar que la repetición sea intencional | En revisión |
+| DEC-20 | Armonizar el criterio de evaluación A1.1 | La guía de la unidad describe 20 puntos de selección + 10 puntos de respuesta corta y además Writing 9/12; el informe v5 menciona 16/20 como corte objetivo sin definir corte de Parte B | Bloquea la regla de aprobación de A1.1 |
+| DEC-21 | Decidir la adopción/importación de los bancos GIFT consolidados | 270 practice + 120 final; estructuralmente reconciliados, no importados en Moodle producción | No aprobado |
+
+### Nuevos riesgos
+
+| ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| R-18 | Criterios A1.1 contradictorios o incompletos | Alto | Reglas de promoción distintas entre Parte A, Parte B, Writing y el esquema global; posible decisión académica arbitraria | Acta académica que especifique máximos, cortes por componente, rúbrica y recuperación; probar la regla antes de activarla | Abierto |
+| R-19 | Preguntas GIFT no asignadas o repetidas en el mapa de prácticas | Medio | Cobertura desigual; bancos incompletos o preguntas repetidas sin propósito pedagógico | Resolver A15P36–A15P39 y A16P29/A16P39/A16P40; revisar 21 referencias repetidas | Abierto |
+| R-20 | Diferencia entre el banco de fuente y el cuestionario de producción | Alto | El usuario puede creer que el consolidado de 390 preguntas está activo cuando el curso solo usa 72 preguntas de unidad y 20 integradoras creadas por otro script | Reconciliar por ID y probar importación en staging antes de declarar los bancos como desplegados | Abierto |
+
+### Evidencia técnica registrada
+
+- GIFT consolidado: 270 preguntas de práctica y 120 finales; IDs únicos dentro de cada banco y sin intersección entre práctica/final.
+- Distribución de práctica por unidad: 50, 60, 30, 50, 40 y 40; 20 finales por unidad.
+- A1.3: 25 respuestas correctas no marcadas en el GIFT individual original; el consolidado contiene las marcas añadidas según las explicaciones existentes. Los paquetes originales se conservan.
+- El consolidado no registra preguntas sin marca correcta después del control automatizado; esto no sustituye revisión semántica humana.
+- No hay evidencia de importación de los bancos consolidados en Moodle producción.
+
+Fuente de detalle: `docs/auditoria-bancos-gift-a1-udo.md` y `INFORME_VALIDACION_EVALUACION_A1.md`.
