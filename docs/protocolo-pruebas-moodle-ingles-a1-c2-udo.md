@@ -113,7 +113,7 @@ La lista de respaldos nativos de volúmenes de Railway estaba vacía al corte de
 
 **Aprobado cuando:** el curso tenga trazabilidad completa y aprobada respecto al paquete fuente; los bancos estén importados una sola vez; el contenido de estudiante y docente esté correctamente separado; y cada modificación tenga evidencia y aprobación.
 
-**Estado de paquete actual:** el expediente de trazabilidad identifica 18/36 paquetes completos en el espacio de trabajo (B2, C1 y C2) y 18/36 no localizados (A1, A2 y B1). Esta es una línea base documental del 7 de diciembre; el despliegue de constructores del 12 de diciembre no constituye importación de los paquetes fuente. E2E-16 permanece **Not run** para los seis niveles.
+**Estado de paquete actual:** el manual maestro integrado sí contiene las 36 unidades. La línea base del 7 de diciembre identifica 18/36 paquetes individuales de liberación completos (B2, C1 y C2) y 18/36 paquetes A1/A2/B1 no localizados en el espacio compartido. El despliegue de constructores del 12 de diciembre no demuestra importación literal de esos paquetes. E2E-16 permanece **Not run** para los seis niveles.
 
 ## 7. Puerta de aceptación
 
