@@ -87,3 +87,16 @@ Estos hallazgos no permiten concluir que las notas reales estén incorrectas ni 
 La actividad final Speaking A1–C2 es una tarea offline (sin entrega del estudiante), con comentarios docentes habilitados y calificación mediante rúbrica. La descripción ordena observar una interacción oral en vivo y registrar fecha, duración, evaluador y notas en la retroalimentación. Sin embargo, el código de finalización exige la nota, no comprueba que la retroalimentación exista ni valida campos de evidencia. El sistema, por tanto, no impide que una nota aprobatoria cierre Speaking sin una ficha completa registrada. No se afirma que eso haya ocurrido; es un límite de control que debe verificarse y corregirse.
 
 El control propuesto y E2E-18 están en docs/anexo-auditoria-evidencia-speaking-2026-12-12.md y en el protocolo común. No se habilita grabación de voz ni se cambian las actividades existentes.
+
+
+## 9. Procedencia y cobertura técnica de los audios sintéticos
+
+La lectura de los seis scripts de audio y del Dockerfile aclara la diferencia entre los paquetes fuente y el despliegue Moodle:
+
+- Los seis scripts generan localmente **46 MP3**: seis diálogos de práctica por nivel (36) y diez audios de Listening para las pruebas objetivas finales (A1: 1; A2: 1; B1–C2: 2 por nivel).
+- La síntesis usa espeak-ng y la conversión usa ffmpeg. Los scripts no contienen llamadas curl/wget ni referencias a claves de API comerciales. Docker instala las herramientas para la etapa de generación, produce los MP3 y las elimina después; los MP3 quedan dentro de la imagen.
+- El Dockerfile ejecuta comprobaciones de archivo no vacío para cada grupo de audios. Los constructores A2–C2 además comprueban que los MP3 de unidad y de Listening final existan adjuntos en Moodle; A1 verifica el audio en su examen objetivo y el helper de A1 adjunta los seis audios de unidad.
+- Los perfiles de voz de los scripts son en-US para A1–B1 y en-GB para B2–C2. Son voces sintéticas generadas localmente; no se deben describir como grabaciones de hablantes nativos, diversidad amplia de acentos ni material externo estandarizado.
+- La ausencia de audios en determinados ZIP/GIFT de los paquetes fuente sigue siendo una observación válida sobre esos archivos originales; no significa que la imagen Moodle carezca de medios, porque los genera por otra vía durante el build.
+
+**Conclusión:** existe una ruta técnica reproducible y sin API comercial para fabricar y adjuntar audios de práctica y evaluación interna. Esto no sustituye la prueba del reproductor desde el rol estudiante, la transcripción accesible, los derechos/versiones de los guiones ni la validación pedagógica de inteligibilidad, ritmo, pronunciación, variedad de voces y dificultad por nivel. E2E-16 debe probar cada audio real dentro de Moodle; su estado continúa Not run para la aceptación independiente.
