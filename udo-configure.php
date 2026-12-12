@@ -123,6 +123,10 @@ require_once(__DIR__ . '/udo-english-a1.php');
 require_once(__DIR__ . '/udo-english-certificates.php');
 umi_english_build_completion_certificates();
 
+// Apply grade-based completion gates to all six English levels after courses/certificates exist.
+require_once(__DIR__ . '/udo-english-certification-quality.php');
+umi_english_apply_quality_gates();
+
 
 // Create the first institutional orientation course in its approved structural category.
 // This is idempotent: deployments reuse the course and preserve any content already edited

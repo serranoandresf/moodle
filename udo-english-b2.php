@@ -240,7 +240,7 @@ function udo_english_b2_question_sets(): array {
             ["What do employers need to encourage?",["Longer meetings","Short breaks","More screen time","Standing for eight hours"],1,"The author says employers should encourage short breaks."],
             ["The writer thinks standing for eight hours is healthy.",[],0,"The passage says standing for eight hours is not healthy either.","truefalse"],
             ["Which word means a condition that lasts for a long time?",["balanced","sedentary","chronic","urgent"],2,"Chronic means long-lasting."],
-            ["Choose TWO correct sentences.",["I enjoy cooking healthy meals.","She suggested to go home.","He refused to take the medicine.","We look forward to meet you."],0,"Enjoy + gerund; refuse + to-infinitive. This item is single choice in this pilot."],
+            ["Which sentence is grammatically correct?",["I enjoy cooking healthy meals.","She suggested to go home.","He refused take the medicine.","We look forward to meet you."],0,"Enjoy is followed by a gerund; suggest is normally followed by a gerund or a that-clause; refuse takes the to-infinitive; look forward to is followed by a gerund."],
             ["You should remember ___ your tablets before bed.",["to take","taking","take","to taking"],0,"Remember to do = not forget to do."]
         ],
         5 => [
