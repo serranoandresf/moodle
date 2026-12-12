@@ -651,6 +651,26 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
     };
 
     $assert('course is the separate UDO A2 pilot', (string)$course->idnumber === 'UDO-ENG-A2');
+    $admin = $DB->get_record('user', ['username' => 'admin', 'deleted' => 0], '*', IGNORE_MISSING);
+    $studentroleid = $DB->get_field('role', 'id', ['shortname' => 'student'], IGNORE_MISSING);
+    $manualinstance = $DB->get_record('enrol', [
+        'courseid' => $course->id,
+        'enrol' => 'manual',
+        'status' => ENROL_INSTANCE_ENABLED,
+    ], '*', IGNORE_MISSING);
+    $adminenrolment = ($admin && $manualinstance) ? $DB->get_record('user_enrolments', [
+        'enrolid' => $manualinstance->id,
+        'userid' => $admin->id,
+        'status' => ENROL_USER_ACTIVE,
+    ], '*', IGNORE_MISSING) : false;
+    $coursecontext = context_course::instance($course->id);
+    $adminstudentrole = ($admin && $studentroleid) ? $DB->record_exists('role_assignments', [
+        'roleid' => $studentroleid,
+        'contextid' => $coursecontext->id,
+        'userid' => $admin->id,
+    ]) : false;
+    $assert('administrator has private student-role enrolment for learner preview',
+        (bool)$adminenrolment && $adminstudentrole);
     $fs = get_file_storage();
     $unitquizcmids = [];
     $unitwritingcmids = [];
@@ -887,6 +907,64 @@ function udo_english_a2_build_course(): void {
     $course = get_course($course->id);
     course_create_sections_if_missing($course->id, [1, 2, 3, 4, 5, 6, 7]);
 
+    // Enrol the site administrator in this private pilot as a student for a
+    // genuine learner-role walkthrough. This does not enable public enrolment.
+    $a2admin = $DB->get_record('user', [
+        'username' => 'admin',
+        'deleted' => 0,
+    ], '*', IGNORE_MISSING);
+    $a2studentroleid = $DB->get_field('role', 'id', ['shortname' => 'student'], IGNORE_MISSING);
+    $a2adminenrolled = false;
+
+    if ($a2admin && $a2studentroleid) {
+        $manualplugin = enrol_get_plugin('manual');
+        if ($manualplugin && enrol_is_enabled('manual')) {
+            $manualinstance = $DB->get_record('enrol', [
+                'courseid' => $course->id,
+                'enrol' => 'manual',
+            ], '*', IGNORE_MISSING);
+
+            if (!$manualinstance) {
+                $manualid = $manualplugin->add_instance($course, [
+                    'status' => ENROL_INSTANCE_ENABLED,
+                    'roleid' => $a2studentroleid,
+                    'enrolperiod' => 0,
+                    'expirynotify' => 0,
+                    'notifyall' => 0,
+                    'expirythreshold' => DAYSECS,
+                    'customint1' => 0,
+                ]);
+                if ($manualid) {
+                    $manualinstance = $DB->get_record('enrol', ['id' => $manualid], '*', MUST_EXIST);
+                }
+            } else if ((int)$manualinstance->status !== ENROL_INSTANCE_ENABLED) {
+                $manualinstance->status = ENROL_INSTANCE_ENABLED;
+                $DB->update_record('enrol', $manualinstance);
+            }
+
+            if ($manualinstance) {
+                $previoususer = $USER;
+                $USER = $a2admin;
+                try {
+                    $manualplugin->enrol_user(
+                        $manualinstance,
+                        $a2admin->id,
+                        $a2studentroleid,
+                        0,
+                        0,
+                        ENROL_USER_ACTIVE
+                    );
+                    $a2adminenrolled = true;
+                } catch (Throwable $e) {
+                    mtrace('udo: unable to enrol admin in A2 pilot: ' . $e->getMessage());
+                } finally {
+                    $USER = $previoususer;
+                }
+            }
+        }
+    }
+
+
     $pages = udo_english_a2_unit_pages();
     $sectionupdates = 0;
     $pagescreated = 0;
@@ -1091,6 +1169,7 @@ function udo_english_a2_build_course(): void {
         . '; final Speaking cmid=' . $finalspeaking['cmid']
         . '; course completion criteria=' . count($allcriteria)
         . '; new criteria=' . $criteriaadded
+        . '; admin enrolled as student=' . ($a2adminenrolled ? 'yes' : 'no')
         . '; integrity checks=' . $verification['passed'] . '/' . $verification['total']
         . '; provisional pilot; no certificate issued.');
 }
