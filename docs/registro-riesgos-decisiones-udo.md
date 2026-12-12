@@ -363,3 +363,17 @@ Fuente: docs/anexo-auditoria-versiones-moodle-plugin-2026-12-12.md.
 **Cálculo:** 11 ÷ 15 × 100 = 73,33 (no pasa); 12 ÷ 15 × 100 = 80 (pasa). La primera nota real que satisface el corte es 80%.
 
 Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md (sección 8).
+
+
+## 19. Umbral de 70/100 en los 36 cuestionarios de unidad — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-55 | Aprobar el umbral efectivo de los cuestionarios de 12 reactivos | Pendiente | Con 12 preguntas iguales, gradepass=70/100 produce un primer resultado aprobatorio en 9/12=75%; 8/12=66,67% no pasa | Aprobar 75% (9/12), o rediseñar pesos/escala para representar 70%; informar equivalencia y probar progreso | Bloqueado |
+| R-56 | El requisito de aprobación de unidad se comporta como 75%, no 70% | Alto | Los seis niveles contienen seis quizzes de 12 preguntas; cada uno es requisito de progreso y forma parte de la agregación del curso | Validar 8/12 frente a 9/12 en los 36 quizzes con estudiante ficticio; aprobar la regla, corregir comunicación y regenerar evidencia | Abierto |
+
+**Evidencia estática:** cada nivel construye seis cuestionarios de 12 reactivos; el helper GIFT común no incluye fracciones/ponderaciones y llama quiz_add_quiz_question sin maxmark explícito; Moodle 5.2 asigna defaultmark=1 y usa ese valor como maxmark del slot por defecto. La capa común establece gradepass=70 y grademax=100 para cada cuestionario de unidad.
+
+**Cálculo:** 8 ÷ 12 × 100 = 66,67 (no pasa); 9 ÷ 12 × 100 = 75 (pasa). Primer resultado aprobatorio: 75%.
+
+Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md (sección 9).
