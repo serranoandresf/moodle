@@ -481,3 +481,8 @@ La revisión individual de las variantes múltiples confirma que muchas son leg�
 ### Desajuste C2 U32 Q06–Q08
 
 El cuestionario C2 U32 (Health, mind and society) incluye tres preguntas sobre una encuesta de alfabetización mediática que pertenece a C1 U27: confianza en historias compartidas, más del 70% que no busca la fuente original y muestra compuesta solo por estudiantes de primer año. La página C2 U32 trata de bienestar, apoyo entre pares y aislamiento social; sus recursos no contienen esos datos. Se añaden DEC-81/R-84 a E2E-44; las tres preguntas deben sustituirse o justificarse con una fuente C2 aprobada.
+
+
+### Resultado de comparación de feedback/duplicación
+
+La búsqueda exacta de feedback en los 432 reactivos encontró cuatro grupos repetidos: A1 regla de “an” (repaso), A2 present continuous (repaso), B1/B2 reported speech (duplicado exacto pendiente de decisión) y B2/C1 Greenfield visitor centre (desalineación confirmada). C2 U32 Q06–Q08 no comparte siempre el mismo texto literal, pero reproduce el contenido de encuesta de C1 U27 en una unidad de bienestar. No se detectó un gran bloque de feedback duplicado en todo el banco.
