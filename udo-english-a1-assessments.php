@@ -325,7 +325,7 @@ function udo_english_a1_apply_completion_restriction(int $cmid, array $requiredc
     $DB->set_field('course_modules', 'availability', json_encode($availability), ['id' => $cmid]);
 }
 
-function udo_english_a1_ensure_course_completion(stdClass $course, array $quizcmids): void {
+function udo_english_a1_ensure_course_completion(stdClass $course, array $requiredcmids): void {
     global $CFG, $DB;
 
     require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
@@ -384,7 +384,7 @@ function udo_english_a1_ensure_course_completion(stdClass $course, array $quizcm
     $activityaggregation->setMethod(COMPLETION_AGGREGATION_ALL);
     $activityaggregation->save();
 
-    mtrace('udo: A1 course completion criteria ensured; seven graded quiz activities required; new criteria='
+    mtrace('udo: A1 course completion criteria ensured; six unit quizzes, six teacher-graded writing tasks and one final quiz required; new criteria='
         . $createdcriteria . '; finalization is formative only, not certification.');
 }
 
@@ -397,6 +397,13 @@ function udo_english_build_a1_assessments(stdClass $course): void {
     require_once($CFG->dirroot . '/mod/quiz/locallib.php');
 
     $course = get_course($course->id);
+    require_once(__DIR__ . '/udo-english-a1-open-tasks.php');
+    $opentasks = udo_english_a1_build_open_tasks($course);
+    $writingcmids = $opentasks['writing'];
+    $speakingcmids = $opentasks['speaking'];
+    if (count($writingcmids) !== 6) {
+        throw new \\coding_exception('A1 requires six active writing assignments before progression can be enabled.');
+    }
     $allquestions = udo_english_a1_question_sets();
     $quizcmids = [];
     $previoususer = $USER;
@@ -447,35 +454,42 @@ function udo_english_build_a1_assessments(stdClass $course): void {
             75
         );
 
-        // Lock each new unit until the previous unit assessment has been passed.
+        // Each next unit stays closed until the previous quiz and teacher-graded writing task pass.
         for ($unit = 2; $unit <= 6; $unit++) {
+            $previousrequirements = [$quizcmids[$unit - 1], $writingcmids[$unit - 1]];
             $pageid = 'UDO-ENG-A1-U' . sprintf('%02d', $unit);
             $pagecm = $DB->get_record('course_modules', [
                 'course' => $course->id,
                 'idnumber' => $pageid,
             ], 'id', IGNORE_MISSING);
             if ($pagecm) {
-                udo_english_a1_apply_completion_restriction((int)$pagecm->id, [$quizcmids[$unit - 1]]);
+                udo_english_a1_apply_completion_restriction((int)$pagecm->id, $previousrequirements);
             }
-            udo_english_a1_apply_completion_restriction($quizcmids[$unit], [$quizcmids[$unit - 1]]);
+            udo_english_a1_apply_completion_restriction($quizcmids[$unit], $previousrequirements);
+            udo_english_a1_apply_completion_restriction($writingcmids[$unit], $previousrequirements);
+            if (isset($speakingcmids[$unit])) {
+                udo_english_a1_apply_completion_restriction($speakingcmids[$unit], $previousrequirements);
+            }
         }
 
         $closingpage = $DB->get_record('course_modules', [
             'course' => $course->id,
             'idnumber' => 'UDO-ENG-A1-CHECK',
         ], 'id', IGNORE_MISSING);
+        $lastunitrequirements = [$quizcmids[6], $writingcmids[6]];
         if ($closingpage) {
-            udo_english_a1_apply_completion_restriction((int)$closingpage->id, [$quizcmids[6]]);
+            udo_english_a1_apply_completion_restriction((int)$closingpage->id, $lastunitrequirements);
         }
-        udo_english_a1_apply_completion_restriction((int)$finalinfo['cmid'], array_values($quizcmids));
+        $allunitrequirements = array_merge(array_values($quizcmids), array_values($writingcmids));
+        udo_english_a1_apply_completion_restriction((int)$finalinfo['cmid'], $allunitrequirements);
 
         rebuild_course_cache($course->id, true);
         mtrace('udo: A1 final assessment ready; questions=' . $finalinfo['questions']
             . '; expected=' . $finalinfo['expected'] . '; pass=' . $finalinfo['passmark'] . '%.');
-        mtrace('udo: A1 progression configured; each unit requires 70%; final level check requires 75%.');
+        mtrace('udo: A1 progression configured; each unit requires a 70% quiz plus a human-graded writing PASS; final level check requires 75%.');
         udo_english_a1_ensure_course_completion(
             $course,
-            array_merge(array_values($quizcmids), [(int)$finalinfo['cmid']])
+            array_merge(array_values($quizcmids), array_values($writingcmids), [(int)$finalinfo['cmid']])
         );
     } finally {
         $USER = $previoususer;
