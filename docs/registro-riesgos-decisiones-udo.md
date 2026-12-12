@@ -621,3 +621,11 @@ A1 examen de logro Q02 (“Where is Café Sol?”) define como respuesta alterna
 ### Alcance ampliado del riesgo B1 U15
 
 Además de Q10, la tarea Writing B1 U15 dice “Describe the fictional trend data from the lesson” y pide al menos tres cifras. La página de unidad no incluye la serie numérica/tabla de tendencias. El estudiante debe redactar una descripción de datos que no se le han presentado. Esto queda bajo R-81/DEC-78: un solo conjunto de datos aprobado debe alimentar la página, el quiz y la tarea Writing.
+
+
+## 44. Fuente de datos ausente para Writing C1 U25 — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-83 | Adjuntar gráfico/tabla de transporte a la tarea Writing C1 U25 o trasladar explícitamente los datos a la consigna | Pendiente | La consigna contiene 62→41%, 24→27%, 4→22% entre 2000–2025, pero esos valores solo aparecen en la propia consigna; la página/reading/listening C1 U25 no los aporta | Entregar gráfico legible, tabla accesible y alt text en la lección y tarea, o rediseñar el estímulo con fuente completa; revisar consistencia | Abierto |
+| R-86 | Writing C1 U25 pide describir datos de un gráfico que no se entrega como recurso | Alto | El estudiante no recibe el gráfico visual ni la tabla fuente de la que supuestamente salen las tendencias; la consigna ya da todos los valores | Adjuntar/restaurar el recurso accesible y validar que página/tarea/feedback usan la misma serie; incluirlo en E2E-44 | Abierto |
