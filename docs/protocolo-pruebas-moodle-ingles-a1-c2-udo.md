@@ -658,3 +658,22 @@ Ejecutar en staging con cuenta de estudiante ficticia para A1, A2, B1, B2, C1 y 
 **Aprobado cuando:** los seis cursos muestran las 36 tareas Writing y las 36 páginas Speaking junto a su unidad, las evaluaciones finales están separadas en la sección prevista, y CMID/sección/sequence coinciden con el mapa esperado sin pérdida de entregas ni restricciones.
 
 **Estado:** Not run. No mover actividades ni reordenar secciones en producción durante esta prueba.
+
+
+### E2E-48 — Idioma de partes, transcripciones y lectura asistida
+
+Ejecutar en staging para A1–C2 con HTML final servido por Moodle, no solo el PHP de origen.
+
+1. Confirmar el idioma predeterminado del documento y del curso (actualmente el configurador establece es).
+2. Inspeccionar páginas, secciones, tablas, vocabulario, ejemplos, diálogos/lecturas, audio transcripts, preguntas, opciones, feedback, Writing y Speaking.
+3. Verificar que cada bloque/frase inglesa tenga lang="en" (o variante de idioma aprobada, por ejemplo en-GB/en-US solo si se distingue intencionalmente), mientras las instrucciones españolas conservan lang="es" heredado.
+4. En tablas bilingües comprobar el marcado a nivel de celda/cabecera para no marcar erróneamente como inglés las traducciones en español.
+5. Verificar que los atributos sobreviven a los filtros Moodle, formato HTML/GIFT, edición, plugin, sanitización y tema.
+6. Probar con lector de pantalla en al menos un navegador/plataforma soportados: los diálogos ingleses deben usar pronunciación inglesa y las instrucciones volver a español al terminar el fragmento.
+7. Repetir en una actividad Quiz (stem, opciones, feedback), una Page, una Assign y la actividad final para comprobar que los cuatro contextos preservan el idioma.
+8. Revisar etiquetas/controles del reproductor de audio y que la transcripción visible está correctamente marcada como inglés; el marcado lang no reemplaza la transcripción.
+9. Ejecutar un escaneo automatizado del HTML final y una revisión manual de ejemplos mixtos.
+
+**Aprobado cuando:** las partes inglesas se identifican programáticamente en todo el contenido y un lector de pantalla cambia las reglas de pronunciación correctamente, sin alterar el idioma de la interfaz española.
+
+**Estado:** Not run. No cambiar el idioma predeterminado ni editar contenido de producción.
