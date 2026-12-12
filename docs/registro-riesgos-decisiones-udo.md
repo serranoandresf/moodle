@@ -349,3 +349,17 @@ Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md, docs/an
 - No se ha hecho migración ni pruebas de compatibilidad mayor.
 
 Fuente: docs/anexo-auditoria-versiones-moodle-plugin-2026-12-12.md.
+
+
+## 18. Discrepancia del umbral objetivo 75/100 en examen de 15 preguntas — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-54 | Aprobar un corte representable para examen final de 15 ítems | Pendiente | Preguntas GIFT con defaultmark 1 y casillas sin maxmark explícito; 15 puntos brutos escalados a 100 hacen que 11/15=73,33 no apruebe y 12/15=80 sí | Elegir formalmente 80% con 12/15, rediseñar pesos/blueprint para 75% representable o ampliar la escala; alinear el texto visible | Bloqueado |
+| R-55 | El corte objetivo 75/100 se comporta como 80% | Crítico | En todos los seis exámenes finales de 15 ítems equivalentes, 75% queda entre 11 y 12 aciertos; el estudiante recibe un umbral aparente distinto al efectivo | Confirmar con prueba de frontera 11/15 y 12/15, aprobar política y alinear ponderaciones e instrucciones antes de aceptar o certificar | Bloqueo de evaluación |
+
+**Evidencia estática:** los seis constructores contienen 15 preguntas en arrays; el helper compartido importa GIFT sin pesos personalizados, llama quiz_add_quiz_question con argumento de página 0 y sin maxmark; Moodle 5.2 fija defaultmark=1 en el importador base y la API usa esa nota por defecto en el slot. La capa común asigna gradepass=75 y grademax=100.
+
+**Cálculo:** 11 ÷ 15 × 100 = 73,33 (no pasa); 12 ÷ 15 × 100 = 80 (pasa). La primera nota real que satisface el corte es 80%.
+
+Fuente de detalle: docs/anexo-auditoria-umbrales-rubricas-2026-12-12.md (sección 8).
