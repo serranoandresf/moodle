@@ -139,7 +139,8 @@ function udo_english_a1_ensure_final_skill_assignment(
     string $type,
     string $idnumber,
     string $name,
-    string $intro
+    string $intro,
+    string $level = 'A1'
 ): array {
     global $CFG, $DB, $USER;
 
@@ -254,7 +255,7 @@ function udo_english_a1_ensure_final_skill_assignment(
     $DB->set_field('course_modules', 'completionpassgrade', 0, ['id' => $cm->id]);
 
     try {
-        udo_english_a1_ensure_rubric((int)$cm->id, $type, 0);
+        udo_english_a1_ensure_rubric((int)$cm->id, $type, 0, $level);
     } catch (Throwable $e) {
         mtrace('udo: A1 final ' . $type . ' rubric configuration failed: ' . $e->getMessage());
         throw $e;
