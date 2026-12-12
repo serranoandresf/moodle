@@ -105,3 +105,8 @@ La lectura de los seis scripts de audio y del Dockerfile aclara la diferencia en
 ## 10. Correspondencia estática de guiones y reactivos
 
 Se cotejaron los diez guiones de Listening final con las preguntas y claves asociadas de A1–C2. No se detectó discordancia en el texto y respuesta esperada de los reactivos revisados. Se cotejaron también pasajes y claves Reading. Hallazgo visual C2: la pregunta Q05 pregunta por la lectura, pero el pasaje se inserta en Q06 e indica que responde Q05–Q07. Como questionsperpage=0, el material sigue accesible en la misma página al desplazarse, pero debe ubicarse antes de Q05 para no presentar pregunta antes del pasaje. E2E-25 documenta la prueba de presentación y accesibilidad. Detalle: docs/anexo-auditoria-correspondencia-medios-reactivos-2026-12-12.md.
+
+
+## 11. Sincronización de transcripciones y MP3
+
+La comparación estática de los 36 pares página/script indica coincidencia textual 6/6 en A1; A2 coincide en contenido salvo rótulos de turno; se detectaron diferencias de contenido en B1 U14/U16/U17/U18, B2 U20/U22/U23, C1 U27 y C2 U31. En B2 U19/U24 hay normalizaciones de café/cafe; otras diferencias menores de turno requieren revisión. La desincronización afecta transcripción accesible y aprendizaje. E2E-28 documenta el cotejo word-by-word, sincronización y reproducción desde rol estudiante. Detalle: docs/anexo-auditoria-sincronizacion-audio-transcripciones-2026-12-12.md.
