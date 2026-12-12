@@ -129,3 +129,25 @@ Fuentes oficiales:
 - Circular ETDH: https://www.medellin.edu.co/wp-content/uploads/2025/07/CIRCULAR-NUMERO-202060000240-ETDH-1.pdf
 - Trámites y servicios: https://www.medellin.edu.co/secretaria/atencion-al-ciudadano/tramites-y-servicios/
 - Decreto 923 de 2024: https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=245116
+
+## 10. Actualización de competencia territorial y trámite Medellín — 12 de diciembre de 2026
+
+La Circular K 2026090000265 de la Secretaría de Educación de Antioquia, fechada 9 de noviembre de 2026, aplica expresamente a los municipios NO certificados del departamento. No debe citarse como procedimiento directamente aplicable a Medellín. El MEN identifica a Medellín como Entidad Territorial Certificada en Educación; por tanto, si la sede principal y el lugar de oferta están en Medellín, el trámite se debe coordinar con la Secretaría de Educación Distrital de Medellín. Si se plantea sede en otro municipio antioqueño, primero hay que determinar si ese municipio está certificado.
+
+La Alcaldía de Medellín mantiene páginas de trámites diferenciadas para:
+- licencia de funcionamiento de instituciones privadas ETDH (tiempo publicado: 90 días hábiles);
+- registro o renovación de programas (tiempo publicado: 30 días hábiles, prorrogables por el doble).
+
+La página municipal de licencia enumera como soportes la solicitud, PEI, documentos del inmueble/uso educativo, identificación del representante legal, concepto sanitario, seguridad, paz y salvo municipal y constitución/representación legal. La página municipal de registro pide carta, PEI, licencia de funcionamiento para la institución y visita de verificación. Estos son los requisitos publicados en el portal; no reemplazan la revisión de la normativa nacional vigente.
+
+**Advertencia de actualización:** algunas páginas locales todavía citan el Decreto 4904 de 2009. Al preparar el PEI y el registro se debe exigir a la Secretaría el formato/checklist vigente después del Decreto 923 de 2024 y confirmar la aplicación de la Resolución 015177 de 2022 para la modalidad a distancia con estrategia de educación virtual. No reutilizar de manera automática un formato antiguo si contradice las reglas nacionales posteriores.
+
+La Circular de Antioquia de 2026 sí aporta una orientación útil de los documentos requeridos para los municipios no certificados, pero su encabezado y destinatarios delimitan su competencia. No es una norma que traslade a Medellín la competencia de la Gobernación.
+
+Fuentes verificadas:
+- MEN, relación oficial de Entidades Territoriales Certificadas (incluye Medellín): https://www.mineducacion.gov.co/1780/articles-397374_recurso_6.pdf
+- Alcaldía de Medellín, licencia ETDH: https://www.medellin.gov.co/es/tramites-y-servicios/licencia-de-funcionamiento-para-las-instituciones-particulares-que-ofrezcan-servicio-educativo-para-el-trabajo-y-el-desarrollo-humano/
+- Alcaldía de Medellín, registro de programas ETDH: https://www.medellin.gov.co/es/tramites-y-servicios/registro-o-renovacion-de-programas-de-las-instituciones-promovidas-por-particulares-que-ofrezcan-el-servicio-educativo-para-el-trabajo-y-el-desarrollo-humano/
+- Gobernación de Antioquia, Circular K 2026090000265 (9 de noviembre de 2026; municipios no certificados): https://www.seduca.gov.co/wp-content/uploads/2026/11/Circular-K2026090000265-orientaciones-y-procedimiento-para-la-obtencion-o-modificacion-de-la-licencia-de-funcionamiento-de-las-instituciones-de-educacion-para-el-trabajo-1.pdf
+
+**Estado:** sede y jurisdicción del titular UDO continúan sin acreditación documental. Esta ruta es condicional; no se ha iniciado radicación ni se ha autorizado gasto.
