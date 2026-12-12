@@ -40,7 +40,8 @@ En el plugin fijado:
 - `verify_certificate_result.php` prepara el nombre completo y las URL del perfil/curso, los nombres de curso y certificado, la fecha de emisión y expiración opcional;
 - la plantilla `verify_certificate_result.mustache` muestra esos campos como resultado de validación;
 - el generador de códigos tiene dos métodos configurables: `random_string(10)` (10 caracteres alfanuméricos) o 12 dígitos generados mediante `random_int`. El valor efectivo de `codegenerationmethod` en la instancia de producción no quedó confirmado en esta revisión;
-- el manejador de verificación ejecuta una búsqueda por coincidencia exacta del código. No se observó en ese manejador un control de reintentos por IP o bloqueo progresivo; no se ha verificado si existe limitación equivalente en proxy, WAF o infraestructura externa.
+- el manejador de verificación ejecuta una búsqueda por coincidencia exacta del código. No se observó en ese manejador un control de reintentos por IP o bloqueo progresivo; no se ha verificado si existe limitación equivalente en proxy, WAF o infraestructura externa;
+- el plugin tiene un segundo ajuste global `customcert/verifyallcertificates`. Si está desactivado, el QR añade `contextid` y la consulta queda limitada a la actividad/certificado concreto. Si está activado, el QR puede usar contexto del sitio y el verificador busca entre certificados que permitan verificación. El constructor UDO solo fija `verifyany=1` por certificado; el valor global efectivo no fue confirmado.
 
 ## 3. Controles que faltan antes de liberar
 
@@ -51,7 +52,7 @@ En el plugin fijado:
 | Verificación negativa | Código inexistente/revocado responde sin datos ni filtración de registros | Not run |
 | Exposición mínima | Decisión institucional sobre mostrar nombre completo, curso, fecha, perfil y enlace del curso | No aprobada |
 | Acceso al perfil | El enlace no debe permitir ver datos privados sin autenticación/permiso | Not run |
-| Enumeración/abuso | Confirmar `codegenerationmethod` efectivo (10 alfanuméricos o 12 dígitos), entropía, rate limiting por IP, intentos y registros; el manejador fuente no evidencia throttle propio | Not run |
+| Alcance global / abuso | Confirmar `customcert/verifyallcertificates` (cambia si el QR valida solo la actividad o en todo el sitio); además `codegenerationmethod`, entropía, rate limiting por IP, intentos y registros | Not run |
 | Indexación/caché | Confirmar que los resultados no se indexan ni se guardan en cachés públicas inadecuadas | Not run |
 | Aviso y base jurídica | Aviso de privacidad y base/autorización aplicable para divulgación pública de la constancia | No aportada |
 | Revocación/corrección | Procedimiento para revocar código erróneo, rectificar nombre/fecha y conservar trazabilidad | No aprobado |
