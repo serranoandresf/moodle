@@ -161,6 +161,32 @@ function udo_english_a1_set_assignment_plugin_value(
     }
 }
 
+function udo_english_a1_speaking_file_limit_bytes(stdClass $course): int {
+    global $CFG;
+
+    // Use a valid Moodle select option no larger than 10 MiB. Assignment submission
+    // settings use the same get_max_upload_sizes() choices when teachers edit a task.
+    $options = get_max_upload_sizes(
+        (int)$CFG->maxbytes,
+        (int)$course->maxbytes,
+        (int)get_config('assignsubmission_file', 'maxbytes')
+    );
+    $allowed = [];
+    foreach (array_keys($options) as $bytes) {
+        $bytes = (int)$bytes;
+        if ($bytes > 0 && $bytes <= 10 * 1024 * 1024) {
+            $allowed[] = $bytes;
+        }
+    }
+    if (!$allowed) {
+        throw new coding_exception(
+            'Moodle has no valid compressed-audio upload option at or below 10 MiB. '
+            . 'Set a compatible site/course upload limit before enabling final Speaking submissions.'
+        );
+    }
+    return max($allowed);
+}
+
 function udo_english_a1_ensure_final_skill_assignment(
     stdClass $course,
     int $section,
@@ -182,6 +208,7 @@ function udo_english_a1_ensure_final_skill_assignment(
     ], '*', IGNORE_MISSING);
     $onlinetext = ($type === 'writing');
     $voiceupload = ($type === 'speaking');
+    $speakingfilesize = $voiceupload ? udo_english_a1_speaking_file_limit_bytes($course) : 0;
     $submissionsenabled = $onlinetext || $voiceupload;
     $created = false;
 
@@ -218,7 +245,7 @@ function udo_english_a1_ensure_final_skill_assignment(
             'assignsubmission_onlinetext_wordlimit' => 0,
             'assignsubmission_file_enabled' => $voiceupload ? 1 : 0,
             'assignsubmission_file_maxfiles' => $voiceupload ? 1 : 0,
-            'assignsubmission_file_maxsizebytes' => $voiceupload ? 12582912 : 0,
+            'assignsubmission_file_maxsizebytes' => $speakingfilesize,
             'assignsubmission_file_filetypes' => $voiceupload ? '.mp3,.m4a,.ogg' : '',
             'assignfeedback_comments_enabled' => 1,
             'assignfeedback_file_enabled' => 0,
@@ -279,8 +306,8 @@ function udo_english_a1_ensure_final_skill_assignment(
     udo_english_a1_set_assignment_plugin((int)$assignment->id, 'file', $voiceupload);
     if ($voiceupload) {
         udo_english_a1_set_assignment_plugin_value((int)$assignment->id, 'file', 'maxfilesubmissions', '1');
-        // 12 MiB is enough for a compressed five-minute speech recording and bounds stored evidence.
-        udo_english_a1_set_assignment_plugin_value((int)$assignment->id, 'file', 'maxsubmissionsizebytes', '12582912');
+        // Use a Moodle-supported select option, capped at 10 MiB, to avoid oversized uploads.
+        udo_english_a1_set_assignment_plugin_value((int)$assignment->id, 'file', 'maxsubmissionsizebytes', (string)$speakingfilesize);
         udo_english_a1_set_assignment_plugin_value((int)$assignment->id, 'file', 'filetypeslist', '.mp3,.m4a,.ogg');
     }
 
@@ -529,13 +556,14 @@ function udo_english_a1_verify_final_skill_assessment(
         'plugin' => 'file',
         'name' => 'maxsubmissionsizebytes',
     ], IGNORE_MISSING);
+    $expectedspeakingsize = udo_english_a1_speaking_file_limit_bytes($course);
     $assert('Speaking accepts one audio-file submission for asynchronous grading',
         (int)$speaking->nosubmissions === 0
         && (string)$speakingtext === '0'
         && (string)$speakingfile === '1'
         && (string)$speakingfilecount === '1'
         && (string)$speakingfiletypes === '.mp3,.m4a,.ogg'
-        && (string)$speakingsize === '12582912');
+        && (string)$speakingsize === (string)$expectedspeakingsize);
     $speakinggrade = \grade_item::fetch([
         'itemtype' => 'mod',
         'itemmodule' => 'assign',
