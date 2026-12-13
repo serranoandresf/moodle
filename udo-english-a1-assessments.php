@@ -94,8 +94,8 @@ function udo_english_a1_question_sets(): array {
 
 /** Escape text with Moodle 5.2's GIFT reserved-character rules. */
 function udo_english_a1_gift_escape(string $text): string {
-    $reserved = ["\\\\", "#", "=", "~", "{", "}", ":", "\\n", "\\r"];
-    $escaped = ["\\\\\\\\", "\\\\#", "\\\\=", "\\\\~", "\\\\{", "\\\\}", "\\\\:", "\\\\n", ""];
+    $reserved = ['\\', '#', '=', '~', '{', '}', ':', "\n", "\r"];
+    $escaped = ['\\\\', '\#', '\=', '\~', '\{', '\}', '\:', '\n', ''];
     return str_replace($reserved, $escaped, $text);
 }
 
