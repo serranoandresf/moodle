@@ -111,6 +111,9 @@ Estas son correcciones de los arrays de construcción y del contenido de página
 2. Abrir el examen C2 como estudiante. Confirmar que el pasaje y el gráfico aparecen antes de Q05, primera pregunta de Reading; las preguntas Q05–Q07 deben poder contestarse con el mismo texto mostrado arriba.
 3. Verificar que el encabezado Language use cubre Q09–Q14 en C1 y Q08–Q14 en C2; Q15 debe tener su encabezado independiente de Reading/data interpretation.
 4. Comparar el blueprint de 15 ítems con la clasificación efectiva de cada pregunta y confirmar que Q15 no se informa como Language use.
+   - C1 en esta rama: Q01–Q05 Listening; Q06–Q08 Reading; Q09–Q14 Language use; Q15 Reading/data (5/4/6).
+   - C2 en esta rama: Q01–Q04 Listening; Q05–Q07 Reading; Q08–Q14 Language use; Q15 Reading/data (4/4/7).
+   - Estas distribuciones reflejan la clasificación de los reactivos, no una ponderación aprobada. Al ser reactivos de igual marca, también son los pesos efectivos aproximados; el comité debe ratificarlos o rediseñarlos.
 5. Repetir con un banco Moodle que ya tenga la versión anterior, que insertaba el pasaje C2 en Q06 y mezclaba Q15 bajo el encabezado Language use. La corrección debe crear versiones nuevas y conservar intentos/uso de preguntas históricos; no actualizar directamente preguntas usadas.
 6. Confirmar orden visual, foco, lector de pantalla y móvil: lectura primero, preguntas después, y referencias claras a la tabla en Q15.
 
