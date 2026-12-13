@@ -679,54 +679,54 @@ La revisión de los seis constructores encontró encabezados H2/H3 sin saltos de
 **Evidencia:** los seis scripts usan espeak-ng; A1–B1 fijan `en-us`, B2–C2 `en-gb`; una rama aplica pitch a A y otra a cualquier hablante distinto de A. No se han usado voces grabadas ni se ha demostrado variedad de locutores.
 
 
-## 39. Fuente ausente en B2 U24 Q10/Q11 — 12 de diciembre de 2026
+## 39. Fuente ausente en B2 U24 Q10/Q11 — 12 de diciembre de 2026 (DEC-88 / R-91)
 
 | ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
 |---|---|---|---|---|---|
-| DEC-78 | Incorporar el aviso de piscina/recepción en B2 U24 o sustituir Q10/Q11 | Pendiente | La guía promete lectura de aviso cotidiano, pero el material visible es recorrido por puerto, reading de turismo y chart; Q10/Q11 preguntan datos de piscina y recepción | Adjuntar un aviso con texto accesible y fuente/versión, o reescribir reactivos contra fuentes actuales; E2E-45 | Bloqueado para aceptación |
-| R-81 | B2 U24 Q10/Q11 no tienen estímulo fuente localizado | Alto | Q10 espera un aviso de piscina cerrada lunes 9–1; Q11 una regla de recepción antes de 11 a.m.; ninguno aparece en la página/audio de unidad | Proveer el aviso o reemplazar los reactivos y verificar que el alumno tenga acceso al estímulo | Abierto |
+| DEC-88 | Incorporar el aviso de piscina/recepción en B2 U24 o sustituir Q10/Q11 | Pendiente | La guía promete lectura de aviso cotidiano, pero el material visible es recorrido por puerto, reading de turismo y chart; Q10/Q11 preguntan datos de piscina y recepción | Adjuntar un aviso con texto accesible y fuente/versión, o reescribir reactivos contra fuentes actuales; E2E-45 | Bloqueado para aceptación |
+| R-91 | B2 U24 Q10/Q11 no tienen estímulo fuente localizado | Alto | Q10 espera un aviso de piscina cerrada lunes 9–1; Q11 una regla de recepción antes de 11 a.m.; ninguno aparece en la página/audio de unidad | Proveer el aviso o reemplazar los reactivos y verificar que el alumno tenga acceso al estímulo | Abierto |
 
-## 40. Reactivos C2 U32 heredados de C1 U27 — 12 de diciembre de 2026
-
-| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
-|---|---|---|---|---|---|
-| DEC-79 | Reescribir C2 U32 Q06–Q08 con fuentes de salud/bienestar o añadir fuente C2 específica | Pendiente | Las preguntas tratan de encuesta de confianza en noticias, consulta de fuentes y estudiantes de primer año; esos datos aparecen en C1 U27, no C2 U32 | Sustituir por preguntas sustentadas por audio/reading de bienestar/aislamiento y revisar blueprint | Bloqueado para aceptación |
-| R-82 | C2 U32 contiene tres reactivos fuera de su unidad y reutiliza datos de C1 | Alto | Q06–Q08 preguntan exactamente datos de la encuesta C1 U27; el audio/reading C2 trata otros contenidos. Puede penalizar por contenido no enseñado y filtrar preguntas entre niveles | Retirar/corregir en release, mantener trazabilidad de fuente y ejecutar E2E-45 | Abierto |
-
-
-## 41. Calidad del reactivo Not Given B1 U18 — 12 de diciembre de 2026
+## 40. Reactivos C2 U32 heredados de C1 U27 — 12 de diciembre de 2026 (DEC-89 / R-92)
 
 | ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
 |---|---|---|---|---|---|
-| DEC-80 | Reescribir B1 U18 “Mr Adams is retired” con referente que aparezca en la lectura | Pendiente | El texto de community project no menciona a Mr Adams; el ítem se marca Not Given solo porque el personaje no aparece | Usar un actor ya introducido y afirmar un dato que la lectura no confirma ni niega; validar que no sea inferible | Abierto |
-| R-83 | Reactivo Not Given débil por personaje no presentado en B1 U18 | Bajo/medio | La respuesta es literalmente Not Given, pero no mide si el alumno distingue información omitida sobre el texto; basta notar un nombre ajeno | Aplicar estándar Not Given con referentes del texto, no contradicción ni confirmación e ítem de prueba en staging | Abierto |
+| DEC-89 | Reescribir C2 U32 Q06–Q08 con fuentes de salud/bienestar o añadir fuente C2 específica | Pendiente | Las preguntas tratan de encuesta de confianza en noticias, consulta de fuentes y estudiantes de primer año; esos datos aparecen en C1 U27, no C2 U32 | Sustituir por preguntas sustentadas por audio/reading de bienestar/aislamiento y revisar blueprint | Bloqueado para aceptación |
+| R-92 | C2 U32 contiene tres reactivos fuera de su unidad y reutiliza datos de C1 | Alto | Q06–Q08 preguntan exactamente datos de la encuesta C1 U27; el audio/reading C2 trata otros contenidos. Puede penalizar por contenido no enseñado y filtrar preguntas entre niveles | Retirar/corregir en release, mantener trazabilidad de fuente y ejecutar E2E-45 | Abierto |
+
+
+## 41. Calidad del reactivo Not Given B1 U18 — 12 de diciembre de 2026 (DEC-90 / R-93)
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-90 | Reescribir B1 U18 “Mr Adams is retired” con referente que aparezca en la lectura | Pendiente | El texto de community project no menciona a Mr Adams; el ítem se marca Not Given solo porque el personaje no aparece | Usar un actor ya introducido y afirmar un dato que la lectura no confirma ni niega; validar que no sea inferible | Abierto |
+| R-93 | Reactivo Not Given débil por personaje no presentado en B1 U18 | Bajo/medio | La respuesta es literalmente Not Given, pero no mide si el alumno distingue información omitida sobre el texto; basta notar un nombre ajeno | Aplicar estándar Not Given con referentes del texto, no contradicción ni confirmación e ítem de prueba en staging | Abierto |
 
 **Resultado complementario:** la pasada True/False/Not Given no detectó otras claves evidentemente invertidas; los principales fallos observados fueron desajustes de fuente ya registrados para C1 U25 y C2 U32.
 
 
-## 42. Clasificación doble de C1/C2 Q15 en Reading y Language use — 12 de diciembre de 2026
+## 42. Clasificación doble de C1/C2 Q15 en Reading y Language use — 12 de diciembre de 2026 (DEC-91 / R-94)
 
 | ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
 |---|---|---|---|---|---|
-| DEC-81 | Ratificar clasificación de C1/C2 Q15 y corregir instrucciones visibles de habilidad | Pendiente | Q15 en ambos cursos interpreta un gráfico incluido con Reading; los encabezados Language use abarcan hasta Q15 | O modificar encabezados a Q9–14 (C1) y Q8–14 (C2) y etiquetar Q15 como Reading/data, o reescribir Q15 como Language use; validar blueprint | Bloqueado para aceptación |
-| R-84 | Preguntas Q15 quedan clasificadas simultáneamente como Reading y Language use en C1/C2 | Alto | Instrucciones contradictorias pueden inducir preparación/respuesta errónea y desordenar blueprint/reportes de habilidad | Asignar una sola habilidad por ítem, actualizar encabezado/intro y probar el flujo con estudiante ficticio en E2E-47 | Abierto |
+| DEC-91 | Ratificar clasificación de C1/C2 Q15 y corregir instrucciones visibles de habilidad | Pendiente | Q15 en ambos cursos interpreta un gráfico incluido con Reading; los encabezados Language use abarcan hasta Q15 | O modificar encabezados a Q9–14 (C1) y Q8–14 (C2) y etiquetar Q15 como Reading/data, o reescribir Q15 como Language use; validar blueprint | Bloqueado para aceptación |
+| R-94 | Preguntas Q15 quedan clasificadas simultáneamente como Reading y Language use en C1/C2 | Alto | Instrucciones contradictorias pueden inducir preparación/respuesta errónea y desordenar blueprint/reportes de habilidad | Asignar una sola habilidad por ítem, actualizar encabezado/intro y probar el flujo con estudiante ficticio en E2E-47 | Abierto |
 
 **Evidencia:** C1 attach_final_reading declara que la tabla sirve a Q15; C1 Language heading incluye 9–15. C2 attach_final_reading señala que el gráfico sirve a Q15; C2 Language heading incluye 8–15.
 
 
-## 43. Ratificación de ponderación por habilidad en examen final — 12 de diciembre de 2026
+## 43. Ratificación de ponderación por habilidad en examen final — 12 de diciembre de 2026 (DEC-92 / R-95)
 
 | ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
 |---|---|---|---|---|---|
-| DEC-82 | Aprobar pesos por habilidad de los seis exámenes objetivos finales | Pendiente | Los reactivos GIFT tienen defaultmark=1 y un único grade item; conteos/pesos: A1–B1 5/5/5; B2 5/3/7; C1 5/4/6; C2 4/4/7 | Aprobar blueprint por nivel, justificar pesos desiguales, decidir subnotas/mínimos y documentar cualquier reponderación | Bloqueado |
-| R-85 | La nota global pondera de forma desigual Reading y Language use en B2–C2 sin justificación institucional aportada | Medio/alto | Language use representa 40–46,7% y Reading 20–26,7%; Listening 26,7–33,3%. Solo se muestra una nota total, así que una destreza no queda reportada por separado | Ratificar pesos y propósito por nivel; pilotar contenido/puntuación y alinear instrucciones, informe y política de recuperación | Abierto |
+| DEC-92 | Aprobar pesos por habilidad de los seis exámenes objetivos finales | Pendiente | Los reactivos GIFT tienen defaultmark=1 y un único grade item; conteos/pesos: A1–B1 5/5/5; B2 5/3/7; C1 5/4/6; C2 4/4/7 | Aprobar blueprint por nivel, justificar pesos desiguales, decidir subnotas/mínimos y documentar cualquier reponderación | Bloqueado |
+| R-95 | La nota global pondera de forma desigual Reading y Language use en B2–C2 sin justificación institucional aportada | Medio/alto | Language use representa 40–46,7% y Reading 20–26,7%; Listening 26,7–33,3%. Solo se muestra una nota total, así que una destreza no queda reportada por separado | Ratificar pesos y propósito por nivel; pilotar contenido/puntuación y alinear instrucciones, informe y política de recuperación | Abierto |
 
 **Evidencia:** Moodle GIFT establece defaultmark=1; constructor UDO llama quiz_add_quiz_question() sin valor máximo alternativo, recalcula sumgrades y asigna una sola nota del quiz. E2E-48 prueba la ponderación y la regla adoptada.
 
 
-## 44. Desajuste entre Writing final B2 y rúbrica — 12 de diciembre de 2026
+## 44. Desajuste entre Writing final B2 y rúbrica — 12 de diciembre de 2026 (DEC-93 / R-96)
 
 | ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
 |---|---|---|---|---|---|
-| DEC-83 | Definir si B2 Writing final mide una muestra parcial o exige un ensayo completo | Pendiente | La consigna pide solo introducción y un párrafo central de 120–150 palabras en 12 min; la rúbrica superior exige respuesta plenamente desarrollada, equilibrada y persuasiva | Ajustar consigna/tiempo para ensayo completo o adaptar rubric/descriptor al producto parcial; no penalizar componentes no solicitados | Bloqueado |
-| R-86 | El descriptor superior B2 no puede demostrarse plenamente con el producto que solicita la tarea | Alto | No se exige conclusión ni dos líneas argumentales, aunque la rúbrica superior exige desarrollo/balance total | Ratificar el constructo que se mide, crear muestras ancla y probar perfil exacto de consigna en E2E-49 | Abierto |
+| DEC-93 | Definir si B2 Writing final mide una muestra parcial o exige un ensayo completo | Pendiente | La consigna pide solo introducción y un párrafo central de 120–150 palabras en 12 min; la rúbrica superior exige respuesta plenamente desarrollada, equilibrada y persuasiva | Ajustar consigna/tiempo para ensayo completo o adaptar rubric/descriptor al producto parcial; no penalizar componentes no solicitados | Bloqueado |
+| R-96 | El descriptor superior B2 no puede demostrarse plenamente con el producto que solicita la tarea | Alto | No se exige conclusión ni dos líneas argumentales, aunque la rúbrica superior exige desarrollo/balance total | Ratificar el constructo que se mide, crear muestras ancla y probar perfil exacto de consigna en E2E-49 | Abierto |
