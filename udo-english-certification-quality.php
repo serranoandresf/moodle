@@ -161,9 +161,13 @@ function umi_english_quality_capstone_quiz(stdClass $course, string $level, arra
 
     umi_english_quality_set_grade_completion($course, $cm, 'quiz', (int)$quiz->id, 100.0, 75.0, $idnumber);
 
-    // Single controlled attempt; no answer/key disclosure. Identity and supervision
-    // must still be handled by the institution; Moodle settings do not provide proctoring.
-    $quiz->attempts = 1;
+    // Set the controlled-attempt default only before the first attempt. Never rewrite
+    // the attempt policy once learner history exists; any later change needs a formal migration.
+    $existingattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
+    $attemptlimitbefore = (int)$quiz->attempts;
+    if ($existingattempts === 0) {
+        $quiz->attempts = 1;
+    }
     $quiz->grademethod = QUIZ_GRADEHIGHEST;
     $quiz->preferredbehaviour = 'deferredfeedback';
     $quiz->shuffleanswers = 1;
@@ -180,6 +184,10 @@ function umi_english_quality_capstone_quiz(stdClass $course, string $level, arra
     }
     $quiz->timemodified = time();
     $DB->update_record('quiz', $quiz);
+    $quizcheck = $DB->get_record('quiz', ['id' => $quiz->id], 'id,attempts', MUST_EXIST);
+    if ($existingattempts > 0 && (int)$quizcheck->attempts !== $attemptlimitbefore) {
+        throw new coding_exception('The historical attempt policy was changed on an already-used capstone quiz: ' . $idnumber);
+    }
 
     umi_english_quality_append_intro(
         'quiz', (int)$quiz->id, '<!-- UMI_CAPSTONE_CONTROL_V1 -->',
