@@ -96,7 +96,7 @@ HTML
 </tbody></table>
 <h3>Grammar — Hedging</h3>
 <p>Hedging suaviza una afirmación para ajustarla a la evidencia: <em>may, might, could, tend to, seem, appear, arguably, relatively, to some extent, it is likely that, there is some evidence that</em>. Evita absolutos como <em>always, never, everyone</em>, salvo que la evidencia sea absoluta. No debilites tu propia postura: <em>I largely agree</em> es clara; <em>I might perhaps possibly agree</em> no lo es.</p>
-<h3>Listening — A media literacy project</h3><blockquote><p>Our survey suggests that most students tend to trust a story if several friends have shared it. More than seventy per cent said they rarely look for the original source. However, we only surveyed first-year students, so the results may not apply to the whole university. Journalism students were sceptical about headlines but less sceptical about photographs. Apparently, they assumed that a photo could not be edited. We should therefore include a short quiz about manipulated images. <!-- UDO_C1_U27_TRANSCRIPT_CORRECTION_V1 --> The final draft is due on the twenty-second, not the twenty-ninth.</p></blockquote>
+<!-- UDO_C1_U27_AUDIO_TRANSCRIPT_V2 --><h3>Listening — A media literacy project</h3><blockquote><p><strong>A:</strong> For our media literacy project, I've been looking at how students check whether a news story is true.<br><strong>B:</strong> And what did you find?<br><strong>A:</strong> It seems that most students tend to trust a story if several friends have shared it. More than seventy per cent said they rarely look for the original source.<br><strong>B:</strong> That's higher than I'd have guessed. Though to be fair, we only surveyed first-year students, so it may not apply to the whole university.<br><strong>A:</strong> I should definitely say that in the limitations section.<br><strong>B:</strong> Journalism students were sceptical about headlines, but not about photographs. They assume a photo can't be edited.<br><strong>A:</strong> Perhaps we should add a short quiz showing edited images. The final draft is due on the twenty-second, not the twenty-ninth.</p></blockquote>
 <h3>Reading — Is misinformation really new?</h3><blockquote><p>Headlines about fake news can give the impression that misinformation is a product of the digital age. Historians, however, tend to disagree: printed pamphlets spread invented stories in sixteenth-century Europe. What has changed, arguably, is their speed. Studies suggest that false stories travel further and faster than accurate ones, particularly when they provoke surprise or anger. Ordinary users appear to be responsible for much of the spread. Governments and platforms have tried warning labels and fact-checking, but the results remain mixed. Teaching people how to evaluate sources may be the most promising approach.</p></blockquote>
 <h3>Exam focus — IELTS Reading and TOEFL Academic Discussion</h3><p>En Yes/No/Not Given la fuerza de la afirmación debe coincidir con el texto. Si la afirmación dice always y el texto tend to, probablemente es No. En una discusión académica expresa postura, razón o ejemplo y añade un punto nuevo en respuesta a otra persona.</p>
 <h3>Practice</h3><ol><li>Rewrite cautiously: Social media causes polarisation.</li><li>Complete: Young people ___ to trust influencers. (appear)</li><li>Choose the hedged sentence: Newspapers will disappear / Newspapers may decline.</li><li>Write one argument with arguably and one with to some extent.</li></ol><p><strong>Respuestas:</strong> Social media may contribute to polarisation; appear; Newspapers may decline.</p>
@@ -341,6 +341,47 @@ function udo_english_c1_ensure_page_block(
     }
 
     $page->content = rtrim($content) . "\n\n" . $html;
+    $page->revision = (int)$page->revision + 1;
+    $page->timemodified = time();
+    $DB->update_record('page', $page);
+    rebuild_course_cache($course->id, true);
+    return true;
+}
+
+function udo_english_c1_ensure_transcript_version(
+    stdClass $course,
+    string $idnumber,
+    string $marker,
+    string $oldblock,
+    string $newblock,
+    string $requiredtext
+): bool {
+    global $DB;
+
+    $cm = $DB->get_record('course_modules', [
+        'course' => $course->id,
+        'idnumber' => $idnumber,
+    ], '*', MUST_EXIST);
+    $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
+    if ($modulename !== 'page') {
+        throw new coding_exception('Expected a Moodle page for transcript synchronization: ' . $idnumber);
+    }
+    $page = $DB->get_record('page', ['id' => $cm->instance], '*', MUST_EXIST);
+    $content = (string)$page->content;
+    if (str_contains($content, $marker)) {
+        if (!str_contains($content, $requiredtext)) {
+            throw new coding_exception('Transcript marker exists but audio-matching text is missing: ' . $idnumber);
+        }
+        return false;
+    }
+    if (!str_contains($newblock, $marker) || !str_contains($newblock, $requiredtext)) {
+        throw new coding_exception('New transcript version is missing its marker or required audio line: ' . $idnumber);
+    }
+    if (substr_count($content, $oldblock) !== 1) {
+        throw new coding_exception('Existing transcript differs from the known version; manual review required before updating ' . $idnumber);
+    }
+
+    $page->content = str_replace($oldblock, $newblock, $content);
     $page->revision = (int)$page->revision + 1;
     $page->timemodified = time();
     $DB->update_record('page', $page);
@@ -868,14 +909,19 @@ function udo_english_c1_build_course(): void {
         $pageblocksupdated++;
     }
 
-    $transcriptblock = '<!-- UDO_C1_U27_TRANSCRIPT_CORRECTION_V1 -->'
-        . '<p><strong>Transcript continuation:</strong> The final draft is due on the twenty-second, not the twenty-ninth.</p>';
-    if (udo_english_c1_ensure_page_block(
+    $oldtranscript = <<<'OLD'
+<h3>Listening — A media literacy project</h3><blockquote><p>Our survey suggests that most students tend to trust a story if several friends have shared it. More than seventy per cent said they rarely look for the original source. However, we only surveyed first-year students, so the results may not apply to the whole university. Journalism students were sceptical about headlines but less sceptical about photographs. Apparently, they assumed that a photo could not be edited. We should therefore include a short quiz about manipulated images.</p></blockquote>
+OLD;
+    $newtranscript = <<<'NEW'
+<!-- UDO_C1_U27_AUDIO_TRANSCRIPT_V2 --><h3>Listening — A media literacy project</h3><blockquote><p><strong>A:</strong> For our media literacy project, I've been looking at how students check whether a news story is true.<br><strong>B:</strong> And what did you find?<br><strong>A:</strong> It seems that most students tend to trust a story if several friends have shared it. More than seventy per cent said they rarely look for the original source.<br><strong>B:</strong> That's higher than I'd have guessed. Though to be fair, we only surveyed first-year students, so it may not apply to the whole university.<br><strong>A:</strong> I should definitely say that in the limitations section.<br><strong>B:</strong> Journalism students were sceptical about headlines, but not about photographs. They assume a photo can't be edited.<br><strong>A:</strong> Perhaps we should add a short quiz showing edited images. The final draft is due on the twenty-second, not the twenty-ninth.</p></blockquote>
+NEW;
+    if (udo_english_c1_ensure_transcript_version(
         $course,
         'UDO-ENG-C1-U03',
-        '<!-- UDO_C1_U27_TRANSCRIPT_CORRECTION_V1 -->',
-        'The final draft is due on the twenty-second, not the twenty-ninth.',
-        $transcriptblock
+        '<!-- UDO_C1_U27_AUDIO_TRANSCRIPT_V2 -->',
+        $oldtranscript,
+        $newtranscript,
+        'For our media literacy project, I\\'ve been looking at how students check whether a news story is true.'
     )) {
         $pageblocksupdated++;
     }
