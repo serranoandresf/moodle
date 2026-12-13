@@ -39,7 +39,7 @@ class observer {
     }
 
     /**
-     * Check a grade saved or overridden directly in the Gradebook.
+     * Check a grade saved, overridden, or recalculated in the Gradebook.
      *
      * @param \core\event\user_graded $event
      * @return void
