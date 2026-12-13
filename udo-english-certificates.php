@@ -8,6 +8,8 @@ function umi_english_certificate_required_activity_ids(string $level): array {
 
     for ($unit = 1; $unit <= 6; $unit++) {
         $unitid = sprintf('%02d', $unit);
+        // Opening each lesson page is a required course-completion activity.
+        $required[] = $prefix . 'U' . $unitid;
         $required[] = $prefix . 'Q-U' . $unitid;
         $required[] = $prefix . 'U' . $unitid . '-WRITING';
     }
@@ -80,35 +82,35 @@ function umi_english_certificate_refresh_course_copy(
         . '<section class="umi-completion-certificate">'
         . '<h3>Certificado de finalización</h3>'
         . '<p>Al completar las actividades obligatorias, las evaluaciones con revisión docente y la aprobación académica final, '
-        . 'Moodle emitirá un certificado institucional de finalización de este curso. '
+        . 'Moodle emitirá un certificado interno de finalización de este curso. '
         . 'El documento tendrá un código único y un código QR de verificación pública.</p>'
-        . '<p>Este certificado acredita la finalización del curso en la Universidad del Oriente. '
+        . '<p>Este certificado acredita exclusivamente la finalización interna de este curso en el campus. '
         . 'No constituye por sí solo una acreditación externa ni una certificación oficial MCER/CEFR, IELTS o TOEFL.</p>'
         . '</section>';
 
     $replacements = [
         'La participación no supone una acreditación ni la expedición de un certificado.' =>
-            'Al cumplir las condiciones de finalización del curso, Moodle emitirá un certificado institucional verificable. No es una acreditación externa ni una certificación oficial MCER, IELTS o TOEFL.',
+            'Al cumplir las condiciones de finalización del curso, Moodle emitirá un certificado interno verificable. No es una acreditación externa ni una certificación oficial MCER, IELTS o TOEFL.',
         'Este curso piloto no concede por sí mismo un certificado, título ni acreditación.' =>
-            'Al completar todos los requisitos del curso, Moodle emitirá un certificado institucional de finalización verificable. No equivale a un título ni a una acreditación externa.',
+            'Al completar todos los requisitos del curso, Moodle emitirá un certificado interno de finalización verificable. No equivale a un título ni a una acreditación externa.',
         'Esta página no asigna nota final ni emite certificados.' =>
-            'El certificado institucional de finalización se emite cuando Moodle confirma el cumplimiento de todas las condiciones del curso.',
+            'El certificado interno de finalización se emite cuando Moodle confirma el cumplimiento de todas las condiciones del curso.',
         'No se emiten certificados ni se declara acreditación MCER, IELTS o TOEFL.' =>
-            'El campus emite un certificado institucional de finalización al cumplirse todos los requisitos; no acredita oficialmente un nivel MCER, IELTS o TOEFL.',
+            'El campus emite un certificado interno de finalización al cumplirse todos los requisitos; no acredita oficialmente un nivel MCER, IELTS o TOEFL.',
         'no se emiten certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.' =>
-            'emite un certificado institucional de finalización al cumplirse los requisitos; no acredita oficialmente nivel MCER, IELTS o TOEFL.',
+            'emite un certificado interno de finalización al cumplirse los requisitos; no acredita oficialmente nivel MCER, IELTS o TOEFL.',
         'no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.' =>
-            'emite un certificado institucional de finalización al cumplirse los requisitos; no acredita oficialmente nivel MCER, IELTS o TOEFL.',
+            'emite un certificado interno de finalización al cumplirse los requisitos; no acredita oficialmente nivel MCER, IELTS o TOEFL.',
         'no emite certificados ni garantiza puntuaciones IELTS/TOEFL.' =>
-            'emite un certificado institucional de finalización del curso; no garantiza puntuaciones IELTS/TOEFL.',
+            'emite un certificado interno de finalización del curso; no garantiza puntuaciones IELTS/TOEFL.',
         'No se emiten certificados ni se garantizan puntuaciones IELTS/TOEFL.' =>
-            'Se emite un certificado institucional de finalización del curso; no garantiza puntuaciones IELTS/TOEFL.',
+            'Se emite un certificado interno de finalización del curso; no garantiza puntuaciones IELTS/TOEFL.',
         'No se expiden certificados ni se garantizan resultados IELTS/TOEFL.' =>
-            'Se emite un certificado institucional de finalización del curso; no garantiza resultados IELTS/TOEFL.',
+            'Se emite un certificado interno de finalización del curso; no garantiza resultados IELTS/TOEFL.',
         'No constituye una certificación MCER, IELTS ni TOEFL y no emite certificados.' =>
-            'El campus emite un certificado institucional de finalización al cumplirse los requisitos. No constituye una certificación MCER, IELTS ni TOEFL.',
+            'El campus emite un certificado interno de finalización al cumplirse los requisitos. No constituye una certificación MCER, IELTS ni TOEFL.',
         'no se emite certificado oficial ni se garantiza puntuación de un examen externo.' =>
-            'se emite un certificado institucional de finalización; no acredita una puntuación ni un resultado de un examen externo.',
+            'se emite un certificado interno de finalización; no acredita una puntuación ni un resultado de un examen externo.',
     ];
 
     $course->summary = (string)$course->summary;
@@ -217,8 +219,8 @@ function umi_english_certificate_ensure_academic_approval(
     if (!$cm) {
         course_create_sections_if_missing($course->id, [7]);
         $intro = '<h3>Control interno del equipo académico</h3>'
-            . '<p>Esta actividad no requiere una entrega del estudiante. Se habilita cuando se han completado los cuestionarios y las tareas obligatorias de Writing y Speaking.</p>'
-            . '<p>La coordinación académica debe revisar las evidencias y las calificaciones finales conforme a la política institucional vigente. Solo debe registrar <strong>100/100 — APROBADO</strong> cuando autorice la finalización del nivel. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión del certificado.</p>'
+            . '<p>Esta actividad no requiere una entrega del estudiante. Se habilita cuando el estudiante ha abierto las seis lecciones del nivel y ha completado los cuestionarios y las tareas obligatorias de Writing y Speaking.</p>'
+            . '<p>La coordinación académica debe revisar las evidencias y las calificaciones finales conforme a la política institucional vigente. Solo una persona autorizada y distinta del estudiante puede registrar <strong>100/100 — APROBADO</strong> cuando autorice la finalización del nivel. El estudiante, incluido un administrador que esté cursando el piloto, no debe aprobar su propia actividad. Este piloto no verifica automáticamente la identidad del calificador ni aplica una regla técnica de separación de funciones: debe comprobarse mediante cuentas y roles institucionales independientes antes de emitir certificados a estudiantes reales. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión.</p>'
             . '<p>El valor 100/100 es una marca administrativa de autorización, no una ponderación académica ni una nota global del estudiante.</p>';
 
         $moduleinfo = (object)[
@@ -258,7 +260,7 @@ function umi_english_certificate_ensure_academic_approval(
             'assignfeedback_comments_enabled' => 1,
             'assignfeedback_file_enabled' => 0,
             'assignfeedback_editpdf_enabled' => 0,
-            'visible' => 1,
+            'visible' => 0,
             'visibleoncoursepage' => 1,
             'cmidnumber' => $idnumber,
             'groupmode' => 0,
@@ -303,8 +305,8 @@ function umi_english_certificate_ensure_academic_approval(
         }
     }
     $intro = '<h3>Control interno del equipo académico</h3>'
-        . '<p>Esta actividad no requiere una entrega del estudiante. Se habilita cuando se han completado los cuestionarios y las tareas obligatorias de Writing y Speaking.</p>'
-        . '<p>La coordinación académica debe revisar las evidencias y las calificaciones finales conforme a la política institucional vigente. Solo debe registrar <strong>100/100 — APROBADO</strong> cuando autorice la finalización del nivel. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión del certificado.</p>'
+        . '<p>Esta actividad no requiere una entrega del estudiante. Se habilita cuando el estudiante ha abierto las seis lecciones del nivel y ha completado los cuestionarios y las tareas obligatorias de Writing y Speaking.</p>'
+        . '<p>La coordinación académica debe revisar las evidencias y las calificaciones finales conforme a la política institucional vigente. Solo una persona autorizada y distinta del estudiante puede registrar <strong>100/100 — APROBADO</strong> cuando autorice la finalización del nivel. El estudiante, incluido un administrador que esté cursando el piloto, no debe aprobar su propia actividad. Este piloto no verifica automáticamente la identidad del calificador ni aplica una regla técnica de separación de funciones: debe comprobarse mediante cuentas y roles institucionales independientes antes de emitir certificados a estudiantes reales. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión.</p>'
         . '<p>El valor 100/100 es una marca administrativa de autorización, no una ponderación académica ni una nota global del estudiante.</p>';
     if ((string)$assignment->intro !== $intro) {
         $assignment->intro = $intro;
@@ -317,7 +319,7 @@ function umi_english_certificate_ensure_academic_approval(
 
     foreach ([
         'availability' => $availabilityjson,
-        'visible' => 1,
+        'visible' => 0,
         'visibleoncoursepage' => 1,
         'completion' => COMPLETION_TRACKING_AUTOMATIC,
         'completiongradeitemnumber' => 0,
@@ -345,10 +347,14 @@ function umi_english_certificate_ensure_academic_approval(
     $gradeitem->hidden = 1;
     $gradeitem->update();
 
+    $approvalcmcheck = $DB->get_record('course_modules', ['id' => $cm->id], '*', MUST_EXIST);
     if ((float)$gradeitem->gradepass !== 100.0
         || (float)$gradeitem->aggregationcoef !== 0.0
+        || (float)$gradeitem->aggregationcoef2 !== 0.0
         || (int)$gradeitem->weightoverride !== 1
-        || (int)$gradeitem->hidden === 0) {
+        || (int)$gradeitem->hidden === 0
+        || (int)$approvalcmcheck->visible !== 0
+        || (int)$approvalcmcheck->visibleoncoursepage !== 1) {
         throw new coding_exception('Academic sign-off must be pass-marked at 100, hidden from learners and excluded from grade aggregation: ' . $idnumber);
     }
 
@@ -425,6 +431,28 @@ function umi_english_certificate_ensure_template(
             ['UNIVERSIDAD DEL ORIENTE', 'Universidad del Oriente'],
             (string)$element->data
         );
+        // These two fields state the legal scope of the issued document. Unlike
+        // layout/branding elements, they must be refreshed even on existing templates.
+        $requirescopeupdate = in_array($newName, [
+            'UDO recipient introduction',
+            'UDO certificate scope',
+        ], true);
+        $elementdata = json_decode($newData, true);
+        if ($requirescopeupdate && !is_array($elementdata)) {
+            throw new coding_exception('Existing certificate legal-scope element contains invalid JSON: ' . $newName);
+        }
+        if (is_array($elementdata)) {
+            if ($newName === 'UDO recipient introduction') {
+                $elementdata['text'] = 'El campus virtual deja constancia de que';
+            } else if ($newName === 'UDO certificate scope') {
+                $elementdata['text'] = 'Este documento acredita exclusivamente la finalización interna de este curso en el campus. No confiere un título ni un certificado ETDH de conocimientos académicos o de aptitud ocupacional, y no acredita oficialmente un nivel MCER/CEFR ni equivale a IELTS o TOEFL.';
+            }
+            $encodedData = json_encode($elementdata, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            if ($encodedData === false) {
+                throw new coding_exception('Could not encode mandatory certificate legal-scope element: ' . $newName);
+            }
+            $newData = $encodedData;
+        }
         if ($newName !== (string)$element->name || $newData !== (string)$element->data) {
             $element->name = $newName;
             $element->data = $newData;
@@ -450,7 +478,7 @@ function umi_english_certificate_ensure_template(
     );
     $created += (int)umi_english_certificate_ensure_element(
         (int)$page->id, 'UDO recipient introduction', 'text',
-        ['text' => 'La Universidad del Oriente hace constar que', 'font' => 'freesans', 'fontsize' => 12, 'colour' => '#333333', 'width' => 176],
+        ['text' => 'El campus virtual deja constancia de que', 'font' => 'freesans', 'fontsize' => 12, 'colour' => '#333333', 'width' => 176],
         105, 70, $center, 'C', $factory, $repository
     );
     $created += (int)umi_english_certificate_ensure_element(
@@ -470,7 +498,7 @@ function umi_english_certificate_ensure_template(
     );
     $created += (int)umi_english_certificate_ensure_element(
         (int)$page->id, 'UDO certificate scope', 'text',
-        ['text' => 'Este documento acredita la finalización del curso en la Universidad del Oriente. No equivale a una acreditación externa ni a una certificación oficial MCER/CEFR, IELTS o TOEFL.', 'font' => 'freesans', 'fontsize' => 9, 'colour' => '#444444', 'width' => 174],
+        ['text' => 'Este documento acredita exclusivamente la finalización interna de este curso en el campus. No confiere un título ni un certificado ETDH de conocimientos académicos o de aptitud ocupacional, y no acredita oficialmente un nivel MCER/CEFR ni equivale a IELTS o TOEFL.', 'font' => 'freesans', 'fontsize' => 9, 'colour' => '#444444', 'width' => 174],
         105, 164, $center, 'C', $factory, $repository
     );
     $created += (int)umi_english_certificate_ensure_element(
@@ -550,13 +578,36 @@ function umi_english_build_completion_certificates(): void {
                 if (!$cm) {
                     throw new coding_exception('Certificate prerequisite activity is missing: ' . $idnumber);
                 }
-                if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
-                    throw new coding_exception('Certificate prerequisite does not track completion: ' . $idnumber);
+
+                $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], IGNORE_MISSING);
+                $islessonpage = (bool)preg_match('/^UDO-ENG-[A-Z][0-9]?\-U[0-9]{2}$/', $idnumber);
+                if ($islessonpage) {
+                    if ($modulename !== 'page') {
+                        throw new coding_exception('Expected a Moodle lesson page for certificate prerequisite: ' . $idnumber);
+                    }
+                    // Require the student to open each of the six actual lesson pages.
+                    $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
+                    $DB->set_field('course_modules', 'completionview', 1, ['id' => $cm->id]);
+                    $cm = $DB->get_record('course_modules', ['id' => $cm->id], '*', MUST_EXIST);
+                }
+
+                if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                    || ($islessonpage && (int)$cm->completionview !== 1)) {
+                    throw new coding_exception('Certificate prerequisite does not track the required completion event: ' . $idnumber);
                 }
                 $criterion = \completion_criteria_activity::fetch([
                     'course' => $course->id,
                     'moduleinstance' => (int)$cm->id,
                 ]);
+                if (!$criterion && $islessonpage) {
+                    // Lesson pages were previously excluded from course completion.
+                    // Add their view criterion now so the certificate gate is enforceable.
+                    $criterion = new \completion_criteria_activity();
+                    $criterion->course = (int)$course->id;
+                    $criterion->module = 'page';
+                    $criterion->moduleinstance = (int)$cm->id;
+                    $criterion->insert();
+                }
                 if (!$criterion) {
                     throw new coding_exception('Certificate prerequisite is not part of course completion: ' . $idnumber);
                 }
@@ -572,6 +623,10 @@ function umi_english_build_completion_certificates(): void {
             );
             $requiredcmids[] = $approvalcmid;
 
+            $showconditions = array_fill(0, count($requiredcmids), true);
+            // Keep the internal academic sign-off as a real gating condition, but
+            // do not disclose the hidden staff-only activity in learner availability text.
+            $showconditions[count($showconditions) - 1] = false;
             $availability = [
                 'op' => '&',
                 'c' => array_map(static fn(int $cmid): array => [
@@ -579,9 +634,18 @@ function umi_english_build_completion_certificates(): void {
                     'cm' => $cmid,
                     'e' => 1,
                 ], $requiredcmids),
-                'showc' => array_fill(0, count($requiredcmids), true),
+                'showc' => $showconditions,
             ];
             $availabilityjson = json_encode($availability);
+            $availabilitycheck = json_decode((string)$availabilityjson, true);
+            if (!$availabilitycheck
+                || count($availabilitycheck['c'] ?? []) !== count($requiredcmids)
+                || count($availabilitycheck['showc'] ?? []) !== count($requiredcmids)
+                || end($availabilitycheck['showc']) !== false) {
+                throw new coding_exception(
+                    'Certificate must enforce every prerequisite while hiding the staff-only approval condition: ' . $spec['level']
+                );
+            }
 
             $activityidnumber = 'UDO-ENG-' . $spec['level'] . '-CERT';
             $legacyactivityidnumber = 'UMI-ENG-' . $spec['level'] . '-CERT';
@@ -601,7 +665,7 @@ function umi_english_build_completion_certificates(): void {
             }
 
             $certificateintro = '<p>Este certificado se habilita cuando Moodle confirma la finalización de todas las actividades obligatorias de este nivel, la revisión docente de Writing y Speaking y la aprobación académica final registrada por la coordinación.</p>'
-                . '<p>El PDF incluye nombre del estudiante, nivel cursado, fecha de emisión, código único y QR de verificación pública. Acredita la finalización del curso en la Universidad del Oriente; no es una acreditación externa ni una certificación oficial MCER/CEFR, IELTS o TOEFL.</p>';
+                . '<p>El PDF incluye nombre del estudiante, nivel cursado, fecha de emisión, código único y QR de verificación pública. Acredita exclusivamente la finalización interna de este curso en el campus. No confiere un título ni un certificado ETDH de conocimientos académicos o de aptitud ocupacional, y no acredita oficialmente un nivel MCER/CEFR ni equivale a IELTS o TOEFL.</p>';
 
             if (!$cm) {
                 course_create_sections_if_missing($course->id, [7]);

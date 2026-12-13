@@ -14,7 +14,7 @@ function udo_english_b1_unit_pages(): array {
 <ol><li><strong>Unit 13 — Studying and learning:</strong> present perfect y past simple; for, since, just, yet y still.</li><li><strong>Unit 14 — Memories and childhood:</strong> past continuous, used to, when y while.</li><li><strong>Unit 15 — Technology and trends:</strong> first conditional, unless, may/might y descripción de tendencias.</li><li><strong>Unit 16 — Problems and opinions:</strong> second conditional, opiniones justificadas y ensayos.</li><li><strong>Unit 17 — How things are made:</strong> voz pasiva y descripción de procesos.</li><li><strong>Unit 18 — News and society:</strong> reported speech, say/tell y relative clauses.</li></ol>
 <h3>Cómo estudiar</h3><ol><li>Repasa la unidad anterior y estudia los objetivos, vocabulario y gramática.</li><li>Escucha el diálogo, identifica datos y repite frases para trabajar ritmo e inteligibilidad.</li><li>Lee el texto modelo y resuelve los ejercicios antes de revisar las explicaciones.</li><li>Completa el cuestionario y vuelve a estudiar los puntos débiles.</li><li>Entrega el Writing y practica Speaking con las consignas de cada unidad.</li></ol>
 <h3>Resultados esperados</h3><p>Al terminar podrás sostener conversaciones breves sobre temas conocidos, justificar una opinión, narrar recuerdos, describir tendencias y procesos, resumir información y escribir mensajes y ensayos cortos con estructura clara. Las últimas unidades introducen tareas de IELTS y TOEFL.</p>
-<h3>Evaluación y alcance</h3><p>Las seis pruebas de unidad tienen una referencia formativa del 70%. La prueba de logro combina Listening, Reading, uso del idioma, Writing y Speaking en directo con docente. Las rúbricas son instrumentos piloto y deben ser aprobadas y calibradas por coordinación académica antes de usarse como decisión formal de nivel. Este curso no emite certificados ni garantiza puntuaciones IELTS/TOEFL.</p>
+<h3>Evaluación y alcance</h3><p>Las seis pruebas de unidad tienen una referencia formativa del 70%. La prueba de logro combina Listening, Reading y uso del idioma en el cuestionario, Writing mediante texto y Speaking mediante un archivo de audio revisado por un docente de forma asincrónica. Las rúbricas son instrumentos piloto y deben ser aprobadas y calibradas por coordinación académica antes de usarse como decisión formal de nivel. Este curso no emite certificados ni garantiza puntuaciones IELTS/TOEFL.</p>
 HTML
         ],
         1 => [
@@ -501,9 +501,9 @@ function udo_english_b1_verify_integrity(stdClass $course, array $build): array 
         foreach($required as $id) if(!in_array((int)$id,$actual,true)) return false;
         return true;
     };
-    $pluginvalue=static function(int $assignmentid,string $plugin) use ($DB): string {
+    $pluginvalue=static function(int $assignmentid,string $plugin,string $name='enabled') use ($DB): string {
         return (string)$DB->get_field('assign_plugin_config','value',[
-            'assignment'=>$assignmentid,'subtype'=>'assignsubmission','plugin'=>$plugin,'name'=>'enabled',
+            'assignment'=>$assignmentid,'subtype'=>'assignsubmission','plugin'=>$plugin,'name'=>$name,
         ],IGNORE_MISSING);
     };
 
@@ -622,10 +622,13 @@ function udo_english_b1_verify_integrity(stdClass $course, array $build): array 
 
     $finalspeakingcm=$getcm('UDO-ENG-B1-FINAL-SPEAKING');
     $finalspeaking=$DB->get_record('assign',['id'=>$finalspeakingcm->instance],'*',MUST_EXIST);
-    $assert('final Speaking is teacher observed without text or file uploads',
-        (int)$finalspeaking->nosubmissions===1
+    $assert('final Speaking accepts one audio upload for asynchronous teacher grading',
+        (int)$finalspeaking->nosubmissions===0
         && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
-        && $pluginvalue((int)$finalspeaking->id,'file')==='0');
+        && $pluginvalue((int)$finalspeaking->id,'file')==='1'
+        && $pluginvalue((int)$finalspeaking->id,'file','maxfilesubmissions')==='1'
+        && $pluginvalue((int)$finalspeaking->id,'file','filetypeslist')==='.mp3,.m4a,.ogg'
+        && $pluginvalue((int)$finalspeaking->id,'file','maxsubmissionsizebytes')===(string)udo_english_a1_speaking_file_limit_bytes($course));
     $assert('final Speaking has active B1 rubric and grading completion',
         $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
     $assert('final Speaking waits for final Writing grading',
@@ -663,7 +666,7 @@ function udo_english_b1_build_course(): void {
         $course=create_course((object)[
             'category'=>$categoryid,'fullname'=>'Inglés B1 — Comunicación independiente (piloto)',
             'shortname'=>'UDO-ENG-B1','idnumber'=>'UDO-ENG-B1',
-            'summary'=>'<p>Curso piloto B1 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas B1, seis páginas Speaking y una prueba de logro de cuatro destrezas.</p><p>Writing se revisa mediante rúbrica docente y Speaking se observa en directo. Las rúbricas son provisionales; el curso no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
+            'summary'=>'<p>Curso piloto B1 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas B1, seis páginas de práctica Speaking y una prueba de logro de cuatro destrezas.</p><p>Writing y el audio final de Speaking se entregan en Moodle y reciben calificación docente asincrónica mediante rúbricas. No se requiere una sesión en directo. Las rúbricas son provisionales; el curso no acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
             'summaryformat'=>FORMAT_HTML,'format'=>'topics','numsections'=>7,
             'visible'=>1,'enablecompletion'=>1,'showcompletionconditions'=>1,
         ]);
@@ -752,7 +755,7 @@ function udo_english_b1_build_course(): void {
         $finalquestions=udo_english_b1_final_questions();
         $final=udo_english_a1_build_one_quiz(
             $course,7,'UDO-ENG-B1-Q-ACHIEVEMENT','Prueba de logro B1 — Listening, Reading y Language',
-            '<p>Prueba de logro piloto: cinco preguntas de Listening (dos audios), cinco de Reading y gráfico, y cinco de uso del idioma. Tiempo de referencia: 25 minutos. El audio 1 aparece en la pregunta 1, el audio 2 en la pregunta 4 y la lectura con gráfico en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. La producción escrita y la entrevista oral se completan después con revisión docente.</p>',
+            '<p>Prueba de logro piloto: cinco preguntas de Listening (dos audios), cinco de Reading y gráfico, y cinco de uso del idioma. Tiempo de referencia: 25 minutos. El audio 1 aparece en la pregunta 1, el audio 2 en la pregunta 4 y la lectura con gráfico en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. La producción escrita y la respuesta oral grabada se completan después con revisión docente asincrónica.</p>',
             $finalquestions,null,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('B1 achievement quiz must have 15 questions.');
@@ -794,8 +797,8 @@ function udo_english_b1_build_course(): void {
         );
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
-            $course,7,'speaking','UDO-ENG-B1-FINAL-SPEAKING','Speaking — Prueba oral B1 (observación docente)',
-            '<h2>Speaking — B1 live oral assessment</h2><p><strong>Tiempo de referencia:</strong> 5–7 minutos. En una sesión en directo con un docente, habla durante 1–2 minutos sobre una persona que te ayudó cuando eras más joven. Explica quién era, qué solía hacer, un recuerdo concreto y por qué lo recuerdas. Después responde preguntas sobre voluntariado y comunidad.</p><p>El docente observará fluidez, organización, inteligibilidad, vocabulario y control de estructuras B1 y registrará la rúbrica y sus comentarios en Moodle. No se solicitan ni se aceptan archivos de voz. Puedes usar nombres y detalles ficticios.</p><p>La rúbrica es un instrumento piloto y no constituye una certificación oficial.</p>',
+            $course,7,'speaking','UDO-ENG-B1-FINAL-SPEAKING','Speaking — Prueba oral B1 (audio asincrónico)',
+            '<h2>Speaking — B1 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 3 minutos. Graba una sola respuesta de audio en inglés sobre una persona que te ayudó cuando eras más joven. Explica quién era, qué solía hacer, un recuerdo concreto y por qué lo recuerdas. Después responde en la misma grabación: Why is volunteering useful for a community? What could a young person do to help?</p><p>Organiza tus ideas con claridad y usa estructuras B1, conectores y vocabulario específico. Puedes usar nombres y detalles ficticios. El docente escuchará el audio después de la entrega y aplicará la rúbrica B1 en Moodle; no se requiere sesión en directo.</p><p>Sube solo un archivo MP3, M4A u OGG de máximo 10 MB; Moodle puede mostrar un límite menor según la configuración del sitio. No envíes video, transcripciones ni datos personales sensibles. La entrega no equivale por sí sola a aprobación: se necesita la calificación mínima de la rúbrica. La rúbrica es piloto y no constituye una certificación oficial.</p>',
             'B1'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
