@@ -82,7 +82,7 @@ function umi_english_certificate_refresh_course_copy(
         . '<section class="umi-completion-certificate">'
         . '<h3>Certificado de finalización</h3>'
         . '<p>Al completar las actividades obligatorias, las evaluaciones con revisión docente y la aprobación académica final, '
-        . 'Moodle emitirá un certificado institucional de finalización de este curso. '
+        . 'Moodle emitirá un certificado interno de finalización de este curso. '
         . 'El documento tendrá un código único y un código QR de verificación pública.</p>'
         . '<p>Este certificado acredita la finalización del curso en la Universidad del Oriente. '
         . 'No constituye por sí solo una acreditación externa ni una certificación oficial MCER/CEFR, IELTS o TOEFL.</p>'
@@ -90,27 +90,27 @@ function umi_english_certificate_refresh_course_copy(
 
     $replacements = [
         'La participación no supone una acreditación ni la expedición de un certificado.' =>
-            'Al cumplir las condiciones de finalización del curso, Moodle emitirá un certificado institucional verificable. No es una acreditación externa ni una certificación oficial MCER, IELTS o TOEFL.',
+            'Al cumplir las condiciones de finalización del curso, Moodle emitirá un certificado interno verificable. No es una acreditación externa ni una certificación oficial MCER, IELTS o TOEFL.',
         'Este curso piloto no concede por sí mismo un certificado, título ni acreditación.' =>
-            'Al completar todos los requisitos del curso, Moodle emitirá un certificado institucional de finalización verificable. No equivale a un título ni a una acreditación externa.',
+            'Al completar todos los requisitos del curso, Moodle emitirá un certificado interno de finalización verificable. No equivale a un título ni a una acreditación externa.',
         'Esta página no asigna nota final ni emite certificados.' =>
-            'El certificado institucional de finalización se emite cuando Moodle confirma el cumplimiento de todas las condiciones del curso.',
+            'El certificado interno de finalización se emite cuando Moodle confirma el cumplimiento de todas las condiciones del curso.',
         'No se emiten certificados ni se declara acreditación MCER, IELTS o TOEFL.' =>
-            'El campus emite un certificado institucional de finalización al cumplirse todos los requisitos; no acredita oficialmente un nivel MCER, IELTS o TOEFL.',
+            'El campus emite un certificado interno de finalización al cumplirse todos los requisitos; no acredita oficialmente un nivel MCER, IELTS o TOEFL.',
         'no se emiten certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.' =>
-            'emite un certificado institucional de finalización al cumplirse los requisitos; no acredita oficialmente nivel MCER, IELTS o TOEFL.',
+            'emite un certificado interno de finalización al cumplirse los requisitos; no acredita oficialmente nivel MCER, IELTS o TOEFL.',
         'no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.' =>
-            'emite un certificado institucional de finalización al cumplirse los requisitos; no acredita oficialmente nivel MCER, IELTS o TOEFL.',
+            'emite un certificado interno de finalización al cumplirse los requisitos; no acredita oficialmente nivel MCER, IELTS o TOEFL.',
         'no emite certificados ni garantiza puntuaciones IELTS/TOEFL.' =>
-            'emite un certificado institucional de finalización del curso; no garantiza puntuaciones IELTS/TOEFL.',
+            'emite un certificado interno de finalización del curso; no garantiza puntuaciones IELTS/TOEFL.',
         'No se emiten certificados ni se garantizan puntuaciones IELTS/TOEFL.' =>
-            'Se emite un certificado institucional de finalización del curso; no garantiza puntuaciones IELTS/TOEFL.',
+            'Se emite un certificado interno de finalización del curso; no garantiza puntuaciones IELTS/TOEFL.',
         'No se expiden certificados ni se garantizan resultados IELTS/TOEFL.' =>
-            'Se emite un certificado institucional de finalización del curso; no garantiza resultados IELTS/TOEFL.',
+            'Se emite un certificado interno de finalización del curso; no garantiza resultados IELTS/TOEFL.',
         'No constituye una certificación MCER, IELTS ni TOEFL y no emite certificados.' =>
-            'El campus emite un certificado institucional de finalización al cumplirse los requisitos. No constituye una certificación MCER, IELTS ni TOEFL.',
+            'El campus emite un certificado interno de finalización al cumplirse los requisitos. No constituye una certificación MCER, IELTS ni TOEFL.',
         'no se emite certificado oficial ni se garantiza puntuación de un examen externo.' =>
-            'se emite un certificado institucional de finalización; no acredita una puntuación ni un resultado de un examen externo.',
+            'se emite un certificado interno de finalización; no acredita una puntuación ni un resultado de un examen externo.',
     ];
 
     $course->summary = (string)$course->summary;
@@ -643,7 +643,7 @@ function umi_english_build_completion_certificates(): void {
             }
 
             $certificateintro = '<p>Este certificado se habilita cuando Moodle confirma la finalización de todas las actividades obligatorias de este nivel, la revisión docente de Writing y Speaking y la aprobación académica final registrada por la coordinación.</p>'
-                . '<p>El PDF incluye nombre del estudiante, nivel cursado, fecha de emisión, código único y QR de verificación pública. Acredita la finalización del curso en la Universidad del Oriente; no es una acreditación externa ni una certificación oficial MCER/CEFR, IELTS o TOEFL.</p>';
+                . '<p>El PDF incluye nombre del estudiante, nivel cursado, fecha de emisión, código único y QR de verificación pública. Acredita exclusivamente la finalización interna de este curso en el campus. No confiere un título ni un certificado ETDH de conocimientos académicos o de aptitud ocupacional, y no acredita oficialmente un nivel MCER/CEFR ni equivale a IELTS o TOEFL.</p>';
 
             if (!$cm) {
                 course_create_sections_if_missing($course->id, [7]);
