@@ -717,3 +717,21 @@ Ejecutar en staging con estudiante ficticio, lector de pantalla y teclado.
 **Aprobado cuando:** la geometría del mapa se percibe de manera equivalente por vía visual y textual, la descripción no revela las correspondencias del audio y el alumno puede completar la tarea con teclado/lector de pantalla.
 
 **Estado:** Not run. No editar el cuestionario activo.
+
+
+### E2E-45 — Correspondencia de fuentes B2 U24 y C2 U32
+
+1. Abrir B2 U24 en staging y cotejar página, audio, reading, chart y 12 reactivos.
+2. Confirmar que Q10/Q11 dependen de un aviso de piscina y una política de recepción que no aparecen en la página o audio.
+3. Decidir si se incorpora un aviso accesible en texto, con los datos exactos (horario de piscina y límite de salida), o si se sustituyen ambos reactivos por preguntas basadas en las fuentes presentes.
+4. Abrir C2 U32 y cotejar audio y reading de bienestar/aislamiento con Q06–Q08.
+5. Confirmar que la encuesta de confianza en noticias y porcentaje de consulta de fuentes aparece en C1 U27, no en C2 U32.
+6. Reemplazar Q06–Q08 de C2 U32 por reactivos basados en el audio/reading de bienestar, o incorporar un estímulo C2 específico aprobado; no utilizar la encuesta de C1 sin una decisión curricular expresa.
+7. Revisar el número total de reactivos, distribución de objetivos, claves, feedback y correspondencia con nivel.
+8. Completar la matriz de 432 preguntas con ID, unidad, objetivo, fuente exacta, respuesta justificable y feedback.
+9. Comparar las preguntas después de importar a staging; probar que cada respuesta pueda derivarse del recurso que ve/escucha el estudiante.
+10. Confirmar que B2 U19 y C1 U27 conservan sus reactivos válidos de origen tras corregir sus unidades desplazadas.
+
+**Aprobado cuando:** no hay reactivos que dependan de un aviso/audio/reading ausente o perteneciente a otra unidad, la fuente está accesible, y la matriz completa está revisada y firmada.
+
+**Estado:** Not run. No modificar bancos del campus activo.
