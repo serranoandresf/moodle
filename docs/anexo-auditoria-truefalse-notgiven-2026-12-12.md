@@ -33,7 +33,7 @@ Para conservar una respuesta Not Given en una pregunta de lectura:
 
 ## 4. Prueba añadida
 
-E2E-46 revisa cada reactivo Not Given: referente en texto, evidencia de ausencia, contraste con la clave, calidad de distractores y feedback. Incluye sustitución del reactivo B1 U18.
+E2E-53 revisa cada reactivo Not Given: referente en texto, evidencia de ausencia, contraste con la clave, calidad de distractores y feedback. Incluye sustitución del reactivo B1 U18.
 
 ## 5. Estado
 
