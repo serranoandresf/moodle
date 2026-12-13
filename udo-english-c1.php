@@ -921,7 +921,7 @@ NEW;
         '<!-- UDO_C1_U27_AUDIO_TRANSCRIPT_V2 -->',
         $oldtranscript,
         $newtranscript,
-        'For our media literacy project, I\\'ve been looking at how students check whether a news story is true.'
+        'For our media literacy project, I\'ve been looking at how students check whether a news story is true.'
     )) {
         $pageblocksupdated++;
     }
