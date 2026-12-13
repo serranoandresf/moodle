@@ -22,7 +22,7 @@ function udo_english_b2_unit_pages(): array {
 <h3>Cómo estudiar cada unidad</h3>
 <ol><li>Estudia el objetivo y repasa las estructuras de la unidad anterior.</li><li>Aprende el vocabulario en colocaciones, no como palabras aisladas.</li><li>Escucha el audio a velocidad normal y toma notas de nombres, cifras, lugares y decisiones.</li><li>Lee el texto modelo y localiza evidencias antes de responder.</li><li>Resuelve el cuestionario de unidad y entrega el Writing para recibir comentarios.</li><li>Practica Speaking en voz alta; las páginas de práctica no reciben grabaciones.</li></ol>
 <h3>Evaluación B2</h3>
-<p>Las seis evaluaciones de unidad usan una referencia formativa del 70%. La prueba de logro está diseñada sobre 45 minutos de referencia: Listening, Reading y gramática en el cuestionario; Writing y Speaking en dos actividades con evaluación docente. Las rúbricas de esta versión son piloto y requieren aprobación y calibración académica. No se emiten certificados ni se garantizan puntuaciones IELTS/TOEFL.</p>
+<p>Las seis evaluaciones de unidad usan una referencia formativa del 70%. La prueba de logro está diseñada sobre 45 minutos de referencia: Listening, Reading y gramática en el cuestionario; Writing y Speaking en dos actividades con evaluación docente. Las rúbricas de esta versión son piloto y requieren aprobación y calibración académica. Moodle puede emitir una constancia interna de finalización cuando se cumplan todos los requisitos; no acredita dominio MCER ni equivale a IELTS/TOEFL.</p>
 HTML
         ],
         1 => [
@@ -860,7 +860,7 @@ function udo_english_b2_build_course(): void {
         $finalquestions=udo_english_b2_final_questions();
         $final=udo_english_a1_build_one_quiz(
             $course,7,'UDO-ENG-B2-Q-ACHIEVEMENT','Prueba de logro B2 — Listening, Reading y Language',
-            '<p>Prueba de logro B2 basada en EX-B2-1. Tiempo total de referencia: 45 minutos: Listening (10 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (12 min) y Speaking docente (5 min) en las actividades siguientes. Los dos audios aparecen en las preguntas 1 y 4; el texto de lectura y sus párrafos aparecen en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
+            '<p>Prueba de logro B2 basada en EX-B2-1. Tiempo total de referencia: 45 minutos: Listening (10 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (12 min) y Speaking grabado con revisión docente (5 min) en las actividades siguientes. Los dos audios aparecen en las preguntas 1 y 4; el texto de lectura y sus párrafos aparecen en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
             $finalquestions,null,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('B2 achievement quiz must have 15 questions.');
