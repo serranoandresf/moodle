@@ -258,9 +258,17 @@ function udo_english_c2_ensure_page(stdClass $course, int $section, array $page)
         if ($page['idnumber'] === 'UDO-ENG-C2-GUIDE') {
             $existingpage = $DB->get_record('page', ['id' => $cm->instance], '*', IGNORE_MISSING);
             if ($existingpage) {
-                $oldguidecopy = 'El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking. La prueba de logro EX-C2-1 tiene 45 minutos de referencia: Listening (8), Reading (10), lenguaje y datos (8), Writing (14) y Speaking (5). Hay además un simulacro independiente EX-C2-2 con tareas de escritura y TOEFL. La rúbrica y los umbrales son pilotos académicos; no se emite certificado oficial ni se garantiza puntuación de un examen externo.';
                 $newguidecopy = 'El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking. La prueba de logro EX-C2-1 tiene 45 minutos de referencia: cuestionario objetivo de 28 minutos (Listening 10, Reading 10 y Language 8), Writing de síntesis crítica con revisión docente (12) y defensa oral en directo (5). El Writing utiliza un caso hipotético identificado como material didáctico y exige evaluar límites metodológicos, no repetir datos como hechos reales. Hay además un simulacro independiente EX-C2-2 para práctica adicional. Las rúbricas y los umbrales son pilotos académicos. El curso puede emitir un certificado institucional de finalización al cumplir todos los requisitos y la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.';
-                $updatedcontent = str_replace($oldguidecopy, $newguidecopy, (string)$existingpage->content);
+                $updatedcontent = preg_replace(
+                    '/<p>El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking\\..*?<\\/p>/s',
+                    '<p>' . $newguidecopy . '</p>',
+                    (string)$existingpage->content,
+                    1,
+                    $paragraphsreplaced
+                );
+                if ($paragraphsreplaced > 1) {
+                    throw new coding_exception('Unexpected duplicate legacy C2 guide assessment paragraphs.');
+                }
                 if ($updatedcontent !== (string)$existingpage->content) {
                     $existingpage->content = $updatedcontent;
                     $existingpage->contentformat = FORMAT_HTML;
