@@ -319,3 +319,41 @@ La rama `fix/final-assessment-gates-a2-c2` modifica los cinco constructores para
 Antes de aprobar e incorporar el cambio a producción, debe confirmarse el número de intentos no-preview por cuestionario final A2–C2 y decidirse una migración académica/versionada para cualquier curso con evidencia histórica. No se debe borrar intentos, bajar notas ni cambiar versiones de preguntas que tengan intentos asociados. La rama de corrección no está fusionada ni desplegada y no ha modificado la base de datos de producción.
 
 El Dockerfile contiene comprobaciones `php -l` de los cinco constructores; la inspección de código confirma que los nuevos controles de integridad exigen 75/100 y la finalización por nota, pero no se ejecutó una nueva construcción de Railway para esta rama. La validación funcional con cuentas independientes de estudiante y docente sigue pendiente.
+
+## 16. Auditoría estática de emisión y verificación pública del certificado — 13 de diciembre de 2026
+
+Se revisó el constructor institucional, el arranque de Railway y el código exacto del plugin Custom Certificate incluido en el Dockerfile.
+
+### Configuración y compatibilidad verificadas en el código
+
+- El Dockerfile fija el plugin `mdjnelson/moodle-mod_customcert` en el commit `0bb261441e65cb020e2361aea234482f0850409e`; su `version.php` identifica la versión **5.2.14**, compatible con Moodle 5.2.
+- El constructor de certificados configura `issueautomatically=1`, `verifyany=1`, envíos por correo desactivados y restricciones de disponibilidad que exigen las actividades requeridas, incluidas las calificaciones de Writing/Speaking y la marca interna de aprobación académica.
+- El entrypoint de producción ejecuta `moodle cron` en un ciclo de 60 segundos. El servicio de emisión del plugin contempla expresamente la opción `issueautomatically` incluso cuando no se habilita el envío al estudiante; filtra matrículas, permisos y disponibilidad antes de crear el registro de expedición.
+- El changelog de la rama del plugin fija que la versión 5.2.11 corrigió un bloqueo de emisión automática causado por las condiciones de finalización de la propia actividad. La versión incluida 5.2.14 es posterior a esa corrección.
+
+Esto valida la coherencia estática de la configuración y de la ruta de ejecución. **No demuestra que la tarea haya emitido ya un certificado en producción ni que un PDF real se haya descargado o verificado.**
+
+### Qué comprueba el QR y qué datos revela
+
+El elemento QR del plugin construye una URL de `verify_certificate.php` que incluye el código único de emisión y el contexto de la actividad. Como cada actividad UDO se configura con `verifyany=1`, esa ruta específica permite la verificación anónima, sin iniciar sesión.
+
+La respuesta pública del plugin muestra el nombre completo de la persona, el curso, el nombre de la credencial y la fecha de emisión; además, incluye un enlace al perfil Moodle de la persona. Por tanto, escanear el QR supone publicar esos datos a cualquier tercero que obtenga el documento o el enlace. Antes de emitir credenciales reales, UDO debe aprobar el aviso de privacidad, la base jurídica/autorización aplicable, la minimización de los datos mostrados y el procedimiento para revocar o corregir una emisión errónea.
+
+### Limitación de la consulta manual por código
+
+La configuración global `customcert/verifyallcertificates` del plugin tiene valor predeterminado `0` y no se establece en el constructor UDO. En consecuencia, la ruta genérica del sitio para consultar cualquier certificado no queda habilitada anónimamente. El QR sí lleva al contexto específico del certificado y permite la validación; sin embargo, el código impreso aislado no ofrece al tercero una ruta general de consulta si no conoce la URL/contexto de la actividad. La frase de la plantilla que promete verificación «mediante el código o el código QR» requiere una prueba de uso y, si procede, una aclaración del canal manual antes de publicar el PDF.
+
+### Pruebas pendientes para cerrar el control
+
+1. En entorno aislado y sin datos personales reales, completar el recorrido con un usuario estudiante ordinario: todas las evidencias, calificaciones docentes y aprobación autorizada.
+2. Ejecutar/esperar la tarea programada y comprobar que se crea exactamente un registro de emisión y que el PDF contiene código y QR válidos.
+3. Escanear el QR desde una sesión anónima y verificar resultado positivo; probar un código alterado y uno inexistente, ambos con resultado negativo.
+4. Probar por separado la consulta manual del código y ajustar el texto/URL del certificado para que no prometa un flujo que no esté disponible al tercero.
+5. Confirmar qué campos personales ve el público y aprobar formalmente su divulgación antes de una emisión real.
+
+**Estado:** configuración de emisión y QR coherente por inspección estática; privacidad y claridad del canal manual requieren decisión institucional; emisión real, descarga PDF y comprobación anónima permanecen **Not run**. No se cambió producción, no se emitieron certificados, no se activó correo y no se habilitó ningún servicio de pago.
+
+Fuentes técnicas contrastadas:
+- Dockerfile y `udo-english-certificates.php` del repositorio UDO.
+- Entry point `railway-entrypoint.sh`, que ejecuta cron cada 60 segundos.
+- Plugin Custom Certificate, commit fijado en el Dockerfile: [version.php](https://github.com/mdjnelson/moodle-mod_customcert/blob/0bb261441e65cb020e2361aea234482f0850409e/version.php), [verify_certificate.php](https://github.com/mdjnelson/moodle-mod_customcert/blob/0bb261441e65cb020e2361aea234482f0850409e/verify_certificate.php), [QR element](https://github.com/mdjnelson/moodle-mod_customcert/blob/0bb261441e65cb020e2361aea234482f0850409e/element/qrcode/classes/element.php) y [changelog](https://github.com/mdjnelson/moodle-mod_customcert/blob/0bb261441e65cb020e2361aea234482f0850409e/CHANGES.md).
