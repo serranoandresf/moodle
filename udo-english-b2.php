@@ -672,11 +672,7 @@ function udo_english_b2_verify_integrity(stdClass $course, array $build): array 
     $finalgrade=grade_item::fetch(['itemtype'=>'mod','itemmodule'=>'quiz','iteminstance'=>$finalquiz->id,'itemnumber'=>0]);
     $assert('B2 new cohorts receive one attempt; pre-existing attempts are preserved',
         $historicalattemptcount>0 || (int)$finalquiz->attempts===1);
-    $assert('B2 objective capstone retains the 75 percent grade-based gate',
-        $finalgrade && abs((float)$finalgrade->gradepass-75.0)<0.001
-        && (int)$finalquiz->completionminattempts===0
-        && $finalcm->completiongradeitemnumber===0 && (int)$finalcm->completionpassgrade===1);
-    $assert('B2 objective capstone requires 75 percent grade-based completion',
+        $assert('B2 objective capstone requires 75 percent grade-based completion',
         $finalgrade && abs((float)$finalgrade->gradepass-75.0)<0.001
         && (int)$finalquiz->completionminattempts===0
         && $finalcm->completiongradeitemnumber===0 && (int)$finalcm->completionpassgrade===1);
@@ -865,7 +861,7 @@ function udo_english_b2_build_course(): void {
         $finalquestions=udo_english_b2_final_questions();
         $final=udo_english_a1_build_one_quiz(
             $course,7,'UDO-ENG-B2-Q-ACHIEVEMENT','Prueba de logro B2 — Listening, Reading y Language',
-            '<p>Prueba objetiva final B2 basada en EX-B2-1: 15 preguntas de Listening, Reading y uso del idioma; tiempo máximo 28 minutos; Moodle aplica el límite de intentos configurado y conserva el historial previo. Se exige 75/100 para aprobar este componente. La retroalimentación es diferida y no revela respuestas ni explicaciones durante la evaluación. Writing y Speaking se califican por separado. No constituye por sí sola una certificación oficial.',
+            '<p>Prueba objetiva final B2 basada en EX-B2-1: 15 preguntas de Listening, Reading y uso del idioma; tiempo máximo 28 minutos; Moodle aplica el límite de intentos configurado y conserva el historial previo. Se exige 75/100 para aprobar este componente. La retroalimentación es diferida y no revela respuestas ni explicaciones durante la evaluación. Writing y Speaking se califican por separado. No constituye por sí sola una certificación oficial.</p>',
             $finalquestions,75,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('B2 achievement quiz must have 15 questions.');
