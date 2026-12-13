@@ -119,6 +119,20 @@ Estas son correcciones de los arrays de construcción y del contenido de página
 
 **Estado:** Not run. La rama corrige la definición del constructor para instalaciones limpias; bancos previos necesitan migración versionada.
 
+### E2E-61 — Integridad de los 24 audios suplementarios
+
+1. En una instancia Moodle descartable, generar los 24 MP3 desde los scripts locales incluidos en la imagen y conservar el inventario de nombre, tamaño, duración y SHA-1 de cada archivo.
+2. Ejecutar el configurador por primera vez. Confirmar que las 24 pistas se adjuntan a las páginas U01–U06 previstas, que cada reproductor usa el archivo correspondiente y que no hay pistas omitidas.
+3. Ejecutar el configurador una segunda vez sin cambiar fuentes. Confirmar que todas las pistas quedan reconocidas como ya adjuntadas, no se crean duplicados de HTML o archivo y las páginas no reciben revisiones innecesarias.
+4. En una copia descartable, sustituir deliberadamente un MP3 generado por un archivo distinto con el mismo nombre, manteniendo el archivo Moodle previamente adjuntado. Ejecutar de nuevo el helper y confirmar que compara el SHA-1 de la fuente con el `contenthash` del archivo almacenado, detecta la diferencia, registra el recurso omitido y no sobrescribe el archivo ni modifica el contenido de página.
+5. Confirmar que el control de inicio aborta si `skipped > 0` o si el número de recursos adjuntados/ya adjuntados es distinto de 24.
+6. Publicar cualquier audio revisado con un nombre versionado nuevo, actualizar el mapa de referencia y probar la sustitución en una nueva instancia o revisión de página; no sobrescribir medios históricos en el lugar.
+7. Reproducir muestras en cada nivel y verificar con audición humana que el MP3 no está truncado, vacío, silencioso ni intercambiado entre unidades. La igualdad de hash valida integridad binaria, no calidad didáctica ni sincronización de transcripción.
+
+**Aprobado cuando:** generación y adjuntos son 24/24; segunda ejecución idempotente; una discrepancia artificial es detectada y bloquea inicio sin sobrescribir datos; los audios versionados se reproducen y se verifican contra sus textos.
+
+**Estado:** Not run. La rama añade detección de discrepancias SHA-1; no se ha ejecutado el build ni una instalación Moodle aislada.
+
 ## 4. Validez de evaluación y diferenciación A1–C2
 
 - Los exámenes finales usan 15 reactivos fijos por nivel; barajar opciones no crea formas paralelas ni aleatoriza preguntas. Se necesitan blueprint, banco ampliado, equivalencia y decisión sobre exposición.
