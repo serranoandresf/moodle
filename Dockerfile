@@ -51,6 +51,7 @@ RUN set -eux; \
     php /tmp/patch-customcert-automatic-issuance.php; \
     php -l /var/www/moodle/public/mod/customcert/version.php; \
     php -l /var/www/moodle/public/mod/customcert/classes/service/certificate_repository.php; \
+    php -l /var/www/moodle/public/mod/customcert/classes/service/certificate_issue_service.php; \
     rm /tmp/patch-customcert-automatic-issuance.php
 RUN php -l /var/www/moodle/config.php
 
