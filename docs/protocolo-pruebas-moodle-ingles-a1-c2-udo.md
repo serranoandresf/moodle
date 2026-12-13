@@ -134,6 +134,8 @@ El curso solo puede marcarse técnicamente aceptado cuando todos los casos aplic
 Los seis niveles continúan como pilotos técnicos. Mantener bloqueada la oferta pública y cualquier declaración de reconocimiento oficial mientras no se acrediten la ruta legal, la aprobación académica, la validación de cuatro destrezas y los registros aplicables.
 
 
+**Estado:** Not run. Requiere cotejo de paquetes y bancos en staging; no importar paquetes sobre el banco del campus activo.
+
 ### E2E-17 — Umbrales de rúbrica y configuración final posterior al constructor
 
 Ejecutar en entorno aislado por cada nivel A1, A2, B1, B2, C1 y C2, después de correr el proceso completo de configuración (constructores + capa de calidad), no solo después del constructor individual.
@@ -719,7 +721,7 @@ Ejecutar en staging con estudiante ficticio, lector de pantalla y teclado.
 **Estado:** Not run. No editar el cuestionario activo.
 
 
-### E2E-45 — Correspondencia de fuentes B2 U24 y C2 U32
+### E2E-52 — Correspondencia de fuentes B2 U24 y C2 U32
 
 1. Abrir B2 U24 en staging y cotejar página, audio, reading, chart y 12 reactivos.
 2. Confirmar que Q10/Q11 dependen de un aviso de piscina y una política de recepción que no aparecen en la página o audio.
@@ -737,7 +739,7 @@ Ejecutar en staging con estudiante ficticio, lector de pantalla y teclado.
 **Estado:** Not run. No modificar bancos del campus activo.
 
 
-### E2E-46 — Validez de preguntas True/False/Not Given y calidad de Not Given
+### E2E-53 — Validez de preguntas True/False/Not Given y calidad de Not Given
 
 1. Inventariar todos los reactivos True/False/Not Given de A1–C2 y registrar nivel, unidad, pregunta, clave y fuente.
 2. Para cada True, citar la frase/dato que confirma la afirmación; para cada False, citar el dato que la contradice.
@@ -753,7 +755,7 @@ Ejecutar en staging con estudiante ficticio, lector de pantalla y teclado.
 **Estado:** Not run. No cambiar bancos de producción.
 
 
-### E2E-47 — Blueprint, sección y clasificación de preguntas finales
+### E2E-54 — Blueprint, sección y clasificación de preguntas finales
 
 1. Para A1–C2 registrar para las 15 preguntas de cada examen una clasificación única: Listening, Reading (incluye gráficos) o Language use.
 2. Confirmar A1/A2/B1: Q1–5 Listening, Q6–10 Reading, Q11–15 Language use.
@@ -770,7 +772,7 @@ Ejecutar en staging con estudiante ficticio, lector de pantalla y teclado.
 **Estado:** Not run. No editar encabezados o quizzes de producción.
 
 
-### E2E-48 — Ponderación efectiva por habilidad en exámenes A1–C2
+### E2E-55 — Ponderación efectiva por habilidad en exámenes A1–C2
 
 1. Leer la pregunta importada de cada examen y confirmar defaultmark=1 para los 15 reactivos; revisar que el constructor no asigna ponderación individual distinta.
 2. Calcular la distribución de reactivos por bloque tras corregir las clasificaciones de Q15 en C1/C2:
@@ -791,7 +793,7 @@ Ejecutar en staging con estudiante ficticio, lector de pantalla y teclado.
 **Estado:** Not run. No cambiar pesos, gradepass ni exámenes de producción.
 
 
-### E2E-49 — Correspondencia de Writing final B2 con la rúbrica
+### E2E-56 — Correspondencia de Writing final B2 con la rúbrica
 
 1. Cargar en staging la consigna final B2 tal como la ve el estudiante: introducción + un párrafo central, 120–150 palabras, 12 minutos.
 2. Confirmar que la rúbrica activa tiene cuatro criterios B2 y que el descriptor superior de Task response exige una respuesta plenamente desarrollada, balanceada y persuasiva.
