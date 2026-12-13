@@ -568,7 +568,11 @@ function udo_english_b1_verify_integrity(stdClass $course, array $build): array 
 
     $finalcm=$getcm('UDO-ENG-B1-Q-ACHIEVEMENT');
     $finalquiz=$DB->get_record('quiz',['id'=>$finalcm->instance],'*',MUST_EXIST);
-    $assert('B1 achievement quiz has 15 objective questions',(int)$DB->count_records('quiz_slots',['quizid'=>$finalquiz->id])===15);
+    $assert('B1 provisional objective practice has 15 questions',(int)$DB->count_records('quiz_slots',['quizid'=>$finalquiz->id])===15);
+    $assert('B1 objective quiz is labelled provisional against the 60-item source cumulative exam',
+        str_contains((string)$finalquiz->name,'provisional')
+        && str_contains((string)$finalquiz->intro,'NO ES EL ACUMULATIVO FUENTE')
+        && str_contains((string)$finalquiz->intro,'60 preguntas'));
     $assert('B1 achievement quiz is 25 minutes, one page and unlimited attempts',
         (int)$finalquiz->timelimit===1500 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts===0);
     $assert('B1 objective capstone completes on attempt, not an unapproved pass grade',
@@ -757,6 +761,9 @@ function udo_english_b1_build_course(): void {
         );
         if((int)$final['questions']!==15)throw new coding_exception('B1 achievement quiz must have 15 questions.');
         $quizrecord=$DB->get_record('quiz',['id'=>$final['quizid']],'*',MUST_EXIST);
+        $quizrecord->name='Práctica objetiva B1 provisional — pendiente del acumulativo fuente';
+        $quizrecord->intro='<p><strong>PRÁCTICA OBJETIVA B1 PROVISIONAL — NO ES EL ACUMULATIVO FUENTE.</strong> Este cuestionario contiene 15 preguntas. El paquete curricular define una evaluación acumulativa de 60 preguntas y dos tareas de escritura integradas. El propio paquete indica que no contiene evidencia válida de Listening ni Speaking; los guiones o audios sintéticos no sustituyen esas evidencias.</p><p>Este bloque sirve como práctica escrita y de comprensión; no es una prueba estandarizada de dominio integral B1. Las producciones escritas deben calificarse individualmente y la aprobación académica sigue siendo obligatoria.</p>';
+        $quizrecord->introformat=FORMAT_HTML;
         $quizrecord->timelimit=25*60;$quizrecord->attempts=0;$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
         $DB->update_record('quiz',$quizrecord);
 
