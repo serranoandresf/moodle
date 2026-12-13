@@ -755,7 +755,7 @@ function udo_english_b1_build_course(): void {
         $finalquestions=udo_english_b1_final_questions();
         $final=udo_english_a1_build_one_quiz(
             $course,7,'UDO-ENG-B1-Q-ACHIEVEMENT','Prueba de logro B1 — Listening, Reading y Language',
-            '<p>Prueba de logro piloto: cinco preguntas de Listening (dos audios), cinco de Reading y gráfico, y cinco de uso del idioma. Tiempo de referencia: 25 minutos. El audio 1 aparece en la pregunta 1, el audio 2 en la pregunta 4 y la lectura con gráfico en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. La producción escrita y la entrevista oral se completan después con revisión docente.</p>',
+            '<p>Prueba de logro piloto: cinco preguntas de Listening (dos audios), cinco de Reading y gráfico, y cinco de uso del idioma. Tiempo de referencia: 25 minutos. El audio 1 aparece en la pregunta 1, el audio 2 en la pregunta 4 y la lectura con gráfico en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. La producción escrita y la respuesta oral grabada se completan después con revisión docente asincrónica.</p>',
             $finalquestions,null,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('B1 achievement quiz must have 15 questions.');
