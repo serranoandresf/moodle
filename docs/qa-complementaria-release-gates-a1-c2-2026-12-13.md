@@ -161,6 +161,32 @@ Estas son correcciones de los arrays de construcción y del contenido de página
 
 **Estado:** Not run. La rama corrige C1 U26; no se ha ejecutado la revisión completa de los 432 reactivos de unidad y 90 finales ni una importación real.
 
+### E2E-64 — Sincronización de la transcripción de Listening C1 U27
+
+1. En staging, generar el MP3 de C1 U27 desde generate-c1-audio.sh y conservar el hash, duración y guion utilizado.
+2. Abrir la lección C1 U27 con perfil de estudiante. Confirmar que la transcripción contiene la línea final exacta: “The final draft is due on the twenty-second, not the twenty-ninth.”
+3. Reproducir el audio y confirmar que la línea coincide con la transcripción, sin diferencias de fecha, interlocutor o negación.
+4. Abrir el cuestionario de la unidad y comprobar que “When is the final draft due?” conserva la clave “The 22nd” y que el feedback coincide con el audio.
+5. Repetir en una copia que tenga la página antigua: el bloque de corrección marcado debe añadirse una vez, sin reemplazar ni borrar el texto original. Una segunda ejecución debe reconocer el marcador y no duplicar el párrafo.
+6. Inspeccionar el texto con teclado/lector de pantalla para comprobar que el fragmento añadido se encuentra en el área de transcripción y es legible incluso cuando el audio no se reproduce.
+
+**Estado:** Not run. La rama actualiza el texto fuente y tiene una migración aditiva para páginas preexistentes; la reproducción y migración Moodle no se han ejecutado.
+
+### E2E-65 — Backfill aditivo de fuentes B1 U15 y C1 U25 en páginas existentes
+
+1. Crear una copia Moodle con páginas B1 U15 y C1 U25 anteriores a las nuevas tablas. Conservar copias de su HTML, revisión, timemodified y archivos embebidos.
+2. Ejecutar los constructores. Confirmar que B1 U15 recibe el bloque ficticio de tecnología (55→45% de propiedad de computadores, smartphone y online study) y C1 U25 recibe la tabla de transporte de Corvane (car 62→41%, public transport 24→27%, cycling 4→22%).
+3. Verificar que todo el contenido original permanece idéntico antes de los bloques nuevos y que los archivos/recursos existentes no cambian.
+4. Ejecutar el constructor por segunda vez. Confirmar que cada marcador existe una sola vez y que la revisión de página no incrementa por un bloque ya válido.
+5. Corromper deliberadamente un marcador conservando el comentario pero quitando uno de los datos requeridos. Confirmar que la función falla cerrada y no añade otra copia.
+6. En una instalación limpia, comprobar que el HTML inicial ya contiene los marcadores y que el configurador no añade una segunda tabla.
+7. Probar las tres tareas dependientes: B1 U15 Q10 y Writing; C1 U25 Writing; confirmar que las cifras visibles corresponden exactamente a las consignas y preguntas.
+8. Registrar versiones y hashes de los fragmentos añadidos; cualquier cambio posterior debe usar un nuevo marcador/versionado y no sobrescribir el contenido histórico.
+
+**Aprobado cuando:** el backfill es aditivo, idempotente, no destructivo y los reactivos y consignas utilizan exactamente los datos visibles.
+
+**Estado:** Not run. El código de esta rama agrega bloques de contenido en páginas existentes sin sustituir el resto de la página.
+
 ## 4. Validez de evaluación y diferenciación A1–C2
 
 - Los exámenes finales usan 15 reactivos fijos por nivel; barajar opciones no crea formas paralelas ni aleatoriza preguntas. Se necesitan blueprint, banco ampliado, equivalencia y decisión sobre exposición.
