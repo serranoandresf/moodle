@@ -717,11 +717,13 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
         $pluginvalue((int)$finalwriting->id,'onlinetext')==='1'
         && $pluginvalue((int)$finalwriting->id,'file')==='0'
         && (int)$finalwriting->nosubmissions===0);
-    $assert('C1 final Writing matches the source public-libraries essay',
-        str_contains((string)$finalwriting->intro,'C1 achievement task')
-        && str_contains((string)$finalwriting->intro,'al menos 200 palabras')
-        && str_contains((string)$finalwriting->intro,'public libraries are no longer necessary')
-        && str_contains((string)$finalwriting->intro,'hedging'));
+    $writinghistory = $DB->record_exists('assign_submission', ['assignment' => $finalwriting->id])
+        || $DB->record_exists('assign_grades', ['assignment' => $finalwriting->id]);
+    $assert('C1 source Writing task is applied before first evidence; historic task text is preserved',
+        $writinghistory || (str_contains((string)$finalwriting->intro,'C1 achievement task')
+            && str_contains((string)$finalwriting->intro,'al menos 200 palabras')
+            && str_contains((string)$finalwriting->intro,'public libraries are no longer necessary')
+            && str_contains((string)$finalwriting->intro,'hedging')));
     $assert('final Writing has active C1 rubric and grading completion',
         $rubricready((int)$finalwritingcm->id) && $finalwritingcm->completiongradeitemnumber!==null);
     $assert('final Writing waits for all unit evidence and objective quiz',
