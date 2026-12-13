@@ -665,8 +665,9 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
     $finalcm=$getcm('UDO-ENG-C1-Q-ACHIEVEMENT');
     $finalquiz=$DB->get_record('quiz',['id'=>$finalcm->instance],'*',MUST_EXIST);
     $assert('C1 achievement quiz has 15 objective questions',(int)$DB->count_records('quiz_slots',['quizid'=>$finalquiz->id])===15);
-    $assert('C1 achievement quiz is 28 minutes, one page and unlimited attempts',
-        (int)$finalquiz->timelimit===1680 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts<=1);
+    $historicalattempts=$DB->count_records('quiz_attempts',['quiz'=>$finalquiz->id]);
+    $assert('C1 objective defaults apply before first use; historical settings are preserved',
+        $historicalattempts>0 || ((int)$finalquiz->timelimit===1680 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts<=1));
     $assert('C1 objective capstone completes on attempt, not an unapproved pass grade',
         (int)$finalquiz->completionminattempts===1 && $finalcm->completiongradeitemnumber===null && (int)$finalcm->completionpassgrade===0);
 
@@ -867,9 +868,13 @@ function udo_english_c1_build_course(): void {
         if((int)$final['questions']!==15)throw new coding_exception('C1 achievement quiz must have 15 questions.');
         $quizrecord=$DB->get_record('quiz',['id'=>$final['quizid']],'*',MUST_EXIST);
         $objectiveattemptcount=$DB->count_records('quiz_attempts',['quiz'=>$quizrecord->id]);
-        if($objectiveattemptcount===0) $quizrecord->timelimit=28*60;
-        else if((int)$quizrecord->timelimit!==28*60) mtrace('udo: C1 objective quiz time limit preserved because historical attempts exist.');
-        $quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
+        if($objectiveattemptcount===0) {
+            $quizrecord->timelimit=28*60;
+            $quizrecord->questionsperpage=0;
+        } else if((int)$quizrecord->timelimit!==28*60 || (int)$quizrecord->questionsperpage!==0) {
+            mtrace('udo: C1 objective quiz timing/pagination preserved because historical attempts exist.');
+        }
+        $quizrecord->timemodified=time();
         $DB->update_record('quiz',$quizrecord);
 
         foreach([
