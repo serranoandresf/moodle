@@ -265,9 +265,17 @@ function udo_english_c1_ensure_page(stdClass $course, int $section, array $page)
         if ($page['idnumber'] === 'UDO-ENG-C1-GUIDE') {
             $existingpage = $DB->get_record('page', ['id' => $cm->instance], '*', IGNORE_MISSING);
             if ($existingpage) {
-                $oldguidecopy = 'Las pruebas de unidad usan una referencia formativa del 70%. La prueba de logro C1 tiene 45 minutos de referencia: Listening, Reading, gramática/datos en el cuestionario, Writing docente y Speaking docente. Las rúbricas de esta versión son piloto; requieren aprobación y calibración académica antes de usarse para decisiones oficiales de nivel. No se expiden certificados ni se garantizan resultados IELTS/TOEFL.';
                 $newguidecopy = 'Las seis pruebas de unidad tienen una referencia formativa del 70%. La evaluación integradora C1 dura 45 minutos: cuestionario objetivo (28 min: Listening 10, Reading 10 y Language 8), Writing con revisión docente (12 min) y Speaking observado en directo (5 min). La tarea final exige un briefing de política pública con análisis de alternativas y una defensa oral con preguntas de seguimiento. Las rúbricas y umbrales son piloto y requieren aprobación y calibración académica antes de decisiones formales. El curso puede emitir un certificado institucional de finalización sujeto a todos los requisitos y a la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.';
-                $updatedcontent = str_replace($oldguidecopy, $newguidecopy, (string)$existingpage->content);
+                $updatedcontent = preg_replace(
+                    '/<p>Las pruebas de unidad usan una referencia formativa del 70%\\..*?<\\/p>/s',
+                    '<p>' . $newguidecopy . '</p>',
+                    (string)$existingpage->content,
+                    1,
+                    $paragraphsreplaced
+                );
+                if ($paragraphsreplaced > 1) {
+                    throw new coding_exception('Unexpected duplicate legacy C1 guide assessment paragraphs.');
+                }
                 if ($updatedcontent !== (string)$existingpage->content) {
                     $existingpage->content = $updatedcontent;
                     $existingpage->contentformat = FORMAT_HTML;
