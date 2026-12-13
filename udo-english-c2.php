@@ -263,7 +263,7 @@ function udo_english_c2_ensure_page(stdClass $course, int $section, array $page)
                     '/<p>El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking\\..*?<\\/p>/s',
                     '<p>' . $newguidecopy . '</p>',
                     (string)$existingpage->content,
-                    1,
+                    -1,
                     $paragraphsreplaced
                 );
                 if ($paragraphsreplaced > 1) {
