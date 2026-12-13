@@ -58,6 +58,7 @@ HTML
 <h3>Listening — A phone problem</h3><blockquote><p><strong>A:</strong> My phone keeps switching off. The battery is at five per cent.<br><strong>B:</strong> If you plug it in for an hour, it will probably work.<br><strong>A:</strong> I did that yesterday, but it died again.<br><strong>B:</strong> You may need a new battery. If it's still under guarantee, the shop will fix it for free.<br><strong>A:</strong> I bought it eight months ago. I'll take it to the shop tomorrow, unless it rains heavily.</p></blockquote>
 <h3>Reading — Living online</h3><blockquote><p>A recent survey in a small town found that 70 per cent of teenagers check their phones within ten minutes of waking up. Experts warn that if young people sleep with their phones beside the bed, they will sleep less. However, technology also has clear advantages. If you have a reliable connection, you can study online or talk to relatives abroad. Some schools have introduced phone-free hours, and teachers report that students concentrate better. The experts suggest that families agree on simple rules, such as switching off devices at dinner.</p></blockquote>
 <h3>Describing trends</h3><table><thead><tr><th>Trend</th><th>Language</th><th>Example</th></tr></thead><tbody><tr><td>Upward</td><td>rise, increase, go up</td><td>Smartphone ownership rose sharply.</td></tr><tr><td>Downward</td><td>drop, fall, decrease</td><td>Computer ownership fell gradually.</td></tr><tr><td>No change</td><td>remain stable, stay the same</td><td>The figure remained stable.</td></tr><tr><td>Twice as much</td><td>double</td><td>The number doubled in five years.</td></tr></tbody></table><p>Un gráfico breve se describe con introducción, resumen general (overall) y dos frases con datos. Usa únicamente las cifras mostradas en la fuente.</p>
+<!-- UDO_B1_U15_FICTIONAL_DATASET_V1 -->
 <h3>Fictional dataset — Technology use in a local survey</h3>
 <p><strong>Datos completamente ficticios para práctica lingüística; no representan estadísticas nacionales ni una encuesta real.</strong> Share of surveyed households (%):</p>
 <table><thead><tr><th>Technology</th><th>2010</th><th>2015</th><th>2020</th><th>2025</th></tr></thead><tbody>
@@ -248,6 +249,43 @@ function udo_english_b1_ensure_page(stdClass $course, int $section, array $page)
     } finally {
         $USER = $previoususer;
     }
+    return true;
+}
+
+function udo_english_b1_ensure_page_block(
+    stdClass $course,
+    string $idnumber,
+    string $marker,
+    string $requiredtext,
+    string $html
+): bool {
+    global $DB;
+
+    $cm = $DB->get_record('course_modules', [
+        'course' => $course->id,
+        'idnumber' => $idnumber,
+    ], '*', MUST_EXIST);
+    $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
+    if ($modulename !== 'page') {
+        throw new coding_exception('Expected a Moodle page for supplemental curriculum content: ' . $idnumber);
+    }
+    $page = $DB->get_record('page', ['id' => $cm->instance], '*', MUST_EXIST);
+    $content = (string)$page->content;
+    if (str_contains($content, $marker)) {
+        if (!str_contains($content, $requiredtext)) {
+            throw new coding_exception('Supplemental page marker exists but required content is missing: ' . $idnumber);
+        }
+        return false;
+    }
+    if (!str_contains($html, $marker) || !str_contains($html, $requiredtext)) {
+        throw new coding_exception('Supplemental page block is missing its marker or verification text: ' . $idnumber);
+    }
+
+    $page->content = rtrim($content) . "\n\n" . $html;
+    $page->revision = (int)$page->revision + 1;
+    $page->timemodified = time();
+    $DB->update_record('page', $page);
+    rebuild_course_cache($course->id, true);
     return true;
 }
 
@@ -726,6 +764,26 @@ function udo_english_b1_build_course(): void {
             if(udo_english_b1_ensure_page($course,(int)$number,$page))$pagescreated++;
         }
     } finally{$USER=$previous;}
+
+    $pageblocksupdated = 0;
+    $datasetblock = '<!-- UDO_B1_U15_FICTIONAL_DATASET_V1 -->'
+        . '<h3>Fictional dataset — Technology use in a local survey</h3>'
+        . '<p><strong>Datos completamente ficticios para práctica lingüística; no representan estadísticas nacionales ni una encuesta real.</strong> Share of surveyed households (%):</p>'
+        . '<table><thead><tr><th>Technology</th><th>2010</th><th>2015</th><th>2020</th><th>2025</th></tr></thead><tbody>'
+        . '<tr><td>Computer ownership</td><td>55</td><td>52</td><td>48</td><td>45</td></tr>'
+        . '<tr><td>Smartphone ownership</td><td>20</td><td>45</td><td>70</td><td>85</td></tr>'
+        . '<tr><td>Regular online study</td><td>10</td><td>25</td><td>40</td><td>60</td></tr>'
+        . '</tbody></table>'
+        . '<p>Describe the overall trends, compare at least two technologies and include at least three accurate figures. Remember that these figures are fictional classroom data.</p>';
+    if (udo_english_b1_ensure_page_block(
+        $course,
+        'UDO-ENG-B1-U03',
+        '<!-- UDO_B1_U15_FICTIONAL_DATASET_V1 -->',
+        'Computer ownership',
+        $datasetblock
+    )) {
+        $pageblocksupdated++;
+    }
 
     $audio=udo_english_b1_attach_unit_audio($course);
     $writingtasks=udo_english_b1_writing_tasks();$speakingtasks=udo_english_b1_speaking_pages();
