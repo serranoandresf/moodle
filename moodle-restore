@@ -24,7 +24,8 @@ fi
 # Read and validate the complete archive before touching the database or volume.
 # tar -tzf reads the entire gzip stream, so truncation/checksum errors fail here.
 tar -tzf "$src" > "$tmp/archive.list"
-if [ "$(grep -Fc 'database.dump' "$tmp/archive.list")" -ne 1 ]; then
+rootdbcount=$(awk '$0 == "database.dump" { count++ } END { print count + 0 }' "$tmp/archive.list")
+if [ "$rootdbcount" -ne 1 ]; then
   echo "moodle-restore: backup must contain exactly one database.dump at its root." >&2
   exit 1
 fi
