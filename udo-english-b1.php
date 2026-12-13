@@ -779,7 +779,7 @@ function udo_english_b1_build_course(): void {
         $course,
         'UDO-ENG-B1-U03',
         '<!-- UDO_B1_U15_FICTIONAL_DATASET_V1 -->',
-        'Computer ownership',
+        '<tr><td>Computer ownership</td><td>55</td><td>52</td><td>48</td><td>45</td></tr>',
         $datasetblock
     )) {
         $pageblocksupdated++;
