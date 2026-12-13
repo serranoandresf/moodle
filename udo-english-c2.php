@@ -820,7 +820,7 @@ function udo_english_c2_build_course(): void {
         $finalquestions=udo_english_c2_final_questions();
         $final=udo_english_a1_build_one_quiz(
             $course,7,'UDO-ENG-C2-Q-ACHIEVEMENT','Prueba de logro C2 — Listening, Reading y Language',
-            '<p>Prueba objetiva final C2 basada en EX-C2-1: 15 preguntas de Listening, Reading y uso del idioma; tiempo máximo 28 minutos y un solo intento. Se exige 75/100 para aprobar este componente. La retroalimentación es diferida y no revela respuestas ni explicaciones durante la evaluación. Writing y Speaking se califican por separado. No constituye por sí sola una certificación oficial.',
+            '<p>Prueba objetiva final C2 basada en EX-C2-1: 15 preguntas de Listening, Reading y uso del idioma; tiempo máximo 28 minutos; Moodle aplica el límite de intentos configurado y conserva el historial previo. Se exige 75/100 para aprobar este componente. La retroalimentación es diferida y no revela respuestas ni explicaciones durante la evaluación. Writing y Speaking se califican por separado. No constituye por sí sola una certificación oficial.',
             $finalquestions,75,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('C2 achievement quiz must have 15 questions.');
