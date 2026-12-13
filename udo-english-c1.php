@@ -270,7 +270,7 @@ function udo_english_c1_ensure_page(stdClass $course, int $section, array $page)
                     '/<p>Las pruebas de unidad usan una referencia formativa del 70%\\..*?<\\/p>/s',
                     '<p>' . $newguidecopy . '</p>',
                     (string)$existingpage->content,
-                    1,
+                    -1,
                     $paragraphsreplaced
                 );
                 if ($paragraphsreplaced > 1) {
