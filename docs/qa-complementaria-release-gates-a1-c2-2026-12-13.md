@@ -105,6 +105,17 @@ Estas son correcciones de los arrays de construcción y del contenido de página
 
 **Estado:** Not run. Esta protección no sustituye la creación de una actividad versionada cuando ya existe evidencia.
 
+### E2E-60 — Secuencia de lectura y clasificación de habilidades en finales C1/C2
+
+1. En staging limpio, abrir el examen C1 como estudiante. Confirmar que la lectura y su tabla aparecen en la primera pregunta dependiente (Q06), antes de responder Q06–Q08 y Q15.
+2. Abrir el examen C2 como estudiante. Confirmar que el pasaje y el gráfico aparecen antes de Q05, primera pregunta de Reading; las preguntas Q05–Q07 deben poder contestarse con el mismo texto mostrado arriba.
+3. Verificar que el encabezado Language use cubre Q09–Q14 en C1 y Q08–Q14 en C2; Q15 debe tener su encabezado independiente de Reading/data interpretation.
+4. Comparar el blueprint de 15 ítems con la clasificación efectiva de cada pregunta y confirmar que Q15 no se informa como Language use.
+5. Repetir con un banco Moodle que ya tenga la versión anterior, que insertaba el pasaje C2 en Q06 y mezclaba Q15 bajo el encabezado Language use. La corrección debe crear versiones nuevas y conservar intentos/uso de preguntas históricos; no actualizar directamente preguntas usadas.
+6. Confirmar orden visual, foco, lector de pantalla y móvil: lectura primero, preguntas después, y referencias claras a la tabla en Q15.
+
+**Estado:** Not run. La rama corrige la definición del constructor para instalaciones limpias; bancos previos necesitan migración versionada.
+
 ## 4. Validez de evaluación y diferenciación A1–C2
 
 - Los exámenes finales usan 15 reactivos fijos por nivel; barajar opciones no crea formas paralelas ni aleatoriza preguntas. Se necesitan blueprint, banco ampliado, equivalencia y decisión sobre exposición.
