@@ -666,10 +666,9 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
         str_contains((string)$finalquiz->name,'provisional')
         && str_contains((string)$finalquiz->intro,'NO ES EX-C2-1 ESTANDARIZADA')
         && str_contains((string)$finalquiz->intro,'no acredita Listening'));
-    $assert('C2 source exam blueprint totals 45 minutes: 26 objective, 14 Writing and 5 oral',
-        (int)$finalquiz->timelimit===1560 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts===0);
-    $assert('C2 assessment timing totals 45 minutes: 26 objective, 14 Writing and 5 oral',
-        (int)$finalquiz->timelimit===26*60);
+    $objectiveattemptcount=$DB->count_records('quiz_attempts',['quiz'=>$finalquiz->id]);
+    $assert('C2 objective time limit is 26 minutes before any attempt; historical attempts are preserved',
+        $objectiveattemptcount>0 || (int)$finalquiz->timelimit===26*60);
     $assert('C2 objective capstone completes on attempt, not an unapproved pass grade',
         (int)$finalquiz->completionminattempts===1 && $finalcm->completiongradeitemnumber===null && (int)$finalcm->completionpassgrade===0);
 
@@ -873,7 +872,14 @@ function udo_english_c2_build_course(): void {
         $quizrecord->name='Práctica objetiva C2 provisional — pendiente de EX-C2-1';
         $quizrecord->intro='<p><strong>PRÁCTICA OBJETIVA C2 PROVISIONAL — NO ES EX-C2-1 ESTANDARIZADA.</strong> Este banco de 15 preguntas aún no coincide con el GIFT fuente EX-C2-1, que contiene Q05–Q15. Q01–Q04 dependen de AU01/AU02; el paquete fuente no incluye estos archivos de audio: deben grabarse, aprobarse e importarse. Por tanto, este cuestionario no acredita Listening ni una decisión formal de nivel C2.</p><p>El blueprint fuente EX-C2-1 suma 45 minutos: Listening (8), Reading (10), Language/data (8), Writing (14) y Speaking docente (5). Esta práctica registra su realización y sirve para repaso hasta completar la alineación del banco, los audios y la aceptación académica.</p>';
         $quizrecord->introformat=FORMAT_HTML;
-        $quizrecord->timelimit=26*60;$quizrecord->attempts=0;$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
+        $objectiveattemptcount=$DB->count_records('quiz_attempts',['quiz'=>$quizrecord->id]);
+        if($objectiveattemptcount===0) {
+            $quizrecord->timelimit=26*60;
+        } else if((int)$quizrecord->timelimit!==26*60) {
+            mtrace('udo: C2 objective quiz time limit preserved because historical attempts exist; reconcile timing only after a controlled attempt/grade migration.');
+        }
+        // Do not reset existing attempt policy, pagination, attempts, grades or question slots.
+        $quizrecord->timemodified=time();
         $DB->update_record('quiz',$quizrecord);
 
         foreach([
