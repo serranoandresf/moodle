@@ -746,10 +746,11 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
     $assert('A2 objective defaults apply before first use; historical settings are preserved',
         $historicalattempts > 0 || ((int)$finalquiz->timelimit === 1200
             && (int)$finalquiz->questionsperpage === 0 && (int)$finalquiz->attempts <= 1));
-    $assert('A2 achievement quiz completion requires an attempt, not a pass grade',
-        (int)$finalquiz->completionminattempts === 1
-        && $finalquizcm->completiongradeitemnumber === null
-        && (int)$finalquizcm->completionpassgrade === 0);
+    $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $finalquiz->id]);
+    $assert('A2 completion defaults apply before first use; existing completion policy is preserved',
+        $historicalattempts > 0 || ((int)$finalquiz->completionminattempts === 1
+            && $finalquizcm->completiongradeitemnumber === null
+            && (int)$finalquizcm->completionpassgrade === 0));
 
     $questionbyname = static function(string $name) use ($DB, $build): stdClass {
         return $DB->get_record_sql(
