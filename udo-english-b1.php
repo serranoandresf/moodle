@@ -827,7 +827,7 @@ function udo_english_b1_build_course(): void {
         $course,
         'UDO-ENG-B1-U03',
         '<!-- UDO_B1_U15_FICTIONAL_DATASET_V1 -->',
-        '<tr><td>Computer ownership</td><td>55</td><td>52</td><td>48</td><td>45</td></tr>',
+        '<tr><td>Computer ownership</td><td>55</td><td>52</td><td>48</td><td>45</td></tr> <tr><td>Smartphone ownership</td><td>20</td><td>45</td><td>70</td><td>85</td></tr> <tr><td>Regular online study</td><td>10</td><td>25</td><td>40</td><td>60</td></tr>',
         $datasetblock
     )) {
         $pageblocksupdated++;
