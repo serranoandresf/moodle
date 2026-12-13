@@ -41,7 +41,7 @@ HTML
 <h3>Vocabulario</h3><table><thead><tr><th>English</th><th>Español</th><th>Example</th></tr></thead><tbody><tr><td>childhood / memory</td><td>infancia / recuerdo</td><td>a childhood memory; feel nostalgic</td></tr><tr><td>neighbourhood / countryside</td><td>barrio / campo</td><td>a quiet neighbourhood</td></tr><tr><td>strict / shy / curious</td><td>estricto / tímido / curioso</td><td>a strict teacher; a curious child</td></tr><tr><td>relative / generation</td><td>pariente / generación</td><td>a close relative; older generation</td></tr><tr><td>grow up / bring up</td><td>crecer / criar</td><td>grow up in Cali; bring up a child</td></tr><tr><td>look after / get along with</td><td>cuidar / llevarse bien</td><td>look after children; get along with cousins</td></tr></tbody></table>
 <h3>Grammar — Past continuous and used to</h3><table><thead><tr><th>Structure</th><th>Example</th></tr></thead><tbody><tr><td>was/were + -ing</td><td>I was playing football. They were walking home.</td></tr><tr><td>Negative</td><td>She wasn't sleeping. We weren't watching TV.</td></tr><tr><td>Question</td><td>Were you studying? What was he doing?</td></tr><tr><td>used to + base verb</td><td>I used to live in a village.</td></tr><tr><td>didn't use to / Did…use to?</td><td>We didn't use to have a car. Did you use to play outside?</td></tr></tbody></table>
 <p>Usa <em>when + past simple</em> para la acción corta y <em>while + past continuous</em> para la acción larga: <em>I was walking home when it started to rain.</em> Después de did/didn't escribe <strong>use to</strong>, sin -d. No confundas <em>used to</em> (hábito pasado) con <em>be used to</em> (estar acostumbrado).</p>
-<h3>Listening — Growing up in a fishing village</h3><blockquote><p>When I was a child, I used to get up very early because my father worked on a boat. Every morning my mother used to make fresh bread while we were washing our faces. After school we didn't use to watch television; there was only one in the whole village, in the café. Instead, we played football on the beach. One evening, while we were playing, a storm came suddenly, and everybody ran home. My grandmother still lives there, and I visit her every summer.</p></blockquote>
+<!-- UDO_B1_U14_AUDIO_TRANSCRIPT_V1 --><h3>Listening — Growing up in a fishing village</h3><blockquote><p>Today I'd like to tell you about my childhood in a small fishing village on the coast. When I was a child, I used to get up very early because my father worked on a boat. Every morning my mother used to make fresh bread while we were washing our faces. After school we didn't use to watch television. There was only one in the whole village, in the cafe. Instead, we played football on the beach. One evening, while we were playing, a storm came suddenly, and everybody ran home. My grandmother still lives there, and I visit her every summer.</p></blockquote>
 <h3>Reading — My first bicycle</h3><blockquote><p>When I was seven, I used to ride my cousin's old bicycle because I didn't have my own. One Saturday, while I was riding down the hill near my grandparents' house, I lost control and fell into a bush. I wasn't hurt, but the bicycle was damaged. My grandfather was working in the garden when it happened. He didn't shout; he laughed and said that every cyclist falls once. The next week he bought me a red bicycle. I still remember how happy I was, and I still keep it in his garage.</p></blockquote>
 <h3>Speaking — IELTS Part 2</h3><p>Organiza una tarjeta de tema así: dónde y cuándo ocurrió → quién estaba contigo → qué pasó → por qué lo recuerdas. Prepara cinco palabras clave, no un texto memorizado.</p>
 <h3>Practice</h3><ol><li>I ___ TV when the phone rang. (watch)</li><li>We ___ live in a small flat, but now we have a house.</li><li>While she ___ (cook), the lights went out.</li><li>Write three sentences about habits you used to have.</li></ol><p><strong>Respuestas:</strong> was watching; used to; was cooking.</p>
@@ -78,7 +78,7 @@ HTML
 <h3>Objetivos</h3><ul><li>Hablar de situaciones imaginarias con second conditional.</li><li>Dar una opinión y justificarla con razones y ejemplos.</li><li>Organizar un ensayo de opinión en cuatro párrafos.</li><li>Distinguir Yes/No/Not Given de True/False/Not Given.</li></ul>
 <h3>Vocabulario</h3><table><thead><tr><th>English</th><th>Español</th><th>Collocation</th></tr></thead><tbody><tr><td>pollution / waste / recycle</td><td>contaminación / residuos / reciclar</td><td>reduce pollution; household waste</td></tr><tr><td>energy / climate / damage</td><td>energía / clima / dañar</td><td>solar energy; climate change</td></tr><tr><td>protect / plastic / solution</td><td>proteger / plástico / solución</td><td>protect forests; single-use plastic</td></tr><tr><td>government / citizen</td><td>gobierno / ciudadano</td><td>local government; every citizen can help</td></tr><tr><td>advantage / disadvantage</td><td>ventaja / desventaja</td><td>a major advantage</td></tr><tr><td>cut down on / run out of</td><td>reducir / quedarse sin</td><td>cut down on plastic; run out of water</td></tr></tbody></table>
 <h3>Grammar — Second conditional</h3><p><strong>If + past simple, would + base verb</strong> para situaciones imaginarias: <em>If I had more money, I would buy an electric car.</em> Con be se prefiere <em>were</em>: <em>If I were you, I would recycle more.</em> No uses would dentro de la cláusula con if.</p><p>Compara: <em>If I win the lottery, I will travel</em> (posible) y <em>If I won the lottery, I would travel</em> (imaginario).</p>
-<h3>Listening — If I were mayor</h3><blockquote><p><strong>A:</strong> What would you do if you were the mayor?<br><strong>B:</strong> I would build more bike lanes. If people could cycle safely, they wouldn't need cars.<br><strong>A:</strong> I would ban cars in the city centre on Sundays.<br><strong>B:</strong> That might be difficult. Shop owners would complain.<br><strong>A:</strong> But the air would be cleaner, and families would have more space to walk.</p></blockquote>
+<!-- UDO_B1_U16_AUDIO_TRANSCRIPT_V1 --><h3>Listening — If I were mayor</h3><blockquote><p><strong>A:</strong> What would you do if you were the mayor?<br><strong>B:</strong> I would build more bike lanes. If people could cycle safely, they wouldn't need cars.<br><strong>A:</strong> I would ban cars in the city centre on Sundays.<br><strong>B:</strong> That might be difficult. Shop owners would complain.<br><strong>A:</strong> But the air would be cleaner, and families would have more space to walk.<br><strong>B:</strong> Let's use both ideas. We can start the talk with the bike lanes.</p></blockquote>
 <h3>Reading — The bag rule</h3><blockquote><p>Last year, the city of Marlow stopped shops from giving away free plastic bags. At first I thought it was silly, but I have changed my mind. In my opinion, the new rule has made people think about waste. If everybody brought a cloth bag, we would use far fewer plastic ones. Bags are not the only problem: factories also cause pollution, and the government should act there too. However, I don't believe we can wait for others. If each citizen did a little, the result would be big.</p></blockquote>
 <h3>Essay structure</h3><ol><li>Introduction: paraphrase the question and state your opinion.</li><li>Reason 1: develop an idea and add an example.</li><li>Reason 2 or other side: present another idea or a counterargument.</li><li>Conclusion: summarise and restate your position.</li></ol><p>Useful links: <em>In my opinion, First of all, For example, On the other hand, As a result, In conclusion.</em></p>
 <h3>Practice</h3><ol><li>If I ___ (be) you, I would talk to the teacher.</li><li>If we ___ (have) more time, we would recycle more.</li><li>Choose: If I win / won the lottery, I would travel.</li><li>Write one opinion with a reason and one hypothetical solution.</li></ol><p><strong>Respuestas:</strong> were; had; won.</p>
@@ -93,7 +93,7 @@ HTML
 <h3>Vocabulario</h3><table><thead><tr><th>English</th><th>Español</th><th>Collocation</th></tr></thead><tbody><tr><td>produce / process / stage</td><td>producir / proceso / etapa</td><td>produce goods; a long process</td></tr><tr><td>harvest / roast / grind</td><td>cosechar / tostar / moler</td><td>harvest wheat; roast coffee</td></tr><tr><td>factory / machine / manufacture</td><td>fábrica / máquina / fabricar</td><td>factory worker; manufacture cars</td></tr><tr><td>material / raw / supply</td><td>material / en bruto / suministro</td><td>raw material; water supply</td></tr><tr><td>deliver / export / import</td><td>entregar / exportar / importar</td><td>deliver a parcel; export goods</td></tr><tr><td>carry out / turn into / afterwards</td><td>llevar a cabo / convertir / después</td><td>carry out a test; turn into</td></tr></tbody></table>
 <h3>Grammar — Passive voice</h3><p>La pasiva se forma con <strong>be + past participle</strong> y se usa cuando importa la acción u objeto más que el agente.</p><table><thead><tr><th>Present</th><th>Past</th></tr></thead><tbody><tr><td>The beans are picked.</td><td>The beans were picked.</td></tr><tr><td>The cars aren't made here.</td><td>The bridge wasn't built in 1998.</td></tr><tr><td>Are the products packed?</td><td>Were the letters sent?</td></tr></tbody></table><p>Activa → pasiva: <em>Workers pick the beans</em> → <em>The beans are picked by workers</em>. El objeto pasa a ser sujeto. Usa by solo si el agente es importante.</p>
 <h3>Process — How coffee is produced</h3><ol><li>The beans are picked by hand.</li><li>They are washed and dried in the sun.</li><li>They are roasted in large machines.</li><li>The roasted beans are ground.</li><li>The coffee is packed and sent to shops.</li></ol>
-<h3>Listening — How glass is recycled</h3><blockquote><p>First, bottles are collected from recycling points around the city. Then they are taken to a factory, where they are sorted by colour. Next, the bottles are washed and crushed into small pieces. After that, the pieces are melted in a very hot oven. Finally, the melted glass is shaped into new bottles, which are sent back to the shops. This process can be repeated many times and saves energy.</p></blockquote>
+<!-- UDO_B1_U17_AUDIO_TRANSCRIPT_V1 --><h3>Listening — How glass is recycled</h3><blockquote><p>Today I'll explain how glass is recycled. First, bottles are collected from recycling points around the city. Then they are taken to a factory, where they are sorted by colour. Next, the bottles are washed and crushed into small pieces. After that, the pieces are melted in a very hot oven. Finally, the melted glass is shaped into new bottles, which are sent back to the shops. This process can be repeated many times, and it saves a lot of energy.</p></blockquote>
 <h3>Reading — From cotton to T-shirt</h3><blockquote><p>Cotton is grown in warm countries. When the plants are ready, the cotton is harvested by large machines. In a factory, it is cleaned and made into thread. The thread is woven into cloth, and the cloth is dyed. Next, the cloth is cut and sewn into T-shirts. Finally, the T-shirts are packed in boxes and exported to shops around the world.</p></blockquote>
 <h3>Exam focus</h3><p>Para un proceso, presenta el tema, resume el número de etapas y describe cada una en orden. En una carta formal usa <em>Dear Sir or Madam</em> y <em>Yours faithfully</em> cuando no conoces el nombre del destinatario.</p>
 <h3>Practice</h3><ol><li>Coffee beans ___ in the sun. (dry)</li><li>The bridge ___ in 1998. (build, past passive)</li><li>Change to passive: Workers pick the beans.</li><li>Describe five stages using first, next and finally.</li></ol><p><strong>Respuestas:</strong> are dried; was built; The beans are picked by workers.</p>
@@ -107,7 +107,7 @@ HTML
 <h3>Objetivos</h3><ul><li>Contar lo que otras personas dijeron con reported speech básico.</li><li>Distinguir say y tell y aplicar el cambio de tiempos.</li><li>Usar who, which, that, where y whose en relative clauses.</li><li>Expresar opiniones sobre noticias, voluntariado y comunidad.</li></ul>
 <h3>Vocabulario</h3><table><thead><tr><th>English</th><th>Español</th><th>Example</th></tr></thead><tbody><tr><td>claim / report / journalist</td><td>afirmar / reportar / periodista</td><td>make a claim; report an event</td></tr><tr><td>volunteer / charity / campaign</td><td>voluntario / organización benéfica / campaña</td><td>work as a volunteer; support a charity</td></tr><tr><td>community / neighbourhood / council</td><td>comunidad / barrio / concejo</td><td>community project; local council</td></tr><tr><td>event / interview / source</td><td>evento / entrevista / fuente</td><td>cover an event; reliable source</td></tr><tr><td>announce / explain / suggest</td><td>anunciar / explicar / sugerir</td><td>announce a plan; suggest an idea</td></tr></tbody></table>
 <h3>Grammar — Reported speech and relative clauses</h3><p>Cuando contamos algo que alguien dijo en el pasado, los tiempos suelen retroceder: <em>am/is → was</em>, <em>will → would</em>, <em>can → could</em>, <em>present continuous → past continuous</em>. <strong>Say</strong> no lleva persona directamente: <em>She said that…</em>; <strong>tell</strong> sí: <em>She told me that…</em>.</p><table><thead><tr><th>Direct speech</th><th>Reported speech</th></tr></thead><tbody><tr><td>“I am tired.”</td><td>She said that she was tired.</td></tr><tr><td>“I will call you.”</td><td>He said that he would call me.</td></tr><tr><td>“I can swim.”</td><td>He said that he could swim.</td></tr></tbody></table><p>Relative clauses: <em>who</em> para personas; <em>which/that</em> para cosas; <em>where</em> para lugares; <em>whose</em> para posesión.</p>
-<h3>Listening — A youth centre</h3><blockquote><p><strong>Journalist:</strong> The mayor said that the new youth centre would open in March.<br><strong>Volunteer:</strong> We needed people to teach music and help with homework.<br><strong>Journalist:</strong> The building was still empty last month.<br><strong>Volunteer:</strong> Now the council has given a small grant. We will meet there on Saturday.</p></blockquote>
+<!-- UDO_B1_U18_AUDIO_TRANSCRIPT_V1 --><h3>Listening — A youth centre</h3><blockquote><p><strong>Journalist:</strong> The mayor said that the new youth centre would open in March.<br><strong>Volunteer:</strong> We needed people to teach music and help with homework.<br><strong>Journalist:</strong> The building was still empty last month.<br><strong>Volunteer:</strong> Now the council has given a small grant. We will meet there on Saturday.<br><strong>Journalist:</strong> Who will use the centre?<br><strong>Volunteer:</strong> Families and young people who live in the neighbourhood.</p></blockquote>
 <h3>Reading — A community project</h3><blockquote><p>A local group has opened a youth centre in an empty building. The mayor said that the centre would open in March, and the council provided a small grant. Volunteers, who live in the neighbourhood, teach music and help students with homework. A teenager who joined the project wants to study social work. The building, which was empty for years, is now used by families and young people.</p></blockquote>
 <h3>Exam focus — IELTS Speaking Part 3 / TOEFL Take an Interview</h3><p>Responde con opinión, razón y ejemplo. Añade contraste: <em>However, On the other hand, Although…</em> En una entrevista encadenada contesta cada pregunta con 2–4 frases y desarrolla una idea.</p>
 <h3>Practice</h3><ol><li>She said, “I am tired.” → She said that she ___ tired.</li><li>He ___ me that he was busy. (said/told)</li><li>The man ___ lives next door is a journalist. (who/where)</li><li>Write two reported statements and one relative clause.</li></ol><p><strong>Respuestas:</strong> was; told; who.</p>
@@ -282,6 +282,47 @@ function udo_english_b1_ensure_page_block(
     }
 
     $page->content = rtrim($content) . "\n\n" . $html;
+    $page->revision = (int)$page->revision + 1;
+    $page->timemodified = time();
+    $DB->update_record('page', $page);
+    rebuild_course_cache($course->id, true);
+    return true;
+}
+
+function udo_english_b1_ensure_transcript_version(
+    stdClass $course,
+    string $idnumber,
+    string $marker,
+    string $oldblock,
+    string $newblock,
+    string $requiredtext
+): bool {
+    global $DB;
+
+    $cm = $DB->get_record('course_modules', [
+        'course' => $course->id,
+        'idnumber' => $idnumber,
+    ], '*', MUST_EXIST);
+    $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
+    if ($modulename !== 'page') {
+        throw new coding_exception('Expected a Moodle page for transcript synchronization: ' . $idnumber);
+    }
+    $page = $DB->get_record('page', ['id' => $cm->instance], '*', MUST_EXIST);
+    $content = (string)$page->content;
+    if (str_contains($content, $marker)) {
+        if (!str_contains($content, $requiredtext)) {
+            throw new coding_exception('Transcript marker exists but audio-matching text is missing: ' . $idnumber);
+        }
+        return false;
+    }
+    if (!str_contains($newblock, $marker) || !str_contains($newblock, $requiredtext)) {
+        throw new coding_exception('New transcript version is missing its marker or required audio line: ' . $idnumber);
+    }
+    if (substr_count($content, $oldblock) !== 1) {
+        throw new coding_exception('Existing transcript differs from the known version; manual review required before updating ' . $idnumber);
+    }
+
+    $page->content = str_replace($oldblock, $newblock, $content);
     $page->revision = (int)$page->revision + 1;
     $page->timemodified = time();
     $DB->update_record('page', $page);
@@ -783,6 +824,42 @@ function udo_english_b1_build_course(): void {
         $datasetblock
     )) {
         $pageblocksupdated++;
+    }
+
+    $transcripts = [
+        [
+            'UDO-ENG-B1-U02',
+            '<!-- UDO_B1_U14_AUDIO_TRANSCRIPT_V1 -->',
+            '<h3>Listening — Growing up in a fishing village</h3><blockquote><p>When I was a child, I used to get up very early because my father worked on a boat. Every morning my mother used to make fresh bread while we were washing our faces. After school we didn\'t use to watch television; there was only one in the whole village, in the café. Instead, we played football on the beach. One evening, while we were playing, a storm came suddenly, and everybody ran home. My grandmother still lives there, and I visit her every summer.</p></blockquote>',
+            '<!-- UDO_B1_U14_AUDIO_TRANSCRIPT_V1 --><h3>Listening — Growing up in a fishing village</h3><blockquote><p>Today I\'d like to tell you about my childhood in a small fishing village on the coast. When I was a child, I used to get up very early because my father worked on a boat. Every morning my mother used to make fresh bread while we were washing our faces. After school we didn\'t use to watch television. There was only one in the whole village, in the cafe. Instead, we played football on the beach. One evening, while we were playing, a storm came suddenly, and everybody ran home. My grandmother still lives there, and I visit her every summer.</p></blockquote>',
+            'Today I\'d like to tell you about my childhood in a small fishing village on the coast.',
+        ],
+        [
+            'UDO-ENG-B1-U04',
+            '<!-- UDO_B1_U16_AUDIO_TRANSCRIPT_V1 -->',
+            '<h3>Listening — If I were mayor</h3><blockquote><p><strong>A:</strong> What would you do if you were the mayor?<br><strong>B:</strong> I would build more bike lanes. If people could cycle safely, they wouldn\'t need cars.<br><strong>A:</strong> I would ban cars in the city centre on Sundays.<br><strong>B:</strong> That might be difficult. Shop owners would complain.<br><strong>A:</strong> But the air would be cleaner, and families would have more space to walk.</p></blockquote>',
+            '<!-- UDO_B1_U16_AUDIO_TRANSCRIPT_V1 --><h3>Listening — If I were mayor</h3><blockquote><p><strong>A:</strong> What would you do if you were the mayor?<br><strong>B:</strong> I would build more bike lanes. If people could cycle safely, they wouldn\'t need cars.<br><strong>A:</strong> I would ban cars in the city centre on Sundays.<br><strong>B:</strong> That might be difficult. Shop owners would complain.<br><strong>A:</strong> But the air would be cleaner, and families would have more space to walk.<br><strong>B:</strong> Let\'s use both ideas. We can start the talk with the bike lanes.</p></blockquote>',
+            'Let\'s use both ideas. We can start the talk with the bike lanes.',
+        ],
+        [
+            'UDO-ENG-B1-U05',
+            '<!-- UDO_B1_U17_AUDIO_TRANSCRIPT_V1 -->',
+            '<h3>Listening — How glass is recycled</h3><blockquote><p>First, bottles are collected from recycling points around the city. Then they are taken to a factory, where they are sorted by colour. Next, the bottles are washed and crushed into small pieces. After that, the pieces are melted in a very hot oven. Finally, the melted glass is shaped into new bottles, which are sent back to the shops. This process can be repeated many times and saves energy.</p></blockquote>',
+            '<!-- UDO_B1_U17_AUDIO_TRANSCRIPT_V1 --><h3>Listening — How glass is recycled</h3><blockquote><p>Today I\'ll explain how glass is recycled. First, bottles are collected from recycling points around the city. Then they are taken to a factory, where they are sorted by colour. Next, the bottles are washed and crushed into small pieces. After that, the pieces are melted in a very hot oven. Finally, the melted glass is shaped into new bottles, which are sent back to the shops. This process can be repeated many times, and it saves a lot of energy.</p></blockquote>',
+            'This process can be repeated many times, and it saves a lot of energy.',
+        ],
+        [
+            'UDO-ENG-B1-U06',
+            '<!-- UDO_B1_U18_AUDIO_TRANSCRIPT_V1 -->',
+            '<h3>Listening — A youth centre</h3><blockquote><p><strong>Journalist:</strong> The mayor said that the new youth centre would open in March.<br><strong>Volunteer:</strong> We needed people to teach music and help with homework.<br><strong>Journalist:</strong> The building was still empty last month.<br><strong>Volunteer:</strong> Now the council has given a small grant. We will meet there on Saturday.</p></blockquote>',
+            '<!-- UDO_B1_U18_AUDIO_TRANSCRIPT_V1 --><h3>Listening — A youth centre</h3><blockquote><p><strong>Journalist:</strong> The mayor said that the new youth centre would open in March.<br><strong>Volunteer:</strong> We needed people to teach music and help with homework.<br><strong>Journalist:</strong> The building was still empty last month.<br><strong>Volunteer:</strong> Now the council has given a small grant. We will meet there on Saturday.<br><strong>Journalist:</strong> Who will use the centre?<br><strong>Volunteer:</strong> Families and young people who live in the neighbourhood.</p></blockquote>',
+            'Who will use the centre?',
+        ],
+    ];
+    foreach ($transcripts as [$idnumber, $marker, $oldblock, $newblock, $requiredtext]) {
+        if (udo_english_b1_ensure_transcript_version($course, $idnumber, $marker, $oldblock, $newblock, $requiredtext)) {
+            $pageblocksupdated++;
+        }
     }
 
     $audio=udo_english_b1_attach_unit_audio($course);
