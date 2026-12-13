@@ -99,9 +99,13 @@ function umi_english_quality_unit_quiz(stdClass $course, string $level, int $uni
     $quiz = $DB->get_record('quiz', ['id' => $cm->instance], '*', MUST_EXIST);
 
     umi_english_quality_set_grade_completion($course, $cm, 'quiz', (int)$quiz->id, 100.0, 70.0, $idnumber);
-    if ((int)$quiz->attempts !== 0) {
+    $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
+    if ($historicalattempts === 0 && (int)$quiz->attempts !== 0) {
+        // Unlimited practice attempts are the default for a new unit quiz.
         $quiz->attempts = 0;
         $DB->update_record('quiz', $quiz);
+    } else if ($historicalattempts > 0 && (int)$quiz->attempts !== 0) {
+        mtrace('udo: ' . $idnumber . ' attempt limit preserved because historical attempts exist.');
     }
     umi_english_quality_append_intro(
         'quiz', (int)$quiz->id, '<!-- UMI_UNIT_PASS_GATE_V1 -->',
