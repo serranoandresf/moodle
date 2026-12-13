@@ -824,7 +824,7 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
         && $pluginvalue((int)$finalspeaking->id, 'file') === '1'
         && $pluginvalue((int)$finalspeaking->id, 'file', 'maxfilesubmissions') === '1'
         && $pluginvalue((int)$finalspeaking->id, 'file', 'filetypeslist') === '.mp3,.m4a,.ogg'
-        && $pluginvalue((int)$finalspeaking->id, 'file', 'maxsubmissionsizebytes') === '12582912');
+        && $pluginvalue((int)$finalspeaking->id, 'file', 'maxsubmissionsizebytes') === (string)udo_english_a1_speaking_file_limit_bytes($course));
     $assert('final Speaking has active A2 rubric and teacher grading completion',
         $rubricready((int)$finalspeakingcm->id)
         && $finalspeakingcm->completiongradeitemnumber !== null);
