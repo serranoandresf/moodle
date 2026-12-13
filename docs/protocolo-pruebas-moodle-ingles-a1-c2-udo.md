@@ -789,3 +789,19 @@ Ejecutar en staging con estudiante ficticio, lector de pantalla y teclado.
 **Aprobado cuando:** el blueprint formal y la ponderación efectiva coinciden, cada pregunta tiene una única habilidad, Moodle reproduce la regla y el informe al alumno describe exactamente lo que se ha medido.
 
 **Estado:** Not run. No cambiar pesos, gradepass ni exámenes de producción.
+
+
+### E2E-49 — Correspondencia de Writing final B2 con la rúbrica
+
+1. Cargar en staging la consigna final B2 tal como la ve el estudiante: introducción + un párrafo central, 120–150 palabras, 12 minutos.
+2. Confirmar que la rúbrica activa tiene cuatro criterios B2 y que el descriptor superior de Task response exige una respuesta plenamente desarrollada, balanceada y persuasiva.
+3. Preparar muestras ancla que cumplan exactamente la consigna (sin conclusión ni segundo párrafo) y calificarlas con la rúbrica actual por dos docentes.
+4. Comprobar si un estudiante que cumple cada instrucción puede alcanzar una puntuación alta en task response/organisation sin añadir elementos que no se solicitaron.
+5. Simular la alternativa de ensayo completo (introducción, dos argumentos/desarrollo y conclusión) con longitud/tiempo ratificados; verificar que el producto permita demostrar el descriptor superior.
+6. Obtener decisión escrita del Comité Académico: tarea parcial con descriptor adaptado o ensayo completo con tiempo suficiente.
+7. Probar la nueva versión en staging con doble calificación ciega y comparar acuerdo, tiempo, calidad, abandono y equidad.
+8. Confirmar que feedback y criterios explican al estudiante qué contenido se evalúa y que no se penaliza omitir partes no exigidas.
+
+**Aprobado cuando:** la tarea y el descriptor superior describen el mismo producto, las muestras ancla demuestran la posibilidad de evidenciar el máximo criterio y la regla ha sido aprobada y pilotada.
+
+**Estado:** Not run. No modificar la tarea o rúbrica B2 de producción sin aprobación.
