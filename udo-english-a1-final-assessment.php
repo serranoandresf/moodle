@@ -218,8 +218,8 @@ function udo_english_a1_ensure_final_skill_assignment(
             'assignsubmission_onlinetext_wordlimit' => 0,
             'assignsubmission_file_enabled' => $voiceupload ? 1 : 0,
             'assignsubmission_file_maxfiles' => $voiceupload ? 1 : 0,
-            'assignsubmission_file_maxsizebytes' => 0,
-            'assignsubmission_file_filetypes' => $voiceupload ? '.mp3,.m4a,.wav,.ogg' : '',
+            'assignsubmission_file_maxsizebytes' => $voiceupload ? 12582912 : 0,
+            'assignsubmission_file_filetypes' => $voiceupload ? '.mp3,.m4a,.ogg' : '',
             'assignfeedback_comments_enabled' => 1,
             'assignfeedback_file_enabled' => 0,
             'assignfeedback_editpdf_enabled' => 0,
@@ -279,9 +279,9 @@ function udo_english_a1_ensure_final_skill_assignment(
     udo_english_a1_set_assignment_plugin((int)$assignment->id, 'file', $voiceupload);
     if ($voiceupload) {
         udo_english_a1_set_assignment_plugin_value((int)$assignment->id, 'file', 'maxfilesubmissions', '1');
-        // Zero delegates the maximum size to Moodle's course/site upload policy.
-        udo_english_a1_set_assignment_plugin_value((int)$assignment->id, 'file', 'maxsubmissionsizebytes', '0');
-        udo_english_a1_set_assignment_plugin_value((int)$assignment->id, 'file', 'filetypeslist', '.mp3,.m4a,.wav,.ogg');
+        // 12 MiB is enough for a compressed five-minute speech recording and bounds stored evidence.
+        udo_english_a1_set_assignment_plugin_value((int)$assignment->id, 'file', 'maxsubmissionsizebytes', '12582912');
+        udo_english_a1_set_assignment_plugin_value((int)$assignment->id, 'file', 'filetypeslist', '.mp3,.m4a,.ogg');
     }
 
     $DB->set_field('course_modules', 'visible', 1, ['id' => $cm->id]);
@@ -523,12 +523,19 @@ function udo_english_a1_verify_final_skill_assessment(
         'plugin' => 'file',
         'name' => 'filetypeslist',
     ], IGNORE_MISSING);
+    $speakingsize = $DB->get_field('assign_plugin_config', 'value', [
+        'assignment' => $speaking->id,
+        'subtype' => 'assignsubmission',
+        'plugin' => 'file',
+        'name' => 'maxsubmissionsizebytes',
+    ], IGNORE_MISSING);
     $assert('Speaking accepts one audio-file submission for asynchronous grading',
         (int)$speaking->nosubmissions === 0
         && (string)$speakingtext === '0'
         && (string)$speakingfile === '1'
         && (string)$speakingfilecount === '1'
-        && (string)$speakingfiletypes === '.mp3,.m4a,.wav,.ogg');
+        && (string)$speakingfiletypes === '.mp3,.m4a,.ogg'
+        && (string)$speakingsize === '12582912');
     $speakinggrade = \grade_item::fetch([
         'itemtype' => 'mod',
         'itemmodule' => 'assign',
@@ -776,7 +783,7 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
     $speakingintro = '<h2>Speaking — A1 asynchronous audio assessment</h2>'
         . '<p><strong>Tiempo de referencia:</strong> 90–120 segundos. Graba una sola respuesta de audio en inglés y súbela aquí; no necesitas conectarte a una clase ni coordinar una sesión en directo.</p>'
         . '<p>Presenta a una persona (puedes usar un nombre y datos ficticios), di de qué ciudad o país es y si estudia o trabaja. Después describe una rutina diaria con dos o tres frases en presente simple. Para completar la parte de respuesta, contesta también: What time do you start your day? What do you like about your routine?</p>'
-        . '<p><strong>Entrega:</strong> un archivo MP3, M4A, WAV u OGG. Solo audio; no envíes video. Usa la grabadora de tu dispositivo o cualquier herramienta local gratuita. Habla con tu voz natural; puedes consultar tus notas, pero no leas un texto completo.</p>'
+        . '<p><strong>Entrega:</strong> un archivo MP3, M4A u OGG de máximo 12 MB. Solo audio; no envíes video. Usa la grabadora de tu dispositivo o cualquier herramienta local gratuita. Habla con tu voz natural; puedes consultar tus notas, pero no leas un texto completo.</p>'
         . '<p><strong>Privacidad:</strong> puedes usar información ficticia. No incluyas dirección, teléfono, números de identificación ni datos sensibles. El archivo será revisado por un docente mediante la rúbrica y la calificación se registrará en Moodle. No se asigna aprobación automáticamente por subirlo.</p>'
         . '<p>La rúbrica es un instrumento piloto y no constituye por sí sola una certificación oficial MCER, IELTS o TOEFL.</p>';
     $speaking = udo_english_a1_ensure_final_skill_assignment(
