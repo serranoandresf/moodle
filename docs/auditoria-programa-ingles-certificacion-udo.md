@@ -538,3 +538,8 @@ La segunda pasada confirmó dos problemas más:
 - C2 U32 Q06–Q08 preguntan por una encuesta sobre confianza en noticias compartidas, más de 70% que no consulta la fuente original y muestra limitada a estudiantes de primer año. Esos datos están en C1 U27 (media literacy), no en la unidad C2 U32 sobre bienestar y aislamiento. Los reactivos aparentan haber sido copiados sin actualizar su fuente.
 
 Se registran DEC-78/R-81 y DEC-79/R-82, con E2E-45. Junto con C1 U25 Q09/Q10, quedan tres desajustes confirmados por cotejo con fuente; E2E-44/45 exigen matriz completa de pregunta→objetivo→fuente→clave→feedback para los 432 reactivos antes del release. No se ha modificado ningún banco en Moodle activo.
+
+
+## 30. Calidad de True/False/Not Given — 12 de diciembre de 2026
+
+La revisión dirigida de preguntas True/False/Not Given encontró que la mayoría de claves y feedback tienen respaldo directo en los pasajes o guiones. No se detectaron nuevas claves invertidas fuera de los desajustes de fuente ya registrados C1 U25/C2 U32. Se identificó un reactivo editorialmente débil en B1 U18: “Mr Adams is retired” se marca Not Given, pero Mr Adams no aparece en la lectura. Aunque la clasificación literal es Not Given, la pregunta se resuelve por detectar un personaje ajeno, no por distinguir información omitida sobre una persona presentada. Se añade DEC-80/R-83 y E2E-46 para exigir que los reactivos Not Given utilicen un referente del texto y que la afirmación no esté confirmada ni contradicha.
