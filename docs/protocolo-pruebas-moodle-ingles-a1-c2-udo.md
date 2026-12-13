@@ -735,3 +735,19 @@ Ejecutar en staging con estudiante ficticio, lector de pantalla y teclado.
 **Aprobado cuando:** no hay reactivos que dependan de un aviso/audio/reading ausente o perteneciente a otra unidad, la fuente está accesible, y la matriz completa está revisada y firmada.
 
 **Estado:** Not run. No modificar bancos del campus activo.
+
+
+### E2E-46 — Validez de preguntas True/False/Not Given y calidad de Not Given
+
+1. Inventariar todos los reactivos True/False/Not Given de A1–C2 y registrar nivel, unidad, pregunta, clave y fuente.
+2. Para cada True, citar la frase/dato que confirma la afirmación; para cada False, citar el dato que la contradice.
+3. Para cada Not Given, comprobar que el referente sí aparezca en el texto y que el texto ni confirme ni contradiga la afirmación.
+4. Reemplazar B1 U18 “Mr Adams is retired” por una afirmación sobre un personaje que sí aparezca en el reading, cuyo dato no esté indicado.
+5. Revisar que el feedback explique la relación entre la afirmación y el texto, sin revelar o sugerir una inferencia externa.
+6. Probar el formato real en Moodle: opciones seleccionables, calificación, feedback, puntos, barajado y registro de intento.
+7. Asegurar que preguntas con fuente desplazada ya registradas (C1 U25/C2 U32) no se interpreten como defectos de T/F aislados sin reparar el contenido de la unidad.
+8. Registrar matriz item→evidencia textual→respuesta→explicación y solicitar revisión de segundo lector.
+
+**Aprobado cuando:** cada afirmación está clasificada correctamente; Not Given utiliza un referente conocido y no requiere conocimiento externo; el alumno puede seleccionar el estado y recibe feedback justificable.
+
+**Estado:** Not run. No cambiar bancos de producción.
