@@ -622,11 +622,12 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
         $unitquizcmids[$unit]=(int)$quizcm->id;$allcoursecmids[]=(int)$quizcm->id;
 
         $writingcm=$getcm('UDO-ENG-C1-U'.$unitid.'-WRITING');
+        // The post-build quality gate switches completion from receipt to teacher-awarded grade.
         $writing=$DB->get_record('assign',['id'=>$writingcm->instance],'*',MUST_EXIST);
         $assert('unit '.$unit.' Writing accepts online text only',
             $pluginvalue((int)$writing->id,'onlinetext')==='1'
             && $pluginvalue((int)$writing->id,'file')==='0'
-            && (int)$writing->completionsubmit===1);
+            );
         $assert('unit '.$unit.' has active C1 rubric',$rubricready((int)$writingcm->id));
         $unitwritingcmids[$unit]=(int)$writingcm->id;$allcoursecmids[]=(int)$writingcm->id;
 
