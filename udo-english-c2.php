@@ -522,7 +522,23 @@ function udo_english_c2_attach_final_language_heading(int $questionid): void {
         $html = $marker
             . '<section class="udo-c2-achievement-language">'
             . '<h3>Language use — Grammar and everyday English</h3>'
-            . '<p>Answer questions 8–15.</p></section><hr>';
+            . '<p>Answer questions 8–14. Question 15 refers to the seasonal visitor chart in the reading passage.</p></section><hr>';
+        $question->questiontext = $html . (string)$question->questiontext;
+        $question->questiontextformat = FORMAT_HTML;
+        $DB->update_record('question', $question);
+    }
+}
+
+function udo_english_c2_attach_final_data_heading(int $questionid): void {
+    global $DB;
+    $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
+    $marker = '<!-- UDO_C2_ACHIEVEMENT_DATA_HEADING -->';
+    if (!str_contains((string)$question->questiontext, $marker)) {
+        $html = $marker
+            . '<section class="udo-c2-achievement-data">'
+            . '<h3>Reading and data interpretation</h3>'
+            . '<p>Use the fictional seasonal visitor chart in the reading passage above. Answer question 15.</p>'
+            . '</section><hr>';
         $question->questiontext = $html . (string)$question->questiontext;
         $question->questiontextformat = FORMAT_HTML;
         $DB->update_record('question', $question);
@@ -815,7 +831,7 @@ function udo_english_c2_build_course(): void {
         $finalquestions=udo_english_c2_final_questions();
         $final=udo_english_a1_build_one_quiz(
             $course,7,'UDO-ENG-C2-Q-ACHIEVEMENT','Prueba de logro C2 — Listening, Reading y Language',
-            '<p>Prueba de logro C2 basada en EX-C2-1. Tiempo total de referencia: 45 minutos: Listening (10 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (12 min) y Speaking grabado con revisión docente (5 min) en las actividades siguientes. Los dos audios aparecen en las preguntas 1 y 4; el texto de lectura y sus párrafos aparecen en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
+            '<p>Prueba de logro C2 basada en EX-C2-1. Tiempo total de referencia: 45 minutos: Listening (10 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (12 min) y Speaking grabado con revisión docente (5 min) en las actividades siguientes. Los dos audios aparecen en las preguntas 1 y 4; el texto de lectura y sus párrafos aparecen antes de la primera pregunta de Reading, la pregunta 5.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
             $finalquestions,null,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('C2 achievement quiz must have 15 questions.');
@@ -838,7 +854,7 @@ function udo_english_c2_build_course(): void {
             "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
              JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
              WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
-            ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-C2-Q-ACHIEVEMENT_Q06'],MUST_EXIST);
+            ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-C2-Q-ACHIEVEMENT_Q05'],MUST_EXIST);
         udo_english_c2_attach_final_reading((int)$readingquestion->id);
         $languagequestion=$DB->get_record_sql(
             "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
@@ -846,6 +862,12 @@ function udo_english_c2_build_course(): void {
              WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
             ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-C2-Q-ACHIEVEMENT_Q09'],MUST_EXIST);
         udo_english_c2_attach_final_language_heading((int)$languagequestion->id);
+        $dataquestion=$DB->get_record_sql(
+            "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
+             JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
+             WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
+            ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-C2-Q-ACHIEVEMENT_Q15'],MUST_EXIST);
+        udo_english_c2_attach_final_data_heading((int)$dataquestion->id);
 
         $core=array_merge(array_values($quizcmids),array_values($writingcmids));
         udo_english_a1_apply_completion_restriction((int)$final['cmid'],$core);
