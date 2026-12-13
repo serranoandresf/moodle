@@ -32,6 +32,12 @@ Las páginas de Speaking de práctica de las unidades permanecen como ejercicios
 
 El estudiante puede emplear nombres y datos ficticios y no debe incluir dirección, teléfono, identificadores ni información sensible. No se añade ningún proveedor externo, API de pago, almacenamiento de pago ni servicio de conversión/transcripción. El audio se entrega a Moodle para revisión docente. La política institucional de privacidad, conservación y eliminación de las grabaciones aún debe aprobarse antes de publicar el programa.
 
+## Condiciones adicionales para el certificado
+
+La emisión exige que el estudiante haya abierto y completado con vista registrada las seis páginas de lección del nivel, además de los seis cuestionarios, las seis tareas Writing, la prueba objetiva final, el Writing final y el Speaking final. La actividad de aprobación académica interna queda oculta al estudiante y solo la coordinación autorizada puede registrar la aprobación 100/100; esta marca no se suma a la nota del curso.
+
+Las páginas de lección se incorporan ahora al conjunto formal de criterios de finalización de Moodle. La actividad de certificado depende de todas esas condiciones y de la aprobación interna. La verificación técnica también comprueba que la tarea de autorización permanezca oculta y excluida de la agregación de notas.
+
 ## Límites y pruebas pendientes
 
 Este cambio **no** convierte por sí mismo el curso en una certificación oficial MCER, IELTS o TOEFL, ni demuestra autorización ETDH o reconocimiento como institución de educación superior.
