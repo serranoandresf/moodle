@@ -553,3 +553,10 @@ Se confirmó una contradicción de blueprint: en C1 el reading/tabla anexado en 
 ## 32. Ponderación efectiva de los exámenes objetivos por habilidad — 12 de diciembre de 2026
 
 Moodle GIFT asigna defaultmark=1 y el constructor UDO agrega cada pregunta con `quiz_add_quiz_question(..., 0)`, dejando el mark por defecto; luego recalcula sumgrades y asigna un solo grade item global 0–100/gradepass 75. En consecuencia, el número de preguntas por bloque define el peso: A1–B1 5/5/5 (33,3% cada uno); B2 5/3/7 (33,3/20/46,7%); C1 5/4/6 (33,3/26,7/40); C2 4/4/7 (26,7/26,7/46,7). En C1/C2 Q15 se clasifica por fuente como Reading, aunque las instrucciones Language use actuales también lo incluyen. No hay subnotas por habilidad. Los pesos desiguales no son por sí solos inválidos, pero no se encontró aprobación académica/blueprint que los justifique. Se añade DEC-82/R-85 y E2E-48.
+
+
+## 33. Correspondencia de consignas finales y rúbricas — 12 de diciembre de 2026
+
+La revisión estática de Writing/Speaking final muestra buena correspondencia general A1–B1. En B2, sin embargo, la consigna Writing pide solo introducción y un párrafo central de 120–150 palabras en 12 minutos, mientras la rúbrica B2 superior exige respuesta plenamente desarrollada, balanceada y persuasiva. El alumno no está obligado a presentar conclusión ni un segundo argumento, por lo que el descriptor superior puede requerir más de lo solicitado. Se añade DEC-83/R-86 y E2E-49 para probar muestras ancla y decidir entre ampliar la consigna/tiempo o adaptar el descriptor al producto parcial.
+
+C1/C2 mantienen consignas finales idénticas; se conserva el hallazgo R-73/DEC-70/E2E-38. A1–B1 presentan correspondencia textual razonable. No se modificaron rúbricas, tareas ni calificaciones.
