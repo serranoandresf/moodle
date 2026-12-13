@@ -884,8 +884,8 @@ function udo_english_c1_build_course(): void {
             $quizrecord->intro=rtrim((string)$quizrecord->intro)
                 . "\n\n" . $provisionalmarker
                 . '<p><strong>PRÁCTICA OBJETIVA C1 PROVISIONAL — NO ES UNA ADMINISTRACIÓN ESTANDARIZADA DE EX-C1-1.</strong>'
-                . ' Los 15 reactivos objetivos siguen la estructura fuente Q01–Q15. Sin embargo, los audios de esta instalación son sintéticos, '
-                . 'permiten repetición desde el reproductor y no han acreditado revisión editorial, pronunciación, duración ni control de una sola reproducción. '
+                . ' Los 15 reactivos objetivos siguen la estructura fuente Q01–Q15. Sin embargo, los audios de esta instalación son sintéticos y todos los segmentos se generan con voz en-GB, diferenciando hablantes solo por tono. '
+                . 'Esto no coincide con la especificación fuente: AU01 requiere tres voces de acento mixto y AU02 una voz en-US. El reproductor permite repetición y no existe control de una sola reproducción ni aprobación editorial/acústica registrada. '
                 . 'El resultado puede utilizarse para práctica, pero no para afirmar Listening estandarizado ni dominio integral C1. '
                 . 'El componente de Writing (Q16) y Speaking (Q17) se evalúa aparte con evidencia docente real.</p>';
         }
