@@ -677,3 +677,18 @@ La revisión de los seis constructores encontró encabezados H2/H3 sin saltos de
 | R-90 | Los diálogos sintéticos no representan de forma robusta múltiples interlocutores | Medio | El helper asigna una voz espeak-ng base y cambia solo pitch entre A y resto; C1 B y C se oyen con el mismo perfil. La variedad de timbre/acento es limitada | E2E-51 verifica separación A/B/C, perfiles disponibles, consistencia y comprensión; documentar que son voces sintéticas | Abierto |
 
 **Evidencia:** los seis scripts usan espeak-ng; A1–B1 fijan `en-us`, B2–C2 `en-gb`; una rama aplica pitch a A y otra a cualquier hablante distinto de A. No se han usado voces grabadas ni se ha demostrado variedad de locutores.
+
+
+## 39. Fuente ausente en B2 U24 Q10/Q11 — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-78 | Incorporar el aviso de piscina/recepción en B2 U24 o sustituir Q10/Q11 | Pendiente | La guía promete lectura de aviso cotidiano, pero el material visible es recorrido por puerto, reading de turismo y chart; Q10/Q11 preguntan datos de piscina y recepción | Adjuntar un aviso con texto accesible y fuente/versión, o reescribir reactivos contra fuentes actuales; E2E-45 | Bloqueado para aceptación |
+| R-81 | B2 U24 Q10/Q11 no tienen estímulo fuente localizado | Alto | Q10 espera un aviso de piscina cerrada lunes 9–1; Q11 una regla de recepción antes de 11 a.m.; ninguno aparece en la página/audio de unidad | Proveer el aviso o reemplazar los reactivos y verificar que el alumno tenga acceso al estímulo | Abierto |
+
+## 40. Reactivos C2 U32 heredados de C1 U27 — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-79 | Reescribir C2 U32 Q06–Q08 con fuentes de salud/bienestar o añadir fuente C2 específica | Pendiente | Las preguntas tratan de encuesta de confianza en noticias, consulta de fuentes y estudiantes de primer año; esos datos aparecen en C1 U27, no C2 U32 | Sustituir por preguntas sustentadas por audio/reading de bienestar/aislamiento y revisar blueprint | Bloqueado para aceptación |
+| R-82 | C2 U32 contiene tres reactivos fuera de su unidad y reutiliza datos de C1 | Alto | Q06–Q08 preguntan exactamente datos de la encuesta C1 U27; el audio/reading C2 trata otros contenidos. Puede penalizar por contenido no enseñado y filtrar preguntas entre niveles | Retirar/corregir en release, mantener trazabilidad de fuente y ejecutar E2E-45 | Abierto |
