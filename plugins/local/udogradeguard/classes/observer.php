@@ -76,7 +76,7 @@ class observer {
         // Moodle emits USER_OTHER for system/CLI regrades. Such events do not
         // identify a human marker, so only preserve the grade when Assignment's
         // own record proves that a distinct reviewer originally awarded it.
-        if ($actorid === \\core\\event\\base::USER_OTHER) {
+        if ($actorid === \core\event\base::USER_OTHER) {
             $assignmentgrade = $DB->get_record('assign_grades', [
                 'assignment' => (int)$gradeitem->iteminstance,
                 'userid' => $learnerid,
