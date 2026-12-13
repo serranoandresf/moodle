@@ -20,7 +20,7 @@ function udo_english_c1_unit_pages(): array {
 <li><strong>Unit 30 — Law, governance and public policy:</strong> registro formal, subjuntivo mandativo, pasiva impersonal, estructuras con whereby y lenguaje jurídico.</li>
 </ol>
 <h3>Ruta de trabajo</h3><ol><li>Estudia el vocabulario en colocaciones y la pronunciación de la unidad.</li><li>Escucha los diálogos o conferencias a velocidad normal y toma notas.</li><li>Lee textos largos; distingue la postura del autor, el grado de certeza y la evidencia.</li><li>Resuelve el cuestionario de 12 preguntas y revisa las explicaciones.</li><li>Entrega Writing en Moodle y practica Speaking con las consignas; la evaluación oral final se entrega como archivo de audio para revisión docente asincrónica.</li></ol>
-<h3>Evaluación</h3><p>Las pruebas de unidad usan una referencia formativa del 70%. La prueba de logro C1 tiene 45 minutos de referencia: Listening, Reading, gramática/datos en el cuestionario, Writing docente y Speaking docente. Las rúbricas de esta versión son piloto; requieren aprobación y calibración académica antes de usarse para decisiones oficiales de nivel. No se expiden certificados ni se garantizan resultados IELTS/TOEFL.</p>
+<h3>Evaluación</h3><p>Las pruebas de unidad usan una referencia formativa del 70%. La prueba de logro C1 tiene 45 minutos de referencia: Listening, Reading, gramática/datos en el cuestionario, Writing docente y Speaking docente. Las rúbricas de esta versión son piloto; requieren aprobación y calibración académica antes de usarse para decisiones oficiales de nivel. El curso puede emitir una constancia interna de finalización, pero no una certificación oficial de dominio MCER ni equivale a IELTS/TOEFL.</p>
 HTML
         ],
         1 => [
@@ -822,7 +822,7 @@ function udo_english_c1_build_course(): void {
         $finalquestions=udo_english_c1_final_questions();
         $final=udo_english_a1_build_one_quiz(
             $course,7,'UDO-ENG-C1-Q-ACHIEVEMENT','Prueba de logro C1 — Listening, Reading y Language',
-            '<p>Prueba de logro C1 basada en EX-C1-1. Tiempo total de referencia: 45 minutos: Listening (10 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (12 min) y Speaking docente (5 min) en las actividades siguientes. Los dos audios aparecen en las preguntas 1 y 4; el texto de lectura y sus párrafos aparecen en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
+            '<p>Prueba de logro C1 basada en EX-C1-1. Tiempo total de referencia: 45 minutos: Listening (10 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (12 min) y Speaking grabado con revisión docente (5 min) en las actividades siguientes. Los dos audios aparecen en las preguntas 1 y 4; el texto de lectura y sus párrafos aparecen en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
             $finalquestions,null,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('C1 achievement quiz must have 15 questions.');
