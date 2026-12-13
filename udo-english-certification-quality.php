@@ -161,24 +161,24 @@ function umi_english_quality_capstone_quiz(stdClass $course, string $level, arra
 
     umi_english_quality_set_grade_completion($course, $cm, 'quiz', (int)$quiz->id, 100.0, 75.0, $idnumber);
 
-    // Set the controlled-attempt default only before the first attempt. Never rewrite
-    // the attempt policy once learner history exists; any later change needs a formal migration.
+    // Establish controlled exam defaults only before first use. Never rewrite historical
+    // attempt/review settings after a learner has an attempt; reconcile them via a controlled migration.
     $existingattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
     $attemptlimitbefore = (int)$quiz->attempts;
     if ($existingattempts === 0) {
         $quiz->attempts = 1;
-    }
-    $quiz->grademethod = QUIZ_GRADEHIGHEST;
-    $quiz->preferredbehaviour = 'deferredfeedback';
-    $quiz->shuffleanswers = 1;
-    $quiz->completionminattempts = 0;
-    $quiz->completionattemptsexhausted = 0;
-    foreach (['attempt', 'correctness', 'marks', 'specificfeedback', 'generalfeedback',
-        'rightanswer', 'overallfeedback'] as $reviewfield) {
-        foreach (['during', 'immediately', 'open', 'closed'] as $when) {
-            $field = $reviewfield . $when;
-            if (property_exists($quiz, $field)) {
-                $quiz->{$field} = 0;
+        $quiz->grademethod = QUIZ_GRADEHIGHEST;
+        $quiz->preferredbehaviour = 'deferredfeedback';
+        $quiz->shuffleanswers = 1;
+        $quiz->completionminattempts = 0;
+        $quiz->completionattemptsexhausted = 0;
+        foreach (['attempt', 'correctness', 'marks', 'specificfeedback', 'generalfeedback',
+            'rightanswer', 'overallfeedback'] as $reviewfield) {
+            foreach (['during', 'immediately', 'open', 'closed'] as $when) {
+                $field = $reviewfield . $when;
+                if (property_exists($quiz, $field)) {
+                    $quiz->{$field} = 0;
+                }
             }
         }
     }
@@ -187,6 +187,22 @@ function umi_english_quality_capstone_quiz(stdClass $course, string $level, arra
     $quizcheck = $DB->get_record('quiz', ['id' => $quiz->id], 'id,attempts', MUST_EXIST);
     if ($existingattempts > 0 && (int)$quizcheck->attempts !== $attemptlimitbefore) {
         throw new coding_exception('The historical attempt policy was changed on an already-used capstone quiz: ' . $idnumber);
+    }
+    if ($existingattempts > 0) {
+        $configbefore = (object)[
+            'grademethod' => $quiz->grademethod,
+            'preferredbehaviour' => $quiz->preferredbehaviour,
+            'shuffleanswers' => $quiz->shuffleanswers,
+            'completionminattempts' => $quiz->completionminattempts,
+            'completionattemptsexhausted' => $quiz->completionattemptsexhausted,
+        ];
+        $configafter = $DB->get_record('quiz', ['id' => $quiz->id],
+            'id,grademethod,preferredbehaviour,shuffleanswers,completionminattempts,completionattemptsexhausted', MUST_EXIST);
+        foreach ((array)$configbefore as $field => $value) {
+            if ((string)$configafter->{$field} !== (string)$value) {
+                throw new coding_exception('The historical capstone attempt/review configuration was changed: ' . $idnumber . ' / ' . $field);
+            }
+        }
     }
 
     umi_english_quality_append_intro(
