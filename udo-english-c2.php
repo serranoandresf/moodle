@@ -558,9 +558,9 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
         foreach($required as $id) if(!in_array((int)$id,$actual,true)) return false;
         return true;
     };
-    $pluginvalue=static function(int $assignmentid,string $plugin) use ($DB): string {
+    $pluginvalue=static function(int $assignmentid,string $plugin,string $name='enabled') use ($DB): string {
         return (string)$DB->get_field('assign_plugin_config','value',[
-            'assignment'=>$assignmentid,'subtype'=>'assignsubmission','plugin'=>$plugin,'name'=>'enabled',
+            'assignment'=>$assignmentid,'subtype'=>'assignsubmission','plugin'=>$plugin,'name'=>$name,
         ],IGNORE_MISSING);
     };
 
@@ -682,10 +682,12 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
 
     $finalspeakingcm=$getcm('UDO-ENG-C2-FINAL-SPEAKING');
     $finalspeaking=$DB->get_record('assign',['id'=>$finalspeakingcm->instance],'*',MUST_EXIST);
-    $assert('final Speaking is teacher observed without text or file uploads',
-        (int)$finalspeaking->nosubmissions===1
+    $assert('final Speaking accepts one audio upload for asynchronous teacher grading',
+        (int)$finalspeaking->nosubmissions===0
         && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
-        && $pluginvalue((int)$finalspeaking->id,'file')==='0');
+        && $pluginvalue((int)$finalspeaking->id,'file')==='1'
+        && $pluginvalue((int)$finalspeaking->id,'file','maxfilesubmissions')==='1'
+        && $pluginvalue((int)$finalspeaking->id,'file','filetypeslist')==='.mp3,.m4a,.wav,.ogg');
     $assert('final Speaking has active C2 rubric and grading completion',
         $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
     $assert('final Speaking waits for final Writing grading',
@@ -723,7 +725,7 @@ function udo_english_c2_build_course(): void {
         $course=create_course((object)[
             'category'=>$categoryid,'fullname'=>'Inglés C2 — Comunicación independiente (piloto)',
             'shortname'=>'UDO-ENG-C2','idnumber'=>'UDO-ENG-C2',
-            'summary'=>'<p>Curso piloto C2 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas C2, seis páginas Speaking y una prueba de logro de cuatro destrezas.</p><p>Writing se revisa mediante rúbrica docente y Speaking se observa en directo. Las rúbricas son provisionales; el curso no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
+            'summary'=>'<p>Curso piloto C2 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas C2, seis páginas de práctica Speaking y una prueba de logro de cuatro destrezas.</p><p>Writing y el audio final de Speaking se entregan en Moodle y reciben calificación docente asincrónica mediante rúbricas. No se requiere una sesión en directo. Las rúbricas son provisionales; el curso no acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
             'summaryformat'=>FORMAT_HTML,'format'=>'topics','numsections'=>7,
             'visible'=>1,'enablecompletion'=>1,'showcompletionconditions'=>1,
         ]);
@@ -854,8 +856,8 @@ function udo_english_c2_build_course(): void {
         );
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
-            $course,7,'speaking','UDO-ENG-C2-FINAL-SPEAKING','Speaking — Prueba oral C2 (observación docente)',
-            '<h2>Speaking — C2 live oral assessment (5 min)</h2><p>En una sesión en directo con un docente, describe un servicio público importante de tu ciudad (por ejemplo, una biblioteca, un hospital o el transporte público). Explica cómo lo utiliza la gente, qué problemas tiene y por qué importa a la comunidad. Después responde: ¿deberían los gobiernos gastar más en servicios públicos aunque suban los impuestos?</p><p>El docente observará fluidez, desarrollo, interacción, inteligibilidad, vocabulario académico, hedging, nominalización y control de estructuras C2, y registrará la rúbrica C2 y comentarios en Moodle. No se solicitan ni se aceptan archivos de voz.</p><p>La rúbrica es piloto y no constituye una certificación oficial.</p>',
+            $course,7,'speaking','UDO-ENG-C2-FINAL-SPEAKING','Speaking — Prueba oral C2 (audio asincrónico)',
+            '<h2>Speaking — C2 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 5 minutos. Graba un análisis oral estructurado sobre un servicio público importante. Evalúa cómo funciona, sus limitaciones, los intereses en conflicto y las consecuencias de distintas decisiones. Después responde: Should governments increase spending on public services even when taxes rise? Present a nuanced thesis, a counterargument and a carefully qualified conclusion.</p><p>Utiliza hedging preciso, nominalización, estructuras complejas y vocabulario académico especializado. El docente escuchará el archivo y aplicará la rúbrica C2 en Moodle, valorando fluidez, desarrollo crítico, inteligibilidad, precisión léxica y control gramatical. No se requiere una sesión en directo.</p><p>Sube un único audio MP3, M4A, WAV u OGG. No envíes video, transcripción ni datos sensibles. La entrega no equivale por sí sola a aprobación. La rúbrica es piloto y no constituye una certificación oficial.</p>',
             'C2'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
