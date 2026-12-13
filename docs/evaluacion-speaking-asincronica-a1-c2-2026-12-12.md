@@ -55,3 +55,25 @@ Antes de integrar a producción siguen pendientes:
 6. Repetir todas las comprobaciones A1–C2 y las pruebas de flujo de certificado en un entorno controlado.
 
 No se han realizado cambios en la base de datos ni en el sitio Moodle de producción.
+
+## Verificación normativa para Colombia — condición de publicación
+
+La configuración técnica de Moodle no acredita por sí sola que la entidad o el programa estén autorizados para expedir un certificado oficial. Antes de publicitar u ofrecer este curso como programa formal, la institución debe definir y documentar la figura jurídica bajo la cual operará:
+
+- **Educación informal:** los cursos de menos de 160 horas no requieren registro ETDH, pero solo dan lugar a una constancia de asistencia. La publicidad debe identificar claramente que es educación informal y que no conduce a título ni a certificado de aptitud ocupacional.
+- **ETDH — formación académica:** el programa requiere una institución habilitada y el registro previo del programa ante la Secretaría de Educación competente. La duración mínima para registrar un programa académico es de 160 horas. El certificado de conocimientos académicos solo corresponde a la culminación satisfactoria de un programa académico debidamente registrado.
+- **Idiomas y MCER:** los programas ETDH de idiomas deben referenciar los niveles del MCER. La finalización de las actividades de Moodle o una rúbrica interna no demuestra por sí sola dominio lingüístico certificado; no se debe presentar el PDF interno como equivalente a un examen estandarizado reconocido por el Ministerio.
+- **Metodología a distancia con estrategia virtual:** requiere autorización de la metodología en el registro y evidencia de los requisitos institucionales y del programa. Entre ellos están un mínimo del 80% de contenido virtual, portal institucional propio bajo dominio .edu.co, medios y contenidos virtuales, interacción simultánea y no simultánea, acompañamiento docente, personal idóneo, verificación de identidad y participación, soporte y divulgación de los requisitos de conectividad. La publicidad de programas ETDH solo puede comenzar después del registro vigente y debe identificar la Secretaría que los aprobó y los puntos de acompañamiento.
+- **Denominación institucional y del programa:** en la vía ETDH, el nombre institucional no puede inducir a confusión con una institución de educación superior. La denominación del programa académico debe anteponer “Conocimientos Académicos en…” y no puede utilizar términos como “intermedio” o “avanzado” como parte del nombre formal del programa. Los rótulos A1–C2 pueden mantenerse como referencias curriculares al MCER, pero no deben confundirse con la denominación legal registrada.
+
+**Brecha detectada en el repositorio:** los seis cursos Moodle A1–C2 no documentan horas totales, distribución en horas/créditos, número de registro ETDH, resolución/licencia de la institución, autorización de la metodología virtual, dominio institucional .edu.co, identificación de Secretaría aprobadora ni los soportes institucionales indicados arriba. Tampoco se aporta evidencia de reconocimiento como institución de educación superior para sustentar el uso institucional de “Universidad del Oriente”. Esto no prueba que tales autorizaciones no existan fuera del repositorio; significa que no pueden verificarse desde el proyecto y deben aportarse antes de ofrecer el certificado como oficial.
+
+**Condición de salida:** hasta que la institución confirme la figura legal aplicable y entregue los documentos vigentes, el producto debe limitarse a un certificado interno de finalización del curso, con alcance explícito y sin afirmar reconocimiento oficial, certificación MCER ni equivalencia con IELTS/TOEFL. Si se pretende la vía ETDH, el expediente debe ajustarse a la denominación, duración, plan de estudios, evaluación, metodología y demás condiciones aprobadas por la Secretaría competente.
+
+Fuentes normativas consultadas (texto consolidado disponible a la fecha de revisión):
+- Decreto 1075 de 2015, arts. 2.6.3.1–2.6.3.4, 2.6.4.1–2.6.4.8 y 2.6.6.8–2.6.6.10, con modificaciones del Decreto 923 de 2024: https://normograma.sena.edu.co/compilacion/docs/decreto_1075_2015_pr050.htm y https://normativa.colpensiones.gov.co/colpensiones/docs/decreto_1075_2015_pr047.htm
+- Resolución 15177 de 2022 del Ministerio de Educación Nacional: https://normograma.sena.edu.co/compilacion/docs/resolucion_mineducacion_15177_2022.htm
+- Ministerio de Educación Nacional, “Creación de instituciones y programas”: https://www.mineducacion.gov.co/portal/micrositios-superior/Educacion-para-el-Trabajo-y-el-Desarrollo-Humano/Educacion-para-el-Trabajo-y-el-Desarrollo-Humano/410733:Creacion-de-instituciones-y-programas
+
+Esta verificación documental no sustituye el concepto de la Secretaría de Educación ni asesoría jurídica especializada.
+
