@@ -216,16 +216,29 @@ Estas son correcciones de los arrays de construcción y del contenido de página
 
 **Estado:** Not run. La rama actualiza las transcripciones conocidas con una guarda de reemplazo exacto.
 
-### E2E-68 — Sincronización de transcripción y evidencia de C2 U31
+### E2E-68 — Sincronización de transcripciones y evidencia C2 U31/U32
 
-1. Regenerar el audio C2 U31 con el script local y comprobar que sus cinco turnos coinciden exactamente con la nueva transcripción de la página.
-2. Confirmar que la página ya no contiene frases no pronunciadas en el MP3 (“I expected the exhibition…”, “The first room was beautifully arranged” o “I would call the collection…”).
-3. Verificar que las preguntas de la unidad usan solo evidencia audible. El reactivo True/False que antes afirmaba que el expositor encontró la muestra convencional se sustituyó por uno sobre la descripción audible de las pinturas como “sentimental rather than genuinely moving”; la clave esperada es True.
-4. En un Moodle limpio, comprobar stem, tipo truefalse, clave y feedback tras importar el banco. En uno ya poblado, usar nueva versión de pregunta y preservar intentos históricos (E2E-57).
-5. En una página antigua, comprobar que la migración actualiza solo el bloque anterior exacto y se detiene ante cualquier edición manual; repetir el constructor para verificar idempotencia.
-6. Escuchar el MP3 completo y comparar la transcripción palabra por palabra; no dar la prueba por aprobada solo por leer el script de síntesis.
+1. Regenerar los audios locales C2 U31 y U32 y comprobar que sus cinco turnos coinciden exactamente con las transcripciones nuevas, ignorando solo rótulos de hablante y HTML.
+2. En U31 confirmar que la página ya no contiene frases no pronunciadas en el MP3 (“I expected the exhibition…”, “The first room was beautifully arranged” o “I would call the collection…”).
+3. En U31 verificar que las preguntas usan solo evidencia audible. El reactivo True/False que antes afirmaba que el expositor encontró la muestra convencional se sustituyó por uno sobre la descripción audible de las pinturas como “sentimental rather than genuinely moving”; la clave esperada es True.
+4. En U32 confirmar que la transcripción no introduce “Agreed. And” y termina con el turno exacto “The programme needs some give and take between students and staff.”
+5. En un Moodle limpio, comprobar stem, tipo truefalse, clave y feedback tras importar el banco. En uno ya poblado, usar nueva versión de pregunta y preservar intentos históricos (E2E-57).
+6. En páginas antiguas, comprobar que la migración actualiza solo los bloques anteriores exactos y se detiene ante cualquier edición manual; repetir el constructor para verificar idempotencia.
+7. Escuchar ambos MP3 completos y comparar la transcripción palabra por palabra; no dar la prueba por aprobada solo por leer el script de síntesis.
 
-**Estado:** Not run. La rama sincroniza el texto y el reactivo de fuente; no se ha generado ni reproducido el MP3 ni se ha migrado el banco persistido.
+**Estado:** Not run. La rama sincroniza ambas transcripciones y el reactivo de U31; no se han generado ni reproducido los MP3 ni migrado bancos persistidos.
+
+### E2E-69 — Sincronización de transcripción C1 U28
+
+1. Regenerar el audio C1 U28 con generate-c1-audio.sh y comparar cada turno con la transcripción V1.
+2. Confirmar que la página incluye el turno inicial de B: “And researchers estimate that nearly half may disappear by the end of this century.”
+3. Comprobar que los otros cuatro turnos permanecen exactos: número aproximado de idiomas, factores de pérdida, caso del galés y necesidad de oportunidades de uso cotidiano.
+4. En una página antigua, comprobar que el constructor sustituye únicamente el bloque conocido que coincide exactamente con main y conserva el resto del contenido.
+5. Cambiar una palabra manualmente antes de la migración y confirmar que el constructor se detiene, sin sobrescribir la edición.
+6. Repetir después de una migración correcta; el marcador UDO_C1_U28_AUDIO_TRANSCRIPT_V1 debe impedir una segunda revisión.
+7. Reproducir el MP3 y validar transcripción accesible en escritorio, móvil y lector de pantalla.
+
+**Estado:** Not run. La definición fuente y el migrador versionado están en la rama; no se ha ejecutado la migración ni se ha reproducido el MP3.
 
 ## 4. Validez de evaluación y diferenciación A1–C2
 
