@@ -169,13 +169,25 @@ function umi_english_quality_writing(stdClass $course, string $level, int $unit,
         throw new coding_exception('No active analytic rubric for ' . $idnumber . '.');
     }
 
-    $assignment->grade = 16;
-    $assignment->completionsubmit = 0;
-    $assignment->timemodified = time();
-    $DB->update_record('assign', $assignment);
-    $assignmentcheck = $DB->get_record('assign', ['id' => $assignment->id], 'id,completionsubmit', MUST_EXIST);
-    if ((int)$assignmentcheck->completionsubmit !== 0) {
-        throw new coding_exception('A written task must not complete on submission alone: ' . $idnumber);
+    $assignmenthistory = $DB->record_exists('assign_submission', ['assignment' => $assignment->id])
+        || $DB->record_exists('assign_grades', ['assignment' => $assignment->id]);
+    $historicalgrade = (float)$assignment->grade;
+    $historicalsubmitcompletion = (int)$assignment->completionsubmit;
+    if (!$assignmenthistory) {
+        $assignment->grade = 16;
+        $assignment->completionsubmit = 0;
+        $assignment->timemodified = time();
+        $DB->update_record('assign', $assignment);
+    } else if ($historicalgrade !== 16.0 || $historicalsubmitcompletion !== 0) {
+        mtrace('udo: HOLD REVIEW — ' . $idnumber . ' has submissions/grades; assignment grade and submission-completion settings preserved pending controlled reconciliation.');
+    }
+    $assignmentcheck = $DB->get_record('assign', ['id' => $assignment->id], 'id,grade,completionsubmit', MUST_EXIST);
+    if (!$assignmenthistory && ((float)$assignmentcheck->grade !== 16.0 || (int)$assignmentcheck->completionsubmit !== 0)) {
+        throw new coding_exception('A new written task must use grade-based, not submission-only completion: ' . $idnumber);
+    }
+    if ($assignmenthistory && ((float)$assignmentcheck->grade !== $historicalgrade
+            || (int)$assignmentcheck->completionsubmit !== $historicalsubmitcompletion)) {
+        throw new coding_exception('Historical Writing grade/completion settings changed during redeployment: ' . $idnumber);
     }
 
     umi_english_quality_set_grade_completion($course, $cm, 'assign', (int)$assignment->id, 16.0, 11.2, $idnumber);
@@ -271,20 +283,38 @@ function umi_english_quality_final_skill(stdClass $course, string $level, string
         throw new coding_exception('No active analytic rubric for final ' . $type . ' in ' . $level . '.');
     }
 
-    $assignment->grade = 16;
-    $assignment->timemodified = time();
-    if ($type === 'writing') {
-        $assignment->nosubmissions = 0;
+    $assignmenthistory = $DB->record_exists('assign_submission', ['assignment' => $assignment->id])
+        || $DB->record_exists('assign_grades', ['assignment' => $assignment->id]);
+    $historicalsettings = (object)[
+        'grade' => (float)$assignment->grade,
+        'completionsubmit' => (int)$assignment->completionsubmit,
+        'nosubmissions' => (int)$assignment->nosubmissions,
+    ];
+    if (!$assignmenthistory) {
+        $assignment->grade = 16;
+        if ($type === 'writing') {
+            $assignment->nosubmissions = 0;
+        } else {
+            $assignment->nosubmissions = 1;
+        }
         $assignment->completionsubmit = 0;
-    } else {
-        $assignment->nosubmissions = 1;
-        $assignment->completionsubmit = 0;
+        $assignment->timemodified = time();
+        $DB->update_record('assign', $assignment);
+    } else if ($historicalsettings->grade !== 16.0
+            || $historicalsettings->completionsubmit !== 0
+            || $historicalsettings->nosubmissions !== ($type === 'speaking' ? 1 : 0)) {
+        mtrace('udo: HOLD REVIEW — ' . $idnumber . ' has submissions/grades; final assignment grading/submission settings preserved pending controlled reconciliation.');
     }
-    $DB->update_record('assign', $assignment);
-    $assignmentcheck = $DB->get_record('assign', ['id' => $assignment->id], 'id,completionsubmit,nosubmissions', MUST_EXIST);
-    if ((int)$assignmentcheck->completionsubmit !== 0
-            || (int)$assignmentcheck->nosubmissions !== ($type === 'speaking' ? 1 : 0)) {
-        throw new coding_exception('Final skill completion/submission mode is not correctly configured: ' . $idnumber);
+    $assignmentcheck = $DB->get_record('assign', ['id' => $assignment->id], 'id,grade,completionsubmit,nosubmissions', MUST_EXIST);
+    if (!$assignmenthistory && ((float)$assignmentcheck->grade !== 16.0
+            || (int)$assignmentcheck->completionsubmit !== 0
+            || (int)$assignmentcheck->nosubmissions !== ($type === 'speaking' ? 1 : 0))) {
+        throw new coding_exception('New final skill assignment is not configured for grade-based completion: ' . $idnumber);
+    }
+    if ($assignmenthistory && ((float)$assignmentcheck->grade !== $historicalsettings->grade
+            || (int)$assignmentcheck->completionsubmit !== $historicalsettings->completionsubmit
+            || (int)$assignmentcheck->nosubmissions !== $historicalsettings->nosubmissions)) {
+        throw new coding_exception('Historical final skill grade/submission settings changed during redeployment: ' . $idnumber);
     }
 
     umi_english_quality_set_grade_completion($course, $cm, 'assign', (int)$assignment->id, 16.0, 11.2, $idnumber);
