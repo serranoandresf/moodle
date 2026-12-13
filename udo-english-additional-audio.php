@@ -103,15 +103,28 @@ function umi_english_attach_supplemental_audio(): array {
         }
 
         $marker = '<!-- UDO_SUPPLEMENTAL_AUDIO_' . preg_replace('/[^A-Z0-9-]/', '', strtoupper($audioid)) . ' -->';
-        if (str_contains((string)$page->content, $marker)) {
+        $safeFilename = s($filename);
+        $safeTitle = s($title);
+        $safeInstruction = s($instruction);
+        $markerposition = strpos((string)$page->content, $marker);
+        if ($markerposition !== false) {
+            $sectionend = strpos((string)$page->content, '</section>', $markerposition);
+            $existingfragment = ($sectionend === false)
+                ? ''
+                : substr((string)$page->content, $markerposition, $sectionend - $markerposition + strlen('</section>'));
+            $hasvalidplayer = str_contains($existingfragment, '<audio controls')
+                && str_contains($existingfragment, '<source src="@@PLUGINFILE@@/' . $safeFilename . '"')
+                && str_contains($existingfragment, '<a href="@@PLUGINFILE@@/' . $safeFilename . '">')
+                && str_contains($existingfragment, $safeTitle);
+            if (!$hasvalidplayer) {
+                mtrace('udo: supplemental audio skipped; existing marker has missing or inconsistent player markup. Repair with a versioned page revision: ' . $audioid);
+                $skipped++;
+                continue;
+            }
             $alreadyattached++;
             $touchedcourses[(int)$course->id] = $course;
             continue;
         }
-
-        $safeFilename = s($filename);
-        $safeTitle = s($title);
-        $safeInstruction = s($instruction);
         $audiohtml = $marker
             . '<section class="udo-supplemental-listening" aria-label="' . $safeTitle . '">'
             . '<h4>' . $safeTitle . '</h4>'
