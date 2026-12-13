@@ -92,23 +92,33 @@ function udo_english_a1_question_sets(): array {
     ];
 }
 
+/** Escape text with Moodle 5.2's GIFT reserved-character rules. */
+function udo_english_a1_gift_escape(string $text): string {
+    $reserved = ["\\\\", "#", "=", "~", "{", "}", ":", "\\n", "\\r"];
+    $escaped = ["\\\\\\\\", "\\\\#", "\\\\=", "\\\\~", "\\\\{", "\\\\}", "\\\\:", "\\\\n", ""];
+    return str_replace($reserved, $escaped, $text);
+}
+
 function udo_english_a1_to_gift(array $questions, string $prefix): string {
     $gift = "// UDO A1 autocorrected assessment\n";
     foreach ($questions as $index => $question) {
         [$stem, $options, $correct, $explanation] = $question;
         $type = $question[4] ?? 'multichoice';
-        $gift .= '::' . $prefix . '_Q' . sprintf('%02d', $index + 1) . ':: ' . $stem . ' {';
+        $questionname = $prefix . '_Q' . sprintf('%02d', $index + 1);
+        $gift .= '::' . udo_english_a1_gift_escape($questionname) . ':: '
+            . udo_english_a1_gift_escape((string)$stem) . ' {';
+        $safeFeedback = udo_english_a1_gift_escape((string)$explanation);
 
         if ($type === 'shortanswer') {
             foreach (array_unique($options) as $answer) {
-                $gift .= '=' . $answer . '#' . $explanation . ' ';
+                $gift .= '=' . udo_english_a1_gift_escape((string)$answer) . '#' . $safeFeedback . ' ';
             }
         } else if ($type === 'truefalse') {
-            $gift .= ($correct ? 'T' : 'F') . '#' . $explanation . ' ';
+            $gift .= ($correct ? 'T' : 'F') . '#' . $safeFeedback . ' ';
         } else {
             foreach ($options as $optionindex => $option) {
                 $marker = ($optionindex === $correct) ? '=' : '~';
-                $gift .= $marker . $option . '#' . $explanation . ' ';
+                $gift .= $marker . udo_english_a1_gift_escape((string)$option) . '#' . $safeFeedback . ' ';
             }
         }
 
