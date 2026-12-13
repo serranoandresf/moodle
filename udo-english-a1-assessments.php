@@ -221,14 +221,18 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
 
     $quiz = $DB->get_record('quiz', ['id' => $cm->instance], '*', MUST_EXIST);
     // Module-specific completion rules are stored on {quiz}, not {course_modules}.
-    $minimumattempts = $passmark === null ? 1 : 0;
-    if ((int)$quiz->completionminattempts !== $minimumattempts) {
-        $quiz->completionminattempts = $minimumattempts;
-        $quiz->completionattemptsexhausted = 0;
-        $DB->update_record('quiz', $quiz);
-    }
-    if ((int)$quiz->questionsperpage !== $questionsperpage) {
-        $quiz->questionsperpage = $questionsperpage;
+    // Existing attempts make pagination and completion policy historical evidence:
+    // establish builder defaults only before the first attempt, never during redeployment.
+    $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
+    if ($historicalattempts === 0) {
+        $minimumattempts = $passmark === null ? 1 : 0;
+        if ((int)$quiz->completionminattempts !== $minimumattempts) {
+            $quiz->completionminattempts = $minimumattempts;
+            $quiz->completionattemptsexhausted = 0;
+        }
+        if ((int)$quiz->questionsperpage !== $questionsperpage) {
+            $quiz->questionsperpage = $questionsperpage;
+        }
         $DB->update_record('quiz', $quiz);
     }
     $quiz->cmid = (int)$cm->id;

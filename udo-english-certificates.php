@@ -91,6 +91,8 @@ function umi_english_certificate_refresh_course_copy(
             'Al cumplir las condiciones de finalización del curso, Moodle emitirá un certificado institucional verificable. No es una acreditación externa ni una certificación oficial MCER, IELTS o TOEFL.',
         'Este curso piloto no concede por sí mismo un certificado, título ni acreditación.' =>
             'Al completar todos los requisitos del curso, Moodle emitirá un certificado institucional de finalización verificable. No equivale a un título ni a una acreditación externa.',
+        'Este curso piloto no emite certificados ni acreditaciones.' =>
+            'Al completar todos los requisitos del curso, Moodle emitirá un certificado institucional de finalización verificable. No equivale a una acreditación externa ni a una certificación oficial MCER, IELTS o TOEFL.',
         'Esta página no asigna nota final ni emite certificados.' =>
             'El certificado institucional de finalización se emite cuando Moodle confirma el cumplimiento de todas las condiciones del curso.',
         'No se emiten certificados ni se declara acreditación MCER, IELTS o TOEFL.' =>
@@ -217,8 +219,18 @@ function umi_english_certificate_ensure_academic_approval(
     if (!$cm) {
         course_create_sections_if_missing($course->id, [7]);
         $intro = '<h3>Control interno del equipo académico</h3>'
-            . '<p>Esta actividad no requiere una entrega del estudiante. Se habilita cuando se han completado los cuestionarios y las tareas obligatorias de Writing y Speaking.</p>'
-            . '<p>La coordinación académica debe revisar las evidencias y las calificaciones finales conforme a la política institucional vigente. Solo debe registrar <strong>100/100 — APROBADO</strong> cuando autorice la finalización del nivel. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión del certificado.</p>'
+            . '<p>Esta actividad no requiere una entrega del estudiante. Se habilita cuando se han completado las actividades de Writing y Speaking y los requisitos objetivos definidos para el nivel.</p>'
+            . '<h4>Lista obligatoria antes de autorizar</h4>'
+            . '<ol><li>Confirmar que el cuestionario y sus reactivos coinciden con la versión aprobada del banco fuente: cantidad, contenido, respuestas, retroalimentación, duración y umbral. Un banco provisional o distinto del blueprint no es evidencia de una prueba de logro estandarizada.</li>'
+            . '<li>Confirmar que todas las tareas de escritura exigidas por el currículo fuente están publicadas, entregadas, calificadas individualmente y moderadas con la rúbrica aprobada. La simple recepción del texto no es aprobación.</li>'
+            . '<li>Solo registrar Listening como evaluado si existe audio accesible, aprobado y sincronizado con el guion y las preguntas del examen. Un texto, una transcripción o una voz sintética provisional no reemplaza una grabación fuente validada. Si el audio está pendiente, mantener bloqueada la aprobación integral.</li>'
+            . '<li>Solo registrar Speaking tras una interacción oral real, observada en directo o mediante grabación auténtica revisada por un docente autorizado. Una página de práctica, un guion escrito o una respuesta mecanografiada no es evidencia oral.</li>'
+            . '<li>Comprobar que las rúbricas y los criterios de aprobación fueron aprobados y calibrados por la autoridad académica, que los evaluadores están autorizados y que se conservan los registros de moderación y retroalimentación.</li>'
+            . '<li>Cuando ya existan intentos, entregas o calificaciones, cotejar la configuración histórica del libro de calificaciones: máximo, nota de aprobación y regla de finalización. No cambiar esos parámetros ni recalcular notas existentes durante un redepliegue; cualquier discrepancia exige conciliación académica controlada y evidencia de preservación.</li>'
+            . '<li>Verificar que la ponderación y el umbral global reproducen el examen fuente y la política aprobada. No asumir que los umbrales técnicos separados de cada actividad equivalen al corte global. Como ejemplo verificable, EX-C2-1 define 17 puntos (Q01–Q15 objetivos, Q16 Writing y Q17 Speaking) con objetivo de aprobación del 75%. Para A1, A2, B1, B2 y C1 debe cotejarse la especificación propia de cada cierre; no trasladar automáticamente el esquema C2. Cualquier alternativa debe estar aprobada, documentada y aplicada de forma coherente al denominador cuando falte audio.</li>'
+            . '<li>Confirmar que las condiciones de accesibilidad, privacidad, conservación de evidencias y publicación de resultados aplicables al curso están resueltas.</li></ol>'
+            . '<p><strong>NO APROBAR:</strong> si el banco fuente, los reactivos, las tareas abiertas, los audios o la observación oral no están alineados y verificados, o si una diferencia de configuración histórica del libro de calificaciones sigue sin conciliarse, dejar esta actividad sin calificación. El certificado debe permanecer bloqueado hasta subsanar y comprobar cada condición crítica.</p>'
+            . '<p>Solo debe registrar <strong>100/100 — APROBADO</strong> cuando haya verificado toda la evidencia y autorice formalmente la finalización del nivel. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión del certificado.</p>'
             . '<p>El valor 100/100 es una marca administrativa de autorización, no una ponderación académica ni una nota global del estudiante.</p>';
 
         $moduleinfo = (object)[
@@ -258,8 +270,9 @@ function umi_english_certificate_ensure_academic_approval(
             'assignfeedback_comments_enabled' => 1,
             'assignfeedback_file_enabled' => 0,
             'assignfeedback_editpdf_enabled' => 0,
-            'visible' => 1,
-            'visibleoncoursepage' => 1,
+            // Internal academic sign-off: teachers can grade it; learners must not see it.
+            'visible' => 0,
+            'visibleoncoursepage' => 0,
             'cmidnumber' => $idnumber,
             'groupmode' => 0,
             'groupingid' => 0,
@@ -303,8 +316,18 @@ function umi_english_certificate_ensure_academic_approval(
         }
     }
     $intro = '<h3>Control interno del equipo académico</h3>'
-        . '<p>Esta actividad no requiere una entrega del estudiante. Se habilita cuando se han completado los cuestionarios y las tareas obligatorias de Writing y Speaking.</p>'
-        . '<p>La coordinación académica debe revisar las evidencias y las calificaciones finales conforme a la política institucional vigente. Solo debe registrar <strong>100/100 — APROBADO</strong> cuando autorice la finalización del nivel. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión del certificado.</p>'
+        . '<p>Esta actividad no requiere una entrega del estudiante. Se habilita cuando se han completado las actividades de Writing y Speaking y los requisitos objetivos definidos para el nivel.</p>'
+        . '<h4>Lista obligatoria antes de autorizar</h4>'
+        . '<ol><li>Confirmar que el cuestionario y sus reactivos coinciden con la versión aprobada del banco fuente: cantidad, contenido, respuestas, retroalimentación, duración y umbral. Un banco provisional o distinto del blueprint no es evidencia de una prueba de logro estandarizada.</li>'
+        . '<li>Confirmar que todas las tareas de escritura exigidas por el currículo fuente están publicadas, entregadas, calificadas individualmente y moderadas con la rúbrica aprobada. La simple recepción del texto no es aprobación.</li>'
+        . '<li>Solo registrar Listening como evaluado si existe audio accesible, aprobado y sincronizado con el guion y las preguntas del examen. Un texto, una transcripción o una voz sintética provisional no reemplaza una grabación fuente validada. Si el audio está pendiente, mantener bloqueada la aprobación integral.</li>'
+        . '<li>Solo registrar Speaking tras una interacción oral real, observada en directo o mediante grabación auténtica revisada por un docente autorizado. Una página de práctica, un guion escrito o una respuesta mecanografiada no es evidencia oral.</li>'
+        . '<li>Comprobar que las rúbricas y los criterios de aprobación fueron aprobados y calibrados por la autoridad académica, que los evaluadores están autorizados y que se conservan los registros de moderación y retroalimentación.</li>'
+            . '<li>Cuando ya existan intentos, entregas o calificaciones, cotejar la configuración histórica del libro de calificaciones: máximo, nota de aprobación y regla de finalización. No cambiar esos parámetros ni recalcular notas existentes durante un redepliegue; cualquier discrepancia exige conciliación académica controlada y evidencia de preservación.</li>'
+            . '<li>Verificar que la ponderación y el umbral global reproducen el examen fuente y la política aprobada. No asumir que los umbrales técnicos separados de cada actividad equivalen al corte global. Como ejemplo verificable, EX-C2-1 define 17 puntos (Q01–Q15 objetivos, Q16 Writing y Q17 Speaking) con objetivo de aprobación del 75%. Para A1, A2, B1, B2 y C1 debe cotejarse la especificación propia de cada cierre; no trasladar automáticamente el esquema C2. Cualquier alternativa debe estar aprobada, documentada y aplicada de forma coherente al denominador cuando falte audio.</li>'
+        . '<li>Confirmar que las condiciones de accesibilidad, privacidad, conservación de evidencias y publicación de resultados aplicables al curso están resueltas.</li></ol>'
+        . '<p><strong>NO APROBAR:</strong> si el banco fuente, los reactivos, las tareas abiertas, los audios o la observación oral no están alineados y verificados, o si una diferencia de configuración histórica del libro de calificaciones sigue sin conciliarse, dejar esta actividad sin calificación. El certificado debe permanecer bloqueado hasta subsanar y comprobar cada condición crítica.</p>'
+        . '<p>Solo debe registrar <strong>100/100 — APROBADO</strong> cuando haya verificado toda la evidencia y autorice formalmente la finalización del nivel. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión del certificado.</p>'
         . '<p>El valor 100/100 es una marca administrativa de autorización, no una ponderación académica ni una nota global del estudiante.</p>';
     if ((string)$assignment->intro !== $intro) {
         $assignment->intro = $intro;
@@ -317,8 +340,8 @@ function umi_english_certificate_ensure_academic_approval(
 
     foreach ([
         'availability' => $availabilityjson,
-        'visible' => 1,
-        'visibleoncoursepage' => 1,
+        'visible' => 0,
+        'visibleoncoursepage' => 0,
         'completion' => COMPLETION_TRACKING_AUTOMATIC,
         'completiongradeitemnumber' => 0,
         'completionpassgrade' => 1,
@@ -334,6 +357,10 @@ function umi_english_certificate_ensure_academic_approval(
     ]);
     if (!$gradeitem) {
         throw new coding_exception('Could not find academic approval grade item for ' . $idnumber);
+    }
+    $approvalvisibility = $DB->get_record('course_modules', ['id' => $cm->id], 'id,visible,visibleoncoursepage', MUST_EXIST);
+    if ((int)$approvalvisibility->visible !== 0 || (int)$approvalvisibility->visibleoncoursepage !== 0) {
+        throw new coding_exception('Internal academic approval must remain hidden from learners: ' . $idnumber);
     }
     // This is an internal approval flag, not part of the student's course score.
     // Hide it from learner grade reports and set its aggregation weight to zero.

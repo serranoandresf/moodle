@@ -708,11 +708,11 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
         $allcoursecmids[] = (int)$quizcm->id;
 
         $writingcm = $getcm('UDO-ENG-A2-U' . $unitid . '-WRITING');
+        // The post-build quality gate switches completion from receipt to teacher-awarded grade.
         $writing = $DB->get_record('assign', ['id' => $writingcm->instance], '*', MUST_EXIST);
         $assert('unit ' . $unit . ' Writing accepts online text only',
             $pluginvalue((int)$writing->id, 'onlinetext') === '1'
-            && $pluginvalue((int)$writing->id, 'file') === '0'
-            && (int)$writing->completionsubmit === 1);
+            && $pluginvalue((int)$writing->id, 'file') === '0');
         $assert('unit ' . $unit . ' Writing has active A2 rubric', $rubricready((int)$writingcm->id));
         $unitwritingcmids[$unit] = (int)$writingcm->id;
         $allcoursecmids[] = (int)$writingcm->id;
@@ -736,16 +736,21 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
 
     $finalquizcm = $getcm('UDO-ENG-A2-Q-ACHIEVEMENT');
     $finalquiz = $DB->get_record('quiz', ['id' => $finalquizcm->instance], '*', MUST_EXIST);
-    $assert('A2 achievement quiz has 15 objective questions',
+    $assert('A2 provisional objective practice has 15 questions',
         (int)$DB->count_records('quiz_slots', ['quizid' => $finalquiz->id]) === 15);
-    $assert('A2 achievement quiz is 20 minutes, one page, unlimited attempts',
-        (int)$finalquiz->timelimit === 1200
-        && (int)$finalquiz->questionsperpage === 0
-        && (int)$finalquiz->attempts === 0);
-    $assert('A2 achievement quiz completion requires an attempt, not a pass grade',
-        (int)$finalquiz->completionminattempts === 1
-        && $finalquizcm->completiongradeitemnumber === null
-        && (int)$finalquizcm->completionpassgrade === 0);
+    $assert('A2 objective quiz is labelled provisional against the 60-item source cumulative exam',
+        str_contains((string)$finalquiz->name, 'provisional')
+        && str_contains((string)$finalquiz->intro, 'NO ES EL ACUMULATIVO FUENTE')
+        && str_contains((string)$finalquiz->intro, '60 preguntas'));
+    $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $finalquiz->id]);
+    $assert('A2 objective defaults apply before first use; historical settings are preserved',
+        $historicalattempts > 0 || ((int)$finalquiz->timelimit === 1200
+            && (int)$finalquiz->questionsperpage === 0 && (int)$finalquiz->attempts <= 1));
+    $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $finalquiz->id]);
+    $assert('A2 completion defaults apply before first use; existing completion policy is preserved',
+        $historicalattempts > 0 || ((int)$finalquiz->completionminattempts === 1
+            && $finalquizcm->completiongradeitemnumber === null
+            && (int)$finalquizcm->completionpassgrade === 0));
 
     $questionbyname = static function(string $name) use ($DB, $build): stdClass {
         return $DB->get_record_sql(
@@ -1074,9 +1079,16 @@ function udo_english_a2_build_course(): void {
             throw new coding_exception('A2 achievement quiz must have 15 questions.');
         }
         $finalquiz = $DB->get_record('quiz', ['id' => $finalquizinfo['quizid']], '*', MUST_EXIST);
-        $finalquiz->timelimit = 20 * 60;
-        $finalquiz->attempts = 0;
-        $finalquiz->questionsperpage = 0;
+        $finalquiz->name = 'Práctica objetiva A2 provisional — pendiente del acumulativo fuente';
+        $finalquiz->intro = '<p><strong>PRÁCTICA OBJETIVA A2 PROVISIONAL — NO ES EL ACUMULATIVO FUENTE.</strong> Este cuestionario contiene 15 preguntas. El paquete curricular define una prueba acumulativa de 60 preguntas y dos tareas de escritura diferenciadas. Listening y Speaking pertenecen a una fase posterior y no pueden darse por demostrados mediante un audio sintético o una página de auto-práctica.</p><p>Este bloque sirve como práctica escrita; no es una prueba estandarizada de dominio integral A2. La calificación docente de las tareas abiertas y la aprobación académica siguen siendo obligatorias.</p>';
+        $finalquiz->introformat = FORMAT_HTML;
+        $objectiveattemptcount = $DB->count_records('quiz_attempts', ['quiz' => $finalquiz->id]);
+        if ($objectiveattemptcount === 0) {
+            $finalquiz->timelimit = 20 * 60;
+            $finalquiz->questionsperpage = 0;
+        } else if ((int)$finalquiz->timelimit !== 20 * 60 || (int)$finalquiz->questionsperpage !== 0) {
+            mtrace('udo: A2 objective quiz timing/pagination preserved because historical attempts exist.');
+        }
         $finalquiz->timemodified = time();
         $DB->update_record('quiz', $finalquiz);
 
