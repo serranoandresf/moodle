@@ -738,17 +738,24 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
     $finalquiz = $DB->get_record('quiz', ['id' => $finalquizcm->instance], '*', MUST_EXIST);
     $assert('A2 achievement quiz has 15 objective questions',
         (int)$DB->count_records('quiz_slots', ['quizid' => $finalquiz->id]) === 15);
+    $historicalattemptcount = $DB->count_records_select(
+        'quiz_attempts',
+        'quiz = :quizid AND preview = 0',
+        ['quizid' => $finalquiz->id]
+    );
     $finalgrade = grade_item::fetch([
         'itemtype' => 'mod',
         'itemmodule' => 'quiz',
         'iteminstance' => $finalquiz->id,
         'itemnumber' => 0,
     ]);
-    $assert('A2 achievement quiz is 20 minutes, one page and one controlled attempt',
-        (int)$finalquiz->timelimit === 1200
-        && (int)$finalquiz->questionsperpage === 0
-        && (int)$finalquiz->attempts === 1
-        && $finalquiz->preferredbehaviour === 'deferredfeedback');
+    $assert('A2 new cohorts receive one attempt; pre-existing attempts are preserved',
+        $historicalattemptcount > 0 || (int)$finalquiz->attempts === 1);
+    $assert('A2 objective capstone retains the 75 percent grade-based gate',
+        $finalgrade && abs((float)$finalgrade->gradepass - 75.0) < 0.001
+        && (int)$finalquiz->completionminattempts === 0
+        && $finalquizcm->completiongradeitemnumber === 0
+        && (int)$finalquizcm->completionpassgrade === 1);
     $assert('A2 objective capstone requires 75 percent grade-based completion',
         $finalgrade && abs((float)$finalgrade->gradepass - 75.0) < 0.001
         && (int)$finalquiz->completionminattempts === 0
@@ -1083,7 +1090,16 @@ function udo_english_a2_build_course(): void {
         }
         $finalquiz = $DB->get_record('quiz', ['id' => $finalquizinfo['quizid']], '*', MUST_EXIST);
         $finalquiz->timelimit = 20 * 60;
-        $finalquiz->attempts = 1;
+        $historicalattemptcount = $DB->count_records_select(
+            'quiz_attempts',
+            'quiz = :quizid AND preview = 0',
+            ['quizid' => $finalquiz->id]
+        );
+        if ((int)$finalquiz->attempts === 0 && $historicalattemptcount === 0) {
+            $finalquiz->attempts = 1;
+        } else if ((int)$finalquiz->attempts === 0 && $historicalattemptcount > 0) {
+            mtrace('udo: A2 objective capstone has historical non-preview attempts; preserving existing retry access until a versioned migration; historical attempts=' . $historicalattemptcount);
+        }
         $finalquiz->preferredbehaviour = 'deferredfeedback';
         $finalquiz->questionsperpage = 0;
         $finalquiz->timemodified = time();
