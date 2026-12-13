@@ -521,7 +521,11 @@ function udo_english_a1_verify_async_speaking_rubric($controller, string $level)
     $rubrictext = core_text::strtolower(html_entity_decode(strip_tags($rubrictext), ENT_QUOTES, 'UTF-8'));
 
     // These constructs cannot be demonstrated by the recorded monologue task.
-    $liveonly = preg_match('/\\binteraction\\b|turn[\\s-]*taking|\\bspontaneous\\b|\\bdiscussion\\b/i', $rubrictext);
+    $liveonly = str_contains($rubrictext, 'interaction')
+        || str_contains($rubrictext, 'turn-taking')
+        || str_contains($rubrictext, 'turn taking')
+        || str_contains($rubrictext, 'spontaneous')
+        || str_contains($rubrictext, 'discussion');
     if ($liveonly || !str_contains($rubrictext, 'task fulfilment')) {
         throw new coding_exception(
             'Speaking rubric still contains live-interaction criteria or lacks a task-fulfilment criterion for ' . $level . '.'
