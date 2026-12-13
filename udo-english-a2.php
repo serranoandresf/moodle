@@ -736,8 +736,12 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
 
     $finalquizcm = $getcm('UDO-ENG-A2-Q-ACHIEVEMENT');
     $finalquiz = $DB->get_record('quiz', ['id' => $finalquizcm->instance], '*', MUST_EXIST);
-    $assert('A2 achievement quiz has 15 objective questions',
+    $assert('A2 provisional objective practice has 15 questions',
         (int)$DB->count_records('quiz_slots', ['quizid' => $finalquiz->id]) === 15);
+    $assert('A2 objective quiz is labelled provisional against the 60-item source cumulative exam',
+        str_contains((string)$finalquiz->name, 'provisional')
+        && str_contains((string)$finalquiz->intro, 'NO ES EL ACUMULATIVO FUENTE')
+        && str_contains((string)$finalquiz->intro, '60 preguntas'));
     $assert('A2 achievement quiz is 20 minutes, one page, unlimited attempts',
         (int)$finalquiz->timelimit === 1200
         && (int)$finalquiz->questionsperpage === 0
@@ -1074,6 +1078,9 @@ function udo_english_a2_build_course(): void {
             throw new coding_exception('A2 achievement quiz must have 15 questions.');
         }
         $finalquiz = $DB->get_record('quiz', ['id' => $finalquizinfo['quizid']], '*', MUST_EXIST);
+        $finalquiz->name = 'Práctica objetiva A2 provisional — pendiente del acumulativo fuente';
+        $finalquiz->intro = '<p><strong>PRÁCTICA OBJETIVA A2 PROVISIONAL — NO ES EL ACUMULATIVO FUENTE.</strong> Este cuestionario contiene 15 preguntas. El paquete curricular define una prueba acumulativa de 60 preguntas y dos tareas de escritura diferenciadas. Listening y Speaking pertenecen a una fase posterior y no pueden darse por demostrados mediante un audio sintético o una página de auto-práctica.</p><p>Este bloque sirve como práctica escrita; no es una prueba estandarizada de dominio integral A2. La calificación docente de las tareas abiertas y la aprobación académica siguen siendo obligatorias.</p>';
+        $finalquiz->introformat = FORMAT_HTML;
         $finalquiz->timelimit = 20 * 60;
         $finalquiz->attempts = 0;
         $finalquiz->questionsperpage = 0;
