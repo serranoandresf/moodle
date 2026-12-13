@@ -62,3 +62,40 @@ E2E-47 verifica la división entre habilidad, encabezados y fuente de cada pregu
 - C2 Q15: Reading por contenido y por fuente; Language heading lo incluye incorrectamente.
 - Scoring independiente por habilidad: no configurado.
 - No se modificaron encabezados ni quizzes de producción.
+
+
+## 8. Pesos efectivos por habilidad: efecto de la distribución de reactivos
+
+Se confirmó en el código que:
+- Moodle GIFT importa cada pregunta con `defaultmark = 1` por defecto (Moodle 5.2 `qformat_default::defaultquestion()`).
+- El constructor común llama `quiz_add_quiz_question($questionid, $quiz, 0)` sin cuarto parámetro `$maxmark`; Moodle usa entonces el `defaultmark` de la pregunta.
+- El constructor recalcula la suma de marks y establece un único grade item de quiz con nota máxima 100 y gradepass global 75.
+- No se crean grade items/subnotas independientes para Listening, Reading y Language use.
+
+Por tanto, el número de reactivos de cada bloque determina su peso efectivo en la nota agregada:
+
+| Nivel | Preguntas Listening | Peso | Preguntas Reading | Peso | Preguntas Language use | Peso |
+|---|---:|---:|---:|---:|---:|---:|
+| A1 | 5 | 33,3% | 5 | 33,3% | 5 | 33,3% |
+| A2 | 5 | 33,3% | 5 | 33,3% | 5 | 33,3% |
+| B1 | 5 | 33,3% | 5 | 33,3% | 5 | 33,3% |
+| B2 | 5 | 33,3% | 3 | 20,0% | 7 | 46,7% |
+| C1 | 5 | 33,3% | 4 | 26,7% | 6 | 40,0% |
+| C2 | 4 | 26,7% | 4 | 26,7% | 7 | 46,7% |
+
+**C1:** Q15 es Reading/data (la tabla está en el pasaje Q06), por tanto el conteo único correcto es Listening 5, Reading 4, Language use 6. La instrucción Language use actual incluye Q15 indebidamente.
+
+**C2:** Q15 es Reading/data (tabla en el pasaje Q06), por tanto el conteo único correcto es Listening 4, Reading 4, Language use 7. La instrucción Language use actual incluye Q15 indebidamente.
+
+Los porcentajes son consecuencia matemática de reactivos con marca 1 y un solo total de 15 puntos escalado a 100. No son subnotas visibles en el gradebook. La institución puede aprobar estas ponderaciones desiguales si el blueprint lo justifica; no se debe presentar el examen como una medición equilibrada de tres habilidades sin documentar cómo se eligió el reparto.
+
+## 9. Decisión pendiente sobre pesos
+
+El Comité Académico debe:
+1. aprobar el número de reactivos y peso de cada componente por nivel;
+2. justificar la diferencia entre A1–B1 (tercios iguales) y B2–C2 (mayor peso de Language use, menor proporción de Reading);
+3. definir si los pesos iguales por pregunta son deliberados o si se necesitan pesos distintos por reactivo;
+4. decidir si se requieren subnotas/minimos por habilidad, atendiendo también a DEC-73/R-76;
+5. aprobar el blueprint antes de utilizar la nota global como evidencia de logro.
+
+No se fija un reparto uniforme obligatorio ni se altera la nota de producción sin ratificación académica.
