@@ -272,6 +272,8 @@ function udo_english_c2_ensure_page(stdClass $course, int $section, array $page)
                 if ($updatedcontent !== (string)$existingpage->content) {
                     $existingpage->content = $updatedcontent;
                     $existingpage->contentformat = FORMAT_HTML;
+                    $existingpage->revision = (int)$existingpage->revision + 1;
+                    $existingpage->timemodified = time();
                     $DB->update_record('page', $existingpage);
                     rebuild_course_cache($course->id, true);
                 }
