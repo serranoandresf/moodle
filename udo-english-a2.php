@@ -24,7 +24,7 @@ function udo_english_a2_unit_pages(): array {
 <h3>Cómo estudiar</h3>
 <ol><li>Lee objetivos, vocabulario y gramática antes de empezar.</li><li>Escucha el diálogo sin mirar el texto; luego vuelve a escucharlo y repite.</li><li>Lee el texto modelo y resuelve el cuestionario de la unidad.</li><li>Entrega el texto Writing en Moodle para recibir comentarios del docente.</li><li>Practica Speaking en voz alta. Las páginas de práctica no solicitan archivos de voz.</li></ol>
 <h3>Progresión</h3>
-<p>Completa las seis unidades en orden. Cada cuestionario tiene una referencia formativa de 70%; las tareas escritas reciben retroalimentación docente. La prueba de logro final combina comprensión objetiva con Writing y una observación oral docente. Las rúbricas y los umbrales siguen siendo provisionales.</p>
+<p>Completa las seis unidades en orden. Cada cuestionario tiene una referencia formativa de 70%; las tareas escritas reciben retroalimentación docente. La prueba de logro final combina comprensión objetiva, Writing en texto y Speaking mediante audio revisado por un docente de forma asincrónica. Las rúbricas y los umbrales siguen siendo provisionales.</p>
 <p><strong>Estado académico:</strong> este curso está publicado como piloto formativo, basado en el documento curricular maestro disponible. La recepción de paquetes fuente oficiales A2 y su aprobación académica siguen pendientes. No constituye una certificación MCER, IELTS ni TOEFL y no emite certificados.</p>
 HTML,
         ],
