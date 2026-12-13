@@ -564,6 +564,13 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
     $getcm = static function(string $idnumber) use ($DB,$course): stdClass {
         return $DB->get_record('course_modules',['course'=>$course->id,'idnumber'=>$idnumber],'*',MUST_EXIST);
     };
+    $guidecm=$getcm('UDO-ENG-C1-GUIDE');
+    $guidepage=$DB->get_record('page',['id'=>$guidecm->instance],'*',MUST_EXIST);
+    $assert('C1 guide shows the differentiated assessment and consistent 45-minute timing',
+        str_contains((string)$guidepage->content,'cuestionario objetivo (28 min: Listening 10, Reading 10 y Language 8)')
+        && str_contains((string)$guidepage->content,'briefing de política pública')
+        && str_contains((string)$guidepage->content,'Speaking observado en directo (5 min)')
+        && !str_contains((string)$guidepage->content,'No se expiden certificados ni se garantizan resultados IELTS/TOEFL'));
     $rubricready = static function(int $cmid): bool {
         $manager = get_grading_manager(context_module::instance($cmid),'mod_assign','submissions');
         return (bool)$manager->get_controller('rubric')->get_definition(true);
