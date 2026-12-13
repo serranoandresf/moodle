@@ -322,6 +322,47 @@ function udo_english_b2_ensure_page(stdClass $course, int $section, array $page)
     return true;
 }
 
+function udo_english_b2_ensure_transcript_version(
+    stdClass $course,
+    string $idnumber,
+    string $marker,
+    string $oldblock,
+    string $newblock,
+    string $requiredtext
+): bool {
+    global $DB;
+
+    $cm = $DB->get_record('course_modules', [
+        'course' => $course->id,
+        'idnumber' => $idnumber,
+    ], '*', MUST_EXIST);
+    $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
+    if ($modulename !== 'page') {
+        throw new coding_exception('Expected a Moodle page for transcript synchronization: ' . $idnumber);
+    }
+    $page = $DB->get_record('page', ['id' => $cm->instance], '*', MUST_EXIST);
+    $content = (string)$page->content;
+    if (str_contains($content, $marker)) {
+        if (!str_contains($content, $requiredtext)) {
+            throw new coding_exception('Transcript marker exists but audio-matching text is missing: ' . $idnumber);
+        }
+        return false;
+    }
+    if (!str_contains($newblock, $marker) || !str_contains($newblock, $requiredtext)) {
+        throw new coding_exception('New transcript version is missing its marker or required audio line: ' . $idnumber);
+    }
+    if (substr_count($content, $oldblock) !== 1) {
+        throw new coding_exception('Existing transcript differs from the known version; manual review required before updating ' . $idnumber);
+    }
+
+    $page->content = str_replace($oldblock, $newblock, $content);
+    $page->revision = (int)$page->revision + 1;
+    $page->timemodified = time();
+    $DB->update_record('page', $page);
+    rebuild_course_cache($course->id, true);
+    return true;
+}
+
 function udo_english_b2_attach_unit_audio(stdClass $course): array {
     global $CFG, $DB;
 
@@ -824,6 +865,48 @@ function udo_english_b2_build_course(): void {
             if(udo_english_b2_ensure_page($course,(int)$number,$page))$pagescreated++;
         }
     } finally{$USER=$previous;}
+
+    $transcripts = [
+        [
+            'UDO-ENG-B2-U02',
+            '<!-- UDO_B2_U20_AUDIO_TRANSCRIPT_V1 -->',
+            <<<'OLD'
+<h3>Listening — Where is Daniel?</h3><blockquote><p>Daniel didn't come to the meeting this morning. That's strange. He must have forgotten; he was very busy last week. I don't think so. He can't have forgotten; he wrote it in his diary on Friday. Then he might have been stuck in traffic. The main road was closed after the accident. Maybe he went to see a customer. Look, he says he has a fever and is working from home. He must have caught it from his daughter.</p></blockquote>
+OLD,
+            <<<'NEW'
+<!-- UDO_B2_U20_AUDIO_TRANSCRIPT_V1 --><h3>Listening — Where is Daniel?</h3><blockquote><p><strong>A:</strong> Daniel didn't come to the meeting this morning. That's strange.<br><strong>B:</strong> He must have forgotten. He was very busy last week.<br><strong>A:</strong> I don't think so. He can't have forgotten; he wrote it in his diary on Friday.<br><strong>B:</strong> Then he might have been stuck in traffic. The main road was closed after the accident.<br><strong>A:</strong> Maybe he went to see a customer. Let's check his email.<br><strong>B:</strong> Look. He says he has a fever and is working from home.<br><strong>A:</strong> He must have caught it from his daughter.</p></blockquote>
+NEW,
+            "Maybe he went to see a customer. Let's check his email.",
+        ],
+        [
+            'UDO-ENG-B2-U04',
+            '<!-- UDO_B2_U22_AUDIO_TRANSCRIPT_V1 -->',
+            <<<'OLD'
+<h3>Listening — A project about sleep</h3><blockquote><p>Have you decided what to include in our sleep project? I suggest starting with teenagers. Many avoid going to bed before midnight. The survey says most keep using their phones in bed. A lot of students manage to sleep only five hours on school days. Should we interview a doctor? I'd like to ask about the immune system. We can't afford to spend too much time, so let's choose between the doctor and the school nurse. I'll try calling her tomorrow. I'll remember to prepare the questions tonight.</p></blockquote>
+OLD,
+            <<<'NEW'
+<!-- UDO_B2_U22_AUDIO_TRANSCRIPT_V1 --><h3>Listening — A project about sleep</h3><blockquote><p><strong>A:</strong> Have you decided what to include in our sleep project?<br><strong>B:</strong> I suggest starting with teenagers. Many avoid going to bed before midnight.<br><strong>A:</strong> The survey says most keep using their phones in bed.<br><strong>B:</strong> A lot of students manage to sleep only five hours on school days.<br><strong>A:</strong> Should we interview a doctor? I'd like to ask about the immune system.<br><strong>B:</strong> Yes, but I can't afford to spend too much time on it. Let's choose between the doctor and the school nurse.<br><strong>A:</strong> The nurse is easier to reach. I'll try calling her tomorrow.<br><strong>B:</strong> Perfect. I'll remember to prepare the questions tonight.<br><strong>A:</strong> Would you mind closing the window? It's getting cold.</p></blockquote>
+NEW,
+            "Would you mind closing the window? It's getting cold.",
+        ],
+        [
+            'UDO-ENG-B2-U05',
+            '<!-- UDO_B2_U23_AUDIO_TRANSCRIPT_V1 -->',
+            <<<'OLD'
+<h3>Listening — Enrolling in an evening course</h3><blockquote><p>Good morning, Riverside College. I'd like to enrol on the evening course in digital skills. Can I take your surname? It's Mendes. The classes are on Thursday evenings, from six to eight o'clock. The standard fee is ninety pounds, but students pay only seventy-five. Are you a student? Yes, I study at the university. Then it's seventy-five pounds. You can pay by card at the first lesson.</p></blockquote>
+OLD,
+            <<<'NEW'
+<!-- UDO_B2_U23_AUDIO_TRANSCRIPT_V1 --><h3>Listening — Enrolling in an evening course</h3><blockquote><p><strong>A:</strong> Good morning, Riverside College. How can I help?<br><strong>B:</strong> I'd like to enrol on the evening course in digital skills.<br><strong>A:</strong> Can I take your surname?<br><strong>B:</strong> It's Mendes. M E N D E S.<br><strong>A:</strong> The classes are on Thursday evenings, from six to eight o'clock.<br><strong>B:</strong> How much is the course?<br><strong>A:</strong> The standard fee is ninety pounds, but students pay only seventy-five.<br><strong>B:</strong> Are you a student? Yes, I study at the university.<br><strong>A:</strong> Then it's seventy-five pounds. You can pay by card at the first lesson.</p></blockquote>
+NEW,
+            "Mendes. M E N D E S.",
+        ],
+    ];
+    $transcriptspagesupdated = 0;
+    foreach ($transcripts as [$idnumber, $marker, $oldblock, $newblock, $requiredtext]) {
+        if (udo_english_b2_ensure_transcript_version($course, $idnumber, $marker, $oldblock, $newblock, $requiredtext)) {
+            $transcriptspagesupdated++;
+        }
+    }
 
     $audio=udo_english_b2_attach_unit_audio($course);
     $writingtasks=udo_english_b2_writing_tasks();$speakingtasks=udo_english_b2_speaking_pages();
