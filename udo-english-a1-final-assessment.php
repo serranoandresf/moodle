@@ -133,6 +133,59 @@ function udo_english_a1_set_assignment_plugin(
     }
 }
 
+function udo_english_a1_set_assignment_plugin_value(
+    int $assignmentid,
+    string $plugin,
+    string $name,
+    string $value
+): void {
+    global $DB;
+
+    $params = [
+        'assignment' => $assignmentid,
+        'subtype' => 'assignsubmission',
+        'plugin' => $plugin,
+        'name' => $name,
+    ];
+    $record = $DB->get_record('assign_plugin_config', $params, '*', IGNORE_MISSING);
+    if ($record) {
+        if ((string)$record->value !== $value) {
+            $record->value = $value;
+            $DB->update_record('assign_plugin_config', $record);
+        }
+    } else {
+        $record = (object)$params;
+        $record->value = $value;
+        $DB->insert_record('assign_plugin_config', $record);
+    }
+}
+
+function udo_english_a1_speaking_file_limit_bytes(stdClass $course): int {
+    global $CFG;
+
+    // Use a valid Moodle select option no larger than 10 MiB. Assignment submission
+    // settings use the same get_max_upload_sizes() choices when teachers edit a task.
+    $options = get_max_upload_sizes(
+        (int)$CFG->maxbytes,
+        (int)$course->maxbytes,
+        (int)get_config('assignsubmission_file', 'maxbytes')
+    );
+    $allowed = [];
+    foreach (array_keys($options) as $bytes) {
+        $bytes = (int)$bytes;
+        if ($bytes > 0 && $bytes <= 10 * 1024 * 1024) {
+            $allowed[] = $bytes;
+        }
+    }
+    if (!$allowed) {
+        throw new coding_exception(
+            'Moodle has no valid compressed-audio upload option at or below 10 MiB. '
+            . 'Set a compatible site/course upload limit before enabling final Speaking submissions.'
+        );
+    }
+    return max($allowed);
+}
+
 function udo_english_a1_ensure_final_skill_assignment(
     stdClass $course,
     int $section,
@@ -153,6 +206,9 @@ function udo_english_a1_ensure_final_skill_assignment(
         'idnumber' => $idnumber,
     ], '*', IGNORE_MISSING);
     $onlinetext = ($type === 'writing');
+    $voiceupload = ($type === 'speaking');
+    $speakingfilesize = $voiceupload ? udo_english_a1_speaking_file_limit_bytes($course) : 0;
+    $submissionsenabled = $onlinetext || $voiceupload;
     $created = false;
 
     if (!$cm) {
@@ -167,7 +223,7 @@ function udo_english_a1_ensure_final_skill_assignment(
             'alwaysshowdescription' => 1,
             'submissiondrafts' => 0,
             'requiresubmissionstatement' => 0,
-            'nosubmissions' => $onlinetext ? 0 : 1,
+            'nosubmissions' => $submissionsenabled ? 0 : 1,
             'sendnotifications' => 0,
             'sendlatenotifications' => 0,
             'sendstudentnotifications' => 0,
@@ -186,10 +242,10 @@ function udo_english_a1_ensure_final_skill_assignment(
             'grade' => 16,
             'assignsubmission_onlinetext_enabled' => $onlinetext ? 1 : 0,
             'assignsubmission_onlinetext_wordlimit' => 0,
-            'assignsubmission_file_enabled' => 0,
-            'assignsubmission_file_maxfiles' => 0,
-            'assignsubmission_file_maxsizebytes' => 0,
-            'assignsubmission_file_filetypes' => '',
+            'assignsubmission_file_enabled' => $voiceupload ? 1 : 0,
+            'assignsubmission_file_maxfiles' => $voiceupload ? 1 : 0,
+            'assignsubmission_file_maxsizebytes' => $speakingfilesize,
+            'assignsubmission_file_filetypes' => $voiceupload ? '.mp3,.m4a,.ogg' : '',
             'assignfeedback_comments_enabled' => 1,
             'assignfeedback_file_enabled' => 0,
             'assignfeedback_editpdf_enabled' => 0,
@@ -235,8 +291,8 @@ function udo_english_a1_ensure_final_skill_assignment(
             $assignment->introformat = FORMAT_HTML;
             $changes = true;
         }
-        if ((int)$assignment->nosubmissions !== ($onlinetext ? 0 : 1)) {
-            $assignment->nosubmissions = $onlinetext ? 0 : 1;
+        if ((int)$assignment->nosubmissions !== ($submissionsenabled ? 0 : 1)) {
+            $assignment->nosubmissions = $submissionsenabled ? 0 : 1;
             $changes = true;
         }
         if ((float)$assignment->grade !== 16.0) {
@@ -249,7 +305,12 @@ function udo_english_a1_ensure_final_skill_assignment(
         }
 
         udo_english_a1_set_assignment_plugin((int)$assignment->id, 'onlinetext', $onlinetext);
-        udo_english_a1_set_assignment_plugin((int)$assignment->id, 'file', false);
+        udo_english_a1_set_assignment_plugin((int)$assignment->id, 'file', $voiceupload);
+        if ($voiceupload) {
+            udo_english_a1_set_assignment_plugin_value((int)$assignment->id, 'file', 'maxfilesubmissions', '1');
+            udo_english_a1_set_assignment_plugin_value((int)$assignment->id, 'file', 'maxsubmissionsizebytes', (string)$speakingfilesize);
+            udo_english_a1_set_assignment_plugin_value((int)$assignment->id, 'file', 'filetypeslist', '.mp3,.m4a,.ogg');
+        }
     } else if ((string)$assignment->name !== $name || (string)$assignment->intro !== $intro) {
         // Keep the task wording attached to historical submissions/grades. The academic
         // sign-off checklist will hold the certificate until any source-task mismatch
@@ -528,8 +589,31 @@ function udo_english_a1_verify_final_skill_assessment(
         'plugin' => 'file',
         'name' => 'enabled',
     ], IGNORE_MISSING);
-    $assert('Speaking is an offline teacher-observed activity', (int)$speaking->nosubmissions === 1);
-    $assert('Speaking accepts no text or voice files', (string)$speakingtext === '0' && (string)$speakingfile === '0');
+    $speakinghistory = $DB->record_exists('assign_submission', ['assignment' => $speaking->id])
+        || $DB->record_exists('assign_grades', ['assignment' => $speaking->id]);
+    $speakingfilecount = $DB->get_field('assign_plugin_config', 'value', [
+        'assignment' => $speaking->id, 'subtype' => 'assignsubmission',
+        'plugin' => 'file', 'name' => 'maxfilesubmissions',
+    ], IGNORE_MISSING);
+    $speakingfiletypes = $DB->get_field('assign_plugin_config', 'value', [
+        'assignment' => $speaking->id, 'subtype' => 'assignsubmission',
+        'plugin' => 'file', 'name' => 'filetypeslist',
+    ], IGNORE_MISSING);
+    $speakingfilesize = $DB->get_field('assign_plugin_config', 'value', [
+        'assignment' => $speaking->id, 'subtype' => 'assignsubmission',
+        'plugin' => 'file', 'name' => 'maxsubmissionsizebytes',
+    ], IGNORE_MISSING);
+    $asyncspeaking = (int)$speaking->nosubmissions === 0
+        && (string)$speakingtext === '0'
+        && (string)$speakingfile === '1'
+        && (string)$speakingfilecount === '1'
+        && (string)$speakingfiletypes === '.mp3,.m4a,.ogg'
+        && (string)$speakingfilesize === (string)udo_english_a1_speaking_file_limit_bytes($course);
+    $legacyspeaking = (int)$speaking->nosubmissions === 1
+        && (string)$speakingtext === '0'
+        && (string)$speakingfile === '0';
+    $assert('New Speaking activities accept one audio file; historical tasks retain their prior modality',
+        $speakinghistory ? ($asyncspeaking || $legacyspeaking) : $asyncspeaking);
     $speakinggrade = \grade_item::fetch([
         'itemtype' => 'mod',
         'itemmodule' => 'assign',
@@ -782,17 +866,18 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
         array_merge($coreprerequisites, [(int)$quizinfo['cmid']])
     );
 
-    $speakingintro = '<h2>Speaking — A1 live oral assessment</h2>'
-        . '<p><strong>Tiempo de referencia:</strong> 5 minutos (aprox. 60 segundos de producción oral más preguntas breves del docente).</p>'
-        . '<p>En una sesión en directo con un docente, di un nombre (puedes inventarlo), tu edad (opcional), país o ciudad (puedes usar datos ficticios), y si estudias o trabajas. Después, describe tu rutina diaria con dos frases en presente simple. El docente podrá hacer dos preguntas sencillas de seguimiento.</p>'
-        . '<p><strong>Importante:</strong> esta actividad requiere observación oral por parte de un docente. Acuerda la sesión mediante la mensajería de Moodle o el canal institucional que indique el curso. El docente registrará la rúbrica y la retroalimentación directamente aquí.</p>'
-        . '<p>No se solicitan ni se aceptan archivos de voz en esta actividad. No compartas datos personales sensibles. La rúbrica es de uso piloto y no equivale a una certificación oficial.</p>';
+    $speakingintro = '<h2>Speaking — A1 asynchronous audio assessment</h2>'
+        . '<p><strong>Tiempo de referencia:</strong> 90–120 segundos. Graba una sola respuesta de audio en inglés y súbela aquí; no necesitas conectarte a una clase ni coordinar una sesión en directo.</p>'
+        . '<p>Presenta a una persona (puedes usar un nombre y datos ficticios), di de qué ciudad o país es y si estudia o trabaja. Después describe una rutina diaria con dos o tres frases en presente simple. Para completar la parte de respuesta, contesta también: What time do you start your day? What do you like about your routine?</p>'
+        . '<p><strong>Entrega:</strong> un archivo MP3, M4A u OGG de máximo 10 MB; Moodle puede mostrar un límite menor según la configuración del sitio. Solo audio; no envíes video. Usa la grabadora de tu dispositivo o cualquier herramienta local gratuita. Habla con tu voz natural; puedes consultar tus notas, pero no leas un texto completo.</p>'
+        . '<p><strong>Privacidad:</strong> puedes usar información ficticia. No incluyas dirección, teléfono, números de identificación ni datos sensibles. El archivo será revisado por un docente mediante la rúbrica y la calificación se registrará en Moodle. No se asigna aprobación automáticamente por subirlo.</p>'
+        . '<p>La rúbrica es un instrumento piloto y no constituye por sí sola una certificación oficial MCER, IELTS o TOEFL.</p>';
     $speaking = udo_english_a1_ensure_final_skill_assignment(
         $course,
         $section,
         'speaking',
         'UDO-ENG-A1-FINAL-SPEAKING',
-        'Speaking — Prueba oral A1 (observación docente)',
+        'Speaking — Prueba oral A1 (audio asincrónico)',
         $speakingintro
     );
     udo_english_a1_apply_completion_restriction(
