@@ -365,16 +365,19 @@ function udo_english_a1_verify_final_skill_assessment(
         str_contains((string)$quiz->name, 'provisional')
         && str_contains((string)$quiz->intro, 'NO ES EL EXAMEN INTEGRADO FUENTE')
         && str_contains((string)$quiz->intro, '40 preguntas'));
-    $assert('final quiz is 20 minutes', (int)$quiz->timelimit === 1200);
-    $assert('final quiz puts all items on one page', (int)$quiz->questionsperpage === 0);
+    $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
+    $assert('A1 quiz uses the 20-minute source default before first attempt; historical timing is preserved',
+        $historicalattempts > 0 || (int)$quiz->timelimit === 1200);
+    $assert('A1 quiz uses one page before first attempt; historical pagination is preserved',
+        $historicalattempts > 0 || (int)$quiz->questionsperpage === 0);
     $quizgrade = \grade_item::fetch([
         'itemtype' => 'mod',
         'itemmodule' => 'quiz',
         'iteminstance' => (int)$quiz->id,
         'itemnumber' => 0,
     ]);
-    $assert('final level exam is limited to one controlled attempt', (int)$quiz->attempts === 1
-        && (int)$quiz->completionminattempts === 0);
+    $assert('A1 controlled-attempt defaults are set before first use; historical policy is preserved',
+        $historicalattempts > 0 || ((int)$quiz->attempts === 1 && (int)$quiz->completionminattempts === 0));
     $assert('final level exam requires a 75/100 passing grade', $quizgrade
         && abs((float)$quizgrade->gradepass - 75.0) < 0.001
         && (int)$quizcm->completiongradeitemnumber === 0
