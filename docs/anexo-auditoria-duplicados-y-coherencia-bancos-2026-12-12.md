@@ -177,3 +177,8 @@ Esos detalles están explícitamente en C1 U27 (“Media, information and truth�
 
 Estos casos justifican tratar el cotejo de 432 preguntas como una condición de liberación, no limitarse a revisar duplicados por texto. Un banco puede tener 12 preguntas y pasar los checks estructurales del constructor aunque una o varias dependan de información ausente.
 
+
+
+## 9. Revisión True/False/Not Given
+
+La pasada dirigida de T/F/NG no encontró nuevas claves invertidas, aparte de los desajustes de fuente ya descritos. Se detectó B1 U18 “Mr Adams is retired” como Not Given técnicamente correcto pero editorialmente pobre: el personaje no aparece en la lectura. El anexo `docs/anexo-auditoria-truefalse-notgiven-2026-12-12.md` establece el estándar para referirse a personas/objetos que sí aparecen en el texto y exigir evidencia de ausencia, no un referente ajeno.
