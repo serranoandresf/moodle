@@ -823,7 +823,8 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
         && $pluginvalue((int)$finalspeaking->id, 'onlinetext') === '0'
         && $pluginvalue((int)$finalspeaking->id, 'file') === '1'
         && $pluginvalue((int)$finalspeaking->id, 'file', 'maxfilesubmissions') === '1'
-        && $pluginvalue((int)$finalspeaking->id, 'file', 'filetypeslist') === '.mp3,.m4a,.wav,.ogg');
+        && $pluginvalue((int)$finalspeaking->id, 'file', 'filetypeslist') === '.mp3,.m4a,.ogg'
+        && $pluginvalue((int)$finalspeaking->id, 'file', 'maxsubmissionsizebytes') === '12582912');
     $assert('final Speaking has active A2 rubric and teacher grading completion',
         $rubricready((int)$finalspeakingcm->id)
         && $finalspeakingcm->completiongradeitemnumber !== null);
@@ -1133,7 +1134,7 @@ function udo_english_a2_build_course(): void {
             'speaking',
             'UDO-ENG-A2-FINAL-SPEAKING',
             'Speaking — Prueba oral A2 (audio asincrónico)',
-            '<h2>Speaking — A2 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 2 minutos. Graba un solo archivo de audio en inglés: cuenta un viaje o una experiencia que hayas tenido. Explica cuándo ocurrió, dónde fuiste, qué hiciste, con quién estabas y cómo te sentiste. Después responde en la misma grabación: Have you ever had a similar experience? What would you like to do differently next time?</p><p>Usa pasado simple, present perfect, comparativos y conectores básicos. Puedes usar nombres y detalles ficticios. El docente escuchará el archivo después de la entrega y aplicará la rúbrica A2 en Moodle; no necesitas conectarte en directo.</p><p>Entrega solo audio en formato MP3, M4A, WAV u OGG. No envíes video, transcripciones ni datos personales sensibles. Subir el archivo no concede aprobación automática. La rúbrica es un instrumento piloto y no constituye un certificado oficial.</p>',
+            '<h2>Speaking — A2 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 2 minutos. Graba un solo archivo de audio en inglés: cuenta un viaje o una experiencia que hayas tenido. Explica cuándo ocurrió, dónde fuiste, qué hiciste, con quién estabas y cómo te sentiste. Después responde en la misma grabación: Have you ever had a similar experience? What would you like to do differently next time?</p><p>Usa pasado simple, present perfect, comparativos y conectores básicos. Puedes usar nombres y detalles ficticios. El docente escuchará el archivo después de la entrega y aplicará la rúbrica A2 en Moodle; no necesitas conectarte en directo.</p><p>Entrega solo audio en formato MP3, M4A u OGG de máximo 12 MB. No envíes video, transcripciones ni datos personales sensibles. Subir el archivo no concede aprobación automática. La rúbrica es un instrumento piloto y no constituye un certificado oficial.</p>',
             'A2'
         );
         udo_english_a1_apply_completion_restriction(
