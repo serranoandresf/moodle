@@ -708,11 +708,12 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
         $allcoursecmids[] = (int)$quizcm->id;
 
         $writingcm = $getcm('UDO-ENG-A2-U' . $unitid . '-WRITING');
+        // The post-build quality gate switches completion from receipt to teacher-awarded grade.
         $writing = $DB->get_record('assign', ['id' => $writingcm->instance], '*', MUST_EXIST);
         $assert('unit ' . $unit . ' Writing accepts online text only',
             $pluginvalue((int)$writing->id, 'onlinetext') === '1'
             && $pluginvalue((int)$writing->id, 'file') === '0'
-            && (int)$writing->completionsubmit === 1);
+            );
         $assert('unit ' . $unit . ' Writing has active A2 rubric', $rubricready((int)$writingcm->id));
         $unitwritingcmids[$unit] = (int)$writingcm->id;
         $allcoursecmids[] = (int)$writingcm->id;
