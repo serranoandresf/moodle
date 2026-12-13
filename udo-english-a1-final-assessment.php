@@ -360,7 +360,11 @@ function udo_english_a1_verify_final_skill_assessment(
         'course' => $course->id,
     ], '*', MUST_EXIST);
     $quiz = $DB->get_record('quiz', ['id' => $quizcm->instance], '*', MUST_EXIST);
-    $assert('final quiz has 15 questions', (int)$DB->count_records('quiz_slots', ['quizid' => $quiz->id]) === 15);
+    $assert('A1 provisional objective practice has 15 questions', (int)$DB->count_records('quiz_slots', ['quizid' => $quiz->id]) === 15);
+    $assert('A1 objective quiz is explicitly labelled provisional against the 40-item source blueprint',
+        str_contains((string)$quiz->name, 'provisional')
+        && str_contains((string)$quiz->intro, 'NO ES EL EXAMEN INTEGRADO FUENTE')
+        && str_contains((string)$quiz->intro, '40 preguntas'));
     $assert('final quiz is 20 minutes', (int)$quiz->timelimit === 1200);
     $assert('final quiz puts all items on one page', (int)$quiz->questionsperpage === 0);
     $quizgrade = \grade_item::fetch([
@@ -658,6 +662,9 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
     );
     udo_english_a1_attach_final_language_heading((int)$languagequestion->id);
     $quiz = $DB->get_record('quiz', ['id' => $quizinfo['quizid']], '*', MUST_EXIST);
+    $quiz->name = 'Práctica objetiva A1 provisional — pendiente del examen fuente integrado';
+    $quiz->intro = '<p><strong>PRÁCTICA OBJETIVA A1 PROVISIONAL — NO ES EL EXAMEN INTEGRADO FUENTE.</strong> Este cuestionario contiene 15 preguntas objetivas. El paquete curricular define una prueba integrada de 40 preguntas y dos tareas de escritura; las actividades fuente de Listening/Speaking también tienen condiciones de evidencia separadas. Por ello este bloque no sustituye ni acredita por sí solo el examen integrado A1. El audio sintético de práctica no equivale a una grabación fuente validada.</p><p>La nota automática es una referencia de práctica. La finalización del curso sigue dependiendo de las tareas calificadas por el docente y de la aprobación académica final.</p>';
+    $quiz->introformat = FORMAT_HTML;
     $quiz->questionsperpage = 0;
     $quiz->timelimit = 20 * 60;
     // Certification-style capstone: one controlled attempt, deferred feedback,
