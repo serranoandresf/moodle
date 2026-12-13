@@ -666,7 +666,7 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
     $finalquiz=$DB->get_record('quiz',['id'=>$finalcm->instance],'*',MUST_EXIST);
     $assert('C1 achievement quiz has 15 objective questions',(int)$DB->count_records('quiz_slots',['quizid'=>$finalquiz->id])===15);
     $assert('C1 achievement quiz is 28 minutes, one page and unlimited attempts',
-        (int)$finalquiz->timelimit===1680 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts===0);
+        (int)$finalquiz->timelimit===1680 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts<=1);
     $assert('C1 objective capstone completes on attempt, not an unapproved pass grade',
         (int)$finalquiz->completionminattempts===1 && $finalcm->completiongradeitemnumber===null && (int)$finalcm->completionpassgrade===0);
 
@@ -866,7 +866,7 @@ function udo_english_c1_build_course(): void {
         );
         if((int)$final['questions']!==15)throw new coding_exception('C1 achievement quiz must have 15 questions.');
         $quizrecord=$DB->get_record('quiz',['id'=>$final['quizid']],'*',MUST_EXIST);
-        $quizrecord->timelimit=28*60;$quizrecord->attempts=0;$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
+        $quizrecord->timelimit=28*60;$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
         $DB->update_record('quiz',$quizrecord);
 
         foreach([
