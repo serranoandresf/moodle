@@ -75,6 +75,13 @@ function umi_english_attach_supplemental_audio(): array {
             continue;
         }
 
+        $sourcehash = sha1_file($sourcepath);
+        if ($sourcehash === false) {
+            mtrace('udo: supplemental audio skipped; could not hash source: ' . $filename);
+            $skipped++;
+            continue;
+        }
+
         $context = context_module::instance((int)$cm->id);
         $storedfile = $fs->get_file($context->id, 'mod_page', 'content', 0, '/', $filename);
         if (!$storedfile || $storedfile->is_directory()) {
@@ -87,6 +94,12 @@ function umi_english_attach_supplemental_audio(): array {
                 'filename' => $filename,
             ], $sourcepath);
             $filescreated++;
+        } else if ($storedfile->get_contenthash() !== $sourcehash) {
+            // Do not silently replace course media in place. Publish changed audio
+            // under a new filename so the page revision and learner history remain auditable.
+            mtrace('udo: supplemental audio skipped; stored file differs from generated source. Use a versioned filename: ' . $filename);
+            $skipped++;
+            continue;
         }
 
         $marker = '<!-- UDO_SUPPLEMENTAL_AUDIO_' . preg_replace('/[^A-Z0-9-]/', '', strtoupper($audioid)) . ' -->';
