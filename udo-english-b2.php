@@ -22,7 +22,7 @@ function udo_english_b2_unit_pages(): array {
 <h3>Cómo estudiar cada unidad</h3>
 <ol><li>Estudia el objetivo y repasa las estructuras de la unidad anterior.</li><li>Aprende el vocabulario en colocaciones, no como palabras aisladas.</li><li>Escucha el audio a velocidad normal y toma notas de nombres, cifras, lugares y decisiones.</li><li>Lee el texto modelo y localiza evidencias antes de responder.</li><li>Resuelve el cuestionario de unidad y entrega el Writing para recibir comentarios.</li><li>Practica Speaking en voz alta; las páginas de práctica no reciben grabaciones.</li></ol>
 <h3>Evaluación B2</h3>
-<p>Las seis evaluaciones de unidad usan una referencia formativa del 70%. La prueba de logro está diseñada sobre 45 minutos de referencia: Listening, Reading y gramática en el cuestionario; Writing y Speaking en dos actividades con evaluación docente. Las rúbricas de esta versión son piloto y requieren aprobación y calibración académica. No se emiten certificados ni se garantizan puntuaciones IELTS/TOEFL.</p>
+<p>Las seis evaluaciones de unidad usan una referencia formativa del 70%. La prueba de logro está diseñada sobre 45 minutos de referencia: Listening, Reading y gramática en el cuestionario; Writing y Speaking en dos actividades con evaluación docente. Las rúbricas de esta versión son piloto y requieren aprobación y calibración académica. Moodle puede emitir un certificado interno de finalización cuando se cumplan todos los requisitos; no acredita dominio MCER ni equivale a IELTS/TOEFL.</p>
 HTML
         ],
         1 => [
@@ -267,8 +267,8 @@ function udo_english_b2_question_sets(): array {
             ["How much does the tour ticket cost?",["8 euros","10 euros","12 euros","15 euros"],2,"The ticket costs twelve euros."],
             ["Children under ______ travel free.",["ten"],0,"The guide says children under ten travel free.","shortanswer"],
             ["Tourists should keep away from the boats.",[],1,"The guide says keep away from the boats.","truefalse"],
-            ["What does the notice say about the swimming pool?",["It is closed on Monday from 9 to 1.","It is open all day Monday.","It is closed for the whole week.","It is free on Monday."],0,"The notice says the pool is closed for cleaning on Monday from 9 a.m. to 1 p.m."],
-            ["Guests should inform reception before ______ on the day of departure to extend their stay.",["11 a.m."],0,"The notice says before 11 a.m.","shortanswer"],
+            ["What will the council use the daily visitor charge for?",["Repairing historic buildings","Building a new airport","Paying for free bus travel","Advertising summer festivals"],0,"The reading says the daily charge is used to repair historic buildings."],
+            ["Researchers suggest that visitors stay longer in surrounding ______.",["villages"],0,"The reading recommends staying longer in surrounding villages so the benefits are shared more evenly.","shortanswer"],
             ["Choose the correct collocation.",["do a mistake","make a decision","make research","do a risk"],1,"Make a decision is a standard collocation."]
         ]
     ];
@@ -319,6 +319,47 @@ function udo_english_b2_ensure_page(stdClass $course, int $section, array $page)
     } finally {
         $USER = $previoususer;
     }
+    return true;
+}
+
+function udo_english_b2_ensure_transcript_version(
+    stdClass $course,
+    string $idnumber,
+    string $marker,
+    string $oldblock,
+    string $newblock,
+    string $requiredtext
+): bool {
+    global $DB;
+
+    $cm = $DB->get_record('course_modules', [
+        'course' => $course->id,
+        'idnumber' => $idnumber,
+    ], '*', MUST_EXIST);
+    $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
+    if ($modulename !== 'page') {
+        throw new coding_exception('Expected a Moodle page for transcript synchronization: ' . $idnumber);
+    }
+    $page = $DB->get_record('page', ['id' => $cm->instance], '*', MUST_EXIST);
+    $content = (string)$page->content;
+    if (!str_contains($newblock, $marker) || !str_contains($newblock, $requiredtext)) {
+        throw new coding_exception('New transcript version is missing its marker or required audio line: ' . $idnumber);
+    }
+    if (str_contains($content, $marker)) {
+        if (substr_count($content, $marker) !== 1 || substr_count($content, $newblock) !== 1) {
+            throw new coding_exception('Transcript marker exists but the full approved audio-matched block is missing or duplicated: ' . $idnumber);
+        }
+        return false;
+    }
+    if (substr_count($content, $oldblock) !== 1) {
+        throw new coding_exception('Existing transcript differs from the known version; manual review required before updating ' . $idnumber);
+    }
+
+    $page->content = str_replace($oldblock, $newblock, $content);
+    $page->revision = (int)$page->revision + 1;
+    $page->timemodified = time();
+    $DB->update_record('page', $page);
+    rebuild_course_cache($course->id, true);
     return true;
 }
 
@@ -526,9 +567,10 @@ function udo_english_b2_attach_final_map(int $questionid): void {
         $html=$marker
             . '<section><h3>Listening map — Northbridge Language Centre</h3>'
             . '<p>Use the audio to identify the rooms. The map is schematic and not to scale.</p>'
-            . '<table class="generaltable" style="max-width:520px;text-align:center">'
+            . '<p id="udo-b2-northbridge-map-description">Accessible map description: the main entrance is at the near end of the corridor. From the entrance, Room 1 is on the left and Room 2 is on the right. Farther along, Room 4 is on the left and Room 5 is on the right. Room 3 is at the end of the corridor.</p>'
+            . '<table class="generaltable" aria-describedby="udo-b2-northbridge-map-description" style="max-width:520px;text-align:center">'
             . '<tbody><tr><td colspan="3"><strong>End of corridor</strong></td></tr>'
-            . '<tr><td></td><td style="border:1px solid;padding:14px"><strong>Room 3</strong></td><td></td></tr>'
+            . '<tr><td aria-hidden="true"></td><td style="border:1px solid;padding:14px"><strong>Room 3</strong></td><td aria-hidden="true"></td></tr>'
             . '<tr><td style="border:1px solid;padding:14px"><strong>Room 4</strong></td><td><strong>Corridor</strong></td><td style="border:1px solid;padding:14px"><strong>Room 5</strong></td></tr>'
             . '<tr><td style="border:1px solid;padding:14px"><strong>Room 1</strong></td><td style="border:1px solid;padding:14px"><strong>Main entrance</strong></td><td style="border:1px solid;padding:14px"><strong>Room 2</strong></td></tr>'
             . '</tbody></table></section><hr>';
@@ -600,9 +642,9 @@ function udo_english_b2_verify_integrity(stdClass $course, array $build): array 
         foreach($required as $id) if(!in_array((int)$id,$actual,true)) return false;
         return true;
     };
-    $pluginvalue=static function(int $assignmentid,string $plugin) use ($DB): string {
+    $pluginvalue=static function(int $assignmentid,string $plugin,string $name='enabled') use ($DB): string {
         return (string)$DB->get_field('assign_plugin_config','value',[
-            'assignment'=>$assignmentid,'subtype'=>'assignsubmission','plugin'=>$plugin,'name'=>'enabled',
+            'assignment'=>$assignmentid,'subtype'=>'assignsubmission','plugin'=>$plugin,'name'=>$name,
         ],IGNORE_MISSING);
     };
 
@@ -727,10 +769,13 @@ function udo_english_b2_verify_integrity(stdClass $course, array $build): array 
 
     $finalspeakingcm=$getcm('UDO-ENG-B2-FINAL-SPEAKING');
     $finalspeaking=$DB->get_record('assign',['id'=>$finalspeakingcm->instance],'*',MUST_EXIST);
-    $assert('final Speaking is teacher observed without text or file uploads',
-        (int)$finalspeaking->nosubmissions===1
+    $assert('final Speaking accepts one audio upload for asynchronous teacher grading',
+        (int)$finalspeaking->nosubmissions===0
         && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
-        && $pluginvalue((int)$finalspeaking->id,'file')==='0');
+        && $pluginvalue((int)$finalspeaking->id,'file')==='1'
+        && $pluginvalue((int)$finalspeaking->id,'file','maxfilesubmissions')==='1'
+        && $pluginvalue((int)$finalspeaking->id,'file','filetypeslist')==='.mp3,.m4a,.ogg'
+        && $pluginvalue((int)$finalspeaking->id,'file','maxsubmissionsizebytes')===(string)udo_english_a1_speaking_file_limit_bytes($course));
     $assert('final Speaking has active B2 rubric and grading completion',
         $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
     $assert('final Speaking waits for final Writing grading',
@@ -768,7 +813,7 @@ function udo_english_b2_build_course(): void {
         $course=create_course((object)[
             'category'=>$categoryid,'fullname'=>'Inglés B2 — Comunicación independiente (piloto)',
             'shortname'=>'UDO-ENG-B2','idnumber'=>'UDO-ENG-B2',
-            'summary'=>'<p>Curso piloto B2 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas B2, seis páginas Speaking y una prueba de logro de cuatro destrezas.</p><p>Writing se revisa mediante rúbrica docente y Speaking se observa en directo. Las rúbricas son provisionales; el curso no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
+            'summary'=>'<p>Curso piloto B2 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas B2, seis páginas de práctica Speaking y una prueba de logro de cuatro destrezas.</p><p>Writing y el audio final de Speaking se entregan en Moodle y reciben calificación docente asincrónica mediante rúbricas. No se requiere una sesión en directo. Las rúbricas son provisionales; el curso no acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
             'summaryformat'=>FORMAT_HTML,'format'=>'topics','numsections'=>7,
             'visible'=>1,'enablecompletion'=>1,'showcompletionconditions'=>1,
         ]);
@@ -821,6 +866,48 @@ function udo_english_b2_build_course(): void {
         }
     } finally{$USER=$previous;}
 
+    $transcripts = [
+        [
+            'UDO-ENG-B2-U02',
+            '<!-- UDO_B2_U20_AUDIO_TRANSCRIPT_V1 -->',
+            <<<'OLD'
+<h3>Listening — Where is Daniel?</h3><blockquote><p>Daniel didn't come to the meeting this morning. That's strange. He must have forgotten; he was very busy last week. I don't think so. He can't have forgotten; he wrote it in his diary on Friday. Then he might have been stuck in traffic. The main road was closed after the accident. Maybe he went to see a customer. Look, he says he has a fever and is working from home. He must have caught it from his daughter.</p></blockquote>
+OLD,
+            <<<'NEW'
+<!-- UDO_B2_U20_AUDIO_TRANSCRIPT_V1 --><h3>Listening — Where is Daniel?</h3><blockquote><p><strong>A:</strong> Daniel didn't come to the meeting this morning. That's strange.<br><strong>B:</strong> He must have forgotten. He was very busy last week.<br><strong>A:</strong> I don't think so. He can't have forgotten; he wrote it in his diary on Friday.<br><strong>B:</strong> Then he might have been stuck in traffic. The main road was closed after the accident.<br><strong>A:</strong> Maybe he went to see a customer. Let's check his email.<br><strong>B:</strong> Look. He says he has a fever and is working from home.<br><strong>A:</strong> He must have caught it from his daughter.</p></blockquote>
+NEW,
+            "Maybe he went to see a customer. Let's check his email.",
+        ],
+        [
+            'UDO-ENG-B2-U04',
+            '<!-- UDO_B2_U22_AUDIO_TRANSCRIPT_V1 -->',
+            <<<'OLD'
+<h3>Listening — A project about sleep</h3><blockquote><p>Have you decided what to include in our sleep project? I suggest starting with teenagers. Many avoid going to bed before midnight. The survey says most keep using their phones in bed. A lot of students manage to sleep only five hours on school days. Should we interview a doctor? I'd like to ask about the immune system. We can't afford to spend too much time, so let's choose between the doctor and the school nurse. I'll try calling her tomorrow. I'll remember to prepare the questions tonight.</p></blockquote>
+OLD,
+            <<<'NEW'
+<!-- UDO_B2_U22_AUDIO_TRANSCRIPT_V1 --><h3>Listening — A project about sleep</h3><blockquote><p><strong>A:</strong> Have you decided what to include in our sleep project?<br><strong>B:</strong> I suggest starting with teenagers. Many avoid going to bed before midnight.<br><strong>A:</strong> The survey says most keep using their phones in bed.<br><strong>B:</strong> A lot of students manage to sleep only five hours on school days.<br><strong>A:</strong> Should we interview a doctor? I'd like to ask about the immune system.<br><strong>B:</strong> Yes, but I can't afford to spend too much time on it. Let's choose between the doctor and the school nurse.<br><strong>A:</strong> The nurse is easier to reach. I'll try calling her tomorrow.<br><strong>B:</strong> Perfect. I'll remember to prepare the questions tonight.<br><strong>A:</strong> Would you mind closing the window? It's getting cold.</p></blockquote>
+NEW,
+            "Would you mind closing the window? It's getting cold.",
+        ],
+        [
+            'UDO-ENG-B2-U05',
+            '<!-- UDO_B2_U23_AUDIO_TRANSCRIPT_V1 -->',
+            <<<'OLD'
+<h3>Listening — Enrolling in an evening course</h3><blockquote><p>Good morning, Riverside College. I'd like to enrol on the evening course in digital skills. Can I take your surname? It's Mendes. The classes are on Thursday evenings, from six to eight o'clock. The standard fee is ninety pounds, but students pay only seventy-five. Are you a student? Yes, I study at the university. Then it's seventy-five pounds. You can pay by card at the first lesson.</p></blockquote>
+OLD,
+            <<<'NEW'
+<!-- UDO_B2_U23_AUDIO_TRANSCRIPT_V1 --><h3>Listening — Enrolling in an evening course</h3><blockquote><p><strong>A:</strong> Good morning, Riverside College. How can I help?<br><strong>B:</strong> I'd like to enrol on the evening course in digital skills.<br><strong>A:</strong> Can I take your surname?<br><strong>B:</strong> It's Mendes. M E N D E S.<br><strong>A:</strong> The classes are on Thursday evenings, from six to eight o'clock.<br><strong>B:</strong> How much is the course?<br><strong>A:</strong> The standard fee is ninety pounds, but students pay only seventy-five.<br><strong>B:</strong> Are you a student? Yes, I study at the university.<br><strong>A:</strong> Then it's seventy-five pounds. You can pay by card at the first lesson.</p></blockquote>
+NEW,
+            "Mendes. M E N D E S.",
+        ],
+    ];
+    $transcriptspagesupdated = 0;
+    foreach ($transcripts as [$idnumber, $marker, $oldblock, $newblock, $requiredtext]) {
+        if (udo_english_b2_ensure_transcript_version($course, $idnumber, $marker, $oldblock, $newblock, $requiredtext)) {
+            $transcriptspagesupdated++;
+        }
+    }
+
     $audio=udo_english_b2_attach_unit_audio($course);
     $writingtasks=udo_english_b2_writing_tasks();$speakingtasks=udo_english_b2_speaking_pages();
     $writingcmids=[];$assignmentscreated=0;$rubricscreated=0;$speakingcreated=0;
@@ -857,7 +944,7 @@ function udo_english_b2_build_course(): void {
         $finalquestions=udo_english_b2_final_questions();
         $final=udo_english_a1_build_one_quiz(
             $course,7,'UDO-ENG-B2-Q-ACHIEVEMENT','Prueba de logro B2 — Listening, Reading y Language',
-            '<p>Prueba de logro B2 basada en EX-B2-1. Tiempo total de referencia: 45 minutos: Listening (10 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (12 min) y Speaking docente (5 min) en las actividades siguientes. Los dos audios aparecen en las preguntas 1 y 4; el texto de lectura y sus párrafos aparecen en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
+            '<p>Prueba de logro B2 basada en EX-B2-1. Tiempo total de referencia: 45 minutos: Listening (10 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (12 min) y Speaking grabado con revisión docente (5 min) en las actividades siguientes. Los dos audios aparecen en las preguntas 1 y 4; el texto de lectura y sus párrafos aparecen en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
             $finalquestions,null,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('B2 achievement quiz must have 15 questions.');
@@ -905,8 +992,8 @@ function udo_english_b2_build_course(): void {
         );
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
-            $course,7,'speaking','UDO-ENG-B2-FINAL-SPEAKING','Speaking — Prueba oral B2 (observación docente)',
-            '<h2>Speaking — B2 live oral assessment (5 min)</h2><p>En una sesión en directo con un docente, describe un lugar que te gustaría visitar. Explica dónde está, qué harías allí, con quién viajarías y por qué te atrae. Después responde: ¿por qué viaja la gente y el turismo siempre beneficia a un país? Desarrolla respuestas y usa estructuras B2 como condicionales, pasiva, wish, gerund/infinitive o paráfrasis.</p><p>El docente observará fluidez, desarrollo, interacción, inteligibilidad, vocabulario y control gramatical, y registrará la rúbrica B2 y los comentarios en Moodle. No se solicitan ni se aceptan archivos de voz.</p><p>La rúbrica es piloto y no constituye una certificación oficial.</p>',
+            $course,7,'speaking','UDO-ENG-B2-FINAL-SPEAKING','Speaking — Prueba oral B2 (audio asincrónico)',
+            '<h2>Speaking — B2 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 4 minutos. Graba una presentación oral sobre un lugar que te gustaría visitar. Explica dónde está, qué harías allí, con quién viajarías y por qué te atrae. Después responde: Why do people travel? Does tourism always benefit a country? Justifica tus respuestas con ejemplos y matices.</p><p>Utiliza estructuras B2 como condicionales, pasiva, wish, gerund/infinitive y paráfrasis. El docente escuchará el archivo después de la entrega y calificará fluidez, desarrollo, inteligibilidad, vocabulario y control gramatical mediante la rúbrica B2 en Moodle. No se necesita una sesión en directo.</p><p>Sube un solo archivo MP3, M4A u OGG de máximo 10 MB; Moodle puede mostrar un límite menor según la configuración del sitio. No incluyas video, transcripción ni datos sensibles. La entrega no equivale por sí sola a aprobación; se requiere la calificación mínima de la rúbrica. La rúbrica es piloto y no constituye una certificación oficial.</p>',
             'B2'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
@@ -925,6 +1012,7 @@ function udo_english_b2_build_course(): void {
     mtrace('udo: B2 pilot course '.($created?'created':'ensured')
         .'; courseid='.$course->id
         .'; lesson pages created='.$pagescreated
+        .'; audio transcript pages updated='.$transcriptspagesupdated
         .'; unit audio files created='.$audio['created']
         .'; audio pages updated='.$audio['updated']
         .'; audio skipped='.$audio['skipped']

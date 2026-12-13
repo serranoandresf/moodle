@@ -179,13 +179,40 @@ function umi_english_quality_capstone_quiz(stdClass $course, string $level, arra
 
     umi_english_quality_append_intro(
         'quiz', (int)$quiz->id, '<!-- UMI_CAPSTONE_CONTROL_V1 -->',
-        '<p><strong>Evaluación de logro:</strong> umbral provisional de 75/100 en el componente objetivo, además de aprobación independiente de Writing y Speaking con evaluación docente. La prueba debe administrarse bajo supervisión, con identidad comprobada y condiciones equivalentes. Moodle no verifica por sí solo la identidad ni la competencia MCER. La política de intentos, recuperación y apelación requiere aprobación institucional.</p><p>Los audios sintéticos de práctica no constituyen por sí solos materiales de examen auditivo estandarizados ni validados externamente.</p>'
+        '<p><strong>Evaluación de logro:</strong> umbral provisional de 75/100 en el componente objetivo, además de aprobación independiente de Writing y Speaking con evaluación docente. El estudiante debe realizar el intento individualmente y bajo condiciones de honestidad académica equivalentes. Moodle registra el intento y la nota, pero no verifica por sí solo la identidad del estudiante ni ofrece supervisión remota. La institución debe definir un procedimiento proporcionado de integridad académica compatible con el estudio asincrónico, sin depender de servicios externos de pago. La política de intentos, recuperación y apelación requiere aprobación institucional.</p><p>Los audios sintéticos de práctica no constituyen por sí solos materiales de examen auditivo estandarizados ni validados externamente.</p>'
     );
     umi_english_quality_ensure_criterion($course, $cm);
     $criteria[] = (int)$cm->id;
 }
 
-/** Require a teacher-awarded pass in final Writing or live observed Speaking. */
+function umi_english_quality_set_submission_config(
+    int $assignmentid,
+    string $plugin,
+    string $name,
+    string $value
+): void {
+    global $DB;
+
+    $params = [
+        'assignment' => $assignmentid,
+        'subtype' => 'assignsubmission',
+        'plugin' => $plugin,
+        'name' => $name,
+    ];
+    $record = $DB->get_record('assign_plugin_config', $params, '*', IGNORE_MISSING);
+    if ($record) {
+        if ((string)$record->value !== $value) {
+            $record->value = $value;
+            $DB->update_record('assign_plugin_config', $record);
+        }
+    } else {
+        $record = (object)$params;
+        $record->value = $value;
+        $DB->insert_record('assign_plugin_config', $record);
+    }
+}
+
+/** Require a teacher-awarded pass in final Writing or asynchronous audio Speaking. */
 function umi_english_quality_final_skill(stdClass $course, string $level, string $type, array &$criteria): void {
     global $CFG, $DB;
     require_once($CFG->libdir . '/gradelib.php');
@@ -204,20 +231,47 @@ function umi_english_quality_final_skill(stdClass $course, string $level, string
         throw new coding_exception('No active analytic rubric for final ' . $type . ' in ' . $level . '.');
     }
 
+    $voiceupload = ($type === 'speaking');
+    $speakingfilesize = $voiceupload ? udo_english_a1_speaking_file_limit_bytes($course) : 0;
     $assignment->grade = 16;
+    $assignment->nosubmissions = 0;
+    $assignment->completionsubmit = 0;
     $assignment->timemodified = time();
-    if ($type === 'writing') {
-        $assignment->nosubmissions = 0;
-        $assignment->completionsubmit = 0;
-    } else {
-        $assignment->nosubmissions = 1;
-        $assignment->completionsubmit = 0;
-    }
     $DB->update_record('assign', $assignment);
+
+    umi_english_quality_set_submission_config((int)$assignment->id, 'onlinetext', 'enabled', $type === 'writing' ? '1' : '0');
+    umi_english_quality_set_submission_config((int)$assignment->id, 'file', 'enabled', $voiceupload ? '1' : '0');
+    if ($voiceupload) {
+        umi_english_quality_set_submission_config((int)$assignment->id, 'file', 'maxfilesubmissions', '1');
+        // Use the largest explicit Moodle select option at or below 10 MiB.
+        umi_english_quality_set_submission_config((int)$assignment->id, 'file', 'maxsubmissionsizebytes', (string)$speakingfilesize);
+        umi_english_quality_set_submission_config((int)$assignment->id, 'file', 'filetypeslist', '.mp3,.m4a,.ogg');
+        $fileenabled = $DB->get_field('assign_plugin_config', 'value', [
+            'assignment' => $assignment->id, 'subtype' => 'assignsubmission',
+            'plugin' => 'file', 'name' => 'enabled',
+        ], IGNORE_MISSING);
+        $maxfiles = $DB->get_field('assign_plugin_config', 'value', [
+            'assignment' => $assignment->id, 'subtype' => 'assignsubmission',
+            'plugin' => 'file', 'name' => 'maxfilesubmissions',
+        ], IGNORE_MISSING);
+        $filetypes = $DB->get_field('assign_plugin_config', 'value', [
+            'assignment' => $assignment->id, 'subtype' => 'assignsubmission',
+            'plugin' => 'file', 'name' => 'filetypeslist',
+        ], IGNORE_MISSING);
+        $maxsize = $DB->get_field('assign_plugin_config', 'value', [
+            'assignment' => $assignment->id, 'subtype' => 'assignsubmission',
+            'plugin' => 'file', 'name' => 'maxsubmissionsizebytes',
+        ], IGNORE_MISSING);
+        if ((int)$assignment->nosubmissions !== 0 || (string)$fileenabled !== '1'
+            || (string)$maxfiles !== '1' || (string)$filetypes !== '.mp3,.m4a,.ogg'
+            || (string)$maxsize !== (string)$speakingfilesize) {
+            throw new coding_exception('Asynchronous Speaking audio submission is not configured correctly for ' . $idnumber . '.');
+        }
+    }
 
     umi_english_quality_set_grade_completion($course, $cm, 'assign', (int)$assignment->id, 16.0, 11.2, $idnumber);
     $extra = $type === 'speaking'
-        ? '<p><strong>Evidencia oral:</strong> el docente debe realizar una interacción oral en vivo y registrar fecha, duración, identidad del evaluador y notas de la rúbrica en la retroalimentación de Moodle. Una transcripción o una página consultada no es evidencia de Speaking. No se debe aprobar sin observar al estudiante hablando y respondiendo.</p>'
+        ? '<p><strong>Evidencia oral asincrónica:</strong> el estudiante entrega un único archivo de audio MP3, M4A u OGG con un límite máximo de Moodle no superior a 10 MiB. No se aceptan videos, transcripciones ni textos preparados como sustituto del habla. El docente escucha el archivo y aplica la rúbrica activa en Moodle; la entrega por sí sola no completa el requisito. No se requiere clase ni sesión en directo. El estudiante puede usar nombres y datos ficticios y no debe incluir información sensible.</p>'
         : '<p><strong>Evidencia escrita:</strong> el estudiante entrega una producción original; el docente aplica la rúbrica activa, registra la calificación y proporciona retroalimentación. Una entrega sin calificación aprobatoria no completa el requisito.</p>';
     umi_english_quality_append_intro(
         'assign', (int)$assignment->id, '<!-- UMI_FINAL_SKILL_GATE_V1 -->',
@@ -358,7 +412,28 @@ function umi_english_apply_quality_gates(): void {
         }
 
         $requiredcmids = [];
+        $lessonpagesverified = 0;
         for ($unit = 1; $unit <= 6; $unit++) {
+            $pageidnumber = 'UDO-ENG-' . $level . '-U' . sprintf('%02d', $unit);
+            $lessoncm = $DB->get_record('course_modules', [
+                'course' => $course->id,
+                'idnumber' => $pageidnumber,
+            ], '*', MUST_EXIST);
+            $lessonmodule = $DB->get_field('modules', 'name', ['id' => $lessoncm->module], IGNORE_MISSING);
+            $lessoncriterion = \completion_criteria_activity::fetch([
+                'course' => $course->id,
+                'moduleinstance' => (int)$lessoncm->id,
+            ]);
+            if ($lessonmodule !== 'page'
+                || (int)$lessoncm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                || (int)$lessoncm->completionview !== 1
+                || !$lessoncriterion) {
+                throw new coding_exception(
+                    'Lesson-page view completion and course criterion are required before certification: ' . $pageidnumber
+                );
+            }
+            $lessonpagesverified++;
+
             umi_english_quality_unit_quiz($course, $level, $unit, $requiredcmids);
             umi_english_quality_writing($course, $level, $unit, $requiredcmids);
         }
@@ -397,9 +472,12 @@ function umi_english_apply_quality_gates(): void {
         if (!$approvalgrade
             || abs((float)$approvalgrade->gradepass - 100.0) > 0.001
             || (float)$approvalgrade->aggregationcoef !== 0.0
+            || (float)$approvalgrade->aggregationcoef2 !== 0.0
             || (int)$approvalgrade->weightoverride !== 1
-            || (int)$approvalgrade->hidden === 0) {
-            throw new coding_exception('Manual academic sign-off is not protected from student totals in ' . $level . '.');
+            || (int)$approvalgrade->hidden === 0
+            || (int)$approvalcm->visible !== 0
+            || (int)$approvalcm->visibleoncoursepage !== 1) {
+            throw new coding_exception('Manual academic sign-off must stay hidden from learners and excluded from student totals in ' . $level . '.');
         }
         umi_english_quality_ensure_criterion($course, $approvalcm);
 
@@ -414,6 +492,7 @@ function umi_english_apply_quality_gates(): void {
 
         rebuild_course_cache($course->id, true);
         mtrace('umi: assessment quality gates enforced; level=' . $level
+            . '; lesson pages with view completion=' . $lessonpagesverified . '/6'
             . '; grade-based components=' . count($requiredcmids)
             . '; hidden academic sign-off=' . $approvalcm->id
             . '; unit quiz pass=70%; level objective pass=75%; open-task pass=11.2/16 (70%); final attempts=1; course completion=ALL.');

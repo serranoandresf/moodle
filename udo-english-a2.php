@@ -24,7 +24,7 @@ function udo_english_a2_unit_pages(): array {
 <h3>Cómo estudiar</h3>
 <ol><li>Lee objetivos, vocabulario y gramática antes de empezar.</li><li>Escucha el diálogo sin mirar el texto; luego vuelve a escucharlo y repite.</li><li>Lee el texto modelo y resuelve el cuestionario de la unidad.</li><li>Entrega el texto Writing en Moodle para recibir comentarios del docente.</li><li>Practica Speaking en voz alta. Las páginas de práctica no solicitan archivos de voz.</li></ol>
 <h3>Progresión</h3>
-<p>Completa las seis unidades en orden. Cada cuestionario tiene una referencia formativa de 70%; las tareas escritas reciben retroalimentación docente. La prueba de logro final combina comprensión objetiva con Writing y una observación oral docente. Las rúbricas y los umbrales siguen siendo provisionales.</p>
+<p>Completa las seis unidades en orden. Cada cuestionario tiene una referencia formativa de 70%; las tareas escritas reciben retroalimentación docente. La prueba de logro final combina comprensión objetiva, Writing en texto y Speaking mediante audio revisado por un docente de forma asincrónica. Las rúbricas y los umbrales siguen siendo provisionales.</p>
 <p><strong>Estado académico:</strong> este curso está publicado como piloto formativo, basado en el documento curricular maestro disponible. La recepción de paquetes fuente oficiales A2 y su aprobación académica siguen pendientes. No constituye una certificación MCER, IELTS ni TOEFL y no emite certificados.</p>
 HTML,
         ],
@@ -641,12 +641,12 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
         }
         return true;
     };
-    $pluginvalue = static function(int $assignmentid, string $plugin) use ($DB): string {
+    $pluginvalue = static function(int $assignmentid, string $plugin, string $name = 'enabled') use ($DB): string {
         return (string)$DB->get_field('assign_plugin_config', 'value', [
             'assignment' => $assignmentid,
             'subtype' => 'assignsubmission',
             'plugin' => $plugin,
-            'name' => 'enabled',
+            'name' => $name,
         ], IGNORE_MISSING);
     };
 
@@ -818,10 +818,13 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
 
     $finalspeakingcm = $getcm('UDO-ENG-A2-FINAL-SPEAKING');
     $finalspeaking = $DB->get_record('assign', ['id' => $finalspeakingcm->instance], '*', MUST_EXIST);
-    $assert('final Speaking is teacher-graded and accepts no text or file uploads',
-        (int)$finalspeaking->nosubmissions === 1
+    $assert('final Speaking accepts one audio upload for asynchronous teacher grading',
+        (int)$finalspeaking->nosubmissions === 0
         && $pluginvalue((int)$finalspeaking->id, 'onlinetext') === '0'
-        && $pluginvalue((int)$finalspeaking->id, 'file') === '0');
+        && $pluginvalue((int)$finalspeaking->id, 'file') === '1'
+        && $pluginvalue((int)$finalspeaking->id, 'file', 'maxfilesubmissions') === '1'
+        && $pluginvalue((int)$finalspeaking->id, 'file', 'filetypeslist') === '.mp3,.m4a,.ogg'
+        && $pluginvalue((int)$finalspeaking->id, 'file', 'maxsubmissionsizebytes') === (string)udo_english_a1_speaking_file_limit_bytes($course));
     $assert('final Speaking has active A2 rubric and teacher grading completion',
         $rubricready((int)$finalspeakingcm->id)
         && $finalspeakingcm->completiongradeitemnumber !== null);
@@ -882,7 +885,7 @@ function udo_english_a2_build_course(): void {
             'shortname' => 'UDO-ENG-A2',
             'idnumber' => 'UDO-ENG-A2',
             'summary' => '<p>Curso piloto de autoestudio para desarrollar recursos de inglés A2. Incluye seis unidades de 35–40 minutos, audios de práctica sintéticos, seis cuestionarios, seis entregas Writing con rúbricas y seis páginas de Speaking autónomo sin subir grabaciones.</p>'
-                . '<p>La prueba de logro combina un cuestionario objetivo, una producción escrita y una observación oral docente. Las rúbricas y umbrales son provisionales; la recepción de los paquetes fuente oficiales A2 y su aprobación académica siguen pendientes. No se emiten certificados ni se declara acreditación MCER, IELTS o TOEFL.</p>',
+                . '<p>La prueba de logro combina un cuestionario objetivo, una producción escrita y una respuesta oral grabada que el docente evalúa de forma asincrónica. Las rúbricas y umbrales son provisionales; la recepción de los paquetes fuente oficiales A2 y su aprobación académica siguen pendientes. Este cuestionario por sí solo no emite certificados ni acredita dominio MCER, IELTS o TOEFL.</p>',
             'summaryformat' => FORMAT_HTML,
             'format' => 'topics',
             'numsections' => 7,
@@ -1065,7 +1068,7 @@ function udo_english_a2_build_course(): void {
             7,
             'UDO-ENG-A2-Q-ACHIEVEMENT',
             'Prueba de logro A2 — Listening, Reading y Language',
-            '<p>Prueba de logro piloto: 5 preguntas de Listening, 5 de Reading y 5 de uso del idioma. Tiempo de referencia: 20 minutos. El audio está en la pregunta 1 y la lectura en la pregunta 6. La parte escrita y la entrevista oral docente se completan en las dos actividades siguientes.</p><p>El cuestionario permite intentos de práctica. Su finalización registra que se realizó la prueba, no una aprobación automática del nivel A2.</p>',
+            '<p>Prueba de logro piloto: 5 preguntas de Listening, 5 de Reading y 5 de uso del idioma. Tiempo de referencia: 20 minutos. El audio está en la pregunta 1 y la lectura en la pregunta 6. La parte escrita y la respuesta oral grabada, con revisión docente asincrónica, se completan en las dos actividades siguientes.</p><p>El cuestionario permite intentos de práctica. Su finalización registra que se realizó la prueba, no una aprobación automática del nivel A2.</p>',
             $finalquestions,
             null,
             0
@@ -1130,8 +1133,8 @@ function udo_english_a2_build_course(): void {
             7,
             'speaking',
             'UDO-ENG-A2-FINAL-SPEAKING',
-            'Speaking — Prueba oral A2 (observación docente)',
-            '<h2>Speaking — A2 live oral assessment</h2><p><strong>Tiempo de referencia:</strong> 5–7 minutos. En una sesión en directo con un docente, habla durante 60–90 segundos de un viaje o experiencia que hayas tenido. Explica cuándo ocurrió, dónde fuiste, qué hiciste, con quién estabas y cómo te sentiste. Después responde dos o tres preguntas de seguimiento, incluyendo una sobre una experiencia que nunca has tenido o una cosa que planeas hacer.</p><p>El docente observará el uso de pasado simple, present perfect, comparativos y conectores básicos, y registrará la rúbrica y sus comentarios en esta actividad.</p><p>No se solicitan ni se aceptan archivos de voz. Puedes inventar los detalles. La rúbrica es un instrumento piloto, no un certificado.</p>',
+            'Speaking — Prueba oral A2 (audio asincrónico)',
+            '<h2>Speaking — A2 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 2 minutos. Graba un solo archivo de audio en inglés: cuenta un viaje o una experiencia que hayas tenido. Explica cuándo ocurrió, dónde fuiste, qué hiciste, con quién estabas y cómo te sentiste. Después responde en la misma grabación: Have you ever had a similar experience? What would you like to do differently next time?</p><p>Usa pasado simple, present perfect, comparativos y conectores básicos. Puedes usar nombres y detalles ficticios. El docente escuchará el archivo después de la entrega y aplicará la rúbrica A2 en Moodle; no necesitas conectarte en directo.</p><p>Entrega solo audio en formato MP3, M4A u OGG de máximo 10 MB; Moodle puede mostrar un límite menor según la configuración del sitio. No envíes video, transcripciones ni datos personales sensibles. Subir el archivo no concede aprobación automática. La rúbrica es un instrumento piloto y no constituye un certificado oficial.</p>',
             'A2'
         );
         udo_english_a1_apply_completion_restriction(

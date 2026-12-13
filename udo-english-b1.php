@@ -14,7 +14,7 @@ function udo_english_b1_unit_pages(): array {
 <ol><li><strong>Unit 13 — Studying and learning:</strong> present perfect y past simple; for, since, just, yet y still.</li><li><strong>Unit 14 — Memories and childhood:</strong> past continuous, used to, when y while.</li><li><strong>Unit 15 — Technology and trends:</strong> first conditional, unless, may/might y descripción de tendencias.</li><li><strong>Unit 16 — Problems and opinions:</strong> second conditional, opiniones justificadas y ensayos.</li><li><strong>Unit 17 — How things are made:</strong> voz pasiva y descripción de procesos.</li><li><strong>Unit 18 — News and society:</strong> reported speech, say/tell y relative clauses.</li></ol>
 <h3>Cómo estudiar</h3><ol><li>Repasa la unidad anterior y estudia los objetivos, vocabulario y gramática.</li><li>Escucha el diálogo, identifica datos y repite frases para trabajar ritmo e inteligibilidad.</li><li>Lee el texto modelo y resuelve los ejercicios antes de revisar las explicaciones.</li><li>Completa el cuestionario y vuelve a estudiar los puntos débiles.</li><li>Entrega el Writing y practica Speaking con las consignas de cada unidad.</li></ol>
 <h3>Resultados esperados</h3><p>Al terminar podrás sostener conversaciones breves sobre temas conocidos, justificar una opinión, narrar recuerdos, describir tendencias y procesos, resumir información y escribir mensajes y ensayos cortos con estructura clara. Las últimas unidades introducen tareas de IELTS y TOEFL.</p>
-<h3>Evaluación y alcance</h3><p>Las seis pruebas de unidad tienen una referencia formativa del 70%. La prueba de logro combina Listening, Reading, uso del idioma, Writing y Speaking en directo con docente. Las rúbricas son instrumentos piloto y deben ser aprobadas y calibradas por coordinación académica antes de usarse como decisión formal de nivel. Este curso no emite certificados ni garantiza puntuaciones IELTS/TOEFL.</p>
+<h3>Evaluación y alcance</h3><p>Las seis pruebas de unidad tienen una referencia formativa del 70%. La prueba de logro combina Listening, Reading y uso del idioma en el cuestionario, Writing mediante texto y Speaking mediante un archivo de audio revisado por un docente de forma asincrónica. Las rúbricas son instrumentos piloto y deben ser aprobadas y calibradas por coordinación académica antes de usarse como decisión formal de nivel. Este curso no emite certificados ni garantiza puntuaciones IELTS/TOEFL.</p>
 HTML
         ],
         1 => [
@@ -41,7 +41,7 @@ HTML
 <h3>Vocabulario</h3><table><thead><tr><th>English</th><th>Español</th><th>Example</th></tr></thead><tbody><tr><td>childhood / memory</td><td>infancia / recuerdo</td><td>a childhood memory; feel nostalgic</td></tr><tr><td>neighbourhood / countryside</td><td>barrio / campo</td><td>a quiet neighbourhood</td></tr><tr><td>strict / shy / curious</td><td>estricto / tímido / curioso</td><td>a strict teacher; a curious child</td></tr><tr><td>relative / generation</td><td>pariente / generación</td><td>a close relative; older generation</td></tr><tr><td>grow up / bring up</td><td>crecer / criar</td><td>grow up in Cali; bring up a child</td></tr><tr><td>look after / get along with</td><td>cuidar / llevarse bien</td><td>look after children; get along with cousins</td></tr></tbody></table>
 <h3>Grammar — Past continuous and used to</h3><table><thead><tr><th>Structure</th><th>Example</th></tr></thead><tbody><tr><td>was/were + -ing</td><td>I was playing football. They were walking home.</td></tr><tr><td>Negative</td><td>She wasn't sleeping. We weren't watching TV.</td></tr><tr><td>Question</td><td>Were you studying? What was he doing?</td></tr><tr><td>used to + base verb</td><td>I used to live in a village.</td></tr><tr><td>didn't use to / Did…use to?</td><td>We didn't use to have a car. Did you use to play outside?</td></tr></tbody></table>
 <p>Usa <em>when + past simple</em> para la acción corta y <em>while + past continuous</em> para la acción larga: <em>I was walking home when it started to rain.</em> Después de did/didn't escribe <strong>use to</strong>, sin -d. No confundas <em>used to</em> (hábito pasado) con <em>be used to</em> (estar acostumbrado).</p>
-<h3>Listening — Growing up in a fishing village</h3><blockquote><p>When I was a child, I used to get up very early because my father worked on a boat. Every morning my mother used to make fresh bread while we were washing our faces. After school we didn't use to watch television; there was only one in the whole village, in the café. Instead, we played football on the beach. One evening, while we were playing, a storm came suddenly, and everybody ran home. My grandmother still lives there, and I visit her every summer.</p></blockquote>
+<!-- UDO_B1_U14_AUDIO_TRANSCRIPT_V1 --><h3>Listening — Growing up in a fishing village</h3><blockquote><p>Today I'd like to tell you about my childhood in a small fishing village on the coast. When I was a child, I used to get up very early because my father worked on a boat. Every morning my mother used to make fresh bread while we were washing our faces. After school we didn't use to watch television. There was only one in the whole village, in the cafe. Instead, we played football on the beach. One evening, while we were playing, a storm came suddenly, and everybody ran home. My grandmother still lives there, and I visit her every summer.</p></blockquote>
 <h3>Reading — My first bicycle</h3><blockquote><p>When I was seven, I used to ride my cousin's old bicycle because I didn't have my own. One Saturday, while I was riding down the hill near my grandparents' house, I lost control and fell into a bush. I wasn't hurt, but the bicycle was damaged. My grandfather was working in the garden when it happened. He didn't shout; he laughed and said that every cyclist falls once. The next week he bought me a red bicycle. I still remember how happy I was, and I still keep it in his garage.</p></blockquote>
 <h3>Speaking — IELTS Part 2</h3><p>Organiza una tarjeta de tema así: dónde y cuándo ocurrió → quién estaba contigo → qué pasó → por qué lo recuerdas. Prepara cinco palabras clave, no un texto memorizado.</p>
 <h3>Practice</h3><ol><li>I ___ TV when the phone rang. (watch)</li><li>We ___ live in a small flat, but now we have a house.</li><li>While she ___ (cook), the lights went out.</li><li>Write three sentences about habits you used to have.</li></ol><p><strong>Respuestas:</strong> was watching; used to; was cooking.</p>
@@ -57,7 +57,16 @@ HTML
 <h3>Grammar — First conditional and possibility</h3><p><strong>If + present simple, will + base verb:</strong> <em>If you update the app, it will work.</em> Con <em>unless</em> (= if not): <em>The app won't work unless you update it.</em> <em>May/might + base verb</em> expresa posibilidad. Nunca uses will inmediatamente después de if en este patrón.</p>
 <h3>Listening — A phone problem</h3><blockquote><p><strong>A:</strong> My phone keeps switching off. The battery is at five per cent.<br><strong>B:</strong> If you plug it in for an hour, it will probably work.<br><strong>A:</strong> I did that yesterday, but it died again.<br><strong>B:</strong> You may need a new battery. If it's still under guarantee, the shop will fix it for free.<br><strong>A:</strong> I bought it eight months ago. I'll take it to the shop tomorrow, unless it rains heavily.</p></blockquote>
 <h3>Reading — Living online</h3><blockquote><p>A recent survey in a small town found that 70 per cent of teenagers check their phones within ten minutes of waking up. Experts warn that if young people sleep with their phones beside the bed, they will sleep less. However, technology also has clear advantages. If you have a reliable connection, you can study online or talk to relatives abroad. Some schools have introduced phone-free hours, and teachers report that students concentrate better. The experts suggest that families agree on simple rules, such as switching off devices at dinner.</p></blockquote>
-<h3>Describing trends</h3><table><thead><tr><th>Trend</th><th>Language</th><th>Example</th></tr></thead><tbody><tr><td>Upward</td><td>rise, increase, go up</td><td>Smartphone ownership rose sharply.</td></tr><tr><td>Downward</td><td>drop, fall, decrease</td><td>Computer ownership fell gradually.</td></tr><tr><td>No change</td><td>remain stable, stay the same</td><td>The figure remained stable.</td></tr><tr><td>Twice as much</td><td>double</td><td>The number doubled in five years.</td></tr></tbody></table><p>Un gráfico breve se describe con introducción, resumen general (overall) y dos frases con datos. No inventes cifras que no aparecen.</p>
+<h3>Describing trends</h3><table><thead><tr><th>Trend</th><th>Language</th><th>Example</th></tr></thead><tbody><tr><td>Upward</td><td>rise, increase, go up</td><td>Smartphone ownership rose sharply.</td></tr><tr><td>Downward</td><td>drop, fall, decrease</td><td>Computer ownership fell gradually.</td></tr><tr><td>No change</td><td>remain stable, stay the same</td><td>The figure remained stable.</td></tr><tr><td>Twice as much</td><td>double</td><td>The number doubled in five years.</td></tr></tbody></table><p>Un gráfico breve se describe con introducción, resumen general (overall) y dos frases con datos. Usa únicamente las cifras mostradas en la fuente.</p>
+<!-- UDO_B1_U15_FICTIONAL_DATASET_V1 -->
+<h3>Fictional dataset — Technology use in a local survey</h3>
+<p><strong>Datos completamente ficticios para práctica lingüística; no representan estadísticas nacionales ni una encuesta real.</strong> Share of surveyed households (%):</p>
+<table><thead><tr><th>Technology</th><th>2010</th><th>2015</th><th>2020</th><th>2025</th></tr></thead><tbody>
+<tr><td>Computer ownership</td><td>55</td><td>52</td><td>48</td><td>45</td></tr>
+<tr><td>Smartphone ownership</td><td>20</td><td>45</td><td>70</td><td>85</td></tr>
+<tr><td>Regular online study</td><td>10</td><td>25</td><td>40</td><td>60</td></tr>
+</tbody></table>
+<p>Describe the overall trends, compare at least two technologies and include at least three accurate figures. Remember that these figures are fictional classroom data.</p>
 <h3>Practice</h3><ol><li>If you ___ (not charge) your phone, it will die.</li><li>I won't go ___ you come with me. (unless / if)</li><li>The number rose from 20 to 40. It ___ in five years.</li><li>Write one sentence with may and one with first conditional.</li></ol><p><strong>Respuestas:</strong> don't charge; unless; doubled.</p>
 HTML
         ],
@@ -69,7 +78,7 @@ HTML
 <h3>Objetivos</h3><ul><li>Hablar de situaciones imaginarias con second conditional.</li><li>Dar una opinión y justificarla con razones y ejemplos.</li><li>Organizar un ensayo de opinión en cuatro párrafos.</li><li>Distinguir Yes/No/Not Given de True/False/Not Given.</li></ul>
 <h3>Vocabulario</h3><table><thead><tr><th>English</th><th>Español</th><th>Collocation</th></tr></thead><tbody><tr><td>pollution / waste / recycle</td><td>contaminación / residuos / reciclar</td><td>reduce pollution; household waste</td></tr><tr><td>energy / climate / damage</td><td>energía / clima / dañar</td><td>solar energy; climate change</td></tr><tr><td>protect / plastic / solution</td><td>proteger / plástico / solución</td><td>protect forests; single-use plastic</td></tr><tr><td>government / citizen</td><td>gobierno / ciudadano</td><td>local government; every citizen can help</td></tr><tr><td>advantage / disadvantage</td><td>ventaja / desventaja</td><td>a major advantage</td></tr><tr><td>cut down on / run out of</td><td>reducir / quedarse sin</td><td>cut down on plastic; run out of water</td></tr></tbody></table>
 <h3>Grammar — Second conditional</h3><p><strong>If + past simple, would + base verb</strong> para situaciones imaginarias: <em>If I had more money, I would buy an electric car.</em> Con be se prefiere <em>were</em>: <em>If I were you, I would recycle more.</em> No uses would dentro de la cláusula con if.</p><p>Compara: <em>If I win the lottery, I will travel</em> (posible) y <em>If I won the lottery, I would travel</em> (imaginario).</p>
-<h3>Listening — If I were mayor</h3><blockquote><p><strong>A:</strong> What would you do if you were the mayor?<br><strong>B:</strong> I would build more bike lanes. If people could cycle safely, they wouldn't need cars.<br><strong>A:</strong> I would ban cars in the city centre on Sundays.<br><strong>B:</strong> That might be difficult. Shop owners would complain.<br><strong>A:</strong> But the air would be cleaner, and families would have more space to walk.</p></blockquote>
+<!-- UDO_B1_U16_AUDIO_TRANSCRIPT_V1 --><h3>Listening — If I were mayor</h3><blockquote><p><strong>A:</strong> What would you do if you were the mayor?<br><strong>B:</strong> I would build more bike lanes. If people could cycle safely, they wouldn't need cars.<br><strong>A:</strong> I would ban cars in the city centre on Sundays.<br><strong>B:</strong> That might be difficult. Shop owners would complain.<br><strong>A:</strong> But the air would be cleaner, and families would have more space to walk.<br><strong>B:</strong> Let's use both ideas. We can start the talk with the bike lanes.</p></blockquote>
 <h3>Reading — The bag rule</h3><blockquote><p>Last year, the city of Marlow stopped shops from giving away free plastic bags. At first I thought it was silly, but I have changed my mind. In my opinion, the new rule has made people think about waste. If everybody brought a cloth bag, we would use far fewer plastic ones. Bags are not the only problem: factories also cause pollution, and the government should act there too. However, I don't believe we can wait for others. If each citizen did a little, the result would be big.</p></blockquote>
 <h3>Essay structure</h3><ol><li>Introduction: paraphrase the question and state your opinion.</li><li>Reason 1: develop an idea and add an example.</li><li>Reason 2 or other side: present another idea or a counterargument.</li><li>Conclusion: summarise and restate your position.</li></ol><p>Useful links: <em>In my opinion, First of all, For example, On the other hand, As a result, In conclusion.</em></p>
 <h3>Practice</h3><ol><li>If I ___ (be) you, I would talk to the teacher.</li><li>If we ___ (have) more time, we would recycle more.</li><li>Choose: If I win / won the lottery, I would travel.</li><li>Write one opinion with a reason and one hypothetical solution.</li></ol><p><strong>Respuestas:</strong> were; had; won.</p>
@@ -84,7 +93,7 @@ HTML
 <h3>Vocabulario</h3><table><thead><tr><th>English</th><th>Español</th><th>Collocation</th></tr></thead><tbody><tr><td>produce / process / stage</td><td>producir / proceso / etapa</td><td>produce goods; a long process</td></tr><tr><td>harvest / roast / grind</td><td>cosechar / tostar / moler</td><td>harvest wheat; roast coffee</td></tr><tr><td>factory / machine / manufacture</td><td>fábrica / máquina / fabricar</td><td>factory worker; manufacture cars</td></tr><tr><td>material / raw / supply</td><td>material / en bruto / suministro</td><td>raw material; water supply</td></tr><tr><td>deliver / export / import</td><td>entregar / exportar / importar</td><td>deliver a parcel; export goods</td></tr><tr><td>carry out / turn into / afterwards</td><td>llevar a cabo / convertir / después</td><td>carry out a test; turn into</td></tr></tbody></table>
 <h3>Grammar — Passive voice</h3><p>La pasiva se forma con <strong>be + past participle</strong> y se usa cuando importa la acción u objeto más que el agente.</p><table><thead><tr><th>Present</th><th>Past</th></tr></thead><tbody><tr><td>The beans are picked.</td><td>The beans were picked.</td></tr><tr><td>The cars aren't made here.</td><td>The bridge wasn't built in 1998.</td></tr><tr><td>Are the products packed?</td><td>Were the letters sent?</td></tr></tbody></table><p>Activa → pasiva: <em>Workers pick the beans</em> → <em>The beans are picked by workers</em>. El objeto pasa a ser sujeto. Usa by solo si el agente es importante.</p>
 <h3>Process — How coffee is produced</h3><ol><li>The beans are picked by hand.</li><li>They are washed and dried in the sun.</li><li>They are roasted in large machines.</li><li>The roasted beans are ground.</li><li>The coffee is packed and sent to shops.</li></ol>
-<h3>Listening — How glass is recycled</h3><blockquote><p>First, bottles are collected from recycling points around the city. Then they are taken to a factory, where they are sorted by colour. Next, the bottles are washed and crushed into small pieces. After that, the pieces are melted in a very hot oven. Finally, the melted glass is shaped into new bottles, which are sent back to the shops. This process can be repeated many times and saves energy.</p></blockquote>
+<!-- UDO_B1_U17_AUDIO_TRANSCRIPT_V1 --><h3>Listening — How glass is recycled</h3><blockquote><p>Today I'll explain how glass is recycled. First, bottles are collected from recycling points around the city. Then they are taken to a factory, where they are sorted by colour. Next, the bottles are washed and crushed into small pieces. After that, the pieces are melted in a very hot oven. Finally, the melted glass is shaped into new bottles, which are sent back to the shops. This process can be repeated many times, and it saves a lot of energy.</p></blockquote>
 <h3>Reading — From cotton to T-shirt</h3><blockquote><p>Cotton is grown in warm countries. When the plants are ready, the cotton is harvested by large machines. In a factory, it is cleaned and made into thread. The thread is woven into cloth, and the cloth is dyed. Next, the cloth is cut and sewn into T-shirts. Finally, the T-shirts are packed in boxes and exported to shops around the world.</p></blockquote>
 <h3>Exam focus</h3><p>Para un proceso, presenta el tema, resume el número de etapas y describe cada una en orden. En una carta formal usa <em>Dear Sir or Madam</em> y <em>Yours faithfully</em> cuando no conoces el nombre del destinatario.</p>
 <h3>Practice</h3><ol><li>Coffee beans ___ in the sun. (dry)</li><li>The bridge ___ in 1998. (build, past passive)</li><li>Change to passive: Workers pick the beans.</li><li>Describe five stages using first, next and finally.</li></ol><p><strong>Respuestas:</strong> are dried; was built; The beans are picked by workers.</p>
@@ -98,7 +107,7 @@ HTML
 <h3>Objetivos</h3><ul><li>Contar lo que otras personas dijeron con reported speech básico.</li><li>Distinguir say y tell y aplicar el cambio de tiempos.</li><li>Usar who, which, that, where y whose en relative clauses.</li><li>Expresar opiniones sobre noticias, voluntariado y comunidad.</li></ul>
 <h3>Vocabulario</h3><table><thead><tr><th>English</th><th>Español</th><th>Example</th></tr></thead><tbody><tr><td>claim / report / journalist</td><td>afirmar / reportar / periodista</td><td>make a claim; report an event</td></tr><tr><td>volunteer / charity / campaign</td><td>voluntario / organización benéfica / campaña</td><td>work as a volunteer; support a charity</td></tr><tr><td>community / neighbourhood / council</td><td>comunidad / barrio / concejo</td><td>community project; local council</td></tr><tr><td>event / interview / source</td><td>evento / entrevista / fuente</td><td>cover an event; reliable source</td></tr><tr><td>announce / explain / suggest</td><td>anunciar / explicar / sugerir</td><td>announce a plan; suggest an idea</td></tr></tbody></table>
 <h3>Grammar — Reported speech and relative clauses</h3><p>Cuando contamos algo que alguien dijo en el pasado, los tiempos suelen retroceder: <em>am/is → was</em>, <em>will → would</em>, <em>can → could</em>, <em>present continuous → past continuous</em>. <strong>Say</strong> no lleva persona directamente: <em>She said that…</em>; <strong>tell</strong> sí: <em>She told me that…</em>.</p><table><thead><tr><th>Direct speech</th><th>Reported speech</th></tr></thead><tbody><tr><td>“I am tired.”</td><td>She said that she was tired.</td></tr><tr><td>“I will call you.”</td><td>He said that he would call me.</td></tr><tr><td>“I can swim.”</td><td>He said that he could swim.</td></tr></tbody></table><p>Relative clauses: <em>who</em> para personas; <em>which/that</em> para cosas; <em>where</em> para lugares; <em>whose</em> para posesión.</p>
-<h3>Listening — A youth centre</h3><blockquote><p><strong>Journalist:</strong> The mayor said that the new youth centre would open in March.<br><strong>Volunteer:</strong> We needed people to teach music and help with homework.<br><strong>Journalist:</strong> The building was still empty last month.<br><strong>Volunteer:</strong> Now the council has given a small grant. We will meet there on Saturday.</p></blockquote>
+<!-- UDO_B1_U18_AUDIO_TRANSCRIPT_V1 --><h3>Listening — A youth centre</h3><blockquote><p><strong>Journalist:</strong> The mayor said that the new youth centre would open in March.<br><strong>Volunteer:</strong> We needed people to teach music and help with homework.<br><strong>Journalist:</strong> The building was still empty last month.<br><strong>Volunteer:</strong> Now the council has given a small grant. We will meet there on Saturday.<br><strong>Journalist:</strong> Who will use the centre?<br><strong>Volunteer:</strong> Families and young people who live in the neighbourhood.</p></blockquote>
 <h3>Reading — A community project</h3><blockquote><p>A local group has opened a youth centre in an empty building. The mayor said that the centre would open in March, and the council provided a small grant. Volunteers, who live in the neighbourhood, teach music and help students with homework. A teenager who joined the project wants to study social work. The building, which was empty for years, is now used by families and young people.</p></blockquote>
 <h3>Exam focus — IELTS Speaking Part 3 / TOEFL Take an Interview</h3><p>Responde con opinión, razón y ejemplo. Añade contraste: <em>However, On the other hand, Although…</em> En una entrevista encadenada contesta cada pregunta con 2–4 frases y desarrolla una idea.</p>
 <h3>Practice</h3><ol><li>She said, “I am tired.” → She said that she ___ tired.</li><li>He ___ me that he was busy. (said/told)</li><li>The man ___ lives next door is a journalist. (who/where)</li><li>Write two reported statements and one relative clause.</li></ol><p><strong>Respuestas:</strong> was; told; who.</p>
@@ -188,7 +197,7 @@ function udo_english_b1_question_sets(): array {
             ["Who provided a small grant?", ["The police","The council","A local shop","The school"], 1, "The council provided a small grant."],
             ["What does the teenager want to study?", ["Social work"], 0, "The text says social work.", "shortanswer"],
             ["The building had been empty for years.", [], 1, "The reading says it was empty for years.", "truefalse"],
-            ["Mr Adams is retired.", ["True","False","Not Given"], 2, "The text does not mention this.", "multichoice"],
+            ["The teenager lives near the youth centre.", ["True","False","Not Given"], 2, "The reading says what the teenager wants to study, but it does not state where the teenager lives.", "multichoice"],
             ["The building, ___ was empty for years, is now used by families.", ["who","which","where","whose"], 1, "Which refers to things."],
             ["Choose the correct reported sentence.", ["He told me he was late.","He told that me he was late.","He said me that he was late.","He told me that he is late yesterday."], 0, "Tell + person; reported tense agrees with the past reporting verb."]
         ]
@@ -240,6 +249,91 @@ function udo_english_b1_ensure_page(stdClass $course, int $section, array $page)
     } finally {
         $USER = $previoususer;
     }
+    return true;
+}
+
+function udo_english_b1_ensure_page_block(
+    stdClass $course,
+    string $idnumber,
+    string $marker,
+    string $requiredtext,
+    string $html
+): bool {
+    global $DB;
+
+    $cm = $DB->get_record('course_modules', [
+        'course' => $course->id,
+        'idnumber' => $idnumber,
+    ], '*', MUST_EXIST);
+    $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
+    if ($modulename !== 'page') {
+        throw new coding_exception('Expected a Moodle page for supplemental curriculum content: ' . $idnumber);
+    }
+    $page = $DB->get_record('page', ['id' => $cm->instance], '*', MUST_EXIST);
+    $content = (string)$page->content;
+    $normalisehtml = static function(string $value): string {
+        return trim((string)preg_replace('/\\s+/', ' ', $value));
+    };
+    $normalisedcontent = $normalisehtml($content);
+    $normalisedrequiredtext = $normalisehtml($requiredtext);
+    $normalisedhtml = $normalisehtml($html);
+    if (str_contains($content, $marker)) {
+        if (substr_count($content, $marker) !== 1
+            || !str_contains($normalisedcontent, $normalisedrequiredtext)) {
+            throw new coding_exception('Supplemental page marker exists but the complete required data is missing or duplicated: ' . $idnumber);
+        }
+        return false;
+    }
+    if (!str_contains($html, $marker) || !str_contains($normalisedhtml, $normalisedrequiredtext)) {
+        throw new coding_exception('Supplemental page block is missing its marker or complete verification data: ' . $idnumber);
+    }
+
+    $page->content = rtrim($content) . "\n\n" . $html;
+    $page->revision = (int)$page->revision + 1;
+    $page->timemodified = time();
+    $DB->update_record('page', $page);
+    rebuild_course_cache($course->id, true);
+    return true;
+}
+
+function udo_english_b1_ensure_transcript_version(
+    stdClass $course,
+    string $idnumber,
+    string $marker,
+    string $oldblock,
+    string $newblock,
+    string $requiredtext
+): bool {
+    global $DB;
+
+    $cm = $DB->get_record('course_modules', [
+        'course' => $course->id,
+        'idnumber' => $idnumber,
+    ], '*', MUST_EXIST);
+    $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
+    if ($modulename !== 'page') {
+        throw new coding_exception('Expected a Moodle page for transcript synchronization: ' . $idnumber);
+    }
+    $page = $DB->get_record('page', ['id' => $cm->instance], '*', MUST_EXIST);
+    $content = (string)$page->content;
+    if (!str_contains($newblock, $marker) || !str_contains($newblock, $requiredtext)) {
+        throw new coding_exception('New transcript version is missing its marker or required audio line: ' . $idnumber);
+    }
+    if (str_contains($content, $marker)) {
+        if (substr_count($content, $marker) !== 1 || substr_count($content, $newblock) !== 1) {
+            throw new coding_exception('Transcript marker exists but the full approved audio-matched block is missing or duplicated: ' . $idnumber);
+        }
+        return false;
+    }
+    if (substr_count($content, $oldblock) !== 1) {
+        throw new coding_exception('Existing transcript differs from the known version; manual review required before updating ' . $idnumber);
+    }
+
+    $page->content = str_replace($oldblock, $newblock, $content);
+    $page->revision = (int)$page->revision + 1;
+    $page->timemodified = time();
+    $DB->update_record('page', $page);
+    rebuild_course_cache($course->id, true);
     return true;
 }
 
@@ -501,9 +595,9 @@ function udo_english_b1_verify_integrity(stdClass $course, array $build): array 
         foreach($required as $id) if(!in_array((int)$id,$actual,true)) return false;
         return true;
     };
-    $pluginvalue=static function(int $assignmentid,string $plugin) use ($DB): string {
+    $pluginvalue=static function(int $assignmentid,string $plugin,string $name='enabled') use ($DB): string {
         return (string)$DB->get_field('assign_plugin_config','value',[
-            'assignment'=>$assignmentid,'subtype'=>'assignsubmission','plugin'=>$plugin,'name'=>'enabled',
+            'assignment'=>$assignmentid,'subtype'=>'assignsubmission','plugin'=>$plugin,'name'=>$name,
         ],IGNORE_MISSING);
     };
 
@@ -622,10 +716,13 @@ function udo_english_b1_verify_integrity(stdClass $course, array $build): array 
 
     $finalspeakingcm=$getcm('UDO-ENG-B1-FINAL-SPEAKING');
     $finalspeaking=$DB->get_record('assign',['id'=>$finalspeakingcm->instance],'*',MUST_EXIST);
-    $assert('final Speaking is teacher observed without text or file uploads',
-        (int)$finalspeaking->nosubmissions===1
+    $assert('final Speaking accepts one audio upload for asynchronous teacher grading',
+        (int)$finalspeaking->nosubmissions===0
         && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
-        && $pluginvalue((int)$finalspeaking->id,'file')==='0');
+        && $pluginvalue((int)$finalspeaking->id,'file')==='1'
+        && $pluginvalue((int)$finalspeaking->id,'file','maxfilesubmissions')==='1'
+        && $pluginvalue((int)$finalspeaking->id,'file','filetypeslist')==='.mp3,.m4a,.ogg'
+        && $pluginvalue((int)$finalspeaking->id,'file','maxsubmissionsizebytes')===(string)udo_english_a1_speaking_file_limit_bytes($course));
     $assert('final Speaking has active B1 rubric and grading completion',
         $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
     $assert('final Speaking waits for final Writing grading',
@@ -663,7 +760,7 @@ function udo_english_b1_build_course(): void {
         $course=create_course((object)[
             'category'=>$categoryid,'fullname'=>'Inglés B1 — Comunicación independiente (piloto)',
             'shortname'=>'UDO-ENG-B1','idnumber'=>'UDO-ENG-B1',
-            'summary'=>'<p>Curso piloto B1 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas B1, seis páginas Speaking y una prueba de logro de cuatro destrezas.</p><p>Writing se revisa mediante rúbrica docente y Speaking se observa en directo. Las rúbricas son provisionales; el curso no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
+            'summary'=>'<p>Curso piloto B1 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas B1, seis páginas de práctica Speaking y una prueba de logro de cuatro destrezas.</p><p>Writing y el audio final de Speaking se entregan en Moodle y reciben calificación docente asincrónica mediante rúbricas. No se requiere una sesión en directo. Las rúbricas son provisionales; el curso no acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
             'summaryformat'=>FORMAT_HTML,'format'=>'topics','numsections'=>7,
             'visible'=>1,'enablecompletion'=>1,'showcompletionconditions'=>1,
         ]);
@@ -716,6 +813,62 @@ function udo_english_b1_build_course(): void {
         }
     } finally{$USER=$previous;}
 
+    $pageblocksupdated = 0;
+    $datasetblock = '<!-- UDO_B1_U15_FICTIONAL_DATASET_V1 -->'
+        . '<h3>Fictional dataset — Technology use in a local survey</h3>'
+        . '<p><strong>Datos completamente ficticios para práctica lingüística; no representan estadísticas nacionales ni una encuesta real.</strong> Share of surveyed households (%):</p>'
+        . '<table><thead><tr><th>Technology</th><th>2010</th><th>2015</th><th>2020</th><th>2025</th></tr></thead><tbody>'
+        . '<tr><td>Computer ownership</td><td>55</td><td>52</td><td>48</td><td>45</td></tr>'
+        . '<tr><td>Smartphone ownership</td><td>20</td><td>45</td><td>70</td><td>85</td></tr>'
+        . '<tr><td>Regular online study</td><td>10</td><td>25</td><td>40</td><td>60</td></tr>'
+        . '</tbody></table>'
+        . '<p>Describe the overall trends, compare at least two technologies and include at least three accurate figures. Remember that these figures are fictional classroom data.</p>';
+    if (udo_english_b1_ensure_page_block(
+        $course,
+        'UDO-ENG-B1-U03',
+        '<!-- UDO_B1_U15_FICTIONAL_DATASET_V1 -->',
+        '<tr><td>Computer ownership</td><td>55</td><td>52</td><td>48</td><td>45</td></tr> <tr><td>Smartphone ownership</td><td>20</td><td>45</td><td>70</td><td>85</td></tr> <tr><td>Regular online study</td><td>10</td><td>25</td><td>40</td><td>60</td></tr>',
+        $datasetblock
+    )) {
+        $pageblocksupdated++;
+    }
+
+    $transcripts = [
+        [
+            'UDO-ENG-B1-U02',
+            '<!-- UDO_B1_U14_AUDIO_TRANSCRIPT_V1 -->',
+            '<h3>Listening — Growing up in a fishing village</h3><blockquote><p>When I was a child, I used to get up very early because my father worked on a boat. Every morning my mother used to make fresh bread while we were washing our faces. After school we didn\'t use to watch television; there was only one in the whole village, in the café. Instead, we played football on the beach. One evening, while we were playing, a storm came suddenly, and everybody ran home. My grandmother still lives there, and I visit her every summer.</p></blockquote>',
+            '<!-- UDO_B1_U14_AUDIO_TRANSCRIPT_V1 --><h3>Listening — Growing up in a fishing village</h3><blockquote><p>Today I\'d like to tell you about my childhood in a small fishing village on the coast. When I was a child, I used to get up very early because my father worked on a boat. Every morning my mother used to make fresh bread while we were washing our faces. After school we didn\'t use to watch television. There was only one in the whole village, in the cafe. Instead, we played football on the beach. One evening, while we were playing, a storm came suddenly, and everybody ran home. My grandmother still lives there, and I visit her every summer.</p></blockquote>',
+            'Today I\'d like to tell you about my childhood in a small fishing village on the coast.',
+        ],
+        [
+            'UDO-ENG-B1-U04',
+            '<!-- UDO_B1_U16_AUDIO_TRANSCRIPT_V1 -->',
+            '<h3>Listening — If I were mayor</h3><blockquote><p><strong>A:</strong> What would you do if you were the mayor?<br><strong>B:</strong> I would build more bike lanes. If people could cycle safely, they wouldn\'t need cars.<br><strong>A:</strong> I would ban cars in the city centre on Sundays.<br><strong>B:</strong> That might be difficult. Shop owners would complain.<br><strong>A:</strong> But the air would be cleaner, and families would have more space to walk.</p></blockquote>',
+            '<!-- UDO_B1_U16_AUDIO_TRANSCRIPT_V1 --><h3>Listening — If I were mayor</h3><blockquote><p><strong>A:</strong> What would you do if you were the mayor?<br><strong>B:</strong> I would build more bike lanes. If people could cycle safely, they wouldn\'t need cars.<br><strong>A:</strong> I would ban cars in the city centre on Sundays.<br><strong>B:</strong> That might be difficult. Shop owners would complain.<br><strong>A:</strong> But the air would be cleaner, and families would have more space to walk.<br><strong>B:</strong> Let\'s use both ideas. We can start the talk with the bike lanes.</p></blockquote>',
+            'Let\'s use both ideas. We can start the talk with the bike lanes.',
+        ],
+        [
+            'UDO-ENG-B1-U05',
+            '<!-- UDO_B1_U17_AUDIO_TRANSCRIPT_V1 -->',
+            '<h3>Listening — How glass is recycled</h3><blockquote><p>First, bottles are collected from recycling points around the city. Then they are taken to a factory, where they are sorted by colour. Next, the bottles are washed and crushed into small pieces. After that, the pieces are melted in a very hot oven. Finally, the melted glass is shaped into new bottles, which are sent back to the shops. This process can be repeated many times and saves energy.</p></blockquote>',
+            '<!-- UDO_B1_U17_AUDIO_TRANSCRIPT_V1 --><h3>Listening — How glass is recycled</h3><blockquote><p>Today I\'ll explain how glass is recycled. First, bottles are collected from recycling points around the city. Then they are taken to a factory, where they are sorted by colour. Next, the bottles are washed and crushed into small pieces. After that, the pieces are melted in a very hot oven. Finally, the melted glass is shaped into new bottles, which are sent back to the shops. This process can be repeated many times, and it saves a lot of energy.</p></blockquote>',
+            'This process can be repeated many times, and it saves a lot of energy.',
+        ],
+        [
+            'UDO-ENG-B1-U06',
+            '<!-- UDO_B1_U18_AUDIO_TRANSCRIPT_V1 -->',
+            '<h3>Listening — A youth centre</h3><blockquote><p><strong>Journalist:</strong> The mayor said that the new youth centre would open in March.<br><strong>Volunteer:</strong> We needed people to teach music and help with homework.<br><strong>Journalist:</strong> The building was still empty last month.<br><strong>Volunteer:</strong> Now the council has given a small grant. We will meet there on Saturday.</p></blockquote>',
+            '<!-- UDO_B1_U18_AUDIO_TRANSCRIPT_V1 --><h3>Listening — A youth centre</h3><blockquote><p><strong>Journalist:</strong> The mayor said that the new youth centre would open in March.<br><strong>Volunteer:</strong> We needed people to teach music and help with homework.<br><strong>Journalist:</strong> The building was still empty last month.<br><strong>Volunteer:</strong> Now the council has given a small grant. We will meet there on Saturday.<br><strong>Journalist:</strong> Who will use the centre?<br><strong>Volunteer:</strong> Families and young people who live in the neighbourhood.</p></blockquote>',
+            'Who will use the centre?',
+        ],
+    ];
+    foreach ($transcripts as [$idnumber, $marker, $oldblock, $newblock, $requiredtext]) {
+        if (udo_english_b1_ensure_transcript_version($course, $idnumber, $marker, $oldblock, $newblock, $requiredtext)) {
+            $pageblocksupdated++;
+        }
+    }
+
     $audio=udo_english_b1_attach_unit_audio($course);
     $writingtasks=udo_english_b1_writing_tasks();$speakingtasks=udo_english_b1_speaking_pages();
     $writingcmids=[];$assignmentscreated=0;$rubricscreated=0;$speakingcreated=0;
@@ -752,7 +905,7 @@ function udo_english_b1_build_course(): void {
         $finalquestions=udo_english_b1_final_questions();
         $final=udo_english_a1_build_one_quiz(
             $course,7,'UDO-ENG-B1-Q-ACHIEVEMENT','Prueba de logro B1 — Listening, Reading y Language',
-            '<p>Prueba de logro piloto: cinco preguntas de Listening (dos audios), cinco de Reading y gráfico, y cinco de uso del idioma. Tiempo de referencia: 25 minutos. El audio 1 aparece en la pregunta 1, el audio 2 en la pregunta 4 y la lectura con gráfico en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. La producción escrita y la entrevista oral se completan después con revisión docente.</p>',
+            '<p>Prueba de logro piloto: cinco preguntas de Listening (dos audios), cinco de Reading y gráfico, y cinco de uso del idioma. Tiempo de referencia: 25 minutos. El audio 1 aparece en la pregunta 1, el audio 2 en la pregunta 4 y la lectura con gráfico en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. La producción escrita y la respuesta oral grabada se completan después con revisión docente asincrónica.</p>',
             $finalquestions,null,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('B1 achievement quiz must have 15 questions.');
@@ -794,8 +947,8 @@ function udo_english_b1_build_course(): void {
         );
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
-            $course,7,'speaking','UDO-ENG-B1-FINAL-SPEAKING','Speaking — Prueba oral B1 (observación docente)',
-            '<h2>Speaking — B1 live oral assessment</h2><p><strong>Tiempo de referencia:</strong> 5–7 minutos. En una sesión en directo con un docente, habla durante 1–2 minutos sobre una persona que te ayudó cuando eras más joven. Explica quién era, qué solía hacer, un recuerdo concreto y por qué lo recuerdas. Después responde preguntas sobre voluntariado y comunidad.</p><p>El docente observará fluidez, organización, inteligibilidad, vocabulario y control de estructuras B1 y registrará la rúbrica y sus comentarios en Moodle. No se solicitan ni se aceptan archivos de voz. Puedes usar nombres y detalles ficticios.</p><p>La rúbrica es un instrumento piloto y no constituye una certificación oficial.</p>',
+            $course,7,'speaking','UDO-ENG-B1-FINAL-SPEAKING','Speaking — Prueba oral B1 (audio asincrónico)',
+            '<h2>Speaking — B1 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 3 minutos. Graba una sola respuesta de audio en inglés sobre una persona que te ayudó cuando eras más joven. Explica quién era, qué solía hacer, un recuerdo concreto y por qué lo recuerdas. Después responde en la misma grabación: Why is volunteering useful for a community? What could a young person do to help?</p><p>Organiza tus ideas con claridad y usa estructuras B1, conectores y vocabulario específico. Puedes usar nombres y detalles ficticios. El docente escuchará el audio después de la entrega y aplicará la rúbrica B1 en Moodle; no se requiere sesión en directo.</p><p>Sube solo un archivo MP3, M4A u OGG de máximo 10 MB; Moodle puede mostrar un límite menor según la configuración del sitio. No envíes video, transcripciones ni datos personales sensibles. La entrega no equivale por sí sola a aprobación: se necesita la calificación mínima de la rúbrica. La rúbrica es piloto y no constituye una certificación oficial.</p>',
             'B1'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
@@ -814,6 +967,7 @@ function udo_english_b1_build_course(): void {
     mtrace('udo: B1 pilot course '.($created?'created':'ensured')
         .'; courseid='.$course->id
         .'; lesson pages created='.$pagescreated
+        .'; additive source page blocks updated='.$pageblocksupdated
         .'; unit audio files created='.$audio['created']
         .'; audio pages updated='.$audio['updated']
         .'; audio skipped='.$audio['skipped']
