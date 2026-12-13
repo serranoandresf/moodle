@@ -430,7 +430,9 @@ function umi_english_apply_quality_gates(): void {
         if (!str_contains((string)$approval->intro, 'NO APROBAR:')
                 || !str_contains((string)$approval->intro, 'grabación fuente validada')
                 || !str_contains((string)$approval->intro, 'interacción oral real')
-                || !str_contains((string)$approval->intro, 'banco fuente')) {
+                || !str_contains((string)$approval->intro, 'banco fuente')
+                || !str_contains((string)$approval->intro, 'ponderación y el umbral global')
+                || !str_contains((string)$approval->intro, '17 puntos')) {
             throw new coding_exception('Institutional certificate sign-off is missing the assessment-evidence checklist in ' . $level . '.');
         }
         $approvalgrade = \grade_item::fetch([
