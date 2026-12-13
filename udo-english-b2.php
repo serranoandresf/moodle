@@ -673,8 +673,9 @@ function udo_english_b2_verify_integrity(stdClass $course, array $build): array 
         && str_contains((string)$finalquiz->intro,'NO ES UNA PRUEBA ESTANDARIZADA')
         && str_contains((string)$finalquiz->intro,'20 preguntas por unidad')
         && str_contains((string)$finalquiz->intro,'no se incluyen archivos MP3/WAV'));
-    $assert('B2 achievement quiz is 28 minutes, one page and unlimited attempts',
-        (int)$finalquiz->timelimit===1680 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts<=1);
+    $historicalattempts=$DB->count_records('quiz_attempts',['quiz'=>$finalquiz->id]);
+    $assert('B2 objective defaults apply before first use; historical settings are preserved',
+        $historicalattempts>0 || ((int)$finalquiz->timelimit===1680 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts<=1));
     $assert('B2 objective capstone completes on attempt, not an unapproved pass grade',
         (int)$finalquiz->completionminattempts===1 && $finalcm->completiongradeitemnumber===null && (int)$finalcm->completionpassgrade===0);
 
@@ -871,9 +872,13 @@ function udo_english_b2_build_course(): void {
         $quizrecord->intro='<p><strong>PRÁCTICA OBJETIVA B2 PROVISIONAL — NO ES UNA PRUEBA ESTANDARIZADA.</strong> Este cuestionario contiene 15 preguntas y no reemplaza la evaluación del paquete fuente. El paquete B2 define evaluaciones objetivas de 20 preguntas por unidad para el núcleo B2.1–B2.6. El mismo paquete contiene B2.10 con una evaluación integradora suplementaria de 60 preguntas; B2.7–B2.10 son bloques suplementarios y no deben incorporarse como requisito del núcleo de seis unidades sin decisión académica expresa. El banco y el plano de esta instalación requieren un cruce de trazabilidad antes de presentarse como EX-B2-1.</p><p>Los paquetes fuente no incluyen archivos de audio MP3/WAV: sus guiones de escucha no son grabaciones. El audio sintético no debe acreditarse como Listening estandarizado. Speaking solo se acredita mediante interacción oral auténtica observada por un docente.</p><p>Este bloque se mantiene como práctica objetiva provisional, no como prueba de logro integral B2.</p>';
         $quizrecord->introformat=FORMAT_HTML;
         $objectiveattemptcount=$DB->count_records('quiz_attempts',['quiz'=>$quizrecord->id]);
-        if($objectiveattemptcount===0) $quizrecord->timelimit=28*60;
-        else if((int)$quizrecord->timelimit!==28*60) mtrace('udo: B2 objective quiz time limit preserved because historical attempts exist.');
-        $quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
+        if($objectiveattemptcount===0) {
+            $quizrecord->timelimit=28*60;
+            $quizrecord->questionsperpage=0;
+        } else if((int)$quizrecord->timelimit!==28*60 || (int)$quizrecord->questionsperpage!==0) {
+            mtrace('udo: B2 objective quiz timing/pagination preserved because historical attempts exist.');
+        }
+        $quizrecord->timemodified=time();
         $DB->update_record('quiz',$quizrecord);
 
         foreach([
