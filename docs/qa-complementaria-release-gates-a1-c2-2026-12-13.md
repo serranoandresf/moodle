@@ -255,6 +255,25 @@ Estas son correcciones de los arrays de construcción y del contenido de página
 
 **Estado:** La comparación estática de los 36 pares fuente de esta rama pasó 36/36. No se ha ejecutado la migración Moodle, regenerado/reproducido los 36 MP3 ni completado la revisión humana.
 
+### E2E-71 — Separación técnica de funciones en aprobación de certificados
+
+1. En un Moodle 5.2 de staging, instalar local_udogradeguard desde plugins/local/udogradeguard y ejecutar la actualización normal del sitio. Confirmar que el componente aparece instalado, que ambos observers quedan registrados y que la capability local/udogradeguard:approve existe en contexto de actividad.
+2. Confirmar que Manager y Editing teacher reciben la capability por arquetipo; crear además un usuario sin ese permiso. La cuenta de estudiante no debe recibir la capability.
+3. Probar cada una de las seis actividades internas UDO-ENG-A1/A2/B1/B2/C1/C2-CERT-APPROVAL, no una tarea ordinaria.
+4. Intentar autoaprobar como estudiante normal y como administrador inscrito como estudiante: introducir 100/100 desde la interfaz de calificación de Assignment. El observer debe rechazar la nota, limpiar assign_grades.grade y el valor del Gradebook, y dejar la actividad explícitamente incompleta.
+5. Repetir el intento desde una modificación directa/override del Gradebook. El observer core user_graded debe producir el mismo resultado; el evento de limpieza con finalgrade null no debe crear recursión.
+6. Hacer que una cuenta distinta, pero sin local/udogradeguard:approve, intente registrar 100/100. Debe rechazarse igual. El historial de Gradebook y el registro de evento deben conservar la trazabilidad del intento.
+7. Con una cuenta distinta y autorizada (Manager o Editing teacher con permiso), registrar 100/100 en la actividad de aprobación. Debe conservarse en Assignment y Gradebook, y completar el criterio correspondiente.
+8. Repetir correcciones y reintentos: una nota inválida no debe dejar una nota pass residual; una nota válida de revisor independiente debe poder completar el gate después de la revisión.
+9. Comprobar que los eventos en tareas normales de Writing/Speaking, cuestionarios y actividades de otros cursos no son alterados por el plugin.
+10. Bloquear temporalmente el item de aprobación en staging y repetir el caso de autoaprobación. Confirmar que el fallo se registra y la actividad permanece incompleta; no aceptar la release si un grade lock permite un certificado.
+11. Ejecutar el cálculo de finalización del curso y la tarea de Custom certificate: una autoaprobación no debe emitir certificado ni generar QR verificable; una aprobación independiente válida, junto con los demás requisitos, debe emitir como máximo un certificado interno por alumno/nivel.
+12. Repetir en escritorio/móvil y comprobar que el estudiante no puede ver ni acceder a la actividad oculta para autoaprobarse, sin ocultar el estado de finalización al personal académico.
+
+**Aprobado cuando:** self-approval y aprobación por actor no autorizado dejan módulo, Gradebook y completion incompletos; un revisor distinto con permiso sí puede aprobar; no hay falsos positivos en otras actividades ni emisión/duplicación indebida de certificados.
+
+**Estado:** Not run. El plugin y sus observers se han añadido a esta rama y el Dockerfile incorpora PHP lint; no se ha instalado el plugin en staging ni ejecutado la batería E2E.
+
 ## 4. Validez de evaluación y diferenciación A1–C2
 
 - Los exámenes finales usan 15 reactivos fijos por nivel; barajar opciones no crea formas paralelas ni aleatoriza preguntas. Se necesitan blueprint, banco ampliado, equivalencia y decisión sobre exposición.
