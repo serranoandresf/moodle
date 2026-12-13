@@ -573,11 +573,7 @@ function udo_english_b1_verify_integrity(stdClass $course, array $build): array 
     $finalgrade=grade_item::fetch(['itemtype'=>'mod','itemmodule'=>'quiz','iteminstance'=>$finalquiz->id,'itemnumber'=>0]);
     $assert('B1 new cohorts receive one attempt; pre-existing attempts are preserved',
         $historicalattemptcount>0 || (int)$finalquiz->attempts===1);
-    $assert('B1 objective capstone retains the 75 percent grade-based gate',
-        $finalgrade && abs((float)$finalgrade->gradepass-75.0)<0.001
-        && (int)$finalquiz->completionminattempts===0
-        && $finalcm->completiongradeitemnumber===0 && (int)$finalcm->completionpassgrade===1);
-    $assert('B1 objective capstone requires 75 percent grade-based completion',
+        $assert('B1 objective capstone requires 75 percent grade-based completion',
         $finalgrade && abs((float)$finalgrade->gradepass-75.0)<0.001
         && (int)$finalquiz->completionminattempts===0
         && $finalcm->completiongradeitemnumber===0 && (int)$finalcm->completionpassgrade===1);
