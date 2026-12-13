@@ -543,3 +543,8 @@ Se registran DEC-78/R-81 y DEC-79/R-82, con E2E-45. Junto con C1 U25 Q09/Q10, qu
 ## 30. Calidad de True/False/Not Given — 12 de diciembre de 2026
 
 La revisión dirigida de preguntas True/False/Not Given encontró que la mayoría de claves y feedback tienen respaldo directo en los pasajes o guiones. No se detectaron nuevas claves invertidas fuera de los desajustes de fuente ya registrados C1 U25/C2 U32. Se identificó un reactivo editorialmente débil en B1 U18: “Mr Adams is retired” se marca Not Given, pero Mr Adams no aparece en la lectura. Aunque la clasificación literal es Not Given, la pregunta se resuelve por detectar un personaje ajeno, no por distinguir información omitida sobre una persona presentada. Se añade DEC-80/R-83 y E2E-46 para exigir que los reactivos Not Given utilicen un referente del texto y que la afirmación no esté confirmada ni contradicha.
+
+
+## 31. Clasificación de habilidades en los exámenes finales C1/C2 — 12 de diciembre de 2026
+
+Se confirmó una contradicción de blueprint: en C1 el reading/tabla anexado en Q06 dice que sirve a Q6–Q8 y Q15; Q15 interpreta la tabla de biblioteca. No obstante el encabezado Language use insertado en Q09 pide responder Q9–Q15. En C2 la lectura/gráfico anexado en Q06 sirve a Q5–Q7 y Q15; Q15 interpreta la tabla estacional, pero el encabezado Language use desde Q08 pide responder Q8–Q15. Ambos Q15 son claramente Reading/data por contenido y fuente, por lo que están doblemente clasificados. Se añade DEC-81/R-84 y E2E-47. B2 tiene división consistente Q1–5/Q6–8/Q9–15 (5/3/7), distinta de la distribución 5/5/5 de A1/A2/B1; el blueprint académico debe ratificar ese peso relativo. El scoring sigue siendo un total global sin subnotas por habilidad (DEC-73/R-76).
