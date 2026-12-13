@@ -269,6 +269,7 @@ Estas son correcciones de los arrays de construcción y del contenido de página
 10. Bloquear temporalmente el item de aprobación en staging y repetir el caso de autoaprobación. Confirmar que el fallo se registra y la actividad permanece incompleta; no aceptar la release si un grade lock permite un certificado.
 11. Ejecutar el cálculo de finalización del curso y la tarea de Custom certificate: una autoaprobación no debe emitir certificado ni generar QR verificable; una aprobación independiente válida, junto con los demás requisitos, debe emitir como máximo un certificado interno por alumno/nivel.
 12. Repetir en escritorio/móvil y comprobar que el estudiante no puede ver ni acceder a la actividad oculta para autoaprobarse, sin ocultar el estado de finalización al personal académico.
+13. Forzar en staging una recalificación automática de Gradebook que emita `core\\event\\user_graded` con actor `USER_OTHER`. Una nota de Assignment ya aprobada por un revisor distinto con permiso debe conservarse solo si `assign_grades.grader` acredita ese revisor; una nota sin registro válido, con calificador igual al alumno o sin capacidad debe dejar el gate incompleto. Confirmar también que un override manual se valida contra el actor real que lo ejecuta.
 
 **Aprobado cuando:** self-approval y aprobación por actor no autorizado dejan módulo, Gradebook y completion incompletos; un revisor distinto con permiso sí puede aprobar; no hay falsos positivos en otras actividades ni emisión/duplicación indebida de certificados.
 
@@ -311,7 +312,7 @@ Antes de aceptar audios reales deben aprobarse aviso, finalidad/base jurídica, 
 La configuración de Custom Certificate usa `verifyany=1`. La auditoría del código exacto del complemento identificó que la vista pública puede exponer nombre completo, perfil Moodle, curso, nombre del certificado y fecha. Antes de emisión debe probarse la ruta anónima con un certificado ficticio, minimizar campos, aprobar la divulgación, proteger frente a enumeración y definir revocación. El envío por correo está deshabilitado en el constructor.
 
 ### Separación de funciones
-El texto del control dice que el revisor debe ser distinto del estudiante, pero el código no aplica esa separación. Se requieren cuentas ficticias independientes de estudiante, docente/calificador, revisor académico y administrador, roles mínimos y pruebas de acceso directo. Verificar también que el estudiante no pueda ver/editar el control interno y que el docente/revisor autorizado sí pueda operar según la política aprobada.
+El plugin beta `local_udogradeguard` ahora aplica la separación: rechaza la autoaprobación y la calificación por cuentas sin `local/udogradeguard:approve`, y trata las recalificaciones de sistema solo cuando el registro Assignment acredita a un revisor distinto. Aún se requieren cuentas ficticias independientes de estudiante, docente/calificador, revisor académico y administrador, roles mínimos y pruebas en staging, incluyendo acceso directo. Verificar que el estudiante no pueda ver/editar el control interno y que el docente/revisor autorizado opere según la política aprobada.
 
 ## 6. Accesibilidad, navegación y experiencia real
 
