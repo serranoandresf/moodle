@@ -240,6 +240,21 @@ Estas son correcciones de los arrays de construcción y del contenido de página
 
 **Estado:** Not run. La definición fuente y el migrador versionado están en la rama; no se ha ejecutado la migración ni se ha reproducido el MP3.
 
+### E2E-70 — Reconciliación textual completa de los 36 diálogos A1–C2
+
+1. En staging, obtener los 36 guiones canónicos de audio (seis por nivel A1, A2, B1, B2, C1 y C2) y las 36 transcripciones de página que ve el estudiante, después de aplicar las migraciones aprobadas.
+2. Para cada unidad, comparar el orden de las palabras del guion con el bloque de transcripción correspondiente. Se permite normalizar únicamente etiquetas A/B/C/Journalist/Volunteer, etiquetas HTML, espacios, puntuación y marcas diacríticas; no se permite omitir, resumir, añadir o cambiar palabras de contenido.
+3. La revisión estática de esta rama ya obtuvo 36/36 pares coincidentes tras esa normalización. Repetir el cotejo sobre el contenido persistido de Moodle y guardar el informe por nivel/unidad.
+4. Verificar que cada página apunta al MP3 del mismo nivel/unidad y que ninguna pista se intercambia, trunca o deja sin recurso alternativo.
+5. Reproducir las 36 pistas en escritorio y móvil; revisar pronunciación, acento, velocidad, pausas, inteligibilidad, volumen, corte inicial/final y coherencia con la transcripción mediante revisión humana.
+6. Probar con perfil estudiante y lector de pantalla que la transcripción está disponible y completa sin depender del audio.
+7. Cuando una revisión cambie el guion, actualizar el texto mediante nuevo marcador/versionado, preservar historial y volver a ejecutar todo el cotejo. No sobrescribir una transcripción editada manualmente sin revisión.
+8. Registrar cada MP3 final con nombre, tamaño, duración, hash, fecha de generación y nivel/unidad.
+
+**Aprobado cuando:** las 36 parejas persistidas de guion/transcripción coinciden, las pistas se reproducen correctamente y la revisión humana confirma calidad de voz y contenido. La igualdad de texto no sustituye la escucha de los MP3.
+
+**Estado:** La comparación estática de los 36 pares fuente de esta rama pasó 36/36. No se ha ejecutado la migración Moodle, regenerado/reproducido los 36 MP3 ni completado la revisión humana.
+
 ## 4. Validez de evaluación y diferenciación A1–C2
 
 - Los exámenes finales usan 15 reactivos fijos por nivel; barajar opciones no crea formas paralelas ni aleatoriza preguntas. Se necesitan blueprint, banco ampliado, equivalencia y decisión sobre exposición.
