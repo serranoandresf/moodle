@@ -43,13 +43,36 @@ function umi_english_quality_set_grade_completion(
     if (!$gradeitem) {
         throw new coding_exception('Missing grade item for ' . $label . ' (CMID ' . $cm->id . ').');
     }
-    $gradeitem->grademax = $maximum;
-    $gradeitem->gradepass = $passmark;
-    $gradeitem->update('UMI curriculum-source threshold; formal institutional adoption remains pending.');
 
-    $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $cm->id]);
+    // Treat existing learner work and marks as historical evidence. Do not rewrite
+    // grading scale or completion semantics on a used activity during redeployment.
+    $historicalevidence = $module === 'quiz'
+        ? $DB->record_exists('quiz_attempts', ['quiz' => $instanceid])
+        : ($module === 'assign'
+            && ($DB->record_exists('assign_submission', ['assignment' => $instanceid])
+                || $DB->record_exists('assign_grades', ['assignment' => $instanceid])));
+    $historicalgrade = (object)[
+        'grademax' => $gradeitem->grademax,
+        'gradepass' => $gradeitem->gradepass,
+    ];
+    $historicalcompletion = $DB->get_record('course_modules', ['id' => $cm->id],
+        'id,completion,completiongradeitemnumber,completionpassgrade', MUST_EXIST);
+
+    if (!$historicalevidence) {
+        $gradeitem->grademax = $maximum;
+        $gradeitem->gradepass = $passmark;
+        $gradeitem->update('UMI curriculum-source threshold; formal institutional adoption remains pending.');
+
+        $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $cm->id]);
+    } else if (abs((float)$historicalgrade->grademax - $maximum) > 0.001
+            || abs((float)$historicalgrade->gradepass - $passmark) > 0.001
+            || (int)$historicalcompletion->completion !== COMPLETION_TRACKING_AUTOMATIC
+            || (int)$historicalcompletion->completiongradeitemnumber !== 0
+            || (int)$historicalcompletion->completionpassgrade !== 1) {
+        mtrace('udo: HOLD REVIEW — ' . $label . ' has historical learner evidence; grade scale/pass threshold/completion policy preserved pending controlled academic reconciliation.');
+    }
 
     $gradecheck = \grade_item::fetch([
         'itemtype' => 'mod',
@@ -57,14 +80,26 @@ function umi_english_quality_set_grade_completion(
         'iteminstance' => $instanceid,
         'itemnumber' => 0,
     ]);
-    $cmcheck = $DB->get_record('course_modules', ['id' => $cm->id], '*', MUST_EXIST);
-    if (!$gradecheck
-        || abs((float)$gradecheck->grademax - $maximum) > 0.001
-        || abs((float)$gradecheck->gradepass - $passmark) > 0.001
-        || (int)$cmcheck->completion !== COMPLETION_TRACKING_AUTOMATIC
-        || (int)$cmcheck->completiongradeitemnumber !== 0
-        || (int)$cmcheck->completionpassgrade !== 1) {
+    $cmcheck = $DB->get_record('course_modules', ['id' => $cm->id],
+        'id,completion,completiongradeitemnumber,completionpassgrade', MUST_EXIST);
+    if (!$gradecheck) {
         throw new coding_exception('Grade-completion gate failed verification for ' . $label . '.');
+    }
+    if (!$historicalevidence
+        && (abs((float)$gradecheck->grademax - $maximum) > 0.001
+            || abs((float)$gradecheck->gradepass - $passmark) > 0.001
+            || (int)$cmcheck->completion !== COMPLETION_TRACKING_AUTOMATIC
+            || (int)$cmcheck->completiongradeitemnumber !== 0
+            || (int)$cmcheck->completionpassgrade !== 1)) {
+        throw new coding_exception('Grade-completion gate failed verification for ' . $label . '.');
+    }
+    if ($historicalevidence
+        && ((string)$gradecheck->grademax !== (string)$historicalgrade->grademax
+            || (string)$gradecheck->gradepass !== (string)$historicalgrade->gradepass
+            || (int)$cmcheck->completion !== (int)$historicalcompletion->completion
+            || (int)$cmcheck->completiongradeitemnumber !== (int)$historicalcompletion->completiongradeitemnumber
+            || (int)$cmcheck->completionpassgrade !== (int)$historicalcompletion->completionpassgrade)) {
+        throw new coding_exception('Historical grade/completion settings were changed during redeployment for ' . $label . '.');
     }
 }
 
