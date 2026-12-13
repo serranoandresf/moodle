@@ -69,7 +69,27 @@ class observer {
             return;
         }
 
-        self::enforce($gate, (int)$grade->userid, (int)$event->userid, true, (int)$gradeitem->id);
+        $learnerid = (int)$grade->userid;
+        $actorid = (int)$event->userid;
+        $gradeactorverified = true;
+
+        // Moodle emits USER_OTHER for system/CLI regrades. Such events do not
+        // identify a human marker, so only preserve the grade when Assignment's
+        // own record proves that a distinct reviewer originally awarded it.
+        if ($actorid === \\core\\event\\base::USER_OTHER) {
+            $assignmentgrade = $DB->get_record('assign_grades', [
+                'assignment' => (int)$gradeitem->iteminstance,
+                'userid' => $learnerid,
+            ], 'userid,grader,grade', IGNORE_MISSING);
+
+            $actorid = $assignmentgrade ? (int)$assignmentgrade->grader : 0;
+            $gradeactorverified = $assignmentgrade
+                && $assignmentgrade->grade !== null
+                && $actorid > 0
+                && $actorid !== $learnerid;
+        }
+
+        self::enforce($gate, $learnerid, $actorid, $gradeactorverified, (int)$gradeitem->id);
     }
 
     /**
