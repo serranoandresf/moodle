@@ -433,14 +433,25 @@ function umi_english_certificate_ensure_template(
         );
         // These two fields state the legal scope of the issued document. Unlike
         // layout/branding elements, they must be refreshed even on existing templates.
+        $requirescopeupdate = in_array($newName, [
+            'UDO recipient introduction',
+            'UDO certificate scope',
+        ], true);
         $elementdata = json_decode($newData, true);
+        if ($requirescopeupdate && !is_array($elementdata)) {
+            throw new coding_exception('Existing certificate legal-scope element contains invalid JSON: ' . $newName);
+        }
         if (is_array($elementdata)) {
             if ($newName === 'UDO recipient introduction') {
                 $elementdata['text'] = 'El campus virtual deja constancia de que';
             } else if ($newName === 'UDO certificate scope') {
                 $elementdata['text'] = 'Este documento acredita exclusivamente la finalización interna de este curso en el campus. No confiere un título ni un certificado ETDH de conocimientos académicos o de aptitud ocupacional, y no acredita oficialmente un nivel MCER/CEFR ni equivale a IELTS o TOEFL.';
             }
-            $newData = json_encode($elementdata, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            $encodedData = json_encode($elementdata, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            if ($encodedData === false) {
+                throw new coding_exception('Could not encode mandatory certificate legal-scope element: ' . $newName);
+            }
+            $newData = $encodedData;
         }
         if ($newName !== (string)$element->name || $newData !== (string)$element->data) {
             $element->name = $newName;
