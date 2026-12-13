@@ -15,10 +15,16 @@ An approval mark is accepted only when:
 - the grading user has the module capability local/udogradeguard:approve
   (granted by default to Manager and Editing teacher archetypes).
 
-The plugin observes both Assignment grading and direct Gradebook edits. If a
-grade is self-awarded or the actor is not authorised, it clears the Assignment
-mark and Gradebook mark and explicitly leaves the approval activity incomplete.
-It does not observe or alter ordinary assignments, quizzes, or course grades.
+The plugin observes Assignment grading and Gradebook changes. A human actor must
+be a different account from the learner and hold the approval capability. When
+Moodle emits a system/CLI regrade event (`core\event\base::USER_OTHER`), the
+plugin has no human actor to inspect, so it preserves the grade only when the
+existing `assign_grades` record identifies a distinct reviewer whose capability
+is valid in the module context. Missing, null, self or unauthorised Assignment
+records are rejected. Manual Gradebook edits continue to be checked against
+the actual actor. Rejected marks are cleared in Assignment and Gradebook and the
+approval activity is explicitly left incomplete. Ordinary assignments, quizzes
+and other course grades are not altered.
 
 The plugin stores no new learner profile data. Moodle's existing Assignment and
 Gradebook history retains the grading trail.
