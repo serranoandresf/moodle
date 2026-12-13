@@ -406,7 +406,28 @@ function umi_english_apply_quality_gates(): void {
         }
 
         $requiredcmids = [];
+        $lessonpagesverified = 0;
         for ($unit = 1; $unit <= 6; $unit++) {
+            $pageidnumber = 'UDO-ENG-' . $level . '-U' . sprintf('%02d', $unit);
+            $lessoncm = $DB->get_record('course_modules', [
+                'course' => $course->id,
+                'idnumber' => $pageidnumber,
+            ], '*', MUST_EXIST);
+            $lessonmodule = $DB->get_field('modules', 'name', ['id' => $lessoncm->module], IGNORE_MISSING);
+            $lessoncriterion = \\completion_criteria_activity::fetch([
+                'course' => $course->id,
+                'moduleinstance' => (int)$lessoncm->id,
+            ]);
+            if ($lessonmodule !== 'page'
+                || (int)$lessoncm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                || (int)$lessoncm->completionview !== 1
+                || !$lessoncriterion) {
+                throw new coding_exception(
+                    'Lesson-page view completion and course criterion are required before certification: ' . $pageidnumber
+                );
+            }
+            $lessonpagesverified++;
+
             umi_english_quality_unit_quiz($course, $level, $unit, $requiredcmids);
             umi_english_quality_writing($course, $level, $unit, $requiredcmids);
         }
@@ -464,6 +485,7 @@ function umi_english_apply_quality_gates(): void {
 
         rebuild_course_cache($course->id, true);
         mtrace('umi: assessment quality gates enforced; level=' . $level
+            . '; lesson pages with view completion=' . $lessonpagesverified . '/6'
             . '; grade-based components=' . count($requiredcmids)
             . '; hidden academic sign-off=' . $approvalcm->id
             . '; unit quiz pass=70%; level objective pass=75%; open-task pass=11.2/16 (70%); final attempts=1; course completion=ALL.');
