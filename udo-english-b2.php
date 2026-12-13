@@ -526,9 +526,10 @@ function udo_english_b2_attach_final_map(int $questionid): void {
         $html=$marker
             . '<section><h3>Listening map — Northbridge Language Centre</h3>'
             . '<p>Use the audio to identify the rooms. The map is schematic and not to scale.</p>'
-            . '<table class="generaltable" style="max-width:520px;text-align:center">'
+            . '<p id="udo-b2-northbridge-map-description">Accessible map description: the main entrance is at the near end of the corridor. From the entrance, Room 1 is on the left and Room 2 is on the right. Farther along, Room 4 is on the left and Room 5 is on the right. Room 3 is at the end of the corridor.</p>'
+            . '<table class="generaltable" aria-describedby="udo-b2-northbridge-map-description" style="max-width:520px;text-align:center">'
             . '<tbody><tr><td colspan="3"><strong>End of corridor</strong></td></tr>'
-            . '<tr><td></td><td style="border:1px solid;padding:14px"><strong>Room 3</strong></td><td></td></tr>'
+            . '<tr><td aria-hidden="true"></td><td style="border:1px solid;padding:14px"><strong>Room 3</strong></td><td aria-hidden="true"></td></tr>'
             . '<tr><td style="border:1px solid;padding:14px"><strong>Room 4</strong></td><td><strong>Corridor</strong></td><td style="border:1px solid;padding:14px"><strong>Room 5</strong></td></tr>'
             . '<tr><td style="border:1px solid;padding:14px"><strong>Room 1</strong></td><td style="border:1px solid;padding:14px"><strong>Main entrance</strong></td><td style="border:1px solid;padding:14px"><strong>Room 2</strong></td></tr>'
             . '</tbody></table></section><hr>';
