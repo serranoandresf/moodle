@@ -440,3 +440,17 @@ Se corrigió la rama #40 (no producción) en el commit `3f70e4f98139ca982bb78c41
 La rutina de actualización de rúbrica asincrónica conserva identificadores de criterios y niveles, pero si Moodle detecta instancias de calificación ya existentes y es necesario cambiar la definición, actualmente lanza una excepción para no reescribir esas calificaciones. La protección contra regraduación es correcta; sin embargo, una excepción no gestionada durante `moodle udo-configure` puede interrumpir la configuración del arranque. Antes de integrar #40 se debe transformar ese caso en una ruta explícita de preservación: mantener el Speaking histórico y su rúbrica actuales, registrar el bloqueo de migración y reservar la configuración asincrónica para cohortes/actividades sin evidencia previa. El controlador central debe respetar exactamente esa excepción, como condición de preservación señalada en #43.
 
 **Estado:** corrección textual y del verificador en rama #40; verificación por inspección estática. No se ejecutó PHP lint ni el flujo de rúbricas en Moodle. La integración con preservación histórica sigue pendiente.
+
+## 20. Alcance de los filtros del programador de Custom Certificate
+
+Se revisó también el método de selección de estudiantes de Custom Certificate 5.2.14. Antes de crear una emisión automática, el servicio de la versión fijada ya:
+- limita los candidatos a personas activamente matriculadas (fuera de la página principal del sitio);
+- exige las capacidades `mod/customcert:receiveissue` y `mod/customcert:view`;
+- aplica los filtros de disponibilidad de Moodle al estudiante;
+- verifica que el certificado y la plantilla tengan elementos y que el estudiante no esté suspendido.
+
+Por tanto, el parche de #40 a `certificate_repository` no sustituye esos controles: hace que las actividades con emisión automática y correo desactivado lleguen a procesarse. El segundo cambio en `certificate_issue_service` extiende el control de disponibilidad a la ruta de emisión directa, especialmente importante cuando el actor que pulsa el enlace es un administrador y el destinatario del certificado es ese mismo usuario.
+
+Cuando no hay destinatarios de correo configurados, el servicio de email no invoca `email_to_user` para estudiantes, docentes ni terceros. La ruta de proceso aun así genera y marca como procesado el registro de emisión; el PDF se obtiene por la funcionalidad de descarga del certificado. Esto no requiere un servicio externo de correo ni una plataforma SaaS de certificación.
+
+**Implicación operativa:** la prueba de aceptación debe confirmar los dos caminos por separado: (a) cron crea una única emisión elegible sin enviar correos; y (b) el endpoint manual/directo rechaza a un usuario que aún no satisface la disponibilidad del certificado, incluso cuando accede con privilegios de administración. La inspección estática no sustituye esas pruebas.
