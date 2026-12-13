@@ -633,10 +633,14 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
     $finalcm=$getcm('UDO-ENG-C1-Q-ACHIEVEMENT');
     $finalquiz=$DB->get_record('quiz',['id'=>$finalcm->instance],'*',MUST_EXIST);
     $assert('C1 achievement quiz has 15 objective questions',(int)$DB->count_records('quiz_slots',['quizid'=>$finalquiz->id])===15);
-    $assert('C1 achievement quiz is 28 minutes, one page and unlimited attempts',
-        (int)$finalquiz->timelimit===1680 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts===0);
-    $assert('C1 objective capstone completes on attempt, not an unapproved pass grade',
-        (int)$finalquiz->completionminattempts===1 && $finalcm->completiongradeitemnumber===null && (int)$finalcm->completionpassgrade===0);
+    $finalgrade=grade_item::fetch(['itemtype'=>'mod','itemmodule'=>'quiz','iteminstance'=>$finalquiz->id,'itemnumber'=>0]);
+    $assert('C1 achievement quiz is 28 minutes, one page and one controlled attempt',
+        (int)$finalquiz->timelimit===1680 && (int)$finalquiz->questionsperpage===0
+        && (int)$finalquiz->attempts===1 && $finalquiz->preferredbehaviour==='deferredfeedback');
+    $assert('C1 objective capstone requires 75 percent grade-based completion',
+        $finalgrade && abs((float)$finalgrade->gradepass-75.0)<0.001
+        && (int)$finalquiz->completionminattempts===0
+        && $finalcm->completiongradeitemnumber===0 && (int)$finalcm->completionpassgrade===1);
 
     $question=static function(string $name) use ($DB,$build): stdClass {
         return $DB->get_record_sql(
@@ -819,12 +823,12 @@ function udo_english_c1_build_course(): void {
         $finalquestions=udo_english_c1_final_questions();
         $final=udo_english_a1_build_one_quiz(
             $course,7,'UDO-ENG-C1-Q-ACHIEVEMENT','Prueba de logro C1 — Listening, Reading y Language',
-            '<p>Prueba de logro C1 basada en EX-C1-1. Tiempo total de referencia: 45 minutos: Listening (10 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (12 min) y Speaking docente (5 min) en las actividades siguientes. Los dos audios aparecen en las preguntas 1 y 4; el texto de lectura y sus párrafos aparecen en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
-            $finalquestions,null,0
+            '<p>Prueba objetiva final C1 basada en EX-C1-1: 15 preguntas de Listening, Reading y uso del idioma; tiempo máximo 28 minutos y un solo intento. Se exige 75/100 para aprobar este componente. La retroalimentación es diferida y no revela respuestas ni explicaciones durante la evaluación. Writing y Speaking se califican por separado. No constituye por sí sola una certificación oficial.',
+            $finalquestions,75,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('C1 achievement quiz must have 15 questions.');
         $quizrecord=$DB->get_record('quiz',['id'=>$final['quizid']],'*',MUST_EXIST);
-        $quizrecord->timelimit=28*60;$quizrecord->attempts=0;$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
+        $quizrecord->timelimit=28*60;$quizrecord->attempts=1;$quizrecord->preferredbehaviour='deferredfeedback';$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
         $DB->update_record('quiz',$quizrecord);
 
         foreach([
