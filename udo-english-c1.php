@@ -694,7 +694,8 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
         && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
         && $pluginvalue((int)$finalspeaking->id,'file')==='1'
         && $pluginvalue((int)$finalspeaking->id,'file','maxfilesubmissions')==='1'
-        && $pluginvalue((int)$finalspeaking->id,'file','filetypeslist')==='.mp3,.m4a,.wav,.ogg');
+        && $pluginvalue((int)$finalspeaking->id,'file','filetypeslist')==='.mp3,.m4a,.ogg'
+        && $pluginvalue((int)$finalspeaking->id,'file','maxsubmissionsizebytes')==='12582912');
     $assert('final Speaking has active C1 rubric and grading completion',
         $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
     $assert('final Speaking waits for final Writing grading',
@@ -864,7 +865,7 @@ function udo_english_c1_build_course(): void {
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
             $course,7,'speaking','UDO-ENG-C1-FINAL-SPEAKING','Speaking — Prueba oral C1 (audio asincrónico)',
-            '<h2>Speaking — C1 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 4–5 minutos. Graba una presentación crítica sobre un servicio público importante de tu ciudad o de una ciudad ficticia. Explica cómo funciona, qué problemas enfrenta, qué evidencia permite evaluar su impacto y qué mejoras serían prioritarias. Después responde: Should governments increase spending on public services even when taxes rise? Present a balanced position and acknowledge a counterargument.</p><p>Utiliza hedging, nominalización, conectores argumentativos y registro académico. El docente escuchará el audio y calificará fluidez, desarrollo crítico, inteligibilidad, vocabulario y control de estructuras C1 con la rúbrica en Moodle. No necesitas una sesión en directo.</p><p>Entrega un solo audio MP3, M4A, WAV u OGG; no envíes video, transcripción ni datos sensibles. La entrega no equivale por sí sola a aprobación. La rúbrica es piloto y no constituye una certificación oficial.</p>',
+            '<h2>Speaking — C1 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 4–5 minutos. Graba una presentación crítica sobre un servicio público importante de tu ciudad o de una ciudad ficticia. Explica cómo funciona, qué problemas enfrenta, qué evidencia permite evaluar su impacto y qué mejoras serían prioritarias. Después responde: Should governments increase spending on public services even when taxes rise? Present a balanced position and acknowledge a counterargument.</p><p>Utiliza hedging, nominalización, conectores argumentativos y registro académico. El docente escuchará el audio y calificará fluidez, desarrollo crítico, inteligibilidad, vocabulario y control de estructuras C1 con la rúbrica en Moodle. No necesitas una sesión en directo.</p><p>Entrega un solo audio MP3, M4A u OGG de máximo 12 MB; no envíes video, transcripción ni datos sensibles. La entrega no equivale por sí sola a aprobación. La rúbrica es piloto y no constituye una certificación oficial.</p>',
             'C1'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
