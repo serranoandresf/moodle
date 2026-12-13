@@ -664,7 +664,11 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
 
     $finalcm=$getcm('UDO-ENG-C1-Q-ACHIEVEMENT');
     $finalquiz=$DB->get_record('quiz',['id'=>$finalcm->instance],'*',MUST_EXIST);
-    $assert('C1 achievement quiz has 15 objective questions',(int)$DB->count_records('quiz_slots',['quizid'=>$finalquiz->id])===15);
+    $assert('C1 source-aligned objective practice has 15 questions',(int)$DB->count_records('quiz_slots',['quizid'=>$finalquiz->id])===15);
+    $assert('C1 objective quiz discloses synthetic replayable audio and provisional status',
+        str_contains((string)$finalquiz->name,'provisional')
+        && str_contains((string)$finalquiz->intro,'NO ES UNA ADMINISTRACIÓN ESTANDARIZADA DE EX-C1-1')
+        && str_contains((string)$finalquiz->intro,'permiten repetición'));
     $historicalattempts=$DB->count_records('quiz_attempts',['quiz'=>$finalquiz->id]);
     $assert('C1 objective defaults apply before first use; historical settings are preserved',
         $historicalattempts>0 || ((int)$finalquiz->timelimit===1680 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts<=1));
@@ -874,6 +878,17 @@ function udo_english_c1_build_course(): void {
         if((int)$final['questions']!==15)throw new coding_exception('C1 achievement quiz must have 15 questions.');
         $quizrecord=$DB->get_record('quiz',['id'=>$final['quizid']],'*',MUST_EXIST);
         $objectiveattemptcount=$DB->count_records('quiz_attempts',['quiz'=>$quizrecord->id]);
+        $quizrecord->name='Práctica objetiva C1 provisional — EX-C1-1 pendiente de audio validado';
+        $provisionalmarker='<!-- UDO_C1_SOURCE_AUDIO_PROVISIONAL_V1 -->';
+        if(!str_contains((string)$quizrecord->intro,$provisionalmarker)) {
+            $quizrecord->intro=rtrim((string)$quizrecord->intro)
+                . "\n\n" . $provisionalmarker
+                . '<p><strong>PRÁCTICA OBJETIVA C1 PROVISIONAL — NO ES UNA ADMINISTRACIÓN ESTANDARIZADA DE EX-C1-1.</strong>'
+                . ' Los 15 reactivos objetivos siguen la estructura fuente Q01–Q15. Sin embargo, los audios de esta instalación son sintéticos, '
+                . 'permiten repetición desde el reproductor y no han acreditado revisión editorial, pronunciación, duración ni control de una sola reproducción. '
+                . 'El resultado puede utilizarse para práctica, pero no para afirmar Listening estandarizado ni dominio integral C1. '
+                . 'El componente de Writing (Q16) y Speaking (Q17) se evalúa aparte con evidencia docente real.</p>';
+        }
         if($objectiveattemptcount===0) {
             $quizrecord->timelimit=28*60;
             $quizrecord->questionsperpage=0;
