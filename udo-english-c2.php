@@ -854,6 +854,23 @@ NEW;
         $transcriptspagesupdated++;
     }
 
+    $oldwellbeingtranscript = <<<'OLD'
+<h3>Listening — A discussion about wellbeing</h3><blockquote><p><strong>A:</strong> The problems in the survey may be only the tip of the iceberg.<br><strong>B:</strong> True. Online support is a double-edged sword: it can connect people, but it can also intensify comparison.<br><strong>A:</strong> We tried a peer-support group, but attendance dropped after the first week.<br><strong>B:</strong> Then we may be back to square one. It takes trial and error to find a format that works.<br><strong>A:</strong> Agreed. And the programme needs some give and take between students and staff.</p></blockquote>
+OLD;
+    $newwellbeingtranscript = <<<'NEW'
+<!-- UDO_C2_U32_AUDIO_TRANSCRIPT_V1 --><h3>Listening — A discussion about wellbeing</h3><blockquote><p><strong>A:</strong> The problems in the survey may be only the tip of the iceberg.<br><strong>B:</strong> True. Online support is a double-edged sword. It can connect people, but it can also intensify comparison.<br><strong>A:</strong> We tried a peer-support group, but attendance dropped after the first week.<br><strong>B:</strong> Then we may be back to square one. It takes trial and error to find a format that works.<br><strong>A:</strong> The programme needs some give and take between students and staff.</p></blockquote>
+NEW;
+    if (udo_english_c2_ensure_transcript_version(
+        $course,
+        'UDO-ENG-C2-U02',
+        '<!-- UDO_C2_U32_AUDIO_TRANSCRIPT_V1 -->',
+        $oldwellbeingtranscript,
+        $newwellbeingtranscript,
+        'The programme needs some give and take between students and staff.'
+    )) {
+        $transcriptspagesupdated++;
+    }
+
     $audio=udo_english_c2_attach_unit_audio($course);
     $writingtasks=udo_english_c2_writing_tasks();$speakingtasks=udo_english_c2_speaking_pages();
     $writingcmids=[];$assignmentscreated=0;$rubricscreated=0;$speakingcreated=0;
