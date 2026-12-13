@@ -885,7 +885,7 @@ function udo_english_a2_build_course(): void {
             'shortname' => 'UDO-ENG-A2',
             'idnumber' => 'UDO-ENG-A2',
             'summary' => '<p>Curso piloto de autoestudio para desarrollar recursos de inglés A2. Incluye seis unidades de 35–40 minutos, audios de práctica sintéticos, seis cuestionarios, seis entregas Writing con rúbricas y seis páginas de Speaking autónomo sin subir grabaciones.</p>'
-                . '<p>La prueba de logro combina un cuestionario objetivo, una producción escrita y una observación oral docente. Las rúbricas y umbrales son provisionales; la recepción de los paquetes fuente oficiales A2 y su aprobación académica siguen pendientes. No se emiten certificados ni se declara acreditación MCER, IELTS o TOEFL.</p>',
+                . '<p>La prueba de logro combina un cuestionario objetivo, una producción escrita y una respuesta oral grabada que el docente evalúa de forma asincrónica. Las rúbricas y umbrales son provisionales; la recepción de los paquetes fuente oficiales A2 y su aprobación académica siguen pendientes. Este cuestionario por sí solo no emite certificados ni acredita dominio MCER, IELTS o TOEFL.</p>',
             'summaryformat' => FORMAT_HTML,
             'format' => 'topics',
             'numsections' => 7,
