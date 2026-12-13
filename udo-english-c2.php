@@ -20,7 +20,7 @@ function udo_english_c2_unit_pages(): array {
 <li><strong>Unit 36 — Specialised texts and exam mastery:</strong> textos densos de investigación, economía y derecho; estructuras nominales complejas y cláusulas participiales.</li>
 </ol>
 <h3>Cómo estudiar</h3><ol><li>Aprende las palabras por connotación, colocación y registro; registra por qué un sinónimo no siempre es intercambiable.</li><li>Escucha los audios a velocidad normal y observa sarcasmo, ironía, intención y matices de tono.</li><li>Lee textos extensos y especializados; distingue afirmaciones, inferencias y reservas.</li><li>Practica paráfrasis a nivel de oración y párrafo sin cambiar datos ni postura del autor.</li><li>Completa el cuestionario y la tarea Writing; practica Speaking en voz alta y con retroalimentación docente al final.</li></ol>
-<h3>Evaluación</h3><p>El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking. La prueba de logro EX-C2-1 tiene 45 minutos de referencia: cuestionario objetivo de 28 minutos (Listening 10, Reading 10 y Language 8), Writing de síntesis crítica con revisión docente (12) y defensa oral en directo (5). El Writing utiliza un caso hipotético identificado como material didáctico y exige evaluar límites metodológicos, no repetir datos como hechos reales. Hay además un simulacro independiente EX-C2-2 para práctica adicional. Las rúbricas y los umbrales son pilotos académicos. El curso puede emitir un certificado institucional de finalización al cumplir todos los requisitos y la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.</p>
+<h3>Evaluación</h3><p>El documento curricular define EX-C2-1 en 45 minutos: Listening (8), Reading (10), Language/data (8), Writing (14) y Speaking (5). En esta instalación, el cuestionario objetivo disponible es solo una práctica provisional: su banco de 15 preguntas no coincide aún con el GIFT fuente, que contiene Q05–Q15. Q01–Q04 requieren los audios AU01/AU02; el paquete no los incluye como archivos de audio y deben grabarse, aprobarse e importarse. Hasta completar banco, audios y aceptación académica, esta práctica no es un examen estandarizado y no acredita Listening ni una decisión formal de nivel. Las consignas finales de Writing y Speaking siguen la fuente: resiliencia de los jóvenes y adaptación a un cambio importante. EX-C2-2 es un simulacro separado. El curso puede emitir un certificado institucional de finalización solo tras todos los requisitos y la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.</p>
 HTML
         ],
         1 => [
@@ -258,7 +258,7 @@ function udo_english_c2_ensure_page(stdClass $course, int $section, array $page)
         if ($page['idnumber'] === 'UDO-ENG-C2-GUIDE') {
             $existingpage = $DB->get_record('page', ['id' => $cm->instance], '*', IGNORE_MISSING);
             if ($existingpage) {
-                $newguidecopy = 'El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking. La prueba de logro EX-C2-1 tiene 45 minutos de referencia: cuestionario objetivo de 26 minutos (Listening 8, Reading 10 y Language 8), Writing de al menos 200 palabras (14) y Speaking oral en directo (5). La tarea escrita aborda la resiliencia de los jóvenes; la oral, una experiencia de adaptación a un cambio importante. Estas consignas siguen el documento curricular fuente. Hay además un simulacro independiente EX-C2-2 para práctica adicional. Las rúbricas y los umbrales son pilotos académicos. El curso puede emitir un certificado institucional de finalización al cumplir todos los requisitos y la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.';
+                $newguidecopy = 'El documento curricular define EX-C2-1 en 45 minutos: Listening (8), Reading (10), Language/data (8), Writing (14) y Speaking (5). En esta instalación, el cuestionario objetivo disponible es solo una práctica provisional: su banco de 15 preguntas no coincide aún con el GIFT fuente, que contiene Q05–Q15. Q01–Q04 requieren los audios AU01/AU02; el paquete no los incluye como archivos de audio y deben grabarse, aprobarse e importarse. Hasta completar banco, audios y aceptación académica, esta práctica no es un examen estandarizado y no acredita Listening ni una decisión formal de nivel. Las consignas finales de Writing y Speaking siguen la fuente: resiliencia de los jóvenes y adaptación a un cambio importante. EX-C2-2 es un simulacro separado. El curso puede emitir un certificado institucional de finalización solo tras todos los requisitos y la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.';
                 $updatedcontent = preg_replace(
                     '/<p>El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking\\..*?<\\/p>/s',
                     '<p>' . $newguidecopy . '</p>',
@@ -569,7 +569,12 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
     };
     $guidecm=$getcm('UDO-ENG-C2-GUIDE');
     $guidepage=$DB->get_record('page',['id'=>$guidecm->instance],'*',MUST_EXIST);
-    $assert('C2 guide matches source EX-C2-1 45-minute allocation and differentiated tasks',
+    $assert('C2 guide discloses provisional objective bank and missing source audio',
+        str_contains((string)$guidepage->content,'práctica provisional')
+        && str_contains((string)$guidepage->content,'GIFT fuente')
+        && str_contains((string)$guidepage->content,'AU01/AU02')
+        && str_contains((string)$guidepage->content,'resiliencia de los jóvenes')
+        && str_contains((string)$guidepage->content,'adaptación a un cambio importante'));
         str_contains((string)$guidepage->content,'cuestionario objetivo de 26 minutos (Listening 8, Reading 10 y Language 8)')
         && str_contains((string)$guidepage->content,'resiliencia de los jóvenes')
         && str_contains((string)$guidepage->content,'experiencia de adaptación')
@@ -657,7 +662,11 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
     $finalcm=$getcm('UDO-ENG-C2-Q-ACHIEVEMENT');
     $finalquiz=$DB->get_record('quiz',['id'=>$finalcm->instance],'*',MUST_EXIST);
     $assert('C2 achievement quiz has 15 objective questions',(int)$DB->count_records('quiz_slots',['quizid'=>$finalquiz->id])===15);
-    $assert('C2 achievement quiz is 26 minutes, one page and unlimited attempts',
+    $assert('C2 objective quiz is visibly provisional until source bank and audio alignment',
+        str_contains((string)$finalquiz->name,'provisional')
+        && str_contains((string)$finalquiz->intro,'NO ES EX-C2-1 ESTANDARIZADA')
+        && str_contains((string)$finalquiz->intro,'no acredita Listening'));
+    $assert('C2 source exam blueprint totals 45 minutes: 26 objective, 14 Writing and 5 oral',
         (int)$finalquiz->timelimit===1560 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts===0);
     $assert('C2 assessment timing totals 45 minutes: 26 objective, 14 Writing and 5 oral',
         (int)$finalquiz->timelimit===26*60);
@@ -855,12 +864,15 @@ function udo_english_c2_build_course(): void {
 
         $finalquestions=udo_english_c2_final_questions();
         $final=udo_english_a1_build_one_quiz(
-            $course,7,'UDO-ENG-C2-Q-ACHIEVEMENT','Prueba de logro C2 — Listening, Reading y Language',
-            '<p>Prueba de logro C2 basada en EX-C2-1. Tiempo total de referencia: 45 minutos: Listening (8 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (14 min) y Speaking docente (5 min) en las actividades siguientes. Los audios asociados a Listening en esta instalación son provisionales y sintéticos; no sustituyen las grabaciones fuente EX-C2-AU01 y EX-C2-AU02, que siguen pendientes de generación, aprobación editorial e importación. Hasta completar ese control, Listening no debe presentarse como evidencia estandarizada de dominio. El texto de lectura y sus párrafos aparecen en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
+            $course,7,'UDO-ENG-C2-Q-ACHIEVEMENT','Práctica objetiva C2 provisional — pendiente de EX-C2-1',
+            '<p><strong>PRÁCTICA OBJETIVA C2 PROVISIONAL — NO ES EX-C2-1 ESTANDARIZADA.</strong> Este banco de 15 preguntas aún no coincide con el GIFT fuente EX-C2-1, que contiene Q05–Q15. Q01–Q04 dependen de AU01/AU02; el paquete fuente no incluye estos archivos de audio: deben grabarse, aprobarse e importarse. Por tanto, este cuestionario no acredita Listening ni una decisión formal de nivel C2.</p><p>El blueprint fuente EX-C2-1 suma 45 minutos: Listening (8), Reading (10), Language/data (8), Writing (14) y Speaking docente (5). Esta práctica registra su realización y sirve para repaso hasta completar la alineación del banco, los audios y la aceptación académica.</p>',
             $finalquestions,null,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('C2 achievement quiz must have 15 questions.');
         $quizrecord=$DB->get_record('quiz',['id'=>$final['quizid']],'*',MUST_EXIST);
+        $quizrecord->name='Práctica objetiva C2 provisional — pendiente de EX-C2-1';
+        $quizrecord->intro='<p><strong>PRÁCTICA OBJETIVA C2 PROVISIONAL — NO ES EX-C2-1 ESTANDARIZADA.</strong> Este banco de 15 preguntas aún no coincide con el GIFT fuente EX-C2-1, que contiene Q05–Q15. Q01–Q04 dependen de AU01/AU02; el paquete fuente no incluye estos archivos de audio: deben grabarse, aprobarse e importarse. Por tanto, este cuestionario no acredita Listening ni una decisión formal de nivel C2.</p><p>El blueprint fuente EX-C2-1 suma 45 minutos: Listening (8), Reading (10), Language/data (8), Writing (14) y Speaking docente (5). Esta práctica registra su realización y sirve para repaso hasta completar la alineación del banco, los audios y la aceptación académica.</p>';
+        $quizrecord->introformat=FORMAT_HTML;
         $quizrecord->timelimit=26*60;$quizrecord->attempts=0;$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
         $DB->update_record('quiz',$quizrecord);
 
