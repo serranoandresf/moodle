@@ -20,7 +20,7 @@ function udo_english_c1_unit_pages(): array {
 <li><strong>Unit 30 — Law, governance and public policy:</strong> registro formal, subjuntivo mandativo, pasiva impersonal, estructuras con whereby y lenguaje jurídico.</li>
 </ol>
 <h3>Ruta de trabajo</h3><ol><li>Estudia el vocabulario en colocaciones y la pronunciación de la unidad.</li><li>Escucha los diálogos o conferencias a velocidad normal y toma notas.</li><li>Lee textos largos; distingue la postura del autor, el grado de certeza y la evidencia.</li><li>Resuelve el cuestionario de 12 preguntas y revisa las explicaciones.</li><li>Entrega Writing en Moodle y practica Speaking con las consignas; el examen oral final lo observa un docente.</li></ol>
-<h3>Evaluación</h3><p>Las pruebas de unidad usan una referencia formativa del 70%. La prueba de logro C1 tiene 45 minutos de referencia: Listening, Reading, gramática/datos en el cuestionario, Writing docente y Speaking docente. Las rúbricas de esta versión son piloto; requieren aprobación y calibración académica antes de usarse para decisiones oficiales de nivel. No se expiden certificados ni se garantizan resultados IELTS/TOEFL.</p>
+<h3>Evaluación</h3><p>Las seis pruebas de unidad tienen una referencia formativa del 70%. La evaluación integradora C1 dura 45 minutos: cuestionario objetivo (28 min: Listening 10, Reading 10 y Language 8), Writing con revisión docente (12 min) y Speaking observado en directo (5 min). La tarea final exige un briefing de política pública con análisis de alternativas y una defensa oral con preguntas de seguimiento. Las rúbricas y umbrales son piloto y requieren aprobación y calibración académica antes de decisiones formales. El curso puede emitir un certificado institucional de finalización sujeto a todos los requisitos y a la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.</p>
 HTML
         ],
         1 => [
@@ -262,6 +262,20 @@ function udo_english_c1_ensure_page(stdClass $course, int $section, array $page)
         'idnumber' => $page['idnumber'],
     ], '*', IGNORE_MISSING);
     if ($cm) {
+        if ($page['idnumber'] === 'UDO-ENG-C1-GUIDE') {
+            $existingpage = $DB->get_record('page', ['id' => $cm->instance], '*', IGNORE_MISSING);
+            if ($existingpage) {
+                $oldguidecopy = 'Las pruebas de unidad usan una referencia formativa del 70%. La prueba de logro C1 tiene 45 minutos de referencia: Listening, Reading, gramática/datos en el cuestionario, Writing docente y Speaking docente. Las rúbricas de esta versión son piloto; requieren aprobación y calibración académica antes de usarse para decisiones oficiales de nivel. No se expiden certificados ni se garantizan resultados IELTS/TOEFL.';
+                $newguidecopy = 'Las seis pruebas de unidad tienen una referencia formativa del 70%. La evaluación integradora C1 dura 45 minutos: cuestionario objetivo (28 min: Listening 10, Reading 10 y Language 8), Writing con revisión docente (12 min) y Speaking observado en directo (5 min). La tarea final exige un briefing de política pública con análisis de alternativas y una defensa oral con preguntas de seguimiento. Las rúbricas y umbrales son piloto y requieren aprobación y calibración académica antes de decisiones formales. El curso puede emitir un certificado institucional de finalización sujeto a todos los requisitos y a la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.';
+                $updatedcontent = str_replace($oldguidecopy, $newguidecopy, (string)$existingpage->content);
+                if ($updatedcontent !== (string)$existingpage->content) {
+                    $existingpage->content = $updatedcontent;
+                    $existingpage->contentformat = FORMAT_HTML;
+                    $DB->update_record('page', $existingpage);
+                    rebuild_course_cache($course->id, true);
+                }
+            }
+        }
         return false;
     }
 
@@ -682,6 +696,10 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
         $pluginvalue((int)$finalwriting->id,'onlinetext')==='1'
         && $pluginvalue((int)$finalwriting->id,'file')==='0'
         && (int)$finalwriting->nosubmissions===0);
+    $assert('C1 final Writing is a differentiated policy briefing',
+        str_contains((string)$finalwriting->intro,'C1 policy briefing')
+        && str_contains((string)$finalwriting->intro,'dos salvaguardas')
+        && !str_contains((string)$finalwriting->intro,'public libraries are no longer necessary'));
     $assert('final Writing has active C1 rubric and grading completion',
         $rubricready((int)$finalwritingcm->id) && $finalwritingcm->completiongradeitemnumber!==null);
     $assert('final Writing waits for all unit evidence and objective quiz',
@@ -693,6 +711,9 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
         (int)$finalspeaking->nosubmissions===1
         && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
         && $pluginvalue((int)$finalspeaking->id,'file')==='0');
+    $assert('C1 final Speaking is a live policy defence with follow-up questions',
+        str_contains((string)$finalspeaking->intro,'C1 policy defence')
+        && str_contains((string)$finalspeaking->intro,'evidencia necesitarías'));
     $assert('final Speaking has active C1 rubric and grading completion',
         $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
     $assert('final Speaking waits for final Writing grading',
@@ -856,13 +877,13 @@ function udo_english_c1_build_course(): void {
 
         $finalwriting=udo_english_a1_ensure_final_skill_assignment(
             $course,7,'writing','UDO-ENG-C1-FINAL-WRITING','Writing — Prueba de logro C1',
-            '<h2>Writing — C1 achievement task (12 min)</h2><p>Escribe un ensayo de al menos 200 palabras: “Some people believe that public libraries are no longer necessary because information is available online. To what extent do you agree or disagree?” Usa registro formal, al menos dos expresiones de hedging, una topic sentence nominalizada y una oración hendida o una inversión. Desarrolla razones, ejemplos y una conclusión.</p><p>Entrega el texto en el editor de Moodle. El docente revisará la respuesta con la rúbrica C1 piloto y dejará comentarios. No adjuntes archivos.</p>',
+            '<h2>Writing — C1 policy briefing (12 min)</h2><p><strong>Tiempo de referencia:</strong> 12 minutos. Redacta un briefing de política pública de 200–240 palabras para el concejo municipal: ¿debería peatonalizarse una calle comercial central o mantenerse el acceso vehicular con restricciones? Formula una recomendación clara y evalúa tres dimensiones: accesibilidad para residentes y comercios, movilidad y calidad del aire. Reconoce un contraargumento serio, propone dos salvaguardas y señala dos indicadores que permitirían evaluar la medida.</p><p>Usa registro formal, desarrolla la postura con matices y distingue la evidencia disponible de los supuestos. No inventes cifras ni presentes ejemplos hipotéticos como datos reales. El docente valorará el análisis, la organización, la precisión léxica y el control gramatical con la rúbrica piloto C1. Entrega el texto en el editor de Moodle; no adjuntes archivos.</p>',
             'C1'
         );
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
             $course,7,'speaking','UDO-ENG-C1-FINAL-SPEAKING','Speaking — Prueba oral C1 (observación docente)',
-            '<h2>Speaking — C1 live oral assessment (5 min)</h2><p>En una sesión en directo con un docente, describe un servicio público importante de tu ciudad (por ejemplo, una biblioteca, un hospital o el transporte público). Explica cómo lo utiliza la gente, qué problemas tiene y por qué importa a la comunidad. Después responde: ¿deberían los gobiernos gastar más en servicios públicos aunque suban los impuestos?</p><p>El docente observará fluidez, desarrollo, interacción, inteligibilidad, vocabulario académico, hedging, nominalización y control de estructuras C1, y registrará la rúbrica C1 y comentarios en Moodle. No se solicitan ni se aceptan archivos de voz.</p><p>La rúbrica es piloto y no constituye una certificación oficial.</p>',
+            '<h2>Speaking — C1 policy defence (5 min, live with a teacher)</h2><p>En una sesión en directo, presenta durante unos dos minutos tu recomendación sobre la peatonalización o el acceso vehicular restringido de una calle comercial. Explica el principal beneficio, el coste o riesgo más importante y cómo protegerías a residentes y pequeños comercios. En los minutos restantes, responde preguntas del docente: compara tu propuesta con una alternativa de transporte público, justifica qué evidencia necesitarías antes de aprobarla y explica qué hallazgo te haría modificar tu recomendación.</p><p>El docente observará desarrollo crítico, matices, coherencia, respuesta espontánea, precisión léxica, control gramatical y capacidad de sostener o revisar una postura. Registrará la rúbrica piloto C1 y sus comentarios en Moodle. No se solicitan ni se aceptan archivos de voz.</p><p>La evaluación es un instrumento piloto y no constituye una certificación oficial de nivel.</p>',
             'C1'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
