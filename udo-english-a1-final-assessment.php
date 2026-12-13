@@ -257,16 +257,24 @@ function udo_english_a1_ensure_final_skill_assignment(
         mtrace('udo: ' . $idnumber . ' has historical submission/grade evidence; task title and instructions preserved pending controlled academic migration.');
     }
 
+    $historicalcompletion = (object)[
+        'completion' => (int)$cm->completion,
+        'completiongradeitemnumber' => $cm->completiongradeitemnumber,
+        'completionpassgrade' => (int)$cm->completionpassgrade,
+    ];
     $DB->set_field('course_modules', 'visible', 1, ['id' => $cm->id]);
     $DB->set_field('course_modules', 'visibleoncoursepage', 1, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
-    
-    $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $cm->id]);
-    if ((int)$assignment->completionsubmit !== 0) {
-        $assignment->completionsubmit = 0;
-        $assignment->timemodified = time();
-        $DB->update_record('assign', $assignment);
+    if (!$historicalevidence) {
+        $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $cm->id]);
+        if ((int)$assignment->completionsubmit !== 0) {
+            $assignment->completionsubmit = 0;
+            $assignment->timemodified = time();
+            $DB->update_record('assign', $assignment);
+        }
+    } else {
+        mtrace('udo: HOLD REVIEW — ' . $idnumber . ' has historical submissions/grades; completion settings preserved pending controlled reconciliation.');
     }
     require_once($CFG->libdir . '/gradelib.php');
     $gradeitem = \grade_item::fetch([
@@ -278,9 +286,38 @@ function udo_english_a1_ensure_final_skill_assignment(
     if (!$gradeitem) {
         throw new coding_exception('Missing final ' . $type . ' grade item for ' . $idnumber);
     }
-    $gradeitem->grademax = 16;
-    $gradeitem->gradepass = 11.2;
-    $gradeitem->update('UMI curriculum-source open-task pass threshold; institutional ratification pending.');
+    $historicalgradeitem = (object)[
+        'grademax' => $gradeitem->grademax,
+        'gradepass' => $gradeitem->gradepass,
+    ];
+    if (!$historicalevidence) {
+        $gradeitem->grademax = 16;
+        $gradeitem->gradepass = 11.2;
+        $gradeitem->update('UMI curriculum-source open-task pass threshold; institutional ratification pending.');
+    } else if (abs((float)$historicalgradeitem->grademax - 16.0) > 0.001
+            || abs((float)$historicalgradeitem->gradepass - 11.2) > 0.001
+            || (int)$assignment->completionsubmit !== 0
+            || $historicalcompletion->completion !== COMPLETION_TRACKING_AUTOMATIC
+            || (int)$historicalcompletion->completiongradeitemnumber !== 0
+            || $historicalcompletion->completionpassgrade !== 1) {
+        mtrace('udo: HOLD REVIEW — ' . $idnumber . ' historical grade scale/pass threshold/completion policy differs from current curriculum settings.');
+    }
+    $assignmentcheck = $DB->get_record('assign', ['id' => $assignment->id], 'id,completionsubmit', MUST_EXIST);
+    $cmcheck = $DB->get_record('course_modules', ['id' => $cm->id],
+        'id,completion,completiongradeitemnumber,completionpassgrade', MUST_EXIST);
+    $gradecheck = \grade_item::fetch([
+        'itemtype' => 'mod', 'itemmodule' => 'assign',
+        'iteminstance' => (int)$assignment->id, 'itemnumber' => 0,
+    ]);
+    if ($historicalevidence
+        && ((int)$assignmentcheck->completionsubmit !== (int)$assignment->completionsubmit
+            || (int)$cmcheck->completion !== $historicalcompletion->completion
+            || (int)$cmcheck->completiongradeitemnumber !== (int)$historicalcompletion->completiongradeitemnumber
+            || (int)$cmcheck->completionpassgrade !== $historicalcompletion->completionpassgrade
+            || (string)$gradecheck->grademax !== (string)$historicalgradeitem->grademax
+            || (string)$gradecheck->gradepass !== (string)$historicalgradeitem->gradepass)) {
+        throw new coding_exception('Historical final skill grading/completion settings changed during redeployment: ' . $idnumber);
+    }
 
     try {
         udo_english_a1_ensure_rubric((int)$cm->id, $type, 0, $level);
