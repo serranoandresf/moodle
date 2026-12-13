@@ -1,0 +1,110 @@
+# Anexo de bloqueo de aceptación — Inglés A1–C2
+
+**Corte:** 13 de diciembre de 2026  
+**Rama revisada:** `qa/combined-audio-async-speaking` (PR #40)  
+**Estado:** revisión documental/estática. Los casos E2E citados no se consideran aprobados por lectura de código; deben repetirse en una instancia Moodle aislada, con cuentas ficticias y evidencia conservada.
+
+## 1. Dictamen
+
+La rama #40 reúne la ampliación de audio local, la entrega asincrónica de Speaking y las barreras técnicas del certificado. No convierte por sí sola el piloto en un programa académico validado ni resuelve las brechas de contenido, medición, privacidad, accesibilidad, seguridad y recuperación registradas en la auditoría global #36.
+
+**No apto todavía para publicación como evaluación de alto impacto ni para emisión real de certificados.** La credencial debe seguir limitada a constancia interna de finalización, pendiente de autorización del titular legal y de la política institucional. No se ha aprobado equivalencia MCER, IELTS o TOEFL.
+
+## 2. Discrepancias matemáticas de los umbrales
+
+Los porcentajes escritos en Moodle no coinciden necesariamente con la primera puntuación alcanzable, porque los reactivos y la rúbrica usan puntos discretos e iguales.
+
+| Componente | Configuración | Escala efectiva | Primer resultado aprobatorio |
+|---|---:|---:|---:|
+| Cuestionario de unidad (12 reactivos) | 70/100 | 12 puntos iguales | 9/12 = 75% |
+| Examen objetivo final (15 reactivos) | 75/100 | 15 puntos iguales | 12/15 = 80% |
+| Writing/Speaking (4 criterios × 0–4) | 11,2/16 | suma entera de 0 a 16 | 12/16 = 75% |
+
+Consecuencias y decisiones necesarias:
+
+- El umbral de 11,2/16 está anunciado como 70%, pero la escala bruta actual salta de 11/16 (68,75%) a 12/16 (75%). La rúbrica, descrita como piloto/formativa, se utiliza además como puerta obligatoria de finalización.
+- El modelo de suma compensatoria permite que 4+4+4+0 = 12/16 complete el corte. Coordinación debe decidir si basta la compensación o si algún criterio esencial necesita mínimo propio.
+- Los verificadores internos de A2–C2 describen un número de intentos diferente al que aplica después la capa común. La prueba de aceptación debe comprobar el estado final persistido, no solo los logs parciales del constructor.
+- El corte y su redacción deben aprobarse formalmente. No cambiar unilateralmente las notas, los pesos o la política de intentos.
+
+**Aceptación:** tabla de conversión estudiantil, umbrales ratificados, casos de frontera probados en Moodle y logs que reporten la configuración final efectiva.
+
+## 3. Coherencia entre preguntas, fuentes y habilidades
+
+La auditoría global #36 registró estos casos concretos. PR #40 no modifica los bancos principales de preguntas A2–C2; por tanto siguen abiertos hasta cotejar la versión exacta de la rama y corregirla con fuentes aprobadas:
+
+| Caso | Hallazgo que se debe resolver |
+|---|---|
+| B1 U15 Q10 | Afirma una variación de propiedad de computadores de 55% a 45% entre 2010 y 2025, pero la lección revisada no presenta esa serie. |
+| B1 U18 T/F/Not Given | “Mr Adams is retired” se marca Not Given, aunque el referente no aparece en la lectura. |
+| C1 U25 Q09–Q10 | Pregunta por Greenfield Eco-Park, pero el audio/reading de esa unidad tratan otros contenidos; el material Greenfield corresponde a B2 U19. |
+| B2 U24 Q10–Q11 | Requiere un aviso de piscina y una regla de recepción no localizados en la lección/audio revisados. |
+| C2 U32 Q06–Q08 | Utiliza datos de una encuesta de alfabetización mediática asociada a C1 U27, no de la unidad C2 sobre bienestar y aislamiento. |
+| C1/C2 examen final | Q15 interpreta una fuente de Reading/datos, pero aparece dentro del bloque rotulado Language use; el blueprint y la clasificación necesitan corrección y aprobación. |
+| B2 examen final Q03 | El mapa espacial se presenta como tabla visual sin una descripción lineal accesible. |
+| C1 U27 | El audio incluye una frase y fechas que no aparecen en la transcripción visible. |
+
+También permanecen como controles de aceptación: revisar los 432 reactivos de unidad y 90 de examen final contra objetivo, fuente, clave, distractores y feedback; comprobar las variantes shortanswer y hacer exportación/importación GIFT de ida y vuelta con fixtures; confirmar la secuencia del texto de apoyo frente a las preguntas que dependen de él.
+
+**Aceptación:** matriz pregunta→objetivo→fuente→clave→feedback, correspondencia exacta audio/transcripción y un solo bloque/habilidad por reactivo, con versión y aprobación académica registradas. No alterar intentos o bancos de producción para resolver hallazgos.
+
+## 4. Validez de evaluación y diferenciación A1–C2
+
+- Los exámenes finales usan 15 reactivos fijos por nivel; barajar opciones no crea formas paralelas ni aleatoriza preguntas. Se necesitan blueprint, banco ampliado, equivalencia y decisión sobre exposición.
+- La distribución de reactivos por habilidad no es uniforme en B2–C2. Al usar igual puntuación por reactivo, el número de ítems determina el peso real. Debe aprobarse qué representa la nota global y evitar afirmar resultados separados por habilidad que Moodle no calcula.
+- La rúbrica compensatoria puede aprobar con cero en un criterio. Se requiere decisión sobre mínimos críticos.
+- La auditoría #36 registró consignas Writing/Speaking finales C1/C2 idénticas; validar que cada tarea permita demostrar el desempeño que su nivel exige.
+- B2 Writing solicita una producción de 120–150 palabras en 12 minutos, mientras el descriptor superior de su rúbrica exige desarrollo completo, equilibrio y persuasión. C1/C2 piden 200+ palabras en tiempo de referencia corto. Requiere pilotaje de carga, tiempo, dispositivos y ajustes razonables.
+- No hay evidencia de calibración interevaluador: muestras ancla por nivel/destreza, doble calificación ciega, acuerdo por criterio/total, moderación y adjudicación.
+- No se encontró una matriz completa de trazabilidad MCER Companion Volume 2020 → descriptor → tarea → evidencia → criterio → decisión. Las dimensiones de interacción, mediación, pragmática y sociolingüística no deben afirmarse como medidas si no tienen evidencia.
+- Un intento final necesita una política de recuperación por fallo técnico, enfermedad o ajuste razonable, con autorización, forma equivalente, auditoría y apelación. No aumentar intentos globalmente sin decisión.
+
+## 5. Privacidad del audio, certificado y roles
+
+### Grabaciones Speaking
+Antes de aceptar audios reales deben aprobarse aviso, finalidad/base jurídica, acceso, duración de conservación, borrado, atención de solicitudes y procedimiento de incidentes. Probar con grabaciones ficticias y cuentas separadas. No usar servicios externos de transcripción, voz o puntuación automática.
+
+### Verificación QR pública
+La configuración de Custom Certificate usa `verifyany=1`. La auditoría del código exacto del complemento identificó que la vista pública puede exponer nombre completo, perfil Moodle, curso, nombre del certificado y fecha. Antes de emisión debe probarse la ruta anónima con un certificado ficticio, minimizar campos, aprobar la divulgación, proteger frente a enumeración y definir revocación. El envío por correo está deshabilitado en el constructor.
+
+### Separación de funciones
+El texto del control dice que el revisor debe ser distinto del estudiante, pero el código no aplica esa separación. Se requieren cuentas ficticias independientes de estudiante, docente/calificador, revisor académico y administrador, roles mínimos y pruebas de acceso directo. Verificar también que el estudiante no pueda ver/editar el control interno y que el docente/revisor autorizado sí pueda operar según la política aprobada.
+
+## 6. Accesibilidad, navegación y experiencia real
+
+- Marcar segmentos en inglés/español con etiquetas de idioma apropiadas; la configuración de idioma del sitio no marca automáticamente cada fragmento bilingüe.
+- Probar teclado, lector de pantalla, foco, reproductor de audio, móvil/escritorio y compatibilidad de cada formato.
+- Proporcionar una alternativa accesible al mapa espacial B2 sin revelar la clave del Listening.
+- Definir si abrir la lección es requisito obligatorio antes del quiz o solo una recomendación; alinear texto y restricciones.
+- Confirmar la ubicación/secuencia real de actividades existentes: los constructores idempotentes no necesariamente mueven actividades antiguas.
+- Provisionar matrícula manual con criterios de ubicación por evidencia; no usar la cuenta administradora matriculada como prueba de experiencia estudiante. No hay prueba de ubicación/placement test automatizado entre A1 y C2.
+
+## 7. Fuentes curriculares y carga horaria
+
+La auditoría #36 señaló que la línea base localizada contenía 18/36 paquetes individuales completos y verificados (B2/C1/C2); A1/A2/B1 no estaban localizados en esa línea base. La creación de contenido en constructores no demuestra importación literal ni equivalencia con el paquete curricular fuente. Cotejar ítem por ítem y documentar decisiones de adaptación.
+
+También se registró una discrepancia grande entre las horas guiadas calculadas en el manual (22,4 horas) y una propuesta separada de 1.160 horas. Falta un plan verificado por nivel con horas de contacto/estudio autónomo, actividades, evaluación y justificación. No publicar duración ni créditos hasta conciliarlos y aprobarlos.
+
+## 8. Continuidad, seguridad y restauración
+
+- La auditoría del proceso de backup observó que `pg_dump` y `moodledata` se copian en momentos distintos mientras Moodle está activo; no demuestra consistencia temporal conjunta.
+- El restaurador reemplaza datos/esquema activos y no tiene demostración documentada de checksum integral previo ni rollback conjunto. No hay prueba de restauración aislada confirmada.
+- Ejecutar backup/restore solo en un entorno descartable con copia de prueba, validar integridad completa y documentar recuperación. No ejecutar restauraciones sobre producción durante esta etapa.
+- Releer ajustes efectivos de cookies seguras, HTTPOnly/SameSite, política de contraseñas, roles, perfiles públicos, cURL y registros. Un archivo estático `/healthz` no demuestra salud funcional de Moodle y PostgreSQL.
+- La auditoría anterior no encontró ejecuciones de GitHub Actions para la rama; en la comprobación actual tampoco se registran ejecuciones para el commit revisado.
+
+## 9. Condiciones de liberación
+
+El estado de cada control comienza como **Not run** salvo evidencia verificable de ejecución. La revisión estática y los contadores del constructor no equivalen a Pass.
+
+1. Ejecutar PHP lint de todos los archivos PHP modificados y `bash -n` de todos los scripts; completar construcción de imagen y smoke checks de eSpeak/FFmpeg.
+2. Generar archivos en build local; validar conteo, tamaño, duración y metadatos; escuchar muestras de A1–C2 y A/B/C; cotejar cada MP3 con la transcripción.
+3. Instalar/actualizar en Moodle aislado; ejecutar configuradores dos veces y demostrar idempotencia, 24/24 archivos adjuntos, páginas, criterios y ausencia de duplicados.
+4. Ejecutar casos de frontera de umbrales y validar en la interfaz qué notas reales pasan y completan actividad.
+5. Ejecutar todo el recorrido con cuentas ficticias independientes: matrícula, progresión, subida Speaking, reproducción docente, rúbrica, feedback, aprobación académica y desbloqueo/descarga del PDF.
+6. Validar como visitante anónimo el QR/código, datos expuestos, revocación y controles aprobados.
+7. Ejecutar la matriz pedagógica, accesibilidad, dispositivo y revisión humana en A1–C2; archivar evidencias, fallos, correcciones y aprobación.
+8. Ejecutar restauración aislada desde un backup nuevo y coherente, verificar Moodle y archivos, y documentar rollback.
+9. Adjuntar documentos legales/institucionales vigentes, registro/metodología aplicable, horas, plan curricular y política de evaluación antes de publicidad o credenciales oficiales.
+
+**Regla de seguridad:** hasta completar estas condiciones, mantener la rama en borrador; no fusionar ni desplegar cambios en producción, no emitir certificados a estudiantes reales y no habilitar grabaciones reales. No se requieren proveedores pagos, APIs comerciales, mejoras de plan ni compras para los controles descritos en este anexo.
