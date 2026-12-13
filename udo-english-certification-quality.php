@@ -446,8 +446,10 @@ function umi_english_apply_quality_gates(): void {
             || abs((float)$approvalgrade->gradepass - 100.0) > 0.001
             || (float)$approvalgrade->aggregationcoef !== 0.0
             || (int)$approvalgrade->weightoverride !== 1
-            || (int)$approvalgrade->hidden === 0) {
-            throw new coding_exception('Manual academic sign-off is not protected from student totals in ' . $level . '.');
+            || (int)$approvalgrade->hidden === 0
+            || (int)$approvalcm->visible !== 0
+            || (int)$approvalcm->visibleoncoursepage !== 0) {
+            throw new coding_exception('Manual academic sign-off must stay hidden from learners and excluded from student totals in ' . $level . '.');
         }
         umi_english_quality_ensure_criterion($course, $approvalcm);
 
