@@ -350,6 +350,7 @@ function umi_english_certificate_ensure_academic_approval(
     $approvalcmcheck = $DB->get_record('course_modules', ['id' => $cm->id], '*', MUST_EXIST);
     if ((float)$gradeitem->gradepass !== 100.0
         || (float)$gradeitem->aggregationcoef !== 0.0
+        || (float)$gradeitem->aggregationcoef2 !== 0.0
         || (int)$gradeitem->weightoverride !== 1
         || (int)$gradeitem->hidden === 0
         || (int)$approvalcmcheck->visible !== 0
