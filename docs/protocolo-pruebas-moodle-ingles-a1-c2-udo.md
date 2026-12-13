@@ -721,6 +721,24 @@ Ejecutar en staging con estudiante ficticio, lector de pantalla y teclado.
 **Estado:** Not run. No editar el cuestionario activo.
 
 
+### E2E-51 — Diferenciación de interlocutores y consistencia de voces sintéticas
+
+Ejecutar en staging sobre los 46 MP3 de práctica existentes; no se requiere API ni servicio de pago.
+
+1. Revisar los seis scripts locales de audio y registrar voz base, dialecto, pitch, velocidad, amplitud y regla de asignación por hablante.
+2. Confirmar que A1–B1 usan en-us y B2–C2 en-gb, y que cada guion conserva una identidad estable para los personajes durante el diálogo.
+3. Confirmar si los hablantes A/B/C son distinguibles más allá del pitch; en los guiones con tres hablantes, comprobar especialmente que B y C no reciban el mismo perfil.
+4. Escuchar muestras de los MP3 renderizados en escritorio y móvil para evaluar inteligibilidad, naturalidad, ritmo, pausas, artefactos y consistencia entre turnos.
+5. Probar con un grupo piloto ficticio si un estudiante puede identificar correctamente quién habla y seguir turnos de 2 y 3 interlocutores sin leer la transcripción.
+6. Mantener explícito que las voces son sintéticas, no grabaciones humanas ni muestra de diversidad auténtica de acentos.
+7. Explorar en staging perfiles locales alternativos disponibles, solo si existen en el entorno; asignar perfil estable por hablante sin hacer depender la mejora de un proveedor comercial.
+8. Comprobar que la transcripción coincide con el MP3 final y que cada voz diferenciada se presenta con el mismo orden de líneas en la transcripción accesible.
+9. Documentar los perfiles por nivel, los guiones probados, la comprensión observada y las limitaciones del método.
+
+**Aprobado cuando:** cada interlocutor dentro de un diálogo es distinguible de forma consistente, los turnos se comprenden sin apoyo obligatorio de la transcripción, el audio sigue siendo inteligible al nivel indicado y la limitación de voz sintética queda descrita correctamente.
+
+**Estado:** Not run. No añadir servicios pagos ni cambiar MP3 de producción sin aprobación.
+
 ### E2E-52 — Correspondencia de fuentes B2 U24 y C2 U32
 
 1. Abrir B2 U24 en staging y cotejar página, audio, reading, chart y 12 reactivos.
@@ -807,23 +825,3 @@ Ejecutar en staging con estudiante ficticio, lector de pantalla y teclado.
 **Aprobado cuando:** la tarea y el descriptor superior describen el mismo producto, las muestras ancla demuestran la posibilidad de evidenciar el máximo criterio y la regla ha sido aprobada y pilotada.
 
 **Estado:** Not run. No modificar la tarea o rúbrica B2 de producción sin aprobación.
-
-
-
-### E2E-51 — Diferenciación de interlocutores y consistencia de voces sintéticas
-
-Ejecutar en staging sobre los 46 MP3 de práctica existentes; no se requiere API ni servicio de pago.
-
-1. Revisar los seis scripts locales de audio y registrar voz base, dialecto, pitch, velocidad, amplitud y regla de asignación por hablante.
-2. Confirmar que A1–B1 usan en-us y B2–C2 en-gb, y que cada guion conserva una identidad estable para los personajes durante el diálogo.
-3. Confirmar si los hablantes A/B/C son distinguibles más allá del pitch; en los guiones con tres hablantes, comprobar especialmente que B y C no reciban el mismo perfil.
-4. Escuchar muestras de los MP3 renderizados en escritorio y móvil para evaluar inteligibilidad, naturalidad, ritmo, pausas, artefactos y consistencia entre turnos.
-5. Probar con un grupo piloto ficticio si un estudiante puede identificar correctamente quién habla y seguir turnos de 2 y 3 interlocutores sin leer la transcripción.
-6. Mantener explícito que las voces son sintéticas, no grabaciones humanas ni muestra de diversidad auténtica de acentos.
-7. Explorar en staging perfiles locales alternativos disponibles, solo si existen en el entorno; asignar perfil estable por hablante sin hacer depender la mejora de un proveedor comercial.
-8. Comprobar que la transcripción coincide con el MP3 final y que cada voz diferenciada se presenta con el mismo orden de líneas en la transcripción accesible.
-9. Documentar los perfiles por nivel, los guiones probados, la comprensión observada y las limitaciones del método.
-
-**Aprobado cuando:** cada interlocutor dentro de un diálogo es distinguible de forma consistente, los turnos se comprenden sin apoyo obligatorio de la transcripción, el audio sigue siendo inteligible al nivel indicado y la limitación de voz sintética queda descrita correctamente.
-
-**Estado:** Not run. No añadir servicios pagos ni cambiar MP3 de producción sin aprobación.
