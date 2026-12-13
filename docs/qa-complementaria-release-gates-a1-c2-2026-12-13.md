@@ -187,6 +187,45 @@ Estas son correcciones de los arrays de construcción y del contenido de página
 
 **Estado:** Not run. El código de esta rama agrega bloques de contenido en páginas existentes sin sustituir el resto de la página.
 
+### E2E-66 — Sincronización de transcripciones B1 U14/U16/U17/U18
+
+1. En Moodle de prueba, regenerar los audios locales B1 U14, U16, U17 y U18 desde generate-b1-audio.sh; conservar hashes y guiones fuente.
+2. Confirmar que las páginas muestran el texto exacto, incluyendo las frases añadidas:
+   - U14: introducción “Today I'd like to tell you about my childhood in a small fishing village on the coast.”
+   - U16: turno final “Let's use both ideas. We can start the talk with the bike lanes.”
+   - U17: introducción “Today I'll explain how glass is recycled.” y cierre “This process can be repeated many times, and it saves a lot of energy.”
+   - U18: pregunta “Who will use the centre?” y respuesta “Families and young people who live in the neighbourhood.”
+3. Reproducir cada audio y seguir la transcripción; comprobar que no hay frases extra, omisiones o datos distintos.
+4. En una copia antigua del curso, confirmar que el constructor reemplaza solo el bloque previo exacto y añade su marcador de versión. Preservar todo el resto del HTML de la página.
+5. Cambiar manualmente una palabra del bloque antiguo antes de actualizar y volver a ejecutar el constructor. Debe detenerse con revisión manual requerida, sin reemplazar la página.
+6. Ejecutar dos veces después de una migración correcta. La segunda pasada debe detectar el marcador y no crear otra revisión ni duplicar texto.
+7. Comprobar que los cuestionarios/consignas dependientes conservan los datos del audio actualizado.
+
+**Estado:** Not run. La rama contiene los cuatro reemplazos exactos con guarda de versión; no se ha ejecutado la migración Moodle ni se escucharon los MP3.
+
+### E2E-67 — Sincronización de transcripciones B2 U20/U22/U23
+
+1. En staging, generar localmente los MP3 de B2 U20, U22 y U23 y comparar su contenido hablado con la transcripción que ve el estudiante.
+2. U20 debe incluir “Let's check his email” en el turno de A antes de “Look. He says…”.
+3. U22 debe mostrar los turnos de A/B completos, incluida la elección entre doctor y nurse, “The nurse is easier to reach”, preparación de preguntas y la frase final sobre cerrar la ventana porque hace frío.
+4. U23 debe incluir “How can I help?”, el deletreo “M E N D E S” y “How much is the course?”, con turnos A/B y todos los importes.
+5. Verificar escucha, texto, teclas, lector de pantalla y reproducción en móvil/escritorio.
+6. Migrar páginas antiguas solo si el bloque anterior completo coincide exactamente; preservar ediciones manuales desconocidas y detenerse si no coincide.
+7. Ejecutar el constructor dos veces para verificar que los marcadores evitan duplicados y que el recuento de revisiones solo aumenta en la primera migración.
+
+**Estado:** Not run. La rama actualiza las transcripciones conocidas con una guarda de reemplazo exacto.
+
+### E2E-68 — Sincronización de transcripción y evidencia de C2 U31
+
+1. Regenerar el audio C2 U31 con el script local y comprobar que sus cinco turnos coinciden exactamente con la nueva transcripción de la página.
+2. Confirmar que la página ya no contiene frases no pronunciadas en el MP3 (“I expected the exhibition…”, “The first room was beautifully arranged” o “I would call the collection…”).
+3. Verificar que las preguntas de la unidad usan solo evidencia audible. El reactivo True/False que antes afirmaba que el expositor encontró la muestra convencional se sustituyó por uno sobre la descripción audible de las pinturas como “sentimental rather than genuinely moving”; la clave esperada es True.
+4. En un Moodle limpio, comprobar stem, tipo truefalse, clave y feedback tras importar el banco. En uno ya poblado, usar nueva versión de pregunta y preservar intentos históricos (E2E-57).
+5. En una página antigua, comprobar que la migración actualiza solo el bloque anterior exacto y se detiene ante cualquier edición manual; repetir el constructor para verificar idempotencia.
+6. Escuchar el MP3 completo y comparar la transcripción palabra por palabra; no dar la prueba por aprobada solo por leer el script de síntesis.
+
+**Estado:** Not run. La rama sincroniza el texto y el reactivo de fuente; no se ha generado ni reproducido el MP3 ni se ha migrado el banco persistido.
+
 ## 4. Validez de evaluación y diferenciación A1–C2
 
 - Los exámenes finales usan 15 reactivos fijos por nivel; barajar opciones no crea formas paralelas ni aleatoriza preguntas. Se necesitan blueprint, banco ampliado, equivalencia y decisión sobre exposición.
