@@ -193,3 +193,22 @@ Consulte `docs/auditoria-paquetes-b2-udo.md` para los hallazgos y la matriz por 
 **Nota:** el nivel C1 tiene seis paquetes completos y estructuralmente coherentes, pero no está importado en producción. Las pruebas finales de 20 reactivos y umbral orientativo 14/20 son propuestas por unidad; no son un examen oficial de logro integral ni certificación MCER.
 
 Consulte `docs/auditoria-paquetes-c1-udo.md` antes de cualquier montaje.
+
+## 13. Actualización de preparación C2 Audio/Speaking — 12 de diciembre de 2026
+
+| ID | Tarea | Evidencia de salida | Dependencia | Estado |
+|---|---|---|---|---|
+| QA-03E | Normalizar inventario de 23 pistas C2 | Separar generación reportada, resultado no verificado, no enviado, archivo recibido, QA aceptado y cargado en Moodle; conservar historial v1/v3 | DEC-41 | Matriz preparada; archivo/QA pendientes |
+| QA-03F | Verificar U31-AU01 | Archivo MP3 accesible, reproducción completa, metadatos cotejados y checklist A01–A15 con evidencia | DEC-42 | Bloqueado: no hay bytes reproducibles verificados |
+| QA-03G | Resolver cinco solicitudes no verificadas y 17 pendientes | Evidencia individual por audio_id sin reintentar/recargar; solo usar cuota gratuita si vuelve a estar disponible sin gasto | DEC-41 | 5 no verificadas; 17 no enviadas |
+| QA-04G | Resolver las 19 tareas Speaking/Repeat y sus pesos | Acta para U31-Q28; U32-Q32; U36-Q34; U33-Q28/Q30; EX-C2-Q17/Q24/Q25; mapear rúbrica y evidencia | DEC-43 | Bloqueado |
+| QA-04H | Aprobar y calibrar rúbrica C2 Speaking | Cuatro criterios, escala 0–4, ejemplos ancla, calibración, moderación y PASS aprobado | DEC-44, GOV-03 | No aprobado |
+| GOV-05A | Aprobar tratamiento de grabaciones C2 | Aviso/consentimiento, finalidad, acceso, retención, borrado, seguridad y evidencia de evaluación | DEC-44, DEC-45 | No ejecutado |
+| ACAD-05F | Definir finalización global y prueba de logro C2 | Acta que separe puertas 70%+tareas abiertas por unidad y 75% prueba de nivel; determinar rol de EX-C2 y sin promedio no aprobado | DEC-45 | No aprobado |
+| TI-03K | Implementar Listening/Speaking en staging C2 | Quiz con audio, Assignment con grabación/observación, rúbrica aprobada, transcript post-attempt y pruebas móvil/teclado/HTTPS | QA-03F/G, QA-04H, GOV-05A | No ejecutado |
+
+**Nota de presupuesto:** el registro v3 reporta error de cuota mensual gratuita (HTTP 402) en cinco solicitudes y no indica fecha de reinicio. No hacer reintentos automáticos, compras ni recargas. No se ha pagado ningún servicio.
+
+**Nota de producción:** no hay audio C2 aceptado ni tareas C2 Speaking calificadas en Moodle producción. Mantener Listening/Speaking y la finalización global C2 bloqueados hasta aceptación y decisión institucional.
+
+Consulte `docs/auditoria-audio-speaking-c2-udo.md` para estados por pista y excepciones.

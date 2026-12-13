@@ -225,3 +225,38 @@ Fuente de detalle: `docs/auditoria-paquetes-b2-udo.md` y `docs/matriz-trazabilid
 - No se aportó evidencia de importación C1 en Moodle producción.
 
 Fuente: `docs/auditoria-paquetes-c1-udo.md` y `docs/matriz-trazabilidad-paquetes-c1-udo.csv`.
+
+## 10. Actualización de decisiones y riesgos C2 Audio/Speaking — 12 de diciembre de 2026
+
+### Decisiones pendientes
+
+| ID | Decisión | Evidencia / criterio | Estado |
+|---|---|---|---|
+| DEC-41 | Normalizar el estado de las 23 pistas C2 | Inventario v1 mantiene las 23 como no grabadas; CSV v3 reporta 1 generada, 5 no verificadas y 17 no enviadas; conservar ambos historiales y separar generación, disponibilidad de archivo, QA y publicación | Pendiente |
+| DEC-42 | Aceptar o rechazar U31-AU01 | Reporte v3 indica MP3 final de 59.744 s, pero no se encontró el archivo en Biblioteca ni se pudo reproducir/verificar el enlace en este entorno; requiere archivo accesible y checklist A01–A15 | Bloqueado |
+| DEC-43 | Resolver calificación de tareas orales/repetición | U31-Q28 weight 0%; U32-Q32 y U36-Q34 graded pero mapeadas a actividades de 0%; U33-Q28/Q30 comparten 10%; tareas EX-C2 sin peso | Bloqueado |
+| DEC-44 | Aprobar la rúbrica y criterios de Speaking | Cuatro criterios ×25%, escala 0–4, rubric status `PROPOSED_REQUIRES_APPROVAL`; definir calibración, moderación y PASS de tareas abiertas | No aprobado |
+| DEC-45 | Aprobar fórmula global de finalización C2 | Marco académico C2 declara que no existe fórmula global aprobada; definir puertas por unidad y prueba final sin usar promedio ponderado como sustituto | No aprobado |
+
+### Nuevos riesgos
+
+| ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| R-40 | No hay pistas C2 con aceptación técnica demostrada | Crítico | Listening y Listen & Repeat no pueden calificarse de forma válida; un guion o URL sin archivo comprobado no demuestra audio funcional | Obtener archivo final accesible, reproducirlo, ejecutar controles A01–A15, alinear preguntas y comprobar Moodle staging; mantener bloqueado hasta entonces | Abierto |
+| R-41 | Cinco solicitudes de audio quedaron sin resultado y 17 no se enviaron | Alto | No se puede planificar el despliegue como si existieran 23 pistas; la cuota gratuita devolvió HTTP 402 sin fecha de reset | No realizar reintentos ni recargas; mantener estados diferenciados y no marcar archivos como fallidos/generados sin evidencia | Abierto |
+| R-42 | Rúbrica Speaking y asignación de pesos no aprobadas | Crítico | Las notas podrían variar entre evaluadores o tareas graded no aportar al gradebook | Aprobar rúbrica, criterios, pesos, evidencia oral, calibración, moderación y registros antes de activar notas | Abierto |
+| R-43 | Excepciones de mapeo oral/gradebook C2 | Alto | Tareas graded sin peso, dos prompts compartiendo un peso y tareas EX-C2 sin definición pueden producir doble conteo u omisión | Resolver U31-Q28, U32-Q32, U36-Q34, U33-Q28/Q30 y EX-C2-Q17/Q24/Q25 con acta y mapa corregido | Abierto |
+| R-44 | Grabaciones de estudiantes sin reglas de privacidad y retención aplicadas | Alto | Exposición de voz/video, acceso indebido, conservación excesiva o uso no autorizado | Aplicar política de datos aprobada, consentimiento/base jurídica, mínimo privilegio, retención, eliminación y auditoría de accesos | Abierto |
+| R-45 | Finalización global C2 sin fórmula aprobada | Alto | El curso podría marcarse completado prematuramente o usar ponderaciones propuestas para emitir un resultado | No implementar fórmula global ni certificado hasta resolución académica; mantener gates por unidad y nivel separados | Abierto |
+
+### Evidencia técnica y documental
+
+- Inventario C2: 23 pistas previstas (20 para U31–U36 y tres para EX-C2).
+- Estado v3: 1 MP3 final reportado, 5 solicitudes sin resultado individual tras error de cuota, 17 no enviadas. La columna `audio_status` del mismo CSV sigue desactualizada en las 23 filas.
+- No se encontró MP3/WAV en la Biblioteca y el archivo U31-AU01 no pudo comprobarse mediante reproducción independiente; queda `reported / not verified`.
+- Checklist de grabación: 15 controles A01–A15, todos `NOT_STARTED`.
+- Speaking: 19 tareas, 14 speak y 5 repeat; 12 graded y 7 practice. La rúbrica de cuatro criterios ×25% sigue `PROPOSED_REQUIRES_APPROVAL`.
+- No hay evidencia de implementación C2 Audio/Speaking en Moodle producción.
+- El marco C2 no define fórmula global de finalización aprobada.
+
+Fuente: `docs/auditoria-audio-speaking-c2-udo.md`, `docs/matriz-audio-23-pistas-c2-udo.csv` y `docs/matriz-19-tareas-speaking-c2-udo.csv`.
