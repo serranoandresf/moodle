@@ -742,10 +742,10 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
         str_contains((string)$finalquiz->name, 'provisional')
         && str_contains((string)$finalquiz->intro, 'NO ES EL ACUMULATIVO FUENTE')
         && str_contains((string)$finalquiz->intro, '60 preguntas'));
-    $assert('A2 achievement quiz is 20 minutes, one page, unlimited attempts',
-        (int)$finalquiz->timelimit === 1200
-        && (int)$finalquiz->questionsperpage === 0
-        && (int)$finalquiz->attempts <= 1);
+    $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $finalquiz->id]);
+    $assert('A2 objective defaults apply before first use; historical settings are preserved',
+        $historicalattempts > 0 || ((int)$finalquiz->timelimit === 1200
+            && (int)$finalquiz->questionsperpage === 0 && (int)$finalquiz->attempts <= 1));
     $assert('A2 achievement quiz completion requires an attempt, not a pass grade',
         (int)$finalquiz->completionminattempts === 1
         && $finalquizcm->completiongradeitemnumber === null
@@ -1084,10 +1084,10 @@ function udo_english_a2_build_course(): void {
         $objectiveattemptcount = $DB->count_records('quiz_attempts', ['quiz' => $finalquiz->id]);
         if ($objectiveattemptcount === 0) {
             $finalquiz->timelimit = 20 * 60;
-        } else if ((int)$finalquiz->timelimit !== 20 * 60) {
-            mtrace('udo: A2 objective quiz time limit preserved because historical attempts exist.');
+            $finalquiz->questionsperpage = 0;
+        } else if ((int)$finalquiz->timelimit !== 20 * 60 || (int)$finalquiz->questionsperpage !== 0) {
+            mtrace('udo: A2 objective quiz timing/pagination preserved because historical attempts exist.');
         }
-        $finalquiz->questionsperpage = 0;
         $finalquiz->timemodified = time();
         $DB->update_record('quiz', $finalquiz);
 
