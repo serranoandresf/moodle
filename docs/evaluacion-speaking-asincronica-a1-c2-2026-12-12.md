@@ -34,6 +34,8 @@ El estudiante puede emplear nombres y datos ficticios y no debe incluir direcci�
 
 ## Condiciones adicionales para el certificado
 
+La imagen Docker instala localmente el complemento Moodle **Custom Certificate 5.2.14**, fijado a un commit concreto del repositorio del mantenedor. Su `version.php` declara requisito Moodle 5.2 (`2026042000`) y madurez estable. El complemento genera el PDF y la verificación QR dentro de Moodle; no requiere una plataforma SaaS de certificados ni una suscripción. La descarga del código y la compilación de la imagen aún deben verificarse en una construcción real.
+
 La emisión exige que el estudiante haya abierto y completado con vista registrada las seis páginas de lección del nivel, además de los seis cuestionarios, las seis tareas Writing, la prueba objetiva final, el Writing final y el Speaking final. La actividad de aprobación académica interna queda oculta al estudiante, pero permanece visible para docentes autorizados en la vista del curso. Exige una calificación 100/100; esa marca está oculta y sus dos coeficientes de ponderación permanecen en cero, por lo que no se suma a la nota del curso.
 
 La autorización debe registrarla una persona institucional habilitada y distinta del estudiante. La matriz de QA propone cuentas separadas para Editing teacher, Non-editing teacher/marker y Student, pero este repositorio no demuestra que esas cuentas estén ya provisionadas. El código oculta la actividad y excluye la marca de la agregación, pero no impone por sí solo que el calificador sea distinto del estudiante. Esa separación de funciones debe probarse con cuentas independientes antes de emitir certificados reales.
