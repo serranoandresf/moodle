@@ -504,6 +504,31 @@ function udo_english_c2_rubric_criteria(string $type): array {
     ];
 }
 
+function udo_english_a1_verify_async_speaking_rubric($controller, string $level): void {
+    $definition = $controller->get_definition(true);
+    $rubriccriteria = $definition->rubric_criteria ?? [];
+    if (!$rubriccriteria) {
+        throw new coding_exception('Missing Speaking rubric criteria for ' . $level . '.');
+    }
+
+    $rubrictext = '';
+    foreach ($rubriccriteria as $criterion) {
+        $rubrictext .= ' ' . (string)($criterion['description'] ?? '');
+        foreach (($criterion['levels'] ?? []) as $rubriclevel) {
+            $rubrictext .= ' ' . (string)($rubriclevel['definition'] ?? '');
+        }
+    }
+    $rubrictext = core_text::strtolower(html_entity_decode(strip_tags($rubrictext), ENT_QUOTES, 'UTF-8'));
+
+    // These constructs cannot be demonstrated by the recorded monologue task.
+    $liveonly = preg_match('/\\binteraction\\b|turn[\\s-]*taking|\\bspontaneous\\b|\\bdiscussion\\b/i', $rubrictext);
+    if ($liveonly || !str_contains($rubrictext, 'task fulfilment')) {
+        throw new coding_exception(
+            'Speaking rubric still contains live-interaction criteria or lacks a task-fulfilment criterion for ' . $level . '.'
+        );
+    }
+}
+
 function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit, string $level = 'A1'): bool {
     global $CFG, $USER;
 
@@ -632,6 +657,7 @@ function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit, string
 
         $changelevel = $controller->update_or_check_rubric($editing, $USER->id, false);
         if ($changelevel === 0) {
+            udo_english_a1_verify_async_speaking_rubric($controller, $level);
             return false;
         }
         if ($changelevel > 2) {
@@ -652,6 +678,7 @@ function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit, string
         } finally {
             $USER = $previoususer;
         }
+        udo_english_a1_verify_async_speaking_rubric($controller, $level);
         return true;
     }
 
@@ -663,6 +690,9 @@ function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit, string
         $USER = $previoususer;
     }
 
+    if ($type === 'speaking') {
+        udo_english_a1_verify_async_speaking_rubric($controller, $level);
+    }
     return true;
 }
 
