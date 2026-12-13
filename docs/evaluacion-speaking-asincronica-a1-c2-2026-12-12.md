@@ -18,7 +18,7 @@ La actividad final de Speaking pasa a recibir **un único archivo de audio** env
 - C1: 4–5 minutos; análisis crítico de un servicio público y una postura equilibrada.
 - C2: aproximadamente 5 minutos; evaluación estructurada de un servicio público, contrapunto y conclusión matizada.
 
-Formatos aceptados: MP3, M4A y OGG. Se configura una sola entrega de archivo, sin texto en la actividad de Speaking final y sin video. El límite propio es 12 MiB (12.582.912 bytes) por archivo para mantener las grabaciones comprimidas y controlar el uso del volumen de Moodle. El estudiante puede utilizar la grabadora de su móvil o una herramienta local gratuita y exportar el audio a uno de esos formatos.
+Formatos aceptados: MP3, M4A y OGG. Se configura una sola entrega de archivo, sin texto en la actividad de Speaking final y sin video. El límite propio es 10 MiB (10.485.760 bytes) como máximo, usando una opción válida del selector de Moodle por archivo para mantener las grabaciones comprimidas y controlar el uso del volumen de Moodle. El estudiante puede utilizar la grabadora de su móvil o una herramienta local gratuita y exportar el audio a uno de esos formatos.
 
 ## Evaluación y finalización
 
