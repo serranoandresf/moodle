@@ -486,3 +486,18 @@ Después ejecuta `DROP SCHEMA public CASCADE`, restaura el dump, elimina el cont
 - Mantener el bucket y la retención actuales; no añadir un servicio, almacenamiento ni una ampliación paga como parte de esta mejora.
 
 **Estado:** respaldo lógico y de archivos preparado y subida nocturna confirmada previamente; alcance revisado estáticamente. Integridad de una copia descargada, prevalidación mejorada y restauración de ensayo permanecen **Not run**. No se modificó el bucket, el volumen, la base de datos ni la configuración de Railway.
+
+## 22. Propuesta de endurecimiento de restauración
+
+Se abrió [PR #46 — Hardеn Moodle restore with explicit confirmation and preflight validation](https://github.com/serranoandresf/moodle/pull/46), en la rama `fix/restore-preflight-safety`, como cambio separado del código académico.
+
+La propuesta requiere confirmación explícita por ejecución, valida el manifiesto gzip/tar, limita las rutas permitidas, exige un dump raíz y el árbol `moodledata/filedir`, verifica que el volcado PostgreSQL se pueda listar antes de la sección destructiva y agrega `bash -n` al build.
+
+Pruebas locales de la rutina de prevalidación:
+- Bash syntax: PASS.
+- Manifiesto válido: PASS.
+- Rechazo de recorrido `..`: PASS.
+- Rechazo de rutas superiores no esperadas: PASS.
+- Rechazo por ausencia de `moodledata/filedir`: PASS.
+
+La propuesta sigue en borrador; no se ejecutó la restauración, no se probó la restauración PostgreSQL completa, no se construyó la imagen y no se modificó producción. Un ensayo aislado de recuperación sigue siendo obligatorio para demostrar recuperabilidad.
