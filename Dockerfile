@@ -43,7 +43,8 @@ COPY plugins/ /var/www/moodle/public/
 COPY scripts/patch-customcert-automatic-issuance.php /tmp/patch-customcert-automatic-issuance.php
 # Pin the stable Moodle 5.2 Custom Certificate plugin release used for verifiable PDFs.
 # Its upstream scheduler query is patched so issueautomatically works when every
-# notification/email option is disabled; the patch script fails closed on drift.
+# notification/email option is disabled, and direct issue creation checks the learner's
+# activity availability (including site-admin download requests); the patch fails closed on drift.
 RUN set -eux; \
     mkdir -p /var/www/moodle/public/mod/customcert; \
     curl -fLsS "https://github.com/mdjnelson/moodle-mod_customcert/archive/0bb261441e65cb020e2361aea234482f0850409e.tar.gz" | tar -xz --strip-components=1 -C /var/www/moodle/public/mod/customcert; \
