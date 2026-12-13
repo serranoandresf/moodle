@@ -40,8 +40,18 @@ RUN set -eux; \
 	rm -rf /usr/local/bin/composer /tmp/composer
 COPY config.php /var/www/moodle/
 COPY plugins/ /var/www/moodle/public/
+COPY scripts/patch-customcert-automatic-issuance.php /tmp/patch-customcert-automatic-issuance.php
 # Pin the stable Moodle 5.2 Custom Certificate plugin release used for verifiable PDFs.
-RUN set -eux; mkdir -p /var/www/moodle/public/mod/customcert; curl -fLsS "https://github.com/mdjnelson/moodle-mod_customcert/archive/0bb261441e65cb020e2361aea234482f0850409e.tar.gz" | tar -xz --strip-components=1 -C /var/www/moodle/public/mod/customcert; php -l /var/www/moodle/public/mod/customcert/version.php
+# Its upstream scheduler query is patched so issueautomatically works when every
+# notification/email option is disabled; the patch script fails closed on drift.
+RUN set -eux; \
+    mkdir -p /var/www/moodle/public/mod/customcert; \
+    curl -fLsS "https://github.com/mdjnelson/moodle-mod_customcert/archive/0bb261441e65cb020e2361aea234482f0850409e.tar.gz" | tar -xz --strip-components=1 -C /var/www/moodle/public/mod/customcert; \
+    php -l /tmp/patch-customcert-automatic-issuance.php; \
+    php /tmp/patch-customcert-automatic-issuance.php; \
+    php -l /var/www/moodle/public/mod/customcert/version.php; \
+    php -l /var/www/moodle/public/mod/customcert/classes/service/certificate_repository.php; \
+    rm /tmp/patch-customcert-automatic-issuance.php
 RUN php -l /var/www/moodle/config.php
 
 # Moodle's recommended PHP settings; OPcache has to hold ~50,000 files.
