@@ -1080,7 +1080,7 @@ function udo_english_a2_build_course(): void {
             7,
             'UDO-ENG-A2-Q-ACHIEVEMENT',
             'Prueba de logro A2 — Listening, Reading y Language',
-            '<p>Prueba objetiva final A2: 15 preguntas de Listening, Reading y uso del idioma; tiempo máximo 20 minutos y un solo intento. Se exige 75/100 para aprobar este componente. La retroalimentación es diferida: no se muestran respuestas ni explicaciones durante la evaluación. La parte escrita y la entrevista oral docente se califican por separado. Esta prueba no constituye por sí sola una certificación oficial.</p>',
+            '<p>Prueba objetiva final A2: 15 preguntas de Listening, Reading y uso del idioma; tiempo máximo 20 minutos; Moodle aplica el límite de intentos configurado y conserva el historial previo. Se exige 75/100 para aprobar este componente. La retroalimentación es diferida: no se muestran respuestas ni explicaciones durante la evaluación. La parte escrita y la entrevista oral docente se califican por separado. Esta prueba no constituye por sí sola una certificación oficial.</p>',
             $finalquestions,
             75,
             0
