@@ -669,8 +669,10 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
     $objectiveattemptcount=$DB->count_records('quiz_attempts',['quiz'=>$finalquiz->id]);
     $assert('C2 objective time limit is 26 minutes before any attempt; historical attempts are preserved',
         $objectiveattemptcount>0 || (int)$finalquiz->timelimit===26*60);
-    $assert('C2 objective capstone completes on attempt, not an unapproved pass grade',
-        (int)$finalquiz->completionminattempts===1 && $finalcm->completiongradeitemnumber===null && (int)$finalcm->completionpassgrade===0);
+    $historicalattempts=$DB->count_records('quiz_attempts',['quiz'=>$finalquiz->id]);
+    $assert('C2 completion defaults apply before first use; existing completion policy is preserved',
+        $historicalattempts>0 || ((int)$finalquiz->completionminattempts===1
+            && $finalcm->completiongradeitemnumber===null && (int)$finalcm->completionpassgrade===0));
 
     $question=static function(string $name) use ($DB,$build): stdClass {
         return $DB->get_record_sql(
