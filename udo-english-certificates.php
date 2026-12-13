@@ -220,7 +220,7 @@ function umi_english_certificate_ensure_academic_approval(
         course_create_sections_if_missing($course->id, [7]);
         $intro = '<h3>Control interno del equipo académico</h3>'
             . '<p>Esta actividad no requiere una entrega del estudiante. Se habilita cuando el estudiante ha abierto las seis lecciones del nivel y ha completado los cuestionarios y las tareas obligatorias de Writing y Speaking.</p>'
-            . '<p>La coordinación académica debe revisar las evidencias y las calificaciones finales conforme a la política institucional vigente. Solo debe registrar <strong>100/100 — APROBADO</strong> cuando autorice la finalización del nivel. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión del certificado.</p>'
+            . '<p>La coordinación académica debe revisar las evidencias y las calificaciones finales conforme a la política institucional vigente. Solo una persona autorizada y distinta del estudiante puede registrar <strong>100/100 — APROBADO</strong> cuando autorice la finalización del nivel. El estudiante, incluido un administrador que esté cursando el piloto, no debe aprobar su propia actividad. Este piloto no verifica automáticamente la identidad del calificador ni aplica una regla técnica de separación de funciones: debe comprobarse mediante cuentas y roles institucionales independientes antes de emitir certificados a estudiantes reales. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión.</p>'
             . '<p>El valor 100/100 es una marca administrativa de autorización, no una ponderación académica ni una nota global del estudiante.</p>';
 
         $moduleinfo = (object)[
@@ -306,7 +306,7 @@ function umi_english_certificate_ensure_academic_approval(
     }
     $intro = '<h3>Control interno del equipo académico</h3>'
         . '<p>Esta actividad no requiere una entrega del estudiante. Se habilita cuando el estudiante ha abierto las seis lecciones del nivel y ha completado los cuestionarios y las tareas obligatorias de Writing y Speaking.</p>'
-        . '<p>La coordinación académica debe revisar las evidencias y las calificaciones finales conforme a la política institucional vigente. Solo debe registrar <strong>100/100 — APROBADO</strong> cuando autorice la finalización del nivel. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión del certificado.</p>'
+        . '<p>La coordinación académica debe revisar las evidencias y las calificaciones finales conforme a la política institucional vigente. Solo una persona autorizada y distinta del estudiante puede registrar <strong>100/100 — APROBADO</strong> cuando autorice la finalización del nivel. El estudiante, incluido un administrador que esté cursando el piloto, no debe aprobar su propia actividad. Este piloto no verifica automáticamente la identidad del calificador ni aplica una regla técnica de separación de funciones: debe comprobarse mediante cuentas y roles institucionales independientes antes de emitir certificados a estudiantes reales. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión.</p>'
         . '<p>El valor 100/100 es una marca administrativa de autorización, no una ponderación académica ni una nota global del estudiante.</p>';
     if ((string)$assignment->intro !== $intro) {
         $assignment->intro = $intro;
