@@ -490,7 +490,7 @@ function udo_english_c2_rubric_criteria(string $type): array {
         ['Fluency, discourse management and rhetorical effect', [
             'No assessable spoken evidence.',
             'Frequent hesitation prevents sustained communication.',
-            'A sustained response is possible, but transitions, emphasis or spontaneity are uneven.',
+            'A sustained response is possible, but transitions, pacing or emphasis are uneven.',
             'Extended discourse is managed effortlessly with precise signposting, emphasis and natural transitions.',
             'Discourse is exceptionally fluent and well managed, with persuasive rhetorical control and flexible development of the argument.',
         ]],
@@ -524,7 +524,7 @@ function udo_english_a1_verify_async_speaking_rubric($controller, string $level)
     $liveonly = str_contains($rubrictext, 'interaction')
         || str_contains($rubrictext, 'turn-taking')
         || str_contains($rubrictext, 'turn taking')
-        || str_contains($rubrictext, 'spontaneous')
+        || str_contains($rubrictext, 'spontane')
         || str_contains($rubrictext, 'discussion');
     if ($liveonly || !str_contains($rubrictext, 'task fulfilment')) {
         throw new coding_exception(
