@@ -404,3 +404,24 @@ La capacidad se concede por defecto a los arquetipos **Manager** y **Editing tea
 6. Revisar privacidad y retención de archivos de voz, así como los datos personales que expone la verificación pública QR (sección 16).
 
 **Estado de liberación:** no hay fusión, despliegue, cambio de base de datos, emisión real de certificado ni gasto nuevo asociados a esta revisión. Las cuatro propuestas relacionadas permanecen en borrador y main/producción no se modificaron.
+
+## 18. Cotejo estático de los 24 audios suplementarios — 13 de diciembre de 2026
+
+Se cotejaron los nombres de archivo declarados por `udo-english-additional-audio.php` contra las llamadas `make_dialogue` de `audio-scripts/generate-expanded-audio.sh`:
+
+| Comprobación | Resultado |
+|---|---:|
+| Archivos MP3 solicitados por el adjuntador Moodle | 24 |
+| Archivos producidos por las llamadas del generador | 24 |
+| Nombres no encontrados en el generador | 0 |
+| Nombres generados sin destino de adjunto | 0 |
+
+Cada llamada del generador escribe el MP3 en `/usr/local/share/udo-audio` y ejecuta `test -s` sobre el resultado. El Dockerfile ejecuta dicho generador ampliado junto con los seis generadores de nivel durante la construcción de imagen y después desinstala los binarios `espeak-ng` y `ffmpeg` para no incorporarlos como dependencias del runtime final.
+
+El constructor `udo-english-a1.php` ejecuta secuencialmente los constructores A1–C2, luego carga `udo-english-additional-audio.php` y llama a `umi_english_attach_supplemental_audio()`. El adjuntador identifica cursos, unidades y páginas por identificadores estables; usa marcadores HTML por pista, conserva el contenido ya escrito y no sustituye un archivo almacenado cuyo hash sea diferente. En ese caso registra el recurso como omitido y exige una nueva versión de archivo para evitar reescrituras silenciosas.
+
+Los 24 audios se presentan expresamente como **práctica complementaria generada por síntesis local**. No son voces humanas, grabaciones fuente validadas, ni pueden utilizarse para declarar aprobado Listening/Speaking estandarizado. Se conservan como apoyo didáctico únicamente, en tanto no exista aprobación acústica/editorial externa.
+
+**Estado:** correspondencia estática 24/24; secuencia de llamada y política de no sobrescritura verificadas en código. La generación real, carga a Moodle, reproducción en escritorio/móvil y revisión pedagógica aún no se han ejecutado en una nueva imagen ni en sesiones de usuario.
+
+No se añadió ningún proveedor de voz, API externa, servicio de transcripción ni suscripción. No se ejecutó una construcción ni un despliegue en esta revisión.
