@@ -12,10 +12,19 @@ Comprobar el curso piloto A1 en Moodle con roles reales de estudiante y docente,
 Curso Moodle: Inglés A1 — Nivel inicial (piloto)  
 Shortname: UDO-ENG-A1  
 ID observado: 3  
-Secciones: guía, seis unidades y cierre.  
-Cuestionarios de unidad: 6 × 12 preguntas, umbral configurado 70%.  
-Prueba integradora: 20 preguntas de opción múltiple, umbral configurado 75%.  
-La configuración de finalización global requiere las siete actividades calificadas aprobadas, usando agregación ALL. Esta finalización es un registro de progreso del piloto y no implica que Listening, Writing y Speaking hayan sido evaluados de forma completa.
+Secciones: guía, seis unidades y cierre.
+
+Configuración observada en el despliegue del 12 de diciembre de 2026:
+- Seis cuestionarios formativos de unidad, 12 preguntas cada uno y nota mínima configurada de 70%; los intentos de práctica son ilimitados.
+- Un cuestionario de repaso formativo de 20 preguntas.
+- Una evaluación objetiva de logro de 15 preguntas, con umbral técnico de 75%, un intento y retroalimentación diferida.
+- Seis entregas de Writing por unidad y una tarea final de Writing; requieren calificación humana con rúbrica.
+- Seis páginas Speaking de auto-práctica; no reciben grabaciones. La evaluación oral final requiere observación en vivo y valoración docente.
+- Audios sintéticos para práctica auditiva; no están validados como instrumento estandarizado de Listening.
+- Las reglas técnicas de finalización emplean agregación ALL y requieren los componentes de evaluación con nota y la aprobación académica manual. El cuestionario de repaso de 20 preguntas es formativo y no sustituye la evaluación objetiva de logro.
+- La actividad Custom Certificate tiene requisitos previos y visto bueno académico manual. Su uso, en este estado, solo puede ser interno y no acredita oficialmente el nivel MCER.
+
+Las notas de 70%, 75% y 11,2/16 son umbrales técnicos provisionales de la fuente curricular; no deben presentarse como política académica aprobada mientras no exista acta institucional.
 
 ## 3. Roles de prueba
 
@@ -74,16 +83,14 @@ Para cada cuestionario:
 **Aprobado cuando:** el umbral de 75% se aplica correctamente y la evaluación permanece descrita como formativa, no certificadora.
 
 ### TC-06 — Finalización global del curso
-1. Comenzar con un estudiante de prueba sin intentos.
-2. Aprobar cinco de los seis cuestionarios de unidad.
+1. Utilizar un estudiante ficticio sin intentos previos.
+2. Completar todos los componentes salvo uno de los requisitos calificados obligatorios.
 3. Confirmar que el curso NO aparece globalmente completado.
-4. Aprobar el sexto cuestionario.
-5. Confirmar que la prueba integradora sigue siendo requisito.
-6. Aprobar la prueba integradora.
-7. Confirmar que el curso aparece completado.
-8. Repetir con un estudiante distinto para comprobar que los datos no se comparten entre usuarios.
+4. Completar y aprobar el requisito que faltaba.
+5. Confirmar que la agregación ALL solo permite completar el curso cuando se cumplen todos los criterios configurados, incluida la aprobación académica manual que corresponda.
+6. Repetir con una segunda cuenta ficticia para comprobar que las notas y el progreso no se comparten.
 
-**Aprobado cuando:** el curso solo se completa tras aprobar las siete actividades; no hay finalización por abrir páginas o por rol de administrador.
+**Aprobado cuando:** una sola actividad obligatoria pendiente impide la finalización y el curso no se completa por abrir páginas, por entregar sin aprobar o por usar una cuenta administradora.
 
 ### TC-07 — Calificaciones y trazabilidad
 1. Revisar el informe de calificaciones del estudiante.
@@ -95,25 +102,25 @@ Para cada cuestionario:
 **Aprobado cuando:** las notas son consistentes con los intentos y la exportación respeta permisos y privacidad.
 
 ### TC-08 — Writing y Speaking
-**Estado inicial:** no ejecutable aún; no hay tareas abiertas calificadas completas en producción.
-Cuando se implementen:
-1. Entregar una tarea Writing en rol estudiante.
-2. Calificarla con rúbrica en rol docente.
-3. Comprobar retroalimentación, fecha, evaluador y nota.
-4. Subir/grabar evidencia Speaking y comprobar acceso restringido al archivo.
-5. Calificar con rúbrica, registrar duración/identidad y hacer moderación de una muestra.
-6. Intentar acceder a la clave docente desde el rol estudiante.
+1. Entregar una tarea Writing de unidad como estudiante ficticio.
+2. Abrirla y calificarla como docente independiente usando la rúbrica activa.
+3. Comprobar que la nota, retroalimentación, evaluador y fecha quedan registrados; verificar el umbral configurado de 11,2/16.
+4. Confirmar que la página Speaking de práctica es de auto-práctica y no permite cargar una grabación en este piloto.
+5. Para la evaluación oral final, programar una observación en vivo con identidad del estudiante y del evaluador, rúbrica, criterios publicados y calificación en Moodle.
+6. Intentar acceder como estudiante a claves, rúbricas de uso interno o datos de otros estudiantes.
 
-**Aprobado cuando:** hay evidencia auténtica, rúbrica y trazabilidad; no basta un guion de conversación ni una respuesta modelo.
+**Aprobado cuando:** Writing tiene evaluación y retroalimentación trazables; Speaking final tiene evidencia real de observación y valoración docente. Una página visitada o una grabación privada no cuenta como evaluación oral completada.
 
 ### TC-09 — Listening
-**Estado inicial:** no ejecutable aún; audios reproducibles validados pendientes.
-Cuando se publiquen:
-1. Probar reproducción en escritorio, Android e iOS.
-2. Verificar volumen, duración, velocidad, repetición y estabilidad de URL.
-3. Verificar transcripción, derechos, checksum y versión.
-4. Comprobar que preguntas se responden escuchando el audio y no leyendo una copia visible.
-5. Confirmar que la clave docente no se expone antes de la entrega.
+**Estado actual:** existen audios sintéticos de práctica asociados a las unidades; su presencia no demuestra calidad, diversidad de acentos ni validez de medición.
+
+1. Probar reproducción en escritorio y en dispositivos móviles.
+2. Verificar volumen, duración, velocidad, repetición, estabilidad de URL y controles de teclado.
+3. Revisar guion, voz/acento, versión, derechos y transcripción accesible de cada audio.
+4. Confirmar que los reactivos que dicen medir Listening dependen del audio y no de una transcripción visible durante el intento.
+5. Verificar que la clave docente no se expone antes de entregar.
+
+**Aprobado cuando:** cada audio funciona y tiene derechos, versión, transcripción y revisión académica documentados. La validación de calidad no debe confundirse con validación psicométrica del examen.
 
 ### TC-10 — Accesibilidad
 - Navegación solo con teclado.
@@ -126,12 +133,13 @@ Cuando se publiquen:
 Registrar cada barrera y la corrección aplicada.
 
 ### TC-11 — Respaldo y restauración
-1. Generar copia de seguridad del curso sin datos innecesarios.
-2. Restaurar a un entorno aislado.
-3. Comprobar páginas, preguntas, categorías, restricciones, intentos de prueba ficticios y archivos.
-4. Documentar versión de Moodle, fecha, resultado y checksum.
+1. Confirmar si el respaldo nocturno al bucket S3 está realmente configurado: el nombre de la variable S3_BUCKET existe, pero el valor está oculto en la conexión de solo lectura.
+2. Conservar evidencia de un archivo de respaldo generado y su fecha, tamaño e integridad.
+3. Realizar la restauración únicamente en un entorno aislado; nunca sobre producción para una prueba.
+4. Comprobar cursos, cuestionarios, categorías, restricciones, intentos ficticios, archivos y calificaciones restauradas.
+5. Documentar versión Moodle, fecha, responsable, resultado y checksum.
 
-**Aprobado cuando:** la restauración está probada y se documenta la integridad. Una copia creada sin restauración comprobada no se considera prueba completa.
+**Estado actual:** el bucket Backups existe; la lista de copias nativas de volúmenes de Railway está vacía y no hay programación nativa registrada. El repositorio incluye una rutina de respaldo nocturno hacia S3, pero todavía no se ha podido confirmar la existencia de objetos de respaldo ni una restauración real. No marcar como aprobado hasta conservar esas evidencias.
 
 ## 5. Hoja de evidencia por caso
 
@@ -159,15 +167,13 @@ El curso A1 no se podrá considerar «certificable» por superar estos casos té
 La estructura usa los mecanismos de finalización de Moodle 5.2: finalización automática por nota, criterios de actividad y agregación ALL. La implementación debe probarse en una cuenta estudiante normal y conservar evidencia de aceptación. Los intentos y la retroalimentación actuales mantienen el curso en uso formativo.
 
 
-## 8. Estado de implementación registrado — 11 de diciembre de 2026
+## 8. Estado de implementación registrado — 12 de diciembre de 2026
 
-La última ejecución de configuración en Railway registró:
-- seis evaluaciones de unidad disponibles, con 12 preguntas y 70% de nota mínima cada una;
-- prueba integradora disponible, con 20 preguntas y 75% de nota mínima;
-- siete criterios de finalización global creados (seis evaluaciones de unidad y evaluación integradora);
-- agregación global configurada como ALL;
-- despliegue Moodle con estado SUCCESS y healthcheck HTTP correcto.
+La producción actual tiene el curso A1 (ID 3) en el despliegue activo 6d818597-506b-4049-836d-cbb225f72e81, commit 2143dd717b97f8b27a9efb0547eda691b498f944, con estado Railway SUCCESS. El último arranque registra los seis cuestionarios de unidad (12 preguntas cada uno), la prueba de repaso formativo de 20 preguntas, la evaluación objetiva A1 de 15 preguntas, las tareas Writing y Speaking finales y los controles técnicos de calificación y finalización.
 
-**Esto confirma configuración y arranque, pero no ejecución de los casos TC-01 a TC-11.** En particular, todavía no se ha aportado una sesión probada con usuario estudiante ordinario que demuestre que el curso no termina con seis de siete actividades y sí termina cuando se aprueban las siete. Ese caso sigue en estado Not run.
+El constructor registró 25/25 comprobaciones de integridad para la evaluación A1 de cuatro destrezas. Este resultado es una comprobación estructural, no ejecución de casos de aceptación ni validación externa del instrumento.
 
-La cuenta admin matriculada conserva privilegios de administración; no sustituye al usuario de prueba estudiante. No usar el estado de finalización global como certificado ni como prueba de dominio MCER.
+**Los casos TC-01 a TC-11 permanecen Not run hasta que se ejecuten con cuentas ficticias e independientes de estudiante y docente y se guarde evidencia reproducible.** Los logs de Railway no demuestran por sí solos que un estudiante ordinario pueda recorrer todas las unidades, aprobar los umbrales, entregar Writing, completar una observación oral, finalizar el curso ni obtener una constancia de forma correcta.
+
+La cuenta admin matriculada conserva privilegios de administración; no sustituye al usuario de prueba estudiante ni al docente independiente. La prueba de restauración también permanece Not run: un bucket creado o una rutina de backup en el repositorio no equivalen a una copia verificada ni a una restauración probada.
+

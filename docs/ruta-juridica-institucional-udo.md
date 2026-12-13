@@ -129,3 +129,42 @@ Fuentes oficiales:
 - Circular ETDH: https://www.medellin.edu.co/wp-content/uploads/2025/07/CIRCULAR-NUMERO-202060000240-ETDH-1.pdf
 - Trámites y servicios: https://www.medellin.edu.co/secretaria/atencion-al-ciudadano/tramites-y-servicios/
 - Decreto 923 de 2024: https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=245116
+
+## 10. Actualización de competencia territorial y trámite Medellín — 12 de diciembre de 2026
+
+La Circular K 2026090000265 de la Secretaría de Educación de Antioquia, fechada 9 de noviembre de 2026, aplica expresamente a los municipios NO certificados del departamento. No debe citarse como procedimiento directamente aplicable a Medellín. El MEN identifica a Medellín como Entidad Territorial Certificada en Educación; por tanto, si la sede principal y el lugar de oferta están en Medellín, el trámite se debe coordinar con la Secretaría de Educación Distrital de Medellín. Si se plantea sede en otro municipio antioqueño, primero hay que determinar si ese municipio está certificado.
+
+La Alcaldía de Medellín mantiene páginas de trámites diferenciadas para:
+- licencia de funcionamiento de instituciones privadas ETDH (tiempo publicado: 90 días hábiles);
+- registro o renovación de programas (tiempo publicado: 30 días hábiles, prorrogables por el doble).
+
+La página municipal de licencia enumera como soportes la solicitud, PEI, documentos del inmueble/uso educativo, identificación del representante legal, concepto sanitario, seguridad, paz y salvo municipal y constitución/representación legal. La página municipal de registro pide carta, PEI, licencia de funcionamiento para la institución y visita de verificación. Estos son los requisitos publicados en el portal; no reemplazan la revisión de la normativa nacional vigente.
+
+**Advertencia de actualización:** algunas páginas locales todavía citan el Decreto 4904 de 2009. Al preparar el PEI y el registro se debe exigir a la Secretaría el formato/checklist vigente después del Decreto 923 de 2024 y confirmar la aplicación de la Resolución 015177 de 2022 para la modalidad a distancia con estrategia de educación virtual. No reutilizar de manera automática un formato antiguo si contradice las reglas nacionales posteriores.
+
+La Circular de Antioquia de 2026 sí aporta una orientación útil de los documentos requeridos para los municipios no certificados, pero su encabezado y destinatarios delimitan su competencia. No es una norma que traslade a Medellín la competencia de la Gobernación.
+
+Fuentes verificadas:
+- MEN, relación oficial de Entidades Territoriales Certificadas (incluye Medellín): https://www.mineducacion.gov.co/1780/articles-397374_recurso_6.pdf
+- Alcaldía de Medellín, licencia ETDH: https://www.medellin.gov.co/es/tramites-y-servicios/licencia-de-funcionamiento-para-las-instituciones-particulares-que-ofrezcan-servicio-educativo-para-el-trabajo-y-el-desarrollo-humano/
+- Alcaldía de Medellín, registro de programas ETDH: https://www.medellin.gov.co/es/tramites-y-servicios/registro-o-renovacion-de-programas-de-las-instituciones-promovidas-por-particulares-que-ofrezcan-el-servicio-educativo-para-el-trabajo-y-el-desarrollo-humano/
+- Gobernación de Antioquia, Circular K 2026090000265 (9 de noviembre de 2026; municipios no certificados): https://www.seduca.gov.co/wp-content/uploads/2026/11/Circular-K2026090000265-orientaciones-y-procedimiento-para-la-obtencion-o-modificacion-de-la-licencia-de-funcionamiento-de-las-instituciones-de-educacion-para-el-trabajo-1.pdf
+
+**Estado:** sede y jurisdicción del titular UDO continúan sin acreditación documental. Esta ruta es condicional; no se ha iniciado radicación ni se ha autorizado gasto.
+
+
+## 11. Consulta pública de identidad institucional — 12 de diciembre de 2026
+
+Se realizó una comprobación adicional del directorio público SNIES del Ministerio usando la denominación exacta visible en el certificado, “Universidad del Oriente”. La consulta textual del listado público recuperado no mostró una coincidencia exacta con ese nombre. Sí aparecen entidades con nombres parecidos, pero jurídicamente distintas, por ejemplo Corporación Educativa del Oriente (inactiva, Cúcuta) y Corporación Escuela Tecnológica del Oriente (activa, Bucaramanga). No deben confundirse con el titular de UDO.
+
+**Alcance y límite:** SNIES registra instituciones de educación superior. La ausencia de coincidencia en esta consulta no demuestra que la marca no exista ni descarta que una persona jurídica tenga licencia ETDH bajo otra razón social. Para ETDH el MEN tiene un registro separado, SIET, que consulta instituciones y programas aprobados por las Secretarías de Educación. La interfaz SIET permite búsquedas por nombre y por datos de institución; no se pudo confirmar una coincidencia bajo “Universidad del Oriente” sin razón social exacta, NIT y jurisdicción del titular.
+
+**Acción necesaria:** obtener certificado de existencia y representación legal, NIT, estatutos y sede principal del titular real. Con esos datos, buscar el mismo titular en SNIES si se afirma ser IES, o en SIET y en el registro de la Secretaría competente si se declara IETDH. Después cotejar el registro del programa de idiomas específico, su modalidad, sede y alcance. El nombre de marca “Universidad del Oriente” no debe usarse como prueba de la personalidad jurídica ni del registro educativo.
+
+**Decisión:** se mantiene L0/L1/L2 en “No verificado”. La impresión del emisor en el certificado debe esperar a identificar la razón social y confirmar que el nombre y el tipo de certificado corresponden a la ruta autorizada.
+
+Fuentes oficiales:
+- MEN, consulta pública SNIES de instituciones de educación superior: https://hecaa.mineducacion.gov.co/consultaspublicas/ies
+- MEN, consulta pública SIET de instituciones ETDH: https://siet.mineducacion.gov.co/consultasiet/institucion/index.jsp
+- MEN, consulta pública SIET de programas ETDH: https://siet.mineducacion.gov.co/consultasiet/programa/index.jsp
+- MEN, explicación de que SIET consulta instituciones y programas ETDH aprobados por Secretarías certificadas: https://www.mineducacion.gov.co/portal/SISTEMAS-DE-INFORMACION/

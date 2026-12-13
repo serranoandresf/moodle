@@ -99,3 +99,33 @@ Este informe de cobertura registra 144 bloques de actividad/pregunta del curríc
 Los bancos GIFT individuales y consolidados coinciden en cantidades por unidad e IDs. El banco consolidado contiene 270 IDs de práctica y 120 IDs de final, todos únicos. La fuente A1.3 tenía 25 preguntas de práctica sin clave marcada; el consolidado las corrigió sin cambiar el número de IDs. Siete preguntas aparecen sin asignar en el mapa de prácticas y 21 referencias se repiten; ver `docs/auditoria-bancos-gift-a1-udo.md`.
 
 El cuestionario de producción (12 preguntas por unidad y 20 integradoras) no ha sido reconciliado ID por ID con esos GIFT. No se afirma que los bancos GIFT estén importados o activos en producción.
+
+## 11. Actualización del estado desplegado — 12 de diciembre de 2026
+
+La tabla de las secciones 2–8 documenta el corte de auditoría del **11 de diciembre de 2026**. El 12 de diciembre se aplicó una nueva capa de constructores a los seis cursos piloto y el estado operativo de A1 cambió. Esta actualización no borra la brecha de correspondencia con la fuente; separa el avance de construcción de la equivalencia académica.
+
+| Componente | Estado del corte 11-dic | Estado observado en constructores/despliegue al 12-dic | Qué falta para aceptación |
+|---|---|---|---|
+| Lección por unidad | Página resumida | Se mantienen seis páginas de unidad A1 (y seis en cada nivel) | Cotejo completo con las lecciones fuente, versiones, recursos visuales y revisión académica |
+| Quiz por unidad | 12 preguntas por unidad | Seis quizzes A1 con 12 preguntas cada uno; intentos de práctica y 70/100 configurado | Equivalencia ID por ID con los bancos GIFT originales; revisión semántica y corrección del umbral efectivo (9/12 = 75%) |
+| Writing de unidad | Sin entrega abierta calificada | Se construyeron seis tareas de Writing A1 con rúbrica; todas son requisitos de calificación/finalización en el piloto | Ratificar formalmente la rúbrica hoy descrita como piloto/formativa; resolver corte efectivo 12/16 = 75%; calibrar, moderar, probar retroalimentación y apelación |
+| Speaking de práctica | Sin páginas autónomas | Se construyeron seis páginas de auto-práctica Speaking sin calificación y sin subir grabaciones a Moodle | Probar accesibilidad, utilidad y orientación con estudiantes; no constituyen evidencia de logro |
+| Final Listening | Sin MP3 verificados | Hay un diálogo sintético de unidad por unidad y un audio sintético A1 para el examen objetivo, generados localmente por espeak-ng/ffmpeg | Comparar el guion con el audio, comprobar reproducción en rol estudiante, accesibilidad y procedencia; no son los ocho guiones fuente originales |
+| Prueba integradora/formativa | 20 preguntas objetivas | Se conserva el quiz integrador de 20 preguntas A1 con passmark 75% | Verificar 15/20 = 75%, contenido y condiciones de uso; mantener separado del examen de logro |
+| Prueba objetiva de logro | No estaba en el corte anterior | Existe un examen de logro objetivo separado de 15 preguntas A1, con threshold 75/100, adjuntos de Listening/Reading y cierre diferido | El corte real es 12/15 = 80% si todos los reactivos valen uno; revisar blueprint, exposición, supervisión y prueba de frontera |
+| Writing final | Sin tarea final validada | Existe tarea final Writing con rúbrica piloto y requisito de calificación | Aprobación de rúbrica, corte 11,2/16 (efectivo 12/16 = 75%), calibración y prueba de entrega/calificación |
+| Speaking final | Sin tarea final validada | Existe tarea final offline con observación docente indicada y sin entrega de audio | Hacer obligatorio el registro estructurado de observación; la finalización actual comprueba la nota, no la ficha completa |
+
+### 11.1 Qué sí cambió
+
+El montaje ya no es correcto describirlo como “cero tareas abiertas”: se crearon Writing de unidad y tareas finales Writing/Speaking, además de páginas de Speaking de práctica. Tampoco es correcto describirlo como “cero audio en Moodle”: el build produce MP3 sintéticos para prácticas y el examen final, con controles de existencia y adjunto.
+
+### 11.2 Qué no se debe inferir
+
+- No se importaron ni se reconciliaron ID por ID los 270 GIFT de práctica y 120 GIFT finales del kit A1; los quizzes actuales se construyen desde arrays separados de 12 preguntas de unidad, más dos instrumentos finales distintos.
+- Los diálogos sintéticos nuevos no son los ocho audios originales especificados por el currículo fuente; no prueban que el guion, intención, velocidad, acento ni licencia del material heredado estén satisfechos.
+- La existencia de una tarea Writing/Speaking no acredita calidad de la evidencia ni su corrección humana. Speaking final aún requiere control de observación.
+- El examen objetivo A1 de 15 reactivos no sustituye ni se puede etiquetar como equivalente automático al examen fuente de cuatro destrezas sin blueprint y aprobación formal.
+- Los checks de constructor no son pruebas de estudiante/docente reales; la validación E2E sigue pendiente.
+
+**Conclusión revisada:** A1 avanzó desde una estructura de páginas y quizzes breves a un piloto con tareas abiertas, rúbricas, páginas de práctica oral, medios sintéticos y evaluación final separada. La cobertura técnica es mayor, pero sigue siendo **parcial y no apta para certificación** hasta resolver las discrepancias de calificación, ratificar evaluación, acreditar la observación Speaking, reconciliar el currículo y ejecutar E2E con roles ordinarios.
