@@ -259,7 +259,7 @@ function umi_english_certificate_ensure_academic_approval(
             'assignfeedback_file_enabled' => 0,
             'assignfeedback_editpdf_enabled' => 0,
             'visible' => 0,
-            'visibleoncoursepage' => 0,
+            'visibleoncoursepage' => 1,
             'cmidnumber' => $idnumber,
             'groupmode' => 0,
             'groupingid' => 0,
@@ -318,7 +318,7 @@ function umi_english_certificate_ensure_academic_approval(
     foreach ([
         'availability' => $availabilityjson,
         'visible' => 0,
-        'visibleoncoursepage' => 0,
+        'visibleoncoursepage' => 1,
         'completion' => COMPLETION_TRACKING_AUTOMATIC,
         'completiongradeitemnumber' => 0,
         'completionpassgrade' => 1,
@@ -327,8 +327,8 @@ function umi_english_certificate_ensure_academic_approval(
     }
 
     $approvalcm = $DB->get_record('course_modules', ['id' => $cm->id], '*', MUST_EXIST);
-    if ((int)$approvalcm->visible !== 0 || (int)$approvalcm->visibleoncoursepage !== 0) {
-        throw new coding_exception('Academic approval activity must be hidden from learners: ' . $idnumber);
+    if ((int)$approvalcm->visible !== 0 || (int)$approvalcm->visibleoncoursepage !== 1) {
+        throw new coding_exception('Academic approval must be hidden from learners and retained in the teacher course view: ' . $idnumber);
     }
 
     $gradeitem = \grade_item::fetch([
