@@ -29,7 +29,7 @@ Cada nivel dispone de seis páginas de unidad, seis cuestionarios formativos de 
 
 Cada nivel tiene recursos de audio sintético para práctica auditiva. Son medios de entrenamiento y no una muestra validada externamente, no prueban diversidad de acentos y no bastan para declarar dominio de Listening. A1 incluye además una prueba de logro objetiva de 15 preguntas (Listening, Reading y uso del idioma), una prueba formativa de revisión de 20 preguntas y actividades finales separadas de Writing y Speaking. A2–C2 tienen una evaluación objetiva final de 15 preguntas, además de Writing final y Speaking final con revisión docente.
 
-La configuración técnica de progresión aplica 70% en cuestionarios de unidad, 75% en la prueba objetiva de logro y 70% en tareas abiertas calificadas por docente (11,2/16 en las rúbricas activas). La finalización de cada curso usa agregación ALL. Los exámenes finales se limitan a un intento y usan retroalimentación diferida. Estos umbrales provienen de la propuesta curricular fuente y continúan pendientes de adopción formal por UDO.
+La configuración técnica de progresión aplica 70% en cuestionarios de unidad y 70% en tareas abiertas calificadas por docente (11,2/16 en las rúbricas activas). La finalización de cada curso usa agregación ALL. **Hallazgo de implementación al corte:** A1 sí limita su prueba objetiva final a un intento y 75%; los constructores A2–C2 desplegados permiten intentos ilimitados y completan el cuestionario por presentación, sin exigir 75%. Por tanto, el umbral global descrito en el estándar académico no estaba aplicado de forma uniforme en producción. Se prepara una corrección aislada; no está desplegada. Los umbrales continúan pendientes de adopción formal por UDO.
 
 Hay una actividad de certificado para cada nivel. La emisión queda condicionada por los requisitos del curso y por una aprobación académica manual oculta del informe de notas, con marca 100/100 y peso cero. La verificación pública por código único/QR está habilitada; el envío por correo está deshabilitado. No hay evidencia de certificados emitidos en el despliegue. La plantilla corresponde a una credencial interna de finalización, no a una certificación externa de competencia MCER.
 
@@ -294,3 +294,28 @@ Los 404 vistos en registros corresponden a rutas de módulos JavaScript incomple
 **Limitación esencial:** estas comprobaciones no autentican a un usuario ni ejecutan matrícula, navegación de lecciones, reproducción de audio, envío de Writing, evaluación Speaking, cálculo de finalización o emisión de credencial. TC-01 a TC-11 del protocolo de aceptación siguen sin poder marcarse como ejecutados integralmente. Se necesita una cuenta de estudiante ordinaria y una de docente independientes; no se utilizó la cuenta global `admin` como sustituto de ellas.
 
 Fuente de evidencia técnica: página pública de Moodle, solicitudes de solo lectura y métricas/registros de Railway consultados el 13-12-2026.
+
+
+## 15. Discrepancia en las evaluaciones objetivas finales A2–C2 — 13 de diciembre de 2026
+
+La comparación directa entre el estándar `docs/umi-assessment-certification-controls-v1.md`, el constructor A1 y los constructores A2, B1, B2, C1 y C2 detectó un desfase:
+
+| Componente | A1 desplegado | A2–C2 desplegado al corte |
+|---|---|---|
+| Preguntas objetivas finales | 15 | 15 por nivel |
+| Intentos | 1 | Ilimitados (`attempts=0`) |
+| Nota mínima objetiva | 75/100 | Sin umbral de aprobación |
+| Finalización del cuestionario | Por nota aprobatoria | Por presentación/realización |
+| Retroalimentación | Diferida | Diferida |
+
+La consecuencia es académicamente importante: en A2–C2, la actividad objetiva final no bloquea por sí sola la finalización por una nota insuficiente. Las rúbricas de Writing/Speaking y la aprobación académica manual siguen siendo puertas separadas, pero no sustituyen el componente objetivo que el estándar describe.
+
+### Corrección preparada, aún no desplegada
+
+La rama `fix/final-assessment-gates-a2-c2` modifica los cinco constructores para establecer nota mínima de 75/100, finalización por calificación aprobatoria y retroalimentación diferida. Para cursos sin intentos reales previos, aplica un único intento. **No elimina, reinicia ni reescribe intentos existentes:** si hay intentos no-preview, conserva la configuración de reintentos de ese curso y registra un aviso para una migración versionada posterior. Esto evita bloquear a estudiantes o alterar evidencia histórica.
+
+### Condición obligatoria previa a desplegar
+
+Antes de aprobar e incorporar el cambio a producción, debe confirmarse el número de intentos no-preview por cuestionario final A2–C2 y decidirse una migración académica/versionada para cualquier curso con evidencia histórica. No se debe borrar intentos, bajar notas ni cambiar versiones de preguntas que tengan intentos asociados. La rama de corrección no está fusionada ni desplegada y no ha modificado la base de datos de producción.
+
+El Dockerfile contiene comprobaciones `php -l` de los cinco constructores; la inspección de código confirma que los nuevos controles de integridad exigen 75/100 y la finalización por nota, pero no se ejecutó una nueva construcción de Railway para esta rama. La validación funcional con cuentas independientes de estudiante y docente sigue pendiente.
