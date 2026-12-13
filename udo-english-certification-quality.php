@@ -497,6 +497,7 @@ function umi_english_apply_quality_gates(): void {
                 || !str_contains((string)$approval->intro, 'interacción oral real')
                 || !str_contains((string)$approval->intro, 'banco fuente')
                 || !str_contains((string)$approval->intro, 'ponderación y el umbral global')
+                || !str_contains((string)$approval->intro, 'configuración histórica del libro de calificaciones')
                 || !str_contains((string)$approval->intro, '17 puntos')) {
             throw new coding_exception('Institutional certificate sign-off is missing the assessment-evidence checklist in ' . $level . '.');
         }
