@@ -268,8 +268,9 @@ function umi_english_certificate_ensure_academic_approval(
             'assignfeedback_comments_enabled' => 1,
             'assignfeedback_file_enabled' => 0,
             'assignfeedback_editpdf_enabled' => 0,
-            'visible' => 1,
-            'visibleoncoursepage' => 1,
+            // Internal academic sign-off: teachers can grade it; learners must not see it.
+            'visible' => 0,
+            'visibleoncoursepage' => 0,
             'cmidnumber' => $idnumber,
             'groupmode' => 0,
             'groupingid' => 0,
@@ -335,8 +336,8 @@ function umi_english_certificate_ensure_academic_approval(
 
     foreach ([
         'availability' => $availabilityjson,
-        'visible' => 1,
-        'visibleoncoursepage' => 1,
+        'visible' => 0,
+        'visibleoncoursepage' => 0,
         'completion' => COMPLETION_TRACKING_AUTOMATIC,
         'completiongradeitemnumber' => 0,
         'completionpassgrade' => 1,
@@ -352,6 +353,10 @@ function umi_english_certificate_ensure_academic_approval(
     ]);
     if (!$gradeitem) {
         throw new coding_exception('Could not find academic approval grade item for ' . $idnumber);
+    }
+    $approvalvisibility = $DB->get_record('course_modules', ['id' => $cm->id], 'id,visible,visibleoncoursepage', MUST_EXIST);
+    if ((int)$approvalvisibility->visible !== 0 || (int)$approvalvisibility->visibleoncoursepage !== 0) {
+        throw new coding_exception('Internal academic approval must remain hidden from learners: ' . $idnumber);
     }
     // This is an internal approval flag, not part of the student's course score.
     // Hide it from learner grade reports and set its aggregation weight to zero.
