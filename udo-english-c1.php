@@ -330,14 +330,21 @@ function udo_english_c1_ensure_page_block(
     }
     $page = $DB->get_record('page', ['id' => $cm->instance], '*', MUST_EXIST);
     $content = (string)$page->content;
+    $normalisehtml = static function(string $value): string {
+        return trim((string)preg_replace('/\\s+/', ' ', $value));
+    };
+    $normalisedcontent = $normalisehtml($content);
+    $normalisedrequiredtext = $normalisehtml($requiredtext);
+    $normalisedhtml = $normalisehtml($html);
     if (str_contains($content, $marker)) {
-        if (!str_contains($content, $requiredtext)) {
-            throw new coding_exception('Supplemental page marker exists but required content is missing: ' . $idnumber);
+        if (substr_count($content, $marker) !== 1
+            || !str_contains($normalisedcontent, $normalisedrequiredtext)) {
+            throw new coding_exception('Supplemental page marker exists but the complete required data is missing or duplicated: ' . $idnumber);
         }
         return false;
     }
-    if (!str_contains($html, $marker) || !str_contains($html, $requiredtext)) {
-        throw new coding_exception('Supplemental page block is missing its marker or verification text: ' . $idnumber);
+    if (!str_contains($html, $marker) || !str_contains($normalisedhtml, $normalisedrequiredtext)) {
+        throw new coding_exception('Supplemental page block is missing its marker or complete verification data: ' . $idnumber);
     }
 
     $page->content = rtrim($content) . "\n\n" . $html;
