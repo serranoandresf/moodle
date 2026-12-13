@@ -984,6 +984,7 @@ function udo_english_c1_build_course(): void {
     mtrace('udo: C1 pilot course '.($created?'created':'ensured')
         .'; courseid='.$course->id
         .'; lesson pages created='.$pagescreated
+        .'; additive source page blocks updated='.$pageblocksupdated
         .'; unit audio files created='.$audio['created']
         .'; audio pages updated='.$audio['updated']
         .'; audio skipped='.$audio['skipped']
