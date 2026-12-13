@@ -48,6 +48,27 @@ También permanecen como controles de aceptación: revisar los 432 reactivos de 
 
 **Aceptación:** matriz pregunta→objetivo→fuente→clave→feedback, correspondencia exacta audio/transcripción y un solo bloque/habilidad por reactivo, con versión y aprobación académica registradas. No alterar intentos o bancos de producción para resolver hallazgos.
 
+## 3A. Sincronización de bancos de preguntas existentes
+
+La lectura del helper compartido de construcción de cuestionarios detecta que importa el GIFT únicamente cuando el banco/categoría de preguntas está vacío (`existingquestions === 0`). Cuando ya existe al menos una pregunta, el código reutiliza los registros persistidos y los agrega al cuestionario; no reconcilia cada pregunta con la definición actual del array PHP.
+
+**Consecuencia:** corregir el array de preguntas de un constructor no garantiza que el cambio llegue a un curso Moodle ya creado. Incluso un nuevo build puede seguir usando preguntas antiguas. Una reparación de C1 U25, B2 U24, C2 U32 u otro banco necesita una migración versionada, no destructiva y específica por pregunta.
+
+### E2E-57 — Sincronización no destructiva de bancos preexistentes
+
+1. Crear una copia descartable de cada curso afectado y registrar cantidad de intentos, cuestionarios, question-bank entries, versiones y slots.
+2. Ejecutar el constructor dos veces sin cambios; confirmar que no duplica preguntas, slots, criterios ni archivos.
+3. Modificar en la rama una sola pregunta de prueba y volver a ejecutar el constructor; confirmar si el banco y el slot cambian o permanecen con la versión antigua.
+4. Repetir con un curso que tenga intentos históricos ficticios. El proceso debe preservar intentos, notas, feedback, question usage y la versión que sirvió cada intento.
+5. Diseñar una estrategia explícita de versionado: conservar versión usada por intentos históricos, crear revisión nueva para intentos futuros y actualizar slots solo cuando la política de publicación lo autorice. No borrar preguntas ni resetear intentos.
+6. Confirmar con query/API Moodle la correspondencia de cada número de ítem con el identificador, versión, stem, opciones, clave, feedback y fuente esperados.
+7. Añadir controles de conteo y nombres exactos: un banco no debe importar preguntas ajenas ni permitir que un número superior al blueprint se agregue al quiz.
+8. Documentar cómo se propaga una corrección en el futuro, quién la autoriza y qué sucede con estudiantes que ya iniciaron o completaron una evaluación.
+
+**Aprobado cuando:** la definición del constructor y las versiones persistidas coinciden para nuevas sesiones, los intentos históricos permanecen íntegros, no hay preguntas duplicadas o ajenas y la migración se prueba dos veces sin efectos laterales.
+
+**Estado:** Not run. No modificar bancos ni intentos de producción.
+
 ## 4. Validez de evaluación y diferenciación A1–C2
 
 - Los exámenes finales usan 15 reactivos fijos por nivel; barajar opciones no crea formas paralelas ni aleatoriza preguntas. Se necesitan blueprint, banco ampliado, equivalencia y decisión sobre exposición.
