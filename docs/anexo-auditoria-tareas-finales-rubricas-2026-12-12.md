@@ -45,7 +45,7 @@ Esta alineación de texto no demuestra fiabilidad de calificación ni validez MC
 
 ## 5. Prueba añadida
 
-E2E-49 comprueba la consigna B2 contra los descriptores de rúbrica y compara la demanda final C1/C2. Debe probarse con respuestas ancla que cumplan exactamente lo solicitado, para confirmar que no se exigen elementos ausentes de la instrucción.
+E2E-56 comprueba la consigna B2 contra los descriptores de rúbrica y compara la demanda final C1/C2. Debe probarse con respuestas ancla que cumplan exactamente lo solicitado, para confirmar que no se exigen elementos ausentes de la instrucción.
 
 ## 6. Estado
 
