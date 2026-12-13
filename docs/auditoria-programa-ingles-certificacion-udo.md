@@ -501,3 +501,5 @@ Pruebas locales de la rutina de prevalidación:
 - Rechazo por ausencia de `moodledata/filedir`: PASS.
 
 La propuesta sigue en borrador; no se ejecutó la restauración, no se probó la restauración PostgreSQL completa, no se construyó la imagen y no se modificó producción. Un ensayo aislado de recuperación sigue siendo obligatorio para demostrar recuperabilidad.
+La revisión final también restringe la fuente remota a los nombres de día de tres letras usados por el respaldo semanal (`Mon`–`Sun`); los demás valores se rechazan antes de descargar o restaurar. Se añadieron pruebas locales de aceptación de los siete días y rechazo de valores inválidos.
+
