@@ -738,14 +738,22 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
     $finalquiz = $DB->get_record('quiz', ['id' => $finalquizcm->instance], '*', MUST_EXIST);
     $assert('A2 achievement quiz has 15 objective questions',
         (int)$DB->count_records('quiz_slots', ['quizid' => $finalquiz->id]) === 15);
-    $assert('A2 achievement quiz is 20 minutes, one page, unlimited attempts',
+    $finalgrade = grade_item::fetch([
+        'itemtype' => 'mod',
+        'itemmodule' => 'quiz',
+        'iteminstance' => $finalquiz->id,
+        'itemnumber' => 0,
+    ]);
+    $assert('A2 achievement quiz is 20 minutes, one page and one controlled attempt',
         (int)$finalquiz->timelimit === 1200
         && (int)$finalquiz->questionsperpage === 0
-        && (int)$finalquiz->attempts === 0);
-    $assert('A2 achievement quiz completion requires an attempt, not a pass grade',
-        (int)$finalquiz->completionminattempts === 1
-        && $finalquizcm->completiongradeitemnumber === null
-        && (int)$finalquizcm->completionpassgrade === 0);
+        && (int)$finalquiz->attempts === 1
+        && $finalquiz->preferredbehaviour === 'deferredfeedback');
+    $assert('A2 objective capstone requires 75 percent grade-based completion',
+        $finalgrade && abs((float)$finalgrade->gradepass - 75.0) < 0.001
+        && (int)$finalquiz->completionminattempts === 0
+        && $finalquizcm->completiongradeitemnumber === 0
+        && (int)$finalquizcm->completionpassgrade === 1);
 
     $questionbyname = static function(string $name) use ($DB, $build): stdClass {
         return $DB->get_record_sql(
@@ -1065,9 +1073,9 @@ function udo_english_a2_build_course(): void {
             7,
             'UDO-ENG-A2-Q-ACHIEVEMENT',
             'Prueba de logro A2 — Listening, Reading y Language',
-            '<p>Prueba de logro piloto: 5 preguntas de Listening, 5 de Reading y 5 de uso del idioma. Tiempo de referencia: 20 minutos. El audio está en la pregunta 1 y la lectura en la pregunta 6. La parte escrita y la entrevista oral docente se completan en las dos actividades siguientes.</p><p>El cuestionario permite intentos de práctica. Su finalización registra que se realizó la prueba, no una aprobación automática del nivel A2.</p>',
+            '<p>Prueba objetiva final A2: 15 preguntas de Listening, Reading y uso del idioma; tiempo máximo 20 minutos y un solo intento. Se exige 75/100 para aprobar este componente. La retroalimentación es diferida: no se muestran respuestas ni explicaciones durante la evaluación. La parte escrita y la entrevista oral docente se califican por separado. Esta prueba no constituye por sí sola una certificación oficial.</p>',
             $finalquestions,
-            null,
+            75,
             0
         );
         if ((int)$finalquizinfo['questions'] !== 15) {
@@ -1075,7 +1083,8 @@ function udo_english_a2_build_course(): void {
         }
         $finalquiz = $DB->get_record('quiz', ['id' => $finalquizinfo['quizid']], '*', MUST_EXIST);
         $finalquiz->timelimit = 20 * 60;
-        $finalquiz->attempts = 0;
+        $finalquiz->attempts = 1;
+        $finalquiz->preferredbehaviour = 'deferredfeedback';
         $finalquiz->questionsperpage = 0;
         $finalquiz->timemodified = time();
         $DB->update_record('quiz', $finalquiz);
