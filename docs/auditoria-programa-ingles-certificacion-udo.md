@@ -425,3 +425,18 @@ Los 24 audios se presentan expresamente como **práctica complementaria generada
 **Estado:** correspondencia estática 24/24; secuencia de llamada y política de no sobrescritura verificadas en código. La generación real, carga a Moodle, reproducción en escritorio/móvil y revisión pedagógica aún no se han ejecutado en una nueva imagen ni en sesiones de usuario.
 
 No se añadió ningún proveedor de voz, API externa, servicio de transcripción ni suscripción. No se ejecutó una construcción ni un despliegue en esta revisión.
+
+## 19. QA pedagógica de rúbricas para Speaking asincrónico — 13 de diciembre de 2026
+
+La propuesta #40 contiene una verificación central de las rúbricas de Speaking: normaliza el texto y rechaza los términos `interaction`, `turn-taking`, `spontaneous` y `discussion`, además de exigir un criterio de cumplimiento de tarea. La revisión de los descriptores detectó que C2 todavía incluía “spontaneity” en el criterio de fluidez, una cualidad asociada a interacción inmediata y no directamente observable en el monólogo grabado. La comprobación anterior buscaba “spontaneous” y no detectaba esa variante nominal.
+
+Se corrigió la rama #40 (no producción) en el commit `3f70e4f98139ca982bb78c419bd6c15fce7fcefc`:
+- El descriptor ahora valora transiciones, ritmo y énfasis en lugar de espontaneidad.
+- El control busca la raíz `spontane`, por lo que detecta tanto “spontaneous” como “spontaneity”.
+- La verificación estática posterior confirmó que el descriptor antiguo desapareció y que el control nuevo está presente.
+
+### Precaución histórica pendiente
+
+La rutina de actualización de rúbrica asincrónica conserva identificadores de criterios y niveles, pero si Moodle detecta instancias de calificación ya existentes y es necesario cambiar la definición, actualmente lanza una excepción para no reescribir esas calificaciones. La protección contra regraduación es correcta; sin embargo, una excepción no gestionada durante `moodle udo-configure` puede interrumpir la configuración del arranque. Antes de integrar #40 se debe transformar ese caso en una ruta explícita de preservación: mantener el Speaking histórico y su rúbrica actuales, registrar el bloqueo de migración y reservar la configuración asincrónica para cohortes/actividades sin evidencia previa. El controlador central debe respetar exactamente esa excepción, como condición de preservación señalada en #43.
+
+**Estado:** corrección textual y del verificador en rama #40; verificación por inspección estática. No se ejecutó PHP lint ni el flujo de rúbricas en Moodle. La integración con preservación histórica sigue pendiente.
