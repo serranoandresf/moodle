@@ -289,7 +289,7 @@ Estas son correcciones de los arrays de construcción y del contenido de página
 
 **Aprobado cuando:** ningún estudiante sin aprobación válida e independiente recibe un registro de emisión; tras la aprobación legítima se emite un solo certificado interno; las ejecuciones posteriores son idempotentes.
 
-**Estado:** Not run. El builder asigna disponibilidad AND con todos los prerrequisitos y la aprobación oculta. El patch de la versión CustomCert fijada incluye issueautomatically en la consulta programada y añade un guard al servicio central de emisión para comprobar disponibilidad del estudiante, incluso en llamadas directas iniciadas por site admins. El patcher pasó localmente lint, aplicación, lint de ambos archivos resultantes e idempotencia; no se ha ejecutado en la imagen Docker. El plugin local de separación de funciones está añadido como beta. No se ha instalado ni ejecutado el plugin ni la tarea programada en staging.
+**Estado:** Not run. El builder asigna disponibilidad AND con todos los prerrequisitos y la aprobación oculta. El patch de la versión CustomCert fijada incluye issueautomatically en la consulta programada y añade un guard al servicio central de emisión para comprobar disponibilidad del estudiante, incluso en llamadas directas iniciadas por site admins. El patcher pasó localmente lint, aplicación, lint de ambos archivos resultantes e idempotencia; también pasó una prueba de fail-closed al simular drift upstream, sin escribir el otro archivo que sí coincidía. No se ha ejecutado en la imagen Docker. El plugin local de separación de funciones está añadido como beta. No se ha instalado ni ejecutado el plugin ni la tarea programada en staging.
 
 ## 4. Validez de evaluación y diferenciación A1–C2
 
