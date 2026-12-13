@@ -67,7 +67,7 @@ $oldcontext = <<<'OLD'
         $cm = get_coursemodule_from_instance('customcert', $certificateid, 0, false, MUST_EXIST);
         $context = context_module::instance($cm->id);
 OLD;
-$newcontext = "        \$context = context_module::instance(\$cm->id);";
+$newcontext = '        $context = context_module::instance($cm->id);';
 
 $oldmethodcount = substr_count($issuesource, $oldmethodstart);
 $newmethodcount = substr_count($issuesource, $newmethodstart);
