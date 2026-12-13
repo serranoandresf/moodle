@@ -760,7 +760,7 @@ function udo_english_b1_build_course(): void {
         $finalquestions=udo_english_b1_final_questions();
         $final=udo_english_a1_build_one_quiz(
             $course,7,'UDO-ENG-B1-Q-ACHIEVEMENT','Prueba de logro B1 — Listening, Reading y Language',
-            '<p>Prueba objetiva final B1: 15 preguntas de Listening, Reading y uso del idioma; tiempo máximo 25 minutos y un solo intento. Se exige 75/100 para aprobar este componente. La retroalimentación es diferida y no revela respuestas ni explicaciones durante la evaluación. La producción escrita y la entrevista oral se califican por separado. No constituye por sí sola una certificación oficial.</p>',
+            '<p>Prueba objetiva final B1: 15 preguntas de Listening, Reading y uso del idioma; tiempo máximo 25 minutos; Moodle aplica el límite de intentos configurado y conserva el historial previo. Se exige 75/100 para aprobar este componente. La retroalimentación es diferida y no revela respuestas ni explicaciones durante la evaluación. La producción escrita y la entrevista oral se califican por separado. No constituye por sí sola una certificación oficial.</p>',
             $finalquestions,75,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('B1 achievement quiz must have 15 questions.');
