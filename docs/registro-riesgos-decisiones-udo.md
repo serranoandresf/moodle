@@ -712,3 +712,13 @@ La revisión de los seis constructores encontró encabezados H2/H3 sin saltos de
 | R-84 | Preguntas Q15 quedan clasificadas simultáneamente como Reading y Language use en C1/C2 | Alto | Instrucciones contradictorias pueden inducir preparación/respuesta errónea y desordenar blueprint/reportes de habilidad | Asignar una sola habilidad por ítem, actualizar encabezado/intro y probar el flujo con estudiante ficticio en E2E-47 | Abierto |
 
 **Evidencia:** C1 attach_final_reading declara que la tabla sirve a Q15; C1 Language heading incluye 9–15. C2 attach_final_reading señala que el gráfico sirve a Q15; C2 Language heading incluye 8–15.
+
+
+## 43. Ratificación de ponderación por habilidad en examen final — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-82 | Aprobar pesos por habilidad de los seis exámenes objetivos finales | Pendiente | Los reactivos GIFT tienen defaultmark=1 y un único grade item; conteos/pesos: A1–B1 5/5/5; B2 5/3/7; C1 5/4/6; C2 4/4/7 | Aprobar blueprint por nivel, justificar pesos desiguales, decidir subnotas/mínimos y documentar cualquier reponderación | Bloqueado |
+| R-85 | La nota global pondera de forma desigual Reading y Language use en B2–C2 sin justificación institucional aportada | Medio/alto | Language use representa 40–46,7% y Reading 20–26,7%; Listening 26,7–33,3%. Solo se muestra una nota total, así que una destreza no queda reportada por separado | Ratificar pesos y propósito por nivel; pilotar contenido/puntuación y alinear instrucciones, informe y política de recuperación | Abierto |
+
+**Evidencia:** Moodle GIFT establece defaultmark=1; constructor UDO llama quiz_add_quiz_question() sin valor máximo alternativo, recalcula sumgrades y asigna una sola nota del quiz. E2E-48 prueba la ponderación y la regla adoptada.
