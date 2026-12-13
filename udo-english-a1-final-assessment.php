@@ -222,31 +222,40 @@ function udo_english_a1_ensure_final_skill_assignment(
     }
 
     $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', MUST_EXIST);
+    $historicalevidence = $DB->record_exists('assign_submission', ['assignment' => $assignment->id])
+        || $DB->record_exists('assign_grades', ['assignment' => $assignment->id]);
     $changes = false;
-    if ((string)$assignment->name !== $name) {
-        $assignment->name = $name;
-        $changes = true;
-    }
-    if ((string)$assignment->intro !== $intro || (int)$assignment->introformat !== FORMAT_HTML) {
-        $assignment->intro = $intro;
-        $assignment->introformat = FORMAT_HTML;
-        $changes = true;
-    }
-    if ((int)$assignment->nosubmissions !== ($onlinetext ? 0 : 1)) {
-        $assignment->nosubmissions = $onlinetext ? 0 : 1;
-        $changes = true;
-    }
-    if ((float)$assignment->grade !== 16.0) {
-        $assignment->grade = 16;
-        $changes = true;
-    }
-    if ($changes) {
-        $assignment->timemodified = time();
-        $DB->update_record('assign', $assignment);
-    }
+    if (!$historicalevidence) {
+        if ((string)$assignment->name !== $name) {
+            $assignment->name = $name;
+            $changes = true;
+        }
+        if ((string)$assignment->intro !== $intro || (int)$assignment->introformat !== FORMAT_HTML) {
+            $assignment->intro = $intro;
+            $assignment->introformat = FORMAT_HTML;
+            $changes = true;
+        }
+        if ((int)$assignment->nosubmissions !== ($onlinetext ? 0 : 1)) {
+            $assignment->nosubmissions = $onlinetext ? 0 : 1;
+            $changes = true;
+        }
+        if ((float)$assignment->grade !== 16.0) {
+            $assignment->grade = 16;
+            $changes = true;
+        }
+        if ($changes) {
+            $assignment->timemodified = time();
+            $DB->update_record('assign', $assignment);
+        }
 
-    udo_english_a1_set_assignment_plugin((int)$assignment->id, 'onlinetext', $onlinetext);
-    udo_english_a1_set_assignment_plugin((int)$assignment->id, 'file', false);
+        udo_english_a1_set_assignment_plugin((int)$assignment->id, 'onlinetext', $onlinetext);
+        udo_english_a1_set_assignment_plugin((int)$assignment->id, 'file', false);
+    } else if ((string)$assignment->name !== $name || (string)$assignment->intro !== $intro) {
+        // Keep the task wording attached to historical submissions/grades. The academic
+        // sign-off checklist will hold the certificate until any source-task mismatch
+        // has been reviewed and reconciled without rewriting learner evidence.
+        mtrace('udo: ' . $idnumber . ' has historical submission/grade evidence; task title and instructions preserved pending controlled academic migration.');
+    }
 
     $DB->set_field('course_modules', 'visible', 1, ['id' => $cm->id]);
     $DB->set_field('course_modules', 'visibleoncoursepage', 1, ['id' => $cm->id]);
