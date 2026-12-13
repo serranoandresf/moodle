@@ -537,7 +537,23 @@ function udo_english_c1_attach_final_language_heading(int $questionid): void {
         $html = $marker
             . '<section class="udo-c1-achievement-language">'
             . '<h3>Language use — Grammar and everyday English</h3>'
-            . '<p>Answer questions 9–15.</p></section><hr>';
+            . '<p>Answer questions 9–14. Question 15 refers to the library data chart in the reading passage.</p></section><hr>';
+        $question->questiontext = $html . (string)$question->questiontext;
+        $question->questiontextformat = FORMAT_HTML;
+        $DB->update_record('question', $question);
+    }
+}
+
+function udo_english_c1_attach_final_data_heading(int $questionid): void {
+    global $DB;
+    $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
+    $marker = '<!-- UDO_C1_ACHIEVEMENT_DATA_HEADING -->';
+    if (!str_contains((string)$question->questiontext, $marker)) {
+        $html = $marker
+            . '<section class="udo-c1-achievement-data">'
+            . '<h3>Reading and data interpretation</h3>'
+            . '<p>Use the fictional library data table in the reading passage above. Answer question 15.</p>'
+            . '</section><hr>';
         $question->questiontext = $html . (string)$question->questiontext;
         $question->questiontextformat = FORMAT_HTML;
         $DB->update_record('question', $question);
@@ -861,6 +877,12 @@ function udo_english_c1_build_course(): void {
              WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
             ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-C1-Q-ACHIEVEMENT_Q09'],MUST_EXIST);
         udo_english_c1_attach_final_language_heading((int)$languagequestion->id);
+        $dataquestion=$DB->get_record_sql(
+            "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
+             JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
+             WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
+            ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-C1-Q-ACHIEVEMENT_Q15'],MUST_EXIST);
+        udo_english_c1_attach_final_data_heading((int)$dataquestion->id);
 
         $core=array_merge(array_values($quizcmids),array_values($writingcmids));
         udo_english_a1_apply_completion_restriction((int)$final['cmid'],$core);
