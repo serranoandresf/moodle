@@ -185,7 +185,34 @@ function umi_english_quality_capstone_quiz(stdClass $course, string $level, arra
     $criteria[] = (int)$cm->id;
 }
 
-/** Require a teacher-awarded pass in final Writing or live observed Speaking. */
+function umi_english_quality_set_submission_config(
+    int $assignmentid,
+    string $plugin,
+    string $name,
+    string $value
+): void {
+    global $DB;
+
+    $params = [
+        'assignment' => $assignmentid,
+        'subtype' => 'assignsubmission',
+        'plugin' => $plugin,
+        'name' => $name,
+    ];
+    $record = $DB->get_record('assign_plugin_config', $params, '*', IGNORE_MISSING);
+    if ($record) {
+        if ((string)$record->value !== $value) {
+            $record->value = $value;
+            $DB->update_record('assign_plugin_config', $record);
+        }
+    } else {
+        $record = (object)$params;
+        $record->value = $value;
+        $DB->insert_record('assign_plugin_config', $record);
+    }
+}
+
+/** Require a teacher-awarded pass in final Writing or asynchronous audio Speaking. */
 function umi_english_quality_final_skill(stdClass $course, string $level, string $type, array &$criteria): void {
     global $CFG, $DB;
     require_once($CFG->libdir . '/gradelib.php');
@@ -204,20 +231,41 @@ function umi_english_quality_final_skill(stdClass $course, string $level, string
         throw new coding_exception('No active analytic rubric for final ' . $type . ' in ' . $level . '.');
     }
 
+    $voiceupload = ($type === 'speaking');
     $assignment->grade = 16;
+    $assignment->nosubmissions = 0;
+    $assignment->completionsubmit = 0;
     $assignment->timemodified = time();
-    if ($type === 'writing') {
-        $assignment->nosubmissions = 0;
-        $assignment->completionsubmit = 0;
-    } else {
-        $assignment->nosubmissions = 1;
-        $assignment->completionsubmit = 0;
-    }
     $DB->update_record('assign', $assignment);
+
+    umi_english_quality_set_submission_config((int)$assignment->id, 'onlinetext', 'enabled', $type === 'writing' ? '1' : '0');
+    umi_english_quality_set_submission_config((int)$assignment->id, 'file', 'enabled', $voiceupload ? '1' : '0');
+    if ($voiceupload) {
+        umi_english_quality_set_submission_config((int)$assignment->id, 'file', 'maxfilesubmissions', '1');
+        // Zero uses Moodle's configured course/site upload limit.
+        umi_english_quality_set_submission_config((int)$assignment->id, 'file', 'maxsubmissionsizebytes', '0');
+        umi_english_quality_set_submission_config((int)$assignment->id, 'file', 'filetypeslist', '.mp3,.m4a,.wav,.ogg');
+        $fileenabled = $DB->get_field('assign_plugin_config', 'value', [
+            'assignment' => $assignment->id, 'subtype' => 'assignsubmission',
+            'plugin' => 'file', 'name' => 'enabled',
+        ], IGNORE_MISSING);
+        $maxfiles = $DB->get_field('assign_plugin_config', 'value', [
+            'assignment' => $assignment->id, 'subtype' => 'assignsubmission',
+            'plugin' => 'file', 'name' => 'maxfilesubmissions',
+        ], IGNORE_MISSING);
+        $filetypes = $DB->get_field('assign_plugin_config', 'value', [
+            'assignment' => $assignment->id, 'subtype' => 'assignsubmission',
+            'plugin' => 'file', 'name' => 'filetypeslist',
+        ], IGNORE_MISSING);
+        if ((int)$assignment->nosubmissions !== 0 || (string)$fileenabled !== '1'
+            || (string)$maxfiles !== '1' || (string)$filetypes !== '.mp3,.m4a,.wav,.ogg') {
+            throw new coding_exception('Asynchronous Speaking audio submission is not configured correctly for ' . $idnumber . '.');
+        }
+    }
 
     umi_english_quality_set_grade_completion($course, $cm, 'assign', (int)$assignment->id, 16.0, 11.2, $idnumber);
     $extra = $type === 'speaking'
-        ? '<p><strong>Evidencia oral:</strong> el docente debe realizar una interacción oral en vivo y registrar fecha, duración, identidad del evaluador y notas de la rúbrica en la retroalimentación de Moodle. Una transcripción o una página consultada no es evidencia de Speaking. No se debe aprobar sin observar al estudiante hablando y respondiendo.</p>'
+        ? '<p><strong>Evidencia oral asincrónica:</strong> el estudiante entrega un único archivo de audio MP3, M4A, WAV u OGG. No se aceptan videos, transcripciones ni textos preparados como sustituto del habla. El docente escucha el archivo y aplica la rúbrica activa en Moodle; la entrega por sí sola no completa el requisito. No se requiere clase ni sesión en directo. El estudiante puede usar nombres y datos ficticios y no debe incluir información sensible.</p>'
         : '<p><strong>Evidencia escrita:</strong> el estudiante entrega una producción original; el docente aplica la rúbrica activa, registra la calificación y proporciona retroalimentación. Una entrega sin calificación aprobatoria no completa el requisito.</p>';
     umi_english_quality_append_intro(
         'assign', (int)$assignment->id, '<!-- UMI_FINAL_SKILL_GATE_V1 -->',
