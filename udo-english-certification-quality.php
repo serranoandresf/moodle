@@ -43,13 +43,36 @@ function umi_english_quality_set_grade_completion(
     if (!$gradeitem) {
         throw new coding_exception('Missing grade item for ' . $label . ' (CMID ' . $cm->id . ').');
     }
-    $gradeitem->grademax = $maximum;
-    $gradeitem->gradepass = $passmark;
-    $gradeitem->update('UMI curriculum-source threshold; formal institutional adoption remains pending.');
 
-    $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $cm->id]);
+    // Treat existing learner work and marks as historical evidence. Do not rewrite
+    // grading scale or completion semantics on a used activity during redeployment.
+    $historicalevidence = $module === 'quiz'
+        ? $DB->record_exists('quiz_attempts', ['quiz' => $instanceid])
+        : ($module === 'assign'
+            && ($DB->record_exists('assign_submission', ['assignment' => $instanceid])
+                || $DB->record_exists('assign_grades', ['assignment' => $instanceid])));
+    $historicalgrade = (object)[
+        'grademax' => $gradeitem->grademax,
+        'gradepass' => $gradeitem->gradepass,
+    ];
+    $historicalcompletion = $DB->get_record('course_modules', ['id' => $cm->id],
+        'id,completion,completiongradeitemnumber,completionpassgrade', MUST_EXIST);
+
+    if (!$historicalevidence) {
+        $gradeitem->grademax = $maximum;
+        $gradeitem->gradepass = $passmark;
+        $gradeitem->update('UMI curriculum-source threshold; formal institutional adoption remains pending.');
+
+        $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $cm->id]);
+    } else if (abs((float)$historicalgrade->grademax - $maximum) > 0.001
+            || abs((float)$historicalgrade->gradepass - $passmark) > 0.001
+            || (int)$historicalcompletion->completion !== COMPLETION_TRACKING_AUTOMATIC
+            || (int)$historicalcompletion->completiongradeitemnumber !== 0
+            || (int)$historicalcompletion->completionpassgrade !== 1) {
+        mtrace('udo: HOLD REVIEW — ' . $label . ' has historical learner evidence; grade scale/pass threshold/completion policy preserved pending controlled academic reconciliation.');
+    }
 
     $gradecheck = \grade_item::fetch([
         'itemtype' => 'mod',
@@ -57,14 +80,26 @@ function umi_english_quality_set_grade_completion(
         'iteminstance' => $instanceid,
         'itemnumber' => 0,
     ]);
-    $cmcheck = $DB->get_record('course_modules', ['id' => $cm->id], '*', MUST_EXIST);
-    if (!$gradecheck
-        || abs((float)$gradecheck->grademax - $maximum) > 0.001
-        || abs((float)$gradecheck->gradepass - $passmark) > 0.001
-        || (int)$cmcheck->completion !== COMPLETION_TRACKING_AUTOMATIC
-        || (int)$cmcheck->completiongradeitemnumber !== 0
-        || (int)$cmcheck->completionpassgrade !== 1) {
+    $cmcheck = $DB->get_record('course_modules', ['id' => $cm->id],
+        'id,completion,completiongradeitemnumber,completionpassgrade', MUST_EXIST);
+    if (!$gradecheck) {
         throw new coding_exception('Grade-completion gate failed verification for ' . $label . '.');
+    }
+    if (!$historicalevidence
+        && (abs((float)$gradecheck->grademax - $maximum) > 0.001
+            || abs((float)$gradecheck->gradepass - $passmark) > 0.001
+            || (int)$cmcheck->completion !== COMPLETION_TRACKING_AUTOMATIC
+            || (int)$cmcheck->completiongradeitemnumber !== 0
+            || (int)$cmcheck->completionpassgrade !== 1)) {
+        throw new coding_exception('Grade-completion gate failed verification for ' . $label . '.');
+    }
+    if ($historicalevidence
+        && ((string)$gradecheck->grademax !== (string)$historicalgrade->grademax
+            || (string)$gradecheck->gradepass !== (string)$historicalgrade->gradepass
+            || (int)$cmcheck->completion !== (int)$historicalcompletion->completion
+            || (int)$cmcheck->completiongradeitemnumber !== (int)$historicalcompletion->completiongradeitemnumber
+            || (int)$cmcheck->completionpassgrade !== (int)$historicalcompletion->completionpassgrade)) {
+        throw new coding_exception('Historical grade/completion settings were changed during redeployment for ' . $label . '.');
     }
 }
 
@@ -99,9 +134,13 @@ function umi_english_quality_unit_quiz(stdClass $course, string $level, int $uni
     $quiz = $DB->get_record('quiz', ['id' => $cm->instance], '*', MUST_EXIST);
 
     umi_english_quality_set_grade_completion($course, $cm, 'quiz', (int)$quiz->id, 100.0, 70.0, $idnumber);
-    if ((int)$quiz->attempts !== 0) {
+    $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
+    if ($historicalattempts === 0 && (int)$quiz->attempts !== 0) {
+        // Unlimited practice attempts are the default for a new unit quiz.
         $quiz->attempts = 0;
         $DB->update_record('quiz', $quiz);
+    } else if ($historicalattempts > 0 && (int)$quiz->attempts !== 0) {
+        mtrace('udo: ' . $idnumber . ' attempt limit preserved because historical attempts exist.');
     }
     umi_english_quality_append_intro(
         'quiz', (int)$quiz->id, '<!-- UMI_UNIT_PASS_GATE_V1 -->',
@@ -130,10 +169,26 @@ function umi_english_quality_writing(stdClass $course, string $level, int $unit,
         throw new coding_exception('No active analytic rubric for ' . $idnumber . '.');
     }
 
-    $assignment->grade = 16;
-    $assignment->completionsubmit = 0;
-    $assignment->timemodified = time();
-    $DB->update_record('assign', $assignment);
+    $assignmenthistory = $DB->record_exists('assign_submission', ['assignment' => $assignment->id])
+        || $DB->record_exists('assign_grades', ['assignment' => $assignment->id]);
+    $historicalgrade = (float)$assignment->grade;
+    $historicalsubmitcompletion = (int)$assignment->completionsubmit;
+    if (!$assignmenthistory) {
+        $assignment->grade = 16;
+        $assignment->completionsubmit = 0;
+        $assignment->timemodified = time();
+        $DB->update_record('assign', $assignment);
+    } else if ($historicalgrade !== 16.0 || $historicalsubmitcompletion !== 0) {
+        mtrace('udo: HOLD REVIEW — ' . $idnumber . ' has submissions/grades; assignment grade and submission-completion settings preserved pending controlled reconciliation.');
+    }
+    $assignmentcheck = $DB->get_record('assign', ['id' => $assignment->id], 'id,grade,completionsubmit', MUST_EXIST);
+    if (!$assignmenthistory && ((float)$assignmentcheck->grade !== 16.0 || (int)$assignmentcheck->completionsubmit !== 0)) {
+        throw new coding_exception('A new written task must use grade-based, not submission-only completion: ' . $idnumber);
+    }
+    if ($assignmenthistory && ((float)$assignmentcheck->grade !== $historicalgrade
+            || (int)$assignmentcheck->completionsubmit !== $historicalsubmitcompletion)) {
+        throw new coding_exception('Historical Writing grade/completion settings changed during redeployment: ' . $idnumber);
+    }
 
     umi_english_quality_set_grade_completion($course, $cm, 'assign', (int)$assignment->id, 16.0, 11.2, $idnumber);
     umi_english_quality_append_intro(
@@ -157,25 +212,49 @@ function umi_english_quality_capstone_quiz(stdClass $course, string $level, arra
 
     umi_english_quality_set_grade_completion($course, $cm, 'quiz', (int)$quiz->id, 100.0, 75.0, $idnumber);
 
-    // Single controlled attempt; no answer/key disclosure. Identity and supervision
-    // must still be handled by the institution; Moodle settings do not provide proctoring.
-    $quiz->attempts = 1;
-    $quiz->grademethod = QUIZ_GRADEHIGHEST;
-    $quiz->preferredbehaviour = 'deferredfeedback';
-    $quiz->shuffleanswers = 1;
-    $quiz->completionminattempts = 0;
-    $quiz->completionattemptsexhausted = 0;
-    foreach (['attempt', 'correctness', 'marks', 'specificfeedback', 'generalfeedback',
-        'rightanswer', 'overallfeedback'] as $reviewfield) {
-        foreach (['during', 'immediately', 'open', 'closed'] as $when) {
-            $field = $reviewfield . $when;
-            if (property_exists($quiz, $field)) {
-                $quiz->{$field} = 0;
+    // Establish controlled exam defaults only before first use. Never rewrite historical
+    // attempt/review settings after a learner has an attempt; reconcile them via a controlled migration.
+    $existingattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
+    $attemptlimitbefore = (int)$quiz->attempts;
+    if ($existingattempts === 0) {
+        $quiz->attempts = 1;
+        $quiz->grademethod = QUIZ_GRADEHIGHEST;
+        $quiz->preferredbehaviour = 'deferredfeedback';
+        $quiz->shuffleanswers = 1;
+        $quiz->completionminattempts = 0;
+        $quiz->completionattemptsexhausted = 0;
+        foreach (['attempt', 'correctness', 'marks', 'specificfeedback', 'generalfeedback',
+            'rightanswer', 'overallfeedback'] as $reviewfield) {
+            foreach (['during', 'immediately', 'open', 'closed'] as $when) {
+                $field = $reviewfield . $when;
+                if (property_exists($quiz, $field)) {
+                    $quiz->{$field} = 0;
+                }
             }
         }
     }
     $quiz->timemodified = time();
     $DB->update_record('quiz', $quiz);
+    $quizcheck = $DB->get_record('quiz', ['id' => $quiz->id], 'id,attempts', MUST_EXIST);
+    if ($existingattempts > 0 && (int)$quizcheck->attempts !== $attemptlimitbefore) {
+        throw new coding_exception('The historical attempt policy was changed on an already-used capstone quiz: ' . $idnumber);
+    }
+    if ($existingattempts > 0) {
+        $configbefore = (object)[
+            'grademethod' => $quiz->grademethod,
+            'preferredbehaviour' => $quiz->preferredbehaviour,
+            'shuffleanswers' => $quiz->shuffleanswers,
+            'completionminattempts' => $quiz->completionminattempts,
+            'completionattemptsexhausted' => $quiz->completionattemptsexhausted,
+        ];
+        $configafter = $DB->get_record('quiz', ['id' => $quiz->id],
+            'id,grademethod,preferredbehaviour,shuffleanswers,completionminattempts,completionattemptsexhausted', MUST_EXIST);
+        foreach ((array)$configbefore as $field => $value) {
+            if ((string)$configafter->{$field} !== (string)$value) {
+                throw new coding_exception('The historical capstone attempt/review configuration was changed: ' . $idnumber . ' / ' . $field);
+            }
+        }
+    }
 
     umi_english_quality_append_intro(
         'quiz', (int)$quiz->id, '<!-- UMI_CAPSTONE_CONTROL_V1 -->',
@@ -204,16 +283,39 @@ function umi_english_quality_final_skill(stdClass $course, string $level, string
         throw new coding_exception('No active analytic rubric for final ' . $type . ' in ' . $level . '.');
     }
 
-    $assignment->grade = 16;
-    $assignment->timemodified = time();
-    if ($type === 'writing') {
-        $assignment->nosubmissions = 0;
+    $assignmenthistory = $DB->record_exists('assign_submission', ['assignment' => $assignment->id])
+        || $DB->record_exists('assign_grades', ['assignment' => $assignment->id]);
+    $historicalsettings = (object)[
+        'grade' => (float)$assignment->grade,
+        'completionsubmit' => (int)$assignment->completionsubmit,
+        'nosubmissions' => (int)$assignment->nosubmissions,
+    ];
+    if (!$assignmenthistory) {
+        $assignment->grade = 16;
+        if ($type === 'writing') {
+            $assignment->nosubmissions = 0;
+        } else {
+            $assignment->nosubmissions = 1;
+        }
         $assignment->completionsubmit = 0;
-    } else {
-        $assignment->nosubmissions = 1;
-        $assignment->completionsubmit = 0;
+        $assignment->timemodified = time();
+        $DB->update_record('assign', $assignment);
+    } else if ($historicalsettings->grade !== 16.0
+            || $historicalsettings->completionsubmit !== 0
+            || $historicalsettings->nosubmissions !== ($type === 'speaking' ? 1 : 0)) {
+        mtrace('udo: HOLD REVIEW — ' . $idnumber . ' has submissions/grades; final assignment grading/submission settings preserved pending controlled reconciliation.');
     }
-    $DB->update_record('assign', $assignment);
+    $assignmentcheck = $DB->get_record('assign', ['id' => $assignment->id], 'id,grade,completionsubmit,nosubmissions', MUST_EXIST);
+    if (!$assignmenthistory && ((float)$assignmentcheck->grade !== 16.0
+            || (int)$assignmentcheck->completionsubmit !== 0
+            || (int)$assignmentcheck->nosubmissions !== ($type === 'speaking' ? 1 : 0))) {
+        throw new coding_exception('New final skill assignment is not configured for grade-based completion: ' . $idnumber);
+    }
+    if ($assignmenthistory && ((float)$assignmentcheck->grade !== $historicalsettings->grade
+            || (int)$assignmentcheck->completionsubmit !== $historicalsettings->completionsubmit
+            || (int)$assignmentcheck->nosubmissions !== $historicalsettings->nosubmissions)) {
+        throw new coding_exception('Historical final skill grade/submission settings changed during redeployment: ' . $idnumber);
+    }
 
     umi_english_quality_set_grade_completion($course, $cm, 'assign', (int)$assignment->id, 16.0, 11.2, $idnumber);
     $extra = $type === 'speaking'
@@ -390,6 +492,16 @@ function umi_english_apply_quality_gates(): void {
             'course' => $course->id, 'idnumber' => $approvalid,
         ], '*', MUST_EXIST);
         $approval = $DB->get_record('assign', ['id' => $approvalcm->instance], '*', MUST_EXIST);
+        if (!str_contains((string)$approval->intro, 'NO APROBAR:')
+                || !str_contains((string)$approval->intro, 'grabación fuente validada')
+                || !str_contains((string)$approval->intro, 'interacción oral real')
+                || !str_contains((string)$approval->intro, 'banco fuente')
+                || !str_contains((string)$approval->intro, 'ponderación y el umbral global')
+                || !str_contains((string)$approval->intro, 'configuración histórica del libro de calificaciones')
+                || !str_contains((string)$approval->intro, 'sigue sin conciliarse')
+                || !str_contains((string)$approval->intro, '17 puntos')) {
+            throw new coding_exception('Institutional certificate sign-off is missing the assessment-evidence checklist in ' . $level . '.');
+        }
         $approvalgrade = \grade_item::fetch([
             'itemtype' => 'mod', 'itemmodule' => 'assign',
             'iteminstance' => $approval->id, 'itemnumber' => 0,

@@ -643,11 +643,11 @@ function udo_english_b2_verify_integrity(stdClass $course, array $build): array 
         $unitquizcmids[$unit]=(int)$quizcm->id;$allcoursecmids[]=(int)$quizcm->id;
 
         $writingcm=$getcm('UDO-ENG-B2-U'.$unitid.'-WRITING');
+        // The post-build quality gate switches completion from receipt to teacher-awarded grade.
         $writing=$DB->get_record('assign',['id'=>$writingcm->instance],'*',MUST_EXIST);
         $assert('unit '.$unit.' Writing accepts online text only',
             $pluginvalue((int)$writing->id,'onlinetext')==='1'
-            && $pluginvalue((int)$writing->id,'file')==='0'
-            && (int)$writing->completionsubmit===1);
+            && $pluginvalue((int)$writing->id,'file')==='0');
         $assert('unit '.$unit.' has active B2 rubric',$rubricready((int)$writingcm->id));
         $unitwritingcmids[$unit]=(int)$writingcm->id;$allcoursecmids[]=(int)$writingcm->id;
 
@@ -667,11 +667,19 @@ function udo_english_b2_verify_integrity(stdClass $course, array $build): array 
 
     $finalcm=$getcm('UDO-ENG-B2-Q-ACHIEVEMENT');
     $finalquiz=$DB->get_record('quiz',['id'=>$finalcm->instance],'*',MUST_EXIST);
-    $assert('B2 achievement quiz has 15 objective questions',(int)$DB->count_records('quiz_slots',['quizid'=>$finalquiz->id])===15);
-    $assert('B2 achievement quiz is 28 minutes, one page and unlimited attempts',
-        (int)$finalquiz->timelimit===1680 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts===0);
-    $assert('B2 objective capstone completes on attempt, not an unapproved pass grade',
-        (int)$finalquiz->completionminattempts===1 && $finalcm->completiongradeitemnumber===null && (int)$finalcm->completionpassgrade===0);
+    $assert('B2 provisional objective practice has 15 questions',(int)$DB->count_records('quiz_slots',['quizid'=>$finalquiz->id])===15);
+    $assert('B2 objective quiz is labelled provisional pending source-blueprint alignment',
+        str_contains((string)$finalquiz->name,'provisional')
+        && str_contains((string)$finalquiz->intro,'NO ES UNA PRUEBA ESTANDARIZADA')
+        && str_contains((string)$finalquiz->intro,'20 preguntas por unidad')
+        && str_contains((string)$finalquiz->intro,'no se incluyen archivos MP3/WAV'));
+    $historicalattempts=$DB->count_records('quiz_attempts',['quiz'=>$finalquiz->id]);
+    $assert('B2 objective defaults apply before first use; historical settings are preserved',
+        $historicalattempts>0 || ((int)$finalquiz->timelimit===1680 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts<=1));
+    $historicalattempts=$DB->count_records('quiz_attempts',['quiz'=>$finalquiz->id]);
+    $assert('B2 completion defaults apply before first use; existing completion policy is preserved',
+        $historicalattempts>0 || ((int)$finalquiz->completionminattempts===1
+            && $finalcm->completiongradeitemnumber===null && (int)$finalcm->completionpassgrade===0));
 
     $question=static function(string $name) use ($DB,$build): stdClass {
         return $DB->get_record_sql(
@@ -856,13 +864,23 @@ function udo_english_b2_build_course(): void {
 
         $finalquestions=udo_english_b2_final_questions();
         $final=udo_english_a1_build_one_quiz(
-            $course,7,'UDO-ENG-B2-Q-ACHIEVEMENT','Prueba de logro B2 — Listening, Reading y Language',
-            '<p>Prueba de logro B2 basada en EX-B2-1. Tiempo total de referencia: 45 minutos: Listening (10 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (12 min) y Speaking docente (5 min) en las actividades siguientes. Los dos audios aparecen en las preguntas 1 y 4; el texto de lectura y sus párrafos aparecen en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
+            $course,7,'UDO-ENG-B2-Q-ACHIEVEMENT','Práctica objetiva B2 provisional — pendiente de alineación fuente',
+            '<p><strong>PRÁCTICA OBJETIVA B2 PROVISIONAL — NO ES UNA PRUEBA ESTANDARIZADA.</strong> Este cuestionario contiene 15 preguntas y no reemplaza la evaluación del paquete fuente. El paquete B2 define evaluaciones objetivas de 20 preguntas por unidad para el núcleo B2.1–B2.6. El mismo paquete contiene B2.10 con una evaluación integradora suplementaria de 60 preguntas; B2.7–B2.10 son bloques suplementarios y no deben incorporarse como requisito del núcleo de seis unidades sin decisión académica expresa. El banco y el plano de esta instalación requieren un cruce de trazabilidad antes de presentarse como EX-B2-1.</p><p>Los paquetes fuente no incluyen archivos de audio MP3/WAV: sus guiones de escucha no son grabaciones. El audio sintético no debe acreditarse como Listening estandarizado. Speaking solo se acredita mediante interacción oral auténtica observada por un docente.</p><p>Este bloque se mantiene como práctica objetiva provisional, no como prueba de logro integral B2.</p>',
             $finalquestions,null,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('B2 achievement quiz must have 15 questions.');
         $quizrecord=$DB->get_record('quiz',['id'=>$final['quizid']],'*',MUST_EXIST);
-        $quizrecord->timelimit=28*60;$quizrecord->attempts=0;$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
+        $quizrecord->name='Práctica objetiva B2 provisional — pendiente de alineación fuente';
+        $quizrecord->intro='<p><strong>PRÁCTICA OBJETIVA B2 PROVISIONAL — NO ES UNA PRUEBA ESTANDARIZADA.</strong> Este cuestionario contiene 15 preguntas y no reemplaza la evaluación del paquete fuente. El paquete B2 define evaluaciones objetivas de 20 preguntas por unidad para el núcleo B2.1–B2.6. El mismo paquete contiene B2.10 con una evaluación integradora suplementaria de 60 preguntas; B2.7–B2.10 son bloques suplementarios y no deben incorporarse como requisito del núcleo de seis unidades sin decisión académica expresa. El banco y el plano de esta instalación requieren un cruce de trazabilidad antes de presentarse como EX-B2-1.</p><p>Los paquetes fuente no incluyen archivos de audio MP3/WAV: sus guiones de escucha no son grabaciones. El audio sintético no debe acreditarse como Listening estandarizado. Speaking solo se acredita mediante interacción oral auténtica observada por un docente.</p><p>Este bloque se mantiene como práctica objetiva provisional, no como prueba de logro integral B2.</p>';
+        $quizrecord->introformat=FORMAT_HTML;
+        $objectiveattemptcount=$DB->count_records('quiz_attempts',['quiz'=>$quizrecord->id]);
+        if($objectiveattemptcount===0) {
+            $quizrecord->timelimit=28*60;
+            $quizrecord->questionsperpage=0;
+        } else if((int)$quizrecord->timelimit!==28*60 || (int)$quizrecord->questionsperpage!==0) {
+            mtrace('udo: B2 objective quiz timing/pagination preserved because historical attempts exist.');
+        }
+        $quizrecord->timemodified=time();
         $DB->update_record('quiz',$quizrecord);
 
         foreach([
