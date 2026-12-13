@@ -54,6 +54,16 @@ La lectura del helper compartido de construcción de cuestionarios detecta que i
 
 **Consecuencia:** corregir el array de preguntas de un constructor no garantiza que el cambio llegue a un curso Moodle ya creado. Incluso un nuevo build puede seguir usando preguntas antiguas. Una reparación de C1 U25, B2 U24, C2 U32 u otro banco necesita una migración versionada, no destructiva y específica por pregunta.
 
+### Correcciones de fuente aplicadas en esta rama (sin sincronización de banco todavía)
+
+- **B1 U15:** la lección contiene ahora una tabla de tecnología de uso completamente ficticia, identificada expresamente como material de práctica. Computer ownership baja de 55% a 45% entre 2010 y 2025; también hay dos series adicionales para la tarea Writing.
+- **B1 U18:** el reactivo Not Given se refiere al adolescente que sí aparece en la lectura y pregunta por un dato de residencia que el texto no revela.
+- **C1 U25:** se añadió la tabla de transporte ficticia que ya pedía la consigna Writing (car 62→41%, public transport 24→27%, cycling 4→22%). Los dos reactivos que dependían de Greenfield Eco-Park se sustituyeron por evidencia del audio de Harbour Street.
+- **B2 U24:** las dos preguntas que dependían de un aviso de piscina/recepción inexistente se sustituyeron por detalles presentes en la lectura sobre Valdora.
+- **C2 U32:** las tres preguntas copiadas de una encuesta de alfabetización mediática se sustituyeron por preguntas sobre el grupo de apoyo, la limitación de las encuestas y el contacto digital, a partir del audio/lectura de bienestar.
+
+Estas son correcciones de los arrays de construcción y del contenido de página, no pruebas de que un banco Moodle ya poblado se haya actualizado. El estado de persistencia permanece **Not run** hasta ejecutar E2E-57; no se deben declarar corregidos en producción solo por el cambio en Git.
+
 ### E2E-57 — Sincronización no destructiva de bancos preexistentes
 
 1. Crear una copia descartable de cada curso afectado y registrar cantidad de intentos, cuestionarios, question-bank entries, versiones y slots.
