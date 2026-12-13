@@ -1081,7 +1081,12 @@ function udo_english_a2_build_course(): void {
         $finalquiz->name = 'Práctica objetiva A2 provisional — pendiente del acumulativo fuente';
         $finalquiz->intro = '<p><strong>PRÁCTICA OBJETIVA A2 PROVISIONAL — NO ES EL ACUMULATIVO FUENTE.</strong> Este cuestionario contiene 15 preguntas. El paquete curricular define una prueba acumulativa de 60 preguntas y dos tareas de escritura diferenciadas. Listening y Speaking pertenecen a una fase posterior y no pueden darse por demostrados mediante un audio sintético o una página de auto-práctica.</p><p>Este bloque sirve como práctica escrita; no es una prueba estandarizada de dominio integral A2. La calificación docente de las tareas abiertas y la aprobación académica siguen siendo obligatorias.</p>';
         $finalquiz->introformat = FORMAT_HTML;
-        $finalquiz->timelimit = 20 * 60;
+        $objectiveattemptcount = $DB->count_records('quiz_attempts', ['quiz' => $finalquiz->id]);
+        if ($objectiveattemptcount === 0) {
+            $finalquiz->timelimit = 20 * 60;
+        } else if ((int)$finalquiz->timelimit !== 20 * 60) {
+            mtrace('udo: A2 objective quiz time limit preserved because historical attempts exist.');
+        }
         $finalquiz->questionsperpage = 0;
         $finalquiz->timemodified = time();
         $DB->update_record('quiz', $finalquiz);
