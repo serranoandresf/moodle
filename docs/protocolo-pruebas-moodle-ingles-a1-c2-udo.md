@@ -768,3 +768,24 @@ Ejecutar en staging con estudiante ficticio, lector de pantalla y teclado.
 **Aprobado cuando:** cada pregunta tiene una sola habilidad asignada, los encabezados cubren exactamente los números definidos, las fuentes son visibles y el reparto corresponde al blueprint aprobado.
 
 **Estado:** Not run. No editar encabezados o quizzes de producción.
+
+
+### E2E-48 — Ponderación efectiva por habilidad en exámenes A1–C2
+
+1. Leer la pregunta importada de cada examen y confirmar defaultmark=1 para los 15 reactivos; revisar que el constructor no asigna ponderación individual distinta.
+2. Calcular la distribución de reactivos por bloque tras corregir las clasificaciones de Q15 en C1/C2:
+   - A1/A2/B1: 5 Listening, 5 Reading, 5 Language use.
+   - B2: 5 Listening, 3 Reading, 7 Language use.
+   - C1: 5 Listening, 4 Reading, 6 Language use.
+   - C2: 4 Listening, 4 Reading, 7 Language use.
+3. Confirmar que la nota se escala desde una suma máxima de 15 marcas y un único gradepass global de 75/100.
+4. Confirmar que no existen grade items/subnotas automáticas separadas por habilidad.
+5. Obtener el acta académica que aprueba conteos, ponderación efectiva y finalidad de cada habilidad por nivel.
+6. Si el comité decide ponderaciones distintas, comprobar que Moodle aplica la regla prevista, las preguntas quedan clasificadas correctamente y la suma máxima/grado de aprobación se actualiza sin errores.
+7. Si decide subnotas o mínimos por habilidad, probar perfiles frontera y su interacción con el corte global (ver E2E-41).
+8. Comprobar que los informes a estudiantes/docentes no afirman equivalencia de dominio por habilidad que el instrumento no calcula.
+9. Documentar el blueprint aprobado, versión, número de reactivos, defaultmark, pesos y regla de recuperación.
+
+**Aprobado cuando:** el blueprint formal y la ponderación efectiva coinciden, cada pregunta tiene una única habilidad, Moodle reproduce la regla y el informe al alumno describe exactamente lo que se ha medido.
+
+**Estado:** Not run. No cambiar pesos, gradepass ni exámenes de producción.
