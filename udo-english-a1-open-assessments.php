@@ -226,12 +226,12 @@ function udo_english_a2_rubric_criteria(string $type): array {
             'Most speech is intelligible; pronunciation errors rarely obscure meaning.',
             'Speech is clear and intelligible at a natural, careful A2 pace.',
         ]],
-        ['Fluency and interaction', [
+        ['Fluency and response development', [
             'No assessable spoken evidence.',
             'Only isolated words or long incomplete pauses are produced.',
-            'Short connected phrases are produced, with frequent pauses or difficulty responding.',
+            'Short connected phrases are produced, with frequent pauses or incomplete answers to the recorded prompts.',
             'Simple connected speech is maintained and common questions are answered.',
-            'A steady response is maintained with appropriate pauses and basic interaction.',
+            'A coherent response is delivered with appropriate pauses and clear answers to the recorded prompts.',
         ]],
         ['Vocabulary and grammatical range', [
             'No assessable language.',
@@ -278,12 +278,12 @@ function udo_english_b1_rubric_criteria(string $type): array {
     }
 
     return [
-        ['Task fulfilment and interaction', [
+        ['Task fulfilment and response development', [
             'No assessable spoken evidence.',
             'The response is mostly isolated words or does not address the prompt.',
-            'The main topic is addressed, but detail or follow-up responses are limited.',
-            'The task is developed with relevant details and understandable interaction.',
-            'The response is fully developed, with clear explanations and relevant follow-up answers.',
+            'The main topic is addressed, but details or answers to the recorded follow-up prompts are limited.',
+            'The task is developed with relevant details and clear responses to each recorded prompt.',
+            'The response is fully developed, with clear explanations and complete answers to all recorded prompts.',
         ]],
         ['Intelligibility and pronunciation', [
             'No assessable spoken evidence.',
@@ -343,12 +343,12 @@ function udo_english_b2_rubric_criteria(string $type): array {
         ];
     }
     return [
-        ['Task fulfilment and interaction', [
+        ['Task fulfilment and response development', [
             'No assessable spoken evidence.',
             'The response does not address the task beyond isolated statements.',
-            'The main points are covered, but explanations or follow-up interaction are limited.',
-            'The task is fully addressed with clear explanations, relevant examples and responsive interaction.',
-            'The response is nuanced and well developed, with flexible interaction and clear support for ideas.',
+            'The main points are covered, but explanations or answers to the recorded follow-up prompt are limited.',
+            'The task is fully addressed with clear explanations, relevant examples and complete answers to all recorded prompts.',
+            'The response is nuanced and well developed, with flexible argument development and clear support for ideas.',
         ]],
         ['Intelligibility, pronunciation and prosody', [
             'No assessable spoken evidence.',
@@ -408,12 +408,12 @@ function udo_english_c1_rubric_criteria(string $type): array {
         ];
     }
     return [
-        ['Task fulfilment, argument and interaction', [
+        ['Task fulfilment, argument and response development', [
             'No assessable spoken evidence.',
             'The response is limited, unclear or does not address the task.',
-            'Main ideas are expressed but development, nuance or follow-up interaction is limited.',
-            'Complex issues are developed with relevant evidence, balanced views and responsive interaction.',
-            'Arguments are nuanced and persuasive; interaction is flexible, spontaneous and fully responsive.',
+            'Main ideas are expressed but development, nuance or response to the supporting question is limited.',
+            'Complex issues are developed with relevant evidence, balanced views and a clear response to the supporting question.',
+            'Arguments are nuanced and persuasive; the response is flexible, spontaneous and fully developed.',
         ]],
         ['Intelligibility, pronunciation and prosody', [
             'No assessable spoken evidence.',
@@ -427,7 +427,7 @@ function udo_english_c1_rubric_criteria(string $type): array {
             'Frequent hesitation prevents sustained communication.',
             'Can sustain an extended response, but progression or linking is sometimes uneven.',
             'Sustains well-structured discourse with effective signposting, emphasis and natural pauses.',
-            'Manages extended discourse effortlessly, adapting structure, pace and emphasis to the discussion.',
+            'Manages extended discourse effortlessly, adapting structure, pace and emphasis to the prompt.',
         ]],
         ['Lexical and grammatical range', [
             'No assessable language.',
@@ -473,12 +473,12 @@ function udo_english_c2_rubric_criteria(string $type): array {
         ];
     }
     return [
-        ['Task fulfilment, critical insight and interaction', [
+        ['Task fulfilment, critical insight and response development', [
             'No assessable spoken evidence.',
             'The response is limited, unclear or does not address the task.',
-            'The topic is addressed, but nuance, evaluation or follow-up interaction is limited.',
-            'Complex ideas are explored critically and with nuance; interaction is responsive and sustained.',
-            'The speaker demonstrates exceptional insight, spontaneity and intellectual flexibility, handling follow-up challenges with ease.',
+            'The topic is addressed, but nuance, evaluation or response to the supporting prompt is limited.',
+            'Complex ideas are explored critically and with nuance; the response is sustained and addresses counterarguments effectively.',
+            'The speaker demonstrates exceptional critical insight and intellectual flexibility, weighing counterarguments and refining the argument with ease.',
         ]],
         ['Intelligibility, pronunciation and prosodic control', [
             'No assessable spoken evidence.',
@@ -491,8 +491,8 @@ function udo_english_c2_rubric_criteria(string $type): array {
             'No assessable spoken evidence.',
             'Frequent hesitation prevents sustained communication.',
             'A sustained response is possible, but transitions, emphasis or spontaneity are uneven.',
-            'Extended discourse is managed effortlessly with precise signposting, emphasis and natural turn-taking.',
-            'Discourse is exceptionally fluent and well managed, with persuasive rhetorical control and spontaneous adaptation.',
+            'Extended discourse is managed effortlessly with precise signposting, emphasis and natural transitions.',
+            'Discourse is exceptionally fluent and well managed, with persuasive rhetorical control and flexible development of the argument.',
         ]],
         ['Lexical and grammatical mastery', [
             'No assessable language.',
