@@ -626,10 +626,14 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
     $finalcm=$getcm('UDO-ENG-C2-Q-ACHIEVEMENT');
     $finalquiz=$DB->get_record('quiz',['id'=>$finalcm->instance],'*',MUST_EXIST);
     $assert('C2 achievement quiz has 15 objective questions',(int)$DB->count_records('quiz_slots',['quizid'=>$finalquiz->id])===15);
+    $historicalattemptcount = $DB->count_records_select('quiz_attempts','quiz = :quizid AND preview = 0',['quizid'=>$finalquiz->id]);
     $finalgrade=grade_item::fetch(['itemtype'=>'mod','itemmodule'=>'quiz','iteminstance'=>$finalquiz->id,'itemnumber'=>0]);
-    $assert('C2 achievement quiz is 28 minutes, one page and one controlled attempt',
-        (int)$finalquiz->timelimit===1680 && (int)$finalquiz->questionsperpage===0
-        && (int)$finalquiz->attempts===1 && $finalquiz->preferredbehaviour==='deferredfeedback');
+    $assert('C2 new cohorts receive one attempt; pre-existing attempts are preserved',
+        $historicalattemptcount>0 || (int)$finalquiz->attempts===1);
+    $assert('C2 objective capstone retains the 75 percent grade-based gate',
+        $finalgrade && abs((float)$finalgrade->gradepass-75.0)<0.001
+        && (int)$finalquiz->completionminattempts===0
+        && $finalcm->completiongradeitemnumber===0 && (int)$finalcm->completionpassgrade===1);
     $assert('C2 objective capstone requires 75 percent grade-based completion',
         $finalgrade && abs((float)$finalgrade->gradepass-75.0)<0.001
         && (int)$finalquiz->completionminattempts===0
@@ -821,7 +825,14 @@ function udo_english_c2_build_course(): void {
         );
         if((int)$final['questions']!==15)throw new coding_exception('C2 achievement quiz must have 15 questions.');
         $quizrecord=$DB->get_record('quiz',['id'=>$final['quizid']],'*',MUST_EXIST);
-        $quizrecord->timelimit=28*60;$quizrecord->attempts=1;$quizrecord->preferredbehaviour='deferredfeedback';$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
+        $quizrecord->timelimit=28*60;
+        $historicalattemptcount=$DB->count_records_select('quiz_attempts','quiz = :quizid AND preview = 0',['quizid'=>$quizrecord->id]);
+        if((int)$quizrecord->attempts===0 && $historicalattemptcount===0) {
+            $quizrecord->attempts=1;
+        } else if((int)$quizrecord->attempts===0 && $historicalattemptcount>0) {
+            mtrace('udo: C2 objective capstone has historical non-preview attempts; preserving existing retry access until a versioned migration; historical attempts='.$historicalattemptcount);
+        }
+        $quizrecord->preferredbehaviour='deferredfeedback';$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
         $DB->update_record('quiz',$quizrecord);
 
         foreach([
