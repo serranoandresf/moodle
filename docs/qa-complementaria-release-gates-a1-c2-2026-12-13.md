@@ -150,6 +150,17 @@ Estas son correcciones de los arrays de construcción y del contenido de página
 
 **Estado:** Not run. La rama incorpora escapes; no se ha ejecutado importación/exportación Moodle ni se han migrado bancos persistidos.
 
+### E2E-63 — Unicidad de clave en reactivos de opción múltiple
+
+1. En staging, revisar el reactivo C1 U26 sobre la oración hendida (cleft sentence) después de la corrección de esta rama.
+2. Confirmar que la opción incorrecta usa una discordancia sujeto-verbo (“It were the shareholders…”) y que la opción con “It was the shareholders who approved…” es la única respuesta aceptada.
+3. Aplicar el mismo criterio a cada pregunta de opción múltiple: leer todas las opciones en su contexto completo y comprobar que ningún distractor sea gramatical o semánticamente defendible bajo la consigna.
+4. Registrar para cada respuesta candidata la razón lingüística de aceptación/rechazo; no asumir que la clave numérica demuestra unicidad.
+5. Probar la pregunta importada en Moodle y verificar que solo la clave aprobada recibe fracción 100%; revisar feedback tras una respuesta correcta e incorrecta.
+6. Repetir con cualquier reactivo modificado dentro de un banco ya existente mediante versión nueva, preservando los intentos que usaron la versión anterior.
+
+**Estado:** Not run. La rama corrige C1 U26; no se ha ejecutado la revisión completa de los 432 reactivos de unidad y 90 finales ni una importación real.
+
 ## 4. Validez de evaluación y diferenciación A1–C2
 
 - Los exámenes finales usan 15 reactivos fijos por nivel; barajar opciones no crea formas paralelas ni aleatoriza preguntas. Se necesitan blueprint, banco ampliado, equivalencia y decisión sobre exposición.
