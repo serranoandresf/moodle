@@ -219,11 +219,6 @@ class observer {
             $completion->update_state($gate['cm'], COMPLETION_INCOMPLETE, $learnerid);
         }
 
-        error_log(sprintf(
-            'local_udogradeguard: rejected approval assignment=%d actor=%d learner=%d',
-            $assignmentid,
-            $actorid,
-            $learnerid
-        ));
+        error_log('local_udogradeguard: rejected a self or unauthorised UDO approval; the approval gate remains incomplete.');
     }
 }
