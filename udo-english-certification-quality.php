@@ -179,7 +179,7 @@ function umi_english_quality_capstone_quiz(stdClass $course, string $level, arra
 
     umi_english_quality_append_intro(
         'quiz', (int)$quiz->id, '<!-- UMI_CAPSTONE_CONTROL_V1 -->',
-        '<p><strong>Evaluación de logro:</strong> umbral provisional de 75/100 en el componente objetivo, además de aprobación independiente de Writing y Speaking con evaluación docente. La prueba debe administrarse bajo supervisión, con identidad comprobada y condiciones equivalentes. Moodle no verifica por sí solo la identidad ni la competencia MCER. La política de intentos, recuperación y apelación requiere aprobación institucional.</p><p>Los audios sintéticos de práctica no constituyen por sí solos materiales de examen auditivo estandarizados ni validados externamente.</p>'
+        '<p><strong>Evaluación de logro:</strong> umbral provisional de 75/100 en el componente objetivo, además de aprobación independiente de Writing y Speaking con evaluación docente. El estudiante debe realizar el intento individualmente y bajo condiciones de honestidad académica equivalentes. Moodle registra el intento y la nota, pero no verifica por sí solo la identidad del estudiante ni ofrece supervisión remota. La institución debe definir un procedimiento proporcionado de integridad académica compatible con el estudio asincrónico, sin depender de servicios externos de pago. La política de intentos, recuperación y apelación requiere aprobación institucional.</p><p>Los audios sintéticos de práctica no constituyen por sí solos materiales de examen auditivo estandarizados ni validados externamente.</p>'
     );
     umi_english_quality_ensure_criterion($course, $cm);
     $criteria[] = (int)$cm->id;
