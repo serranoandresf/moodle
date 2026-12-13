@@ -519,7 +519,11 @@ function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit, string
 
     $manager->set_active_method('rubric');
     $controller = $manager->get_controller('rubric');
-    if ($controller->get_definition(true)) {
+    $existingdefinition = $controller->get_definition(true);
+
+    // Unit-level Writing rubrics are left untouched once created. Final Speaking
+    // rubrics are version-aligned to the asynchronous audio task below.
+    if ($existingdefinition && $type !== 'speaking') {
         return false;
     }
 
@@ -563,6 +567,93 @@ function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit, string
         ],
     ];
     $definition->rubric['options']['lockzeropoints'] = 0;
+
+    if ($existingdefinition && $type === 'speaking') {
+        $editing = $controller->get_definition_for_editing();
+        if ((string)($editing->name ?? '') !== (string)$definition->name) {
+            throw new coding_exception(
+                'Existing Speaking rubric is not the expected generated pilot rubric; refusing to overwrite it for ' . $level . '.'
+            );
+        }
+        if (!isset($editing->rubric['criteria']) || !is_array($editing->rubric['criteria'])) {
+            throw new coding_exception('Existing Speaking rubric has an unsupported editing structure for ' . $level . '.');
+        }
+
+        $existingcriteria = $editing->rubric['criteria'];
+        uasort($existingcriteria, static function(array $left, array $right): int {
+            return ((int)($left['sortorder'] ?? 0)) <=> ((int)($right['sortorder'] ?? 0));
+        });
+        if (count($existingcriteria) !== count($rubriccriteria)) {
+            throw new coding_exception('Speaking rubric criterion count changed; manual academic review is required for ' . $level . '.');
+        }
+
+        $updatedcriteria = [];
+        $criterionindex = 0;
+        foreach ($existingcriteria as $criterionid => $existingcriterion) {
+            [$criterionname, $descriptors] = $rubriccriteria[$criterionindex];
+            $existinglevels = $existingcriterion['levels'] ?? [];
+            if (!is_array($existinglevels) || count($existinglevels) !== count($descriptors)) {
+                throw new coding_exception('Speaking rubric level count changed; manual academic review is required for ' . $level . '.');
+            }
+            uasort($existinglevels, static function(array $left, array $right): int {
+                return ((float)($left['score'] ?? 0)) <=> ((float)($right['score'] ?? 0));
+            });
+
+            $updatedlevels = [];
+            $expectedscore = 0;
+            foreach ($existinglevels as $levelid => $existinglevel) {
+                if (abs((float)($existinglevel['score'] ?? -999) - $expectedscore) > 0.0001) {
+                    throw new coding_exception('Speaking rubric score scale changed; manual academic review is required for ' . $level . '.');
+                }
+                $updatedlevels[$levelid] = [
+                    'score' => (float)$expectedscore,
+                    'definition' => $descriptors[$expectedscore],
+                    'definitionformat' => FORMAT_MOODLE,
+                ];
+                $expectedscore++;
+            }
+
+            $updatedcriteria[$criterionid] = [
+                'sortorder' => $criterionindex,
+                'description' => $criterionname,
+                'descriptionformat' => FORMAT_MOODLE,
+                'levels' => $updatedlevels,
+            ];
+            $criterionindex++;
+        }
+
+        // Keep Moodle's persisted criterion/level IDs so existing grade fillings
+        // are not orphaned. Only text fields and sort order may change.
+        $editing->rubric['criteria'] = $updatedcriteria;
+        if (!isset($editing->rubric['options']) || !is_array($editing->rubric['options'])) {
+            $editing->rubric['options'] = gradingform_rubric_controller::get_default_options();
+        }
+        $editing->rubric['options']['lockzeropoints'] = 0;
+
+        $changelevel = $controller->update_or_check_rubric($editing, $USER->id, false);
+        if ($changelevel === 0) {
+            return false;
+        }
+        if ($changelevel > 2) {
+            throw new coding_exception(
+                'Speaking rubric change would alter scoring or require regrading; manual academic review is required for ' . $level . '.'
+            );
+        }
+        if ($controller->has_active_instances()) {
+            throw new coding_exception(
+                'Speaking rubric has existing graded attempts. The asynchronous rubric update is held to preserve historic assessment records for ' . $level . '.'
+            );
+        }
+
+        $previoususer = $USER;
+        $USER = get_admin();
+        try {
+            $controller->update_definition($editing, $USER->id);
+        } finally {
+            $USER = $previoususer;
+        }
+        return true;
+    }
 
     $previoususer = $USER;
     $USER = get_admin();
