@@ -20,7 +20,7 @@ function udo_english_c1_unit_pages(): array {
 <li><strong>Unit 30 — Law, governance and public policy:</strong> registro formal, subjuntivo mandativo, pasiva impersonal, estructuras con whereby y lenguaje jurídico.</li>
 </ol>
 <h3>Ruta de trabajo</h3><ol><li>Estudia el vocabulario en colocaciones y la pronunciación de la unidad.</li><li>Escucha los diálogos o conferencias a velocidad normal y toma notas.</li><li>Lee textos largos; distingue la postura del autor, el grado de certeza y la evidencia.</li><li>Resuelve el cuestionario de 12 preguntas y revisa las explicaciones.</li><li>Entrega Writing en Moodle y practica Speaking con las consignas; el examen oral final lo observa un docente.</li></ol>
-<h3>Evaluación</h3><p>Las pruebas de unidad usan una referencia formativa del 70%. La prueba de logro C1 tiene 45 minutos de referencia: Listening, Reading, gramática/datos en el cuestionario, Writing docente y Speaking docente. Las rúbricas de esta versión son piloto; requieren aprobación y calibración académica antes de usarse para decisiones oficiales de nivel. No se expiden certificados ni se garantizan resultados IELTS/TOEFL.</p>
+<h3>Evaluación</h3><p>Las seis pruebas de unidad tienen una referencia formativa del 70%. La evaluación integradora C1 dura 45 minutos: cuestionario objetivo (28 min: Listening 10, Reading 10 y Language 8), Writing con revisión docente (12 min) y Speaking observado en directo (5 min). La tarea final reproduce EX-C1-1: ensayo sobre la vigencia de las bibliotecas públicas y entrevista oral sobre un servicio público relevante, con preguntas de seguimiento. Las rúbricas y umbrales son piloto y requieren aprobación y calibración académica antes de decisiones formales. El curso puede emitir un certificado institucional de finalización sujeto a todos los requisitos y a la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.</p>
 HTML
         ],
         1 => [
@@ -262,6 +262,30 @@ function udo_english_c1_ensure_page(stdClass $course, int $section, array $page)
         'idnumber' => $page['idnumber'],
     ], '*', IGNORE_MISSING);
     if ($cm) {
+        if ($page['idnumber'] === 'UDO-ENG-C1-GUIDE') {
+            $existingpage = $DB->get_record('page', ['id' => $cm->instance], '*', IGNORE_MISSING);
+            if ($existingpage) {
+                $newguidecopy = 'Las seis pruebas de unidad tienen una referencia formativa del 70%. La evaluación integradora C1 dura 45 minutos: cuestionario objetivo (28 min: Listening 10, Reading 10 y Language 8), Writing con revisión docente (12 min) y Speaking observado en directo (5 min). La evaluación sigue las tareas fuente EX-C1-1: ensayo sobre bibliotecas públicas y defensa oral de un servicio público relevante. Las rúbricas y umbrales son piloto y requieren aprobación y calibración académica antes de decisiones formales. El curso puede emitir un certificado institucional de finalización sujeto a todos los requisitos y a la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.';
+                $updatedcontent = preg_replace(
+                    '/<p>Las pruebas de unidad usan una referencia formativa del 70%\\..*?<\\/p>/s',
+                    '<p>' . $newguidecopy . '</p>',
+                    (string)$existingpage->content,
+                    -1,
+                    $paragraphsreplaced
+                );
+                if ($paragraphsreplaced > 1) {
+                    throw new coding_exception('Unexpected duplicate legacy C1 guide assessment paragraphs.');
+                }
+                if ($updatedcontent !== (string)$existingpage->content) {
+                    $existingpage->content = $updatedcontent;
+                    $existingpage->contentformat = FORMAT_HTML;
+                    $existingpage->revision = (int)$existingpage->revision + 1;
+                    $existingpage->timemodified = time();
+                    $DB->update_record('page', $existingpage);
+                    rebuild_course_cache($course->id, true);
+                }
+            }
+        }
         return false;
     }
 
@@ -550,6 +574,14 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
     $getcm = static function(string $idnumber) use ($DB,$course): stdClass {
         return $DB->get_record('course_modules',['course'=>$course->id,'idnumber'=>$idnumber],'*',MUST_EXIST);
     };
+    $guidecm=$getcm('UDO-ENG-C1-GUIDE');
+    $guidepage=$DB->get_record('page',['id'=>$guidecm->instance],'*',MUST_EXIST);
+    $assert('C1 guide shows source EX-C1-1 tasks and consistent 45-minute timing',
+        str_contains((string)$guidepage->content,'cuestionario objetivo (28 min: Listening 10, Reading 10 y Language 8)')
+        && str_contains((string)$guidepage->content,'bibliotecas públicas')
+        && str_contains((string)$guidepage->content,'servicio público relevante')
+        && str_contains((string)$guidepage->content,'Speaking observado en directo (5 min)')
+        && !str_contains((string)$guidepage->content,'No se expiden certificados ni se garantizan resultados IELTS/TOEFL'));
     $rubricready = static function(int $cmid): bool {
         $manager = get_grading_manager(context_module::instance($cmid),'mod_assign','submissions');
         return (bool)$manager->get_controller('rubric')->get_definition(true);
@@ -608,11 +640,11 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
         $unitquizcmids[$unit]=(int)$quizcm->id;$allcoursecmids[]=(int)$quizcm->id;
 
         $writingcm=$getcm('UDO-ENG-C1-U'.$unitid.'-WRITING');
+        // The post-build quality gate switches completion from receipt to teacher-awarded grade.
         $writing=$DB->get_record('assign',['id'=>$writingcm->instance],'*',MUST_EXIST);
         $assert('unit '.$unit.' Writing accepts online text only',
             $pluginvalue((int)$writing->id,'onlinetext')==='1'
-            && $pluginvalue((int)$writing->id,'file')==='0'
-            && (int)$writing->completionsubmit===1);
+            && $pluginvalue((int)$writing->id,'file')==='0');
         $assert('unit '.$unit.' has active C1 rubric',$rubricready((int)$writingcm->id));
         $unitwritingcmids[$unit]=(int)$writingcm->id;$allcoursecmids[]=(int)$writingcm->id;
 
@@ -682,6 +714,11 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
         $pluginvalue((int)$finalwriting->id,'onlinetext')==='1'
         && $pluginvalue((int)$finalwriting->id,'file')==='0'
         && (int)$finalwriting->nosubmissions===0);
+    $assert('C1 final Writing matches the source public-libraries essay',
+        str_contains((string)$finalwriting->intro,'C1 achievement task')
+        && str_contains((string)$finalwriting->intro,'al menos 200 palabras')
+        && str_contains((string)$finalwriting->intro,'public libraries are no longer necessary')
+        && str_contains((string)$finalwriting->intro,'hedging'));
     $assert('final Writing has active C1 rubric and grading completion',
         $rubricready((int)$finalwritingcm->id) && $finalwritingcm->completiongradeitemnumber!==null);
     $assert('final Writing waits for all unit evidence and objective quiz',
@@ -693,6 +730,11 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
         (int)$finalspeaking->nosubmissions===1
         && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
         && $pluginvalue((int)$finalspeaking->id,'file')==='0');
+    $assert('C1 final Speaking matches the public-service Part 2 and tax Part 3 source task',
+        str_contains((string)$finalspeaking->intro,'C1 live oral assessment')
+        && str_contains((string)$finalspeaking->intro,'public service in your city')
+        && str_contains((string)$finalspeaking->intro,'even if taxes rise')
+        && str_contains((string)$finalspeaking->intro,'5 min'));
     $assert('final Speaking has active C1 rubric and grading completion',
         $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
     $assert('final Speaking waits for final Writing grading',
@@ -856,13 +898,13 @@ function udo_english_c1_build_course(): void {
 
         $finalwriting=udo_english_a1_ensure_final_skill_assignment(
             $course,7,'writing','UDO-ENG-C1-FINAL-WRITING','Writing — Prueba de logro C1',
-            '<h2>Writing — C1 achievement task (12 min)</h2><p>Escribe un ensayo de al menos 200 palabras: “Some people believe that public libraries are no longer necessary because information is available online. To what extent do you agree or disagree?” Usa registro formal, al menos dos expresiones de hedging, una topic sentence nominalizada y una oración hendida o una inversión. Desarrolla razones, ejemplos y una conclusión.</p><p>Entrega el texto en el editor de Moodle. El docente revisará la respuesta con la rúbrica C1 piloto y dejará comentarios. No adjuntes archivos.</p>',
+            '<h2>Writing — C1 achievement task (12 min)</h2><p><strong>Tiempo de referencia:</strong> 12 minutos. Escribe un ensayo de al menos 200 palabras sobre esta pregunta de EX-C1-1: <em>“Some people believe that public libraries are no longer necessary because information is available online. To what extent do you agree or disagree?”</em></p><p>Usa registro formal, al menos dos recursos de hedging, una topic sentence con nominalización y una oración hendida (cleft sentence) o una inversión. Presenta una postura consistente, desarrolla razones y ejemplos, organiza introducción, párrafos de desarrollo y conclusión, y utiliza vocabulario preciso sin contracciones.</p><p>Entrega el texto en el editor de Moodle. El docente aplicará la rúbrica piloto C1 y dejará comentarios. No adjuntes archivos.</p>',
             'C1'
         );
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
             $course,7,'speaking','UDO-ENG-C1-FINAL-SPEAKING','Speaking — Prueba oral C1 (observación docente)',
-            '<h2>Speaking — C1 live oral assessment (5 min)</h2><p>En una sesión en directo con un docente, describe un servicio público importante de tu ciudad (por ejemplo, una biblioteca, un hospital o el transporte público). Explica cómo lo utiliza la gente, qué problemas tiene y por qué importa a la comunidad. Después responde: ¿deberían los gobiernos gastar más en servicios públicos aunque suban los impuestos?</p><p>El docente observará fluidez, desarrollo, interacción, inteligibilidad, vocabulario académico, hedging, nominalización y control de estructuras C1, y registrará la rúbrica C1 y comentarios en Moodle. No se solicitan ni se aceptan archivos de voz.</p><p>La rúbrica es piloto y no constituye una certificación oficial.</p>',
+            '<h2>Speaking — C1 live oral assessment (5 min)</h2><p>En una sesión oral en directo con el docente, realiza la tarea fuente EX-C1-1: <em>“Describe a public service in your city that you think is important (for example a library, a hospital or public transport). You should say what it is, how people use it, what problems it has, and explain why it matters to the community.”</em> Habla durante aproximadamente dos minutos. Después responde y desarrolla esta pregunta de seguimiento: <em>“Should governments spend more on public services even if taxes rise?”</em></p><p>El docente observará fluidez y coherencia, vocabulario preciso de política y sociedad, paráfrasis, hedging y control de estructuras C1. Registrará la rúbrica piloto y comentarios en Moodle. La pronunciación se autoevalúa según el currículo fuente; no se solicitan ni aceptan archivos de voz.</p><p>La evaluación es un instrumento piloto y no constituye una certificación oficial de nivel.</p>',
             'C1'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
