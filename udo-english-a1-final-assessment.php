@@ -665,23 +665,28 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
     $quiz->name = 'Práctica objetiva A1 provisional — pendiente del examen fuente integrado';
     $quiz->intro = '<p><strong>PRÁCTICA OBJETIVA A1 PROVISIONAL — NO ES EL EXAMEN INTEGRADO FUENTE.</strong> Este cuestionario contiene 15 preguntas objetivas. El paquete curricular define una prueba integrada de 40 preguntas y dos tareas de escritura; las actividades fuente de Listening/Speaking también tienen condiciones de evidencia separadas. Por ello este bloque no sustituye ni acredita por sí solo el examen integrado A1. El audio sintético de práctica no equivale a una grabación fuente validada.</p><p>La nota automática es una referencia de práctica. La finalización del curso sigue dependiendo de las tareas calificadas por el docente y de la aprobación académica final.</p>';
     $quiz->introformat = FORMAT_HTML;
-    $quiz->questionsperpage = 0;
-    $quiz->timelimit = 20 * 60;
-    // Certification-style capstone: one controlled attempt, deferred feedback,
-    // and no answer-key disclosure during/immediately after the attempt.
-    $quiz->attempts = 1;
-    $quiz->preferredbehaviour = 'deferredfeedback';
-    $quiz->shuffleanswers = 1;
-    $quiz->completionminattempts = 0;
-    $quiz->completionattemptsexhausted = 0;
-    foreach (['attempt', 'correctness', 'marks', 'specificfeedback', 'generalfeedback',
-        'rightanswer', 'overallfeedback'] as $reviewfield) {
-        foreach (['during', 'immediately', 'open', 'closed'] as $when) {
-            $field = $reviewfield . $when;
-            if (property_exists($quiz, $field)) {
-                $quiz->{$field} = 0;
+    $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
+    if ($historicalattempts === 0) {
+        $quiz->questionsperpage = 0;
+        $quiz->timelimit = 20 * 60;
+        // Certification-style default: one controlled attempt, deferred feedback,
+        // and no answer-key disclosure during/immediately after the first attempt.
+        $quiz->attempts = 1;
+        $quiz->preferredbehaviour = 'deferredfeedback';
+        $quiz->shuffleanswers = 1;
+        $quiz->completionminattempts = 0;
+        $quiz->completionattemptsexhausted = 0;
+        foreach (['attempt', 'correctness', 'marks', 'specificfeedback', 'generalfeedback',
+            'rightanswer', 'overallfeedback'] as $reviewfield) {
+            foreach (['during', 'immediately', 'open', 'closed'] as $when) {
+                $field = $reviewfield . $when;
+                if (property_exists($quiz, $field)) {
+                    $quiz->{$field} = 0;
+                }
             }
         }
+    } else {
+        mtrace('udo: A1 objective quiz time, attempt and review policy preserved because historical attempts exist.');
     }
     $quiz->timemodified = time();
     $DB->update_record('quiz', $quiz);
