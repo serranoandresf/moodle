@@ -714,10 +714,10 @@ try {
     mtrace('udo: A1 four-skills achievement assessment ensured; objective questions='
         . $finalskillresult['questions']
         . '; writing assignment=' . $finalskillresult['writingcmid']
-        . '; speaking observation=' . $finalskillresult['speakingcmid']
+        . '; Speaking audio assignment=' . $finalskillresult['speakingcmid']
         . '; new course completion criteria=' . $finalskillresult['criteriaadded']
         . '; integrity checks=' . $finalskillresult['verification']['passed'] . '/' . $finalskillresult['verification']['total']
-        . '; no voice upload; teacher grading required for open skills.');
+        . '; asynchronous audio upload enabled; teacher grading required for open skills.');
 } catch (Throwable $e) {
     mtrace('udo: A1 four-skills achievement assessment failed safely: ' . get_class($e) . ': ' . $e->getMessage());
     mtrace($e->getTraceAsString());
