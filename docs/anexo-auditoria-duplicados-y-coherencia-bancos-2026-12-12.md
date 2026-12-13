@@ -129,3 +129,51 @@ Una búsqueda del archivo completo del constructor C1 encontró esas cifras úni
 El estudiante puede leer los valores dentro de la consigna y escribir algo con ellos, pero no dispone del gráfico fuente que la tarea dice resumir ni de la representación visual cuya comparación pretende medir en una tarea tipo IELTS Academic Task 1. La actividad termina midiendo la transformación de datos que aparecen ya transcritos en el enunciado, no la interpretación de un gráfico recibido.
 
 **Corrección:** adjuntar un gráfico/tabla accesible con todos los valores y años, enlazarlo desde la página de la unidad y desde la tarea Writing, incluir texto alternativo y una tabla de datos equivalente; o rediseñar la tarea para que la fuente esté dentro de la consigna y dejar de afirmar que proviene de la lección. Mantener los valores consistentes en el enunciado, rúbrica y recursos.
+
+
+## 7. Dos desajustes adicionales de fuente detectados en la segunda pasada
+
+### 7.1 B2 U24 Q10/Q11 — falta el aviso cotidiano que las preguntas presuponen
+
+B2 U24 se titula “Travel, culture and globalisation”. La página contiene:
+- práctica de paráfrasis y collocations;
+- audio “The Old Harbour Heritage Walk”;
+- lectura “The price of popularity” (turismo en Valdora);
+- tabla de visitantes internacionales.
+
+Los 12 reactivos incluyen dos preguntas que exigen un aviso no localizado en la página ni en el guion de audio:
+- Q10: “What does the notice say about the swimming pool?” (clave: cerrado el lunes de 9 a 1 por limpieza).
+- Q11: “Guests should inform reception before ______ on the day of departure to extend their stay.” (clave: 11 a.m.).
+
+El objetivo de la guía incluye “leer un aviso cotidiano”, pero no aparece un aviso de piscina ni una política de recepción para huéspedes. Por eso el problema se clasifica como **recurso fuente ausente**, no simplemente como dos preguntas temáticamente distintas: la intención didáctica podría ser válida, pero el estímulo que permite contestarlas no está disponible en la unidad examinada.
+
+**Corrección:** incluir en B2 U24 un aviso auténtico/ficticio claramente identificado (por ejemplo, aviso del hotel y aviso de piscina) con versión accesible en texto, o sustituir Q10/Q11 por reactivos sustentados por el contenido actualmente publicado.
+
+### 7.2 C2 U32 Q06–Q08 — preguntas copiadas de la unidad de medios C1 U27
+
+C2 U32 (“Health, mind and society”) enseña idioms/binomials, con audio sobre apoyo en línea, bienestar y grupos de apoyo, y lectura sobre el coste social del aislamiento. No menciona:
+- estudiantes que confían en una noticia compartida por amigos;
+- porcentaje de alumnos que no buscan la fuente original;
+- una encuesta limitada a estudiantes de primer año.
+
+Sin embargo, C2 U32 Q06–Q08 preguntan exactamente por esos elementos:
+- Q06: qué encontró la encuesta sobre confiar en historias compartidas;
+- Q07: qué proporción no consulta la fuente original (más de 70%);
+- Q08: si la encuesta incluyó todos los años universitarios (clave False; solo primer año).
+
+Esos detalles están explícitamente en C1 U27 (“Media, information and truth”), tanto en el audio de alfabetización mediática como en las preguntas de esa unidad. El conjunto C2 U32 parece haber heredado tres preguntas de C1 U27 sin sustituir el texto de origen.
+
+**Clasificación:** discrepancia de fuente confirmada. El alumno de C2 U32 debe responder datos no presentados en su página, audio ni reading. Además, la repetición exacta de datos de C1 reduce la independencia de los dos bancos.
+
+**Corrección:** reescribir Q06–Q08 utilizando el audio y reading de C2 U32 (bienestar, apoyo entre pares, aislamiento y límites del contacto digital), o añadir un estímulo C2 específico que contenga los datos preguntados. No trasladar un banco de nivel sin trasladar y aprobar su fuente.
+
+## 8. Matriz consolidada de desajustes confirmados
+
+| Nivel/unidad | Reactivos | Evidencia de la unidad | Evidencia preguntada | Diagnóstico |
+|---|---|---|---|---|
+| B2 U24 | Q10–Q11 | Audio de recorrido por el puerto; reading de turismo en Valdora; tabla de visitantes | Aviso de piscina y recepción/hora límite de huéspedes | Falta el aviso fuente que la guía promete |
+| C1 U25 | Q09–Q10 | Audio de cierre de Harbour Street; reading de la autopista en Corvane | Mapa Greenfield: visitor centre y recycling workshop | Reactivos pertenecen a B2 U19, no a C1 U25 |
+| C2 U32 | Q06–Q08 | Audio/reading de bienestar y aislamiento | Encuesta de confianza en noticias/fuentes de C1 U27 | Tres reactivos trasladados desde C1 U27 sin cambiar fuente |
+
+Estos casos justifican tratar el cotejo de 432 preguntas como una condición de liberación, no limitarse a revisar duplicados por texto. Un banco puede tener 12 preguntas y pasar los checks estructurales del constructor aunque una o varias dependan de información ausente.
+
