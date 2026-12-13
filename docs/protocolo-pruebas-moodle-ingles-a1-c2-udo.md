@@ -751,3 +751,20 @@ Ejecutar en staging con estudiante ficticio, lector de pantalla y teclado.
 **Aprobado cuando:** cada afirmación está clasificada correctamente; Not Given utiliza un referente conocido y no requiere conocimiento externo; el alumno puede seleccionar el estado y recibe feedback justificable.
 
 **Estado:** Not run. No cambiar bancos de producción.
+
+
+### E2E-47 — Blueprint, sección y clasificación de preguntas finales
+
+1. Para A1–C2 registrar para las 15 preguntas de cada examen una clasificación única: Listening, Reading (incluye gráficos) o Language use.
+2. Confirmar A1/A2/B1: Q1–5 Listening, Q6–10 Reading, Q11–15 Language use.
+3. Confirmar B2: Q1–5 Listening, Q6–8 Reading, Q9–15 Language use; solicitar ratificación del reparto 5/3/7 si no existe blueprint aprobado.
+4. C1: revisar Q6–Q8 sobre el pasaje y Q15 sobre tabla de visitas/online borrowing. Q15 debe clasificarse como Reading/data o reescribirse; no puede quedar dentro del encabezado Language use Q9–15.
+5. C2: revisar Q5–Q7 sobre pasaje y Q15 sobre gráfico estacional. Q15 debe clasificarse como Reading/data o reescribirse; no puede quedar dentro del encabezado Language use Q8–15.
+6. Comprobar que los encabezados visibles, instrucciones de prueba, banco, blueprint, feedback y reportes usan la misma clasificación por ítem.
+7. Confirmar que el pasaje/tabla aparece antes de la pregunta que depende de ella o que se ofrece una instrucción clara de volver al material.
+8. Probar con un estudiante ficticio en staging la experiencia completa, incluidos dispositivos móviles, y comprobar que no hay solapamiento ni instrucciones contradictorias.
+9. Aprobar un blueprint que declare cantidad, peso y propósito de los ítems por habilidad; no inferir un reparto 5/5/5 sin acta.
+
+**Aprobado cuando:** cada pregunta tiene una sola habilidad asignada, los encabezados cubren exactamente los números definidos, las fuentes son visibles y el reparto corresponde al blueprint aprobado.
+
+**Estado:** Not run. No editar encabezados o quizzes de producción.
