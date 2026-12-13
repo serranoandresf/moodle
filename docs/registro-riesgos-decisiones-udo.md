@@ -722,3 +722,11 @@ La revisión de los seis constructores encontró encabezados H2/H3 sin saltos de
 | R-85 | La nota global pondera de forma desigual Reading y Language use en B2–C2 sin justificación institucional aportada | Medio/alto | Language use representa 40–46,7% y Reading 20–26,7%; Listening 26,7–33,3%. Solo se muestra una nota total, así que una destreza no queda reportada por separado | Ratificar pesos y propósito por nivel; pilotar contenido/puntuación y alinear instrucciones, informe y política de recuperación | Abierto |
 
 **Evidencia:** Moodle GIFT establece defaultmark=1; constructor UDO llama quiz_add_quiz_question() sin valor máximo alternativo, recalcula sumgrades y asigna una sola nota del quiz. E2E-48 prueba la ponderación y la regla adoptada.
+
+
+## 44. Desajuste entre Writing final B2 y rúbrica — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-83 | Definir si B2 Writing final mide una muestra parcial o exige un ensayo completo | Pendiente | La consigna pide solo introducción y un párrafo central de 120–150 palabras en 12 min; la rúbrica superior exige respuesta plenamente desarrollada, equilibrada y persuasiva | Ajustar consigna/tiempo para ensayo completo o adaptar rubric/descriptor al producto parcial; no penalizar componentes no solicitados | Bloqueado |
+| R-86 | El descriptor superior B2 no puede demostrarse plenamente con el producto que solicita la tarea | Alto | No se exige conclusión ni dos líneas argumentales, aunque la rúbrica superior exige desarrollo/balance total | Ratificar el constructo que se mide, crear muestras ancla y probar perfil exacto de consigna en E2E-49 | Abierto |
