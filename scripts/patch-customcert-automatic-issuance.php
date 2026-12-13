@@ -74,10 +74,10 @@ $newmethodcount = substr_count($issuesource, $newmethodstart);
 $oldcontextcount = substr_count($issuesource, $oldcontext);
 $newcontextcount = substr_count($issuesource, $newcontext);
 
-if ($oldmethodcount === 1 && $oldcontextcount === 1 && $newmethodcount === 0 && $newcontextcount === 0) {
+if ($oldmethodcount === 1 && $oldcontextcount === 1 && $newmethodcount === 0) {
     $issuesource = str_replace($oldmethodstart, $newmethodstart, $issuesource);
     $issuesource = str_replace($oldcontext, $newcontext, $issuesource);
-} else if (!($oldmethodcount === 0 && $oldcontextcount === 0 && $newmethodcount === 1 && $newcontextcount === 1)) {
+} else if (!($oldmethodcount === 0 && $oldcontextcount === 0 && $newmethodcount === 1)) {
     throw new RuntimeException(
         'Pinned CustomCert issue service did not match the expected unpatched or patched form; refusing an unsafe edit.'
     );
