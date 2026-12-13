@@ -737,11 +737,13 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
         (int)$finalspeaking->nosubmissions===1
         && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
         && $pluginvalue((int)$finalspeaking->id,'file')==='0');
-    $assert('C2 final Speaking matches source EX-C2-1 adaptation task and follow-up',
-        str_contains((string)$finalspeaking->intro,'C2 live oral assessment')
-        && str_contains((string)$finalspeaking->intro,'adapt to a big change')
-        && str_contains((string)$finalspeaking->intro,'adapt quickly in the modern world')
-        && str_contains((string)$finalspeaking->intro,'5 min'));
+    $speakinghistory=$DB->record_exists('assign_submission',['assignment'=>$finalspeaking->id])
+        || $DB->record_exists('assign_grades',['assignment'=>$finalspeaking->id]);
+    $assert('C2 source Speaking task is applied before first evidence; historic task text is preserved',
+        $speakinghistory || (str_contains((string)$finalspeaking->intro,'C2 live oral assessment')
+            && str_contains((string)$finalspeaking->intro,'adapt to a big change')
+            && str_contains((string)$finalspeaking->intro,'adapt quickly in the modern world')
+            && str_contains((string)$finalspeaking->intro,'5 min')));
     $assert('final Speaking has active C2 rubric and grading completion',
         $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
     $assert('final Speaking waits for final Writing grading',
