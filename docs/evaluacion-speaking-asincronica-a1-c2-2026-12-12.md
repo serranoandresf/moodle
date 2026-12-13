@@ -1,6 +1,7 @@
 # Evaluación final de Speaking asincrónica A1–C2
 
-**Fecha:** 12 de diciembre de 2026  
+**Fecha de inicio:** 12 de diciembre de 2026  
+**Última actualización:** 13 de diciembre de 2026  
 **Estado:** cambio propuesto en rama de QA; no integrado ni desplegado en producción.
 
 ## Motivo
