@@ -276,19 +276,19 @@ Estas son correcciones de los arrays de construcción y del contenido de página
 
 ### E2E-72 — La emisión automática de CustomCert respeta la aprobación independiente
 
-1. En staging, confirmar en cada uno de los seis CM CustomCert que su campo availability contiene una conjunción AND de todas las actividades obligatorias del nivel y de la actividad CERT-APPROVAL.
+1. En staging, confirmar en cada uno de los seis CM CustomCert que su campo availability contiene una conjunción AND de todas las actividades obligatorias del nivel y de la actividad CERT-APPROVAL. El requisito interno debe usar completion=COMPLETE y estar oculto solo en el texto de disponibilidad (showc=false).
 2. Confirmar que la condición de finalización de la actividad de aprobación está presente con completion=complete y que su entrada showc está establecida en false; el estudiante no debe ver el requisito interno de personal ni la actividad oculta.
-3. Crear un estudiante real de prueba con permisos mod_customcert:view y mod_customcert:receiveissue, sin ningún issue previo. Completar todas las actividades del curso, pero dejar CERT-APPROVAL incompleta. Ejecutar la tarea programada mod_customcert\task\issue_certificates_task.
+3. Confirmar que CustomCert queda configurado con issueautomatically=1, emailstudents=0, emailteachers=0 y emailothers vacío. La consulta del scheduler debe incluir c.issueautomatically=1 como candidato aunque todos los canales de correo estén desactivados. El Docker build aplica el parche exacto y fail-closed a la consulta upstream fijada. Crear un estudiante de prueba con permisos mod_customcert:view y mod_customcert:receiveissue, sin issue previo. Completar todas las actividades del curso, pero dejar CERT-APPROVAL incompleta. Ejecutar la tarea programada mod_customcert\task\issue_certificates_task.
 4. Confirmar que la tarea no crea ningún registro en customcert_issues para ese usuario/nivel y que no aparece ningún PDF ni QR de verificación.
 5. Registrar un intento de autoaprobación y confirmar que local_udogradeguard elimina la calificación, mantiene la finalización incompleta y la tarea CustomCert sigue sin emitir.
 6. Con una cuenta revisora diferente y con local/udogradeguard:approve, registrar la aprobación 100/100. Confirmar que la actividad completa, que todas las actividades necesarias permanecen completas y que la tarea programada crea exactamente un issue para ese alumno/nivel.
 7. Ejecutar otra vez la tarea: no debe crear un segundo issue. Comprobar que el PDF/QR contiene los datos del alumno autorizado y que el verificador público no expone datos adicionales a los aprobados institucionalmente.
 8. Repetir la prueba con cada nivel A1–C2 y con un usuario Manager que no cumpla las actividades de aprendizaje: privilegio de manager no debe saltarse el filtro de disponibilidad del certificado.
-9. Verificar el resultado desde la tarea programada real, no solo desde una llamada directa a la API; conservar Task logs y consulta de customcert_issues para evidencia.
+9. Verificar el resultado desde la tarea programada real, no solo desde una llamada directa a la API; conservar Task logs y consulta de customcert_issues para evidencia. Confirmar que una segunda ejecución del patcher del build no duplica la condición SQL y que el patcher rechaza una versión inesperada del archivo upstream.
 
 **Aprobado cuando:** ningún estudiante sin aprobación válida e independiente recibe un registro de emisión; tras la aprobación legítima se emite un solo certificado interno; las ejecuciones posteriores son idempotentes.
 
-**Estado:** Not run. El builder ya asigna disponibilidad AND con todos los prerequisitos y la aprobación oculta; el plugin de separación de funciones está añadido como beta. No se ha instalado ni ejecutado el plugin o la tarea programada en staging.
+**Estado:** Not run. El builder asigna disponibilidad AND con todos los prerrequisitos y la aprobación oculta. La rama parchea la consulta de candidatos de la versión CustomCert fijada para incluir issueautomatically aunque los correos estén apagados; el patcher pasó localmente lint, aplicación, lint del archivo resultante y prueba de idempotencia. El plugin local de separación de funciones está añadido como beta. No se ha instalado ni ejecutado el plugin ni la tarea programada en staging.
 
 ## 4. Validez de evaluación y diferenciación A1–C2
 
