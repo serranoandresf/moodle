@@ -687,7 +687,8 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
         && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
         && $pluginvalue((int)$finalspeaking->id,'file')==='1'
         && $pluginvalue((int)$finalspeaking->id,'file','maxfilesubmissions')==='1'
-        && $pluginvalue((int)$finalspeaking->id,'file','filetypeslist')==='.mp3,.m4a,.wav,.ogg');
+        && $pluginvalue((int)$finalspeaking->id,'file','filetypeslist')==='.mp3,.m4a,.ogg'
+        && $pluginvalue((int)$finalspeaking->id,'file','maxsubmissionsizebytes')==='12582912');
     $assert('final Speaking has active C2 rubric and grading completion',
         $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
     $assert('final Speaking waits for final Writing grading',
@@ -857,7 +858,7 @@ function udo_english_c2_build_course(): void {
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
             $course,7,'speaking','UDO-ENG-C2-FINAL-SPEAKING','Speaking — Prueba oral C2 (audio asincrónico)',
-            '<h2>Speaking — C2 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 5 minutos. Graba un análisis oral estructurado sobre un servicio público importante. Evalúa cómo funciona, sus limitaciones, los intereses en conflicto y las consecuencias de distintas decisiones. Después responde: Should governments increase spending on public services even when taxes rise? Present a nuanced thesis, a counterargument and a carefully qualified conclusion.</p><p>Utiliza hedging preciso, nominalización, estructuras complejas y vocabulario académico especializado. El docente escuchará el archivo y aplicará la rúbrica C2 en Moodle, valorando fluidez, desarrollo crítico, inteligibilidad, precisión léxica y control gramatical. No se requiere una sesión en directo.</p><p>Sube un único audio MP3, M4A, WAV u OGG. No envíes video, transcripción ni datos sensibles. La entrega no equivale por sí sola a aprobación. La rúbrica es piloto y no constituye una certificación oficial.</p>',
+            '<h2>Speaking — C2 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 5 minutos. Graba un análisis oral estructurado sobre un servicio público importante. Evalúa cómo funciona, sus limitaciones, los intereses en conflicto y las consecuencias de distintas decisiones. Después responde: Should governments increase spending on public services even when taxes rise? Present a nuanced thesis, a counterargument and a carefully qualified conclusion.</p><p>Utiliza hedging preciso, nominalización, estructuras complejas y vocabulario académico especializado. El docente escuchará el archivo y aplicará la rúbrica C2 en Moodle, valorando fluidez, desarrollo crítico, inteligibilidad, precisión léxica y control gramatical. No se requiere una sesión en directo.</p><p>Sube un único audio MP3, M4A u OGG de máximo 12 MB. No envíes video, transcripción ni datos sensibles. La entrega no equivale por sí sola a aprobación. La rúbrica es piloto y no constituye una certificación oficial.</p>',
             'C2'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
