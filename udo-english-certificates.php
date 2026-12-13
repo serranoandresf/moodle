@@ -614,6 +614,15 @@ function umi_english_build_completion_certificates(): void {
                 'showc' => $showconditions,
             ];
             $availabilityjson = json_encode($availability);
+            $availabilitycheck = json_decode((string)$availabilityjson, true);
+            if (!$availabilitycheck
+                || count($availabilitycheck['c'] ?? []) !== count($requiredcmids)
+                || count($availabilitycheck['showc'] ?? []) !== count($requiredcmids)
+                || end($availabilitycheck['showc']) !== false) {
+                throw new coding_exception(
+                    'Certificate must enforce every prerequisite while hiding the staff-only approval condition: ' . $spec['level']
+                );
+            }
 
             $activityidnumber = 'UDO-ENG-' . $spec['level'] . '-CERT';
             $legacyactivityidnumber = 'UMI-ENG-' . $spec['level'] . '-CERT';
