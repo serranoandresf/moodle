@@ -246,3 +246,30 @@ Una segunda lectura de los bancos GIFT comprobó los bloques completos en format
 Un recuento bruto del carácter '=' no es equivalente a contar respuestas correctas, ya que GIFT permite alternativas aceptadas en preguntas cortas y el texto de retroalimentación puede incluir ese signo. Los reactivos MCQ presentan un único marcador de respuesta correcta en la estructura revisada. La revisión semántica humana y la importación real siguen pendientes.
 
 Informe técnico: `docs/auditoria-bancos-gift-a1-udo.md`.
+
+## 13. Actualización normativa — Ley 2630 de 2026 — corte 13 de diciembre de 2026
+
+Se incorpora la Ley 2630 de 2026, promulgada y vigente desde el 27 de agosto de 2026, que crea la Política Pública Nacional de Multilingüismo (PPNM).
+
+### Efectos relevantes para el proyecto UDO
+
+1. **Comisión Asesora nacional.** Los artículos 10 a 13 ordenan crear una comisión permanente adscrita al marco institucional de la PPNM, establecen su composición y le asignan, entre otras, la definición de parámetros técnicos de calidad y la creación de mecanismos de registro y acompañamiento de proyectos.
+2. **Nueva norma técnica.** El artículo 14 dispone que la Comisión definirá parámetros de calidad y que ICONTEC los adoptará mediante una nueva Norma Técnica Colombiana. El parágrafo primero fija un plazo máximo de seis meses desde la entrada en vigor de la ley para formular, diseñar y aplicar la norma: fecha límite calculada, 27 de febrero de 2027. El parágrafo segundo dispone que la NTC 5580 pierde vigencia cuando se adopte la nueva norma; no establece que la NTC 5580 haya quedado derogada automáticamente el 27 de agosto de 2026.
+3. **Registro de resultados e instituciones.** El artículo 21 ordena a la Comisión crear, en el Plan Quinquenal, mecanismos para registrar resultados de certificaciones y registrar instituciones particulares que tengan programas de formación en lenguas.
+4. **Registro del proyecto de formación.** El artículo 23 dispone que todos los proyectos de formación en lenguas que se presenten en Colombia, públicos o privados, deben registrarse ante la Comisión Asesora y seguir los lineamientos de calidad legales, de la Comisión y del MEN. Este requisito debe incluirse como puerta jurídica previa a la oferta del proyecto.
+
+### Comprobación de fuentes y límites de la revisión
+
+- El texto oficial de la Ley 2630 de 2026 se consultó en el Gestor Normativo de Función Pública y en el sistema jurídico público de Bogotá.
+- La página del MEN sobre el Sistema de Calidad ETDH, cuya fecha de actualización publicada es 29 de abril de 2025, todavía enumera NTC 5580. Esa página es anterior a la Ley 2630 y no demuestra por sí sola cuál será el régimen aplicable después de adoptarse la nueva norma.
+- A 13 de diciembre de 2026, las búsquedas en las fuentes oficiales indexadas consultadas no permitieron localizar un acto posterior de instalación/conformación de la Comisión, un acta pública de inicio de funciones, un procedimiento operativo de registro de proyectos o la adopción de la nueva Norma Técnica. Esto es una **brecha de evidencia**, no prueba de inexistencia de dichos actos. Se requiere confirmación documental directa del MEN y de ICONTEC antes de cerrar este punto.
+
+### Decisión de auditoría
+
+**Estado: BLOQUEADO / PENDIENTE DE CONFIRMACIÓN OFICIAL.** No se presentará como cumplido el registro del proyecto UDO ante la Comisión ni la conformidad con la nueva Norma Técnica mientras no existan el procedimiento, la evidencia de registro y la norma adoptada aplicable. La NTC 5580 se conserva en el expediente únicamente como referencia normativa existente, condicionada a la adopción de la nueva norma y a la validación de la ruta jurídica concreta.
+
+### Fuentes oficiales
+
+- Ley 2630 de 2026, Gestor Normativo de Función Pública: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=278556
+- Ley 2630 de 2026, Sistema Jurídico de Bogotá: https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=194114
+- MEN, Sistema de Calidad ETDH (página con actualización anterior a la Ley 2630): https://www.mineducacion.gov.co/portal/micrositios-superior/Educacion-para-el-Trabajo-y-el-Desarrollo-Humano/Sistema-de-Calidad/
