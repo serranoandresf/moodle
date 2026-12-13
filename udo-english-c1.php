@@ -866,7 +866,10 @@ function udo_english_c1_build_course(): void {
         );
         if((int)$final['questions']!==15)throw new coding_exception('C1 achievement quiz must have 15 questions.');
         $quizrecord=$DB->get_record('quiz',['id'=>$final['quizid']],'*',MUST_EXIST);
-        $quizrecord->timelimit=28*60;$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
+        $objectiveattemptcount=$DB->count_records('quiz_attempts',['quiz'=>$quizrecord->id]);
+        if($objectiveattemptcount===0) $quizrecord->timelimit=28*60;
+        else if((int)$quizrecord->timelimit!==28*60) mtrace('udo: C1 objective quiz time limit preserved because historical attempts exist.');
+        $quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
         $DB->update_record('quiz',$quizrecord);
 
         foreach([
