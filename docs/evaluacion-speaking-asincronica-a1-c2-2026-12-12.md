@@ -38,7 +38,7 @@ La emisión exige que el estudiante haya abierto y completado con vista registra
 
 La autorización debe registrarla una persona institucional habilitada y distinta del estudiante. La matriz de QA propone cuentas separadas para Editing teacher, Non-editing teacher/marker y Student, pero este repositorio no demuestra que esas cuentas estén ya provisionadas. El código oculta la actividad y excluye la marca de la agregación, pero no impone por sí solo que el calificador sea distinto del estudiante. Esa separación de funciones debe probarse con cuentas independientes antes de emitir certificados reales.
 
-Las páginas de lección se incorporan ahora al conjunto formal de criterios de finalización de Moodle. La actividad de certificado depende de todas esas condiciones y de la aprobación interna. La verificación técnica también comprueba que la tarea de autorización permanezca oculta y excluida de la agregación de notas.
+Las páginas de lección se incorporan ahora al conjunto formal de criterios de finalización de Moodle. La actividad de certificado depende de todas esas condiciones y de la aprobación interna. La verificación técnica también comprueba que la tarea de autorización permanezca oculta y excluida de la agregación de notas. Si un estudiante abrió alguna lección antes de activar el seguimiento por vista, debe volver a abrir esa página una vez aplicada la configuración nueva para que Moodle registre la finalización; no se presume que las visitas anteriores se conviertan retroactivamente en criterios completados.
 
 ## Límites y pruebas pendientes
 
