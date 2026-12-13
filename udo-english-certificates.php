@@ -93,8 +93,6 @@ function umi_english_certificate_refresh_course_copy(
             'Al completar todos los requisitos del curso, Moodle emitirá un certificado institucional de finalización verificable. No equivale a un título ni a una acreditación externa.',
         'Este curso piloto no emite certificados ni acreditaciones.' =>
             'Al completar todos los requisitos del curso, Moodle emitirá un certificado institucional de finalización verificable. No equivale a una acreditación externa ni a una certificación oficial MCER, IELTS o TOEFL.',
-        'Este curso piloto no emite certificados ni acreditaciones.' =>
-            'Al completar todos los requisitos del curso, Moodle emitirá un certificado institucional de finalización verificable. No equivale a una acreditación externa ni a una certificación oficial MCER, IELTS o TOEFL.',
         'Esta página no asigna nota final ni emite certificados.' =>
             'El certificado institucional de finalización se emite cuando Moodle confirma el cumplimiento de todas las condiciones del curso.',
         'No se emiten certificados ni se declara acreditación MCER, IELTS o TOEFL.' =>
