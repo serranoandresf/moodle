@@ -273,3 +273,24 @@ Se incorpora la Ley 2630 de 2026, promulgada y vigente desde el 27 de agosto de 
 - Ley 2630 de 2026, Gestor Normativo de Función Pública: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=278556
 - Ley 2630 de 2026, Sistema Jurídico de Bogotá: https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=194114
 - MEN, Sistema de Calidad ETDH (página con actualización anterior a la Ley 2630): https://www.mineducacion.gov.co/portal/micrositios-superior/Educacion-para-el-Trabajo-y-el-Desarrollo-Humano/Sistema-de-Calidad/
+
+
+## 14. Pruebas de humo públicas de producción — 13 de diciembre de 2026
+
+Se ejecutaron solicitudes públicas de solo lectura al dominio Railway de Moodle, sin iniciar sesión, enviar formularios ni modificar datos:
+
+| Prueba | Resultado observado | Interpretación |
+|---|---|---|
+| `/login/index.php` | La página se cargó; título «Entrar al sitio \| UDO», idioma español y formulario de acceso visibles | Aprobada como comprobación pública de disponibilidad y renderizado |
+| `/healthz` | Respuesta de texto `ok` | Aprobada como health check de infraestructura |
+| `/course/index.php` | El extractor público devolvió `login_required` | Acceso protegido; comportamiento esperado sin sesión |
+| `/course/view.php?id=3` | El extractor público devolvió `login_required` | No demuestra fallo del curso; requiere cuenta autenticada para probarlo |
+| `/lib/javascript.php/1797087714/lib/requirejs/require.min.js` | Se recibió el contenido JavaScript de RequireJS 2.3.7 | Recurso básico servido correctamente |
+
+La página de acceso publica selector de idioma español/inglés y enlace a la página de resumen de privacidad. Los registros HTTP de Railway para las 24 horas anteriores a la consulta mostraron 367 solicitudes, 273 respuestas 2xx, 44 respuestas 3xx, 50 respuestas 4xx y **cero respuestas 5xx**. El uso máximo de memoria de Moodle en ese periodo fue aproximadamente 0,235 GB sobre un límite observado de 1 GB.
+
+Los 404 vistos en registros corresponden a rutas de módulos JavaScript incompletas o inexistentes y a solicitudes a `/favicon.ico`; la URL de favicon anunciada por Moodle es una ruta de imagen de tema distinta. La prueba correcta del archivo RequireJS devuelve JavaScript. No hay base suficiente para clasificar esos 404 como un fallo funcional del curso.
+
+**Limitación esencial:** estas comprobaciones no autentican a un usuario ni ejecutan matrícula, navegación de lecciones, reproducción de audio, envío de Writing, evaluación Speaking, cálculo de finalización o emisión de credencial. TC-01 a TC-11 del protocolo de aceptación siguen sin poder marcarse como ejecutados integralmente. Se necesita una cuenta de estudiante ordinaria y una de docente independientes; no se utilizó la cuenta global `admin` como sustituto de ellas.
+
+Fuente de evidencia técnica: página pública de Moodle, solicitudes de solo lectura y métricas/registros de Railway consultados el 13-12-2026.
