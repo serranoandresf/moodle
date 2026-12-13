@@ -161,16 +161,17 @@ Estas son correcciones de los arrays de construcción y del contenido de página
 
 **Estado:** Not run. La rama corrige C1 U26; no se ha ejecutado la revisión completa de los 432 reactivos de unidad y 90 finales ni una importación real.
 
-### E2E-64 — Sincronización de la transcripción de Listening C1 U27
+### E2E-64 — Sincronización completa de la transcripción de Listening C1 U27
 
 1. En staging, generar el MP3 de C1 U27 desde generate-c1-audio.sh y conservar el hash, duración y guion utilizado.
-2. Abrir la lección C1 U27 con perfil de estudiante. Confirmar que la transcripción contiene la línea final exacta: “The final draft is due on the twenty-second, not the twenty-ninth.”
-3. Reproducir el audio y confirmar que la línea coincide con la transcripción, sin diferencias de fecha, interlocutor o negación.
-4. Abrir el cuestionario de la unidad y comprobar que “When is the final draft due?” conserva la clave “The 22nd” y que el feedback coincide con el audio.
-5. Repetir en una copia que tenga la página antigua: el bloque de corrección marcado debe añadirse una vez, sin reemplazar ni borrar el texto original. Una segunda ejecución debe reconocer el marcador y no duplicar el párrafo.
-6. Inspeccionar el texto con teclado/lector de pantalla para comprobar que el fragmento añadido se encuentra en el área de transcripción y es legible incluso cuando el audio no se reproduce.
+2. Abrir la lección C1 U27 con perfil de estudiante. Confirmar que la transcripción contiene los siete turnos del guion, en el mismo orden y sin omisiones: presentación del proyecto; pregunta “And what did you find?”; hallazgo del 70%; limitación de la muestra de primer año; registro de esa limitación; contraste entre titulares y fotografías; y propuesta de quiz con la fecha final 22, no 29.
+3. Comparar palabra por palabra el texto de la página con los siete turnos del script, ignorando solo los rótulos A/B, las etiquetas HTML y los espacios. La rama ya incluye la transcripción V2 cuyo texto, sin esos rótulos, coincide con el guion fuente.
+4. Abrir las preguntas de la unidad y comprobar que porcentaje, fecha límite y limitación de la muestra se pueden responder usando tanto el audio como la transcripción visible.
+5. En una copia antigua del curso, confirmar que el migrador reemplaza el bloque anterior completo solo si coincide exactamente con la versión de main; preserva el resto de la página. Una segunda ejecución debe reconocer el marcador V2 y no crear otra revisión.
+6. Simular una edición manual en el bloque antiguo antes de migrar. El constructor debe detenerse con revisión manual requerida, no sobrescribirla.
+7. Inspeccionar el texto con teclado/lector de pantalla; la transcripción completa debe estar disponible incluso cuando el audio no se reproduce.
 
-**Estado:** Not run. La rama actualiza el texto fuente y tiene una migración aditiva para páginas preexistentes; la reproducción y migración Moodle no se han ejecutado.
+**Estado:** Not run. El texto V2 y el reemplazo versionado están en la rama; el MP3 no se reprodujo y la migración Moodle todavía no se ha ejecutado.
 
 ### E2E-65 — Backfill aditivo de fuentes B1 U15 y C1 U25 en páginas existentes
 
