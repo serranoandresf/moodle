@@ -134,6 +134,20 @@ Estas son correcciones de los arrays de construcción y del contenido de página
 
 **Estado:** Not run. La rama añade detección de discrepancias SHA-1; no se ha ejecutado el build ni una instalación Moodle aislada.
 
+### E2E-62 — Round-trip del serializador GIFT A1–C2
+
+1. En staging con Moodle 5.2, generar un fixture de prueba que incluya en stem, respuesta y feedback cada carácter reservado: barra invertida, `#`, `=`, `~`, llaves, dos puntos, saltos de línea y retorno de carro.
+2. Ejecutar el generador GIFT y revisar que cada carácter se escape según el importador oficial de Moodle; confirmar que no se crean accidentalmente respuestas, separadores de feedback o nombres de preguntas adicionales.
+3. Importar el fixture con `qformat_gift` usando la misma configuración que los constructores UDO; confirmar la cantidad de preguntas, tipo, respuesta correcta, alternativas aceptadas y feedback.
+4. Exportar las preguntas importadas nuevamente a GIFT y comparar semánticamente el resultado con el fixture original; ignorar únicamente normalizaciones permitidas de espacios/HTML.
+5. Probar los cuatro tipos que usa el generador (multichoice, truefalse, shortanswer y los casos específicos definidos en bancos finales), incluidos shortanswer con dos variantes genuinamente equivalentes.
+6. Confirmar que una alternativa shortanswer incorrecta no queda aceptada. En A1 final Q02 la rama ahora solo acepta “next to the library”; “next to library” se retiró.
+7. Ejecutar los constructores dos veces en una copia descartable, verificar que no se duplican preguntas/slots y probar el caso con un banco ya poblado por separado (E2E-57).
+
+**Aprobado cuando:** el round-trip conserva significado, claves, distractores y feedback en todos los fixtures; no se crean reactivos espurios y las variantes shortanswer son exactamente las aprobadas.
+
+**Estado:** Not run. La rama incorpora escapes; no se ha ejecutado importación/exportación Moodle ni se han migrado bancos persistidos.
+
 ## 4. Validez de evaluación y diferenciación A1–C2
 
 - Los exámenes finales usan 15 reactivos fijos por nivel; barajar opciones no crea formas paralelas ni aleatoriza preguntas. Se necesitan blueprint, banco ampliado, equivalencia y decisión sobre exposición.
