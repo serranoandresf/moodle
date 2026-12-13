@@ -862,7 +862,7 @@ function udo_english_c1_build_course(): void {
         $course,
         'UDO-ENG-C1-U01',
         '<!-- UDO_C1_U25_FICTIONAL_TRANSPORT_CHART_V1 -->',
-        'Private car',
+        '<tr><td>Private car</td><td>62%</td><td>41%</td></tr>',
         $chartblock
     )) {
         $pageblocksupdated++;
