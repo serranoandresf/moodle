@@ -43,6 +43,7 @@ HTML
 <p>Condicional invertido: <em>Had I known, I would have objected</em> (= If I had known); <em>Were the council to expand the metro, congestion might fall</em>; <em>Should you require further information, contact the planning office.</em> No uses <em>if</em> con esta inversión.</p>
 <h3>Listening — Closing Harbour Street to traffic</h3><blockquote><p><strong>A:</strong> The proposal is to close Harbour Street to private cars from June.<br><strong>B:</strong> Not only would that reduce congestion, but it might also improve air quality.<br><strong>C:</strong> I support the idea, although residents must still be able to reach their homes.<br><strong>A:</strong> Under no circumstances should emergency vehicles be delayed. We will consult shop owners before the final decision.<br><strong>B:</strong> Only after the consultation should the council publish the timetable.</p></blockquote>
 <h3>Reading — What happened when Corvane took down its highway</h3><blockquote><p>When Corvane removed an elevated highway in 2018, critics predicted gridlock. Instead, traffic gradually dispersed across several routes. New public spaces were created along the river, and local businesses reported more visitors. Yet the regeneration also raised rents and displaced some long-term residents. The project is now regarded as a success by transport planners, although its social costs remain contested.</p></blockquote>
+<!-- UDO_C1_U25_FICTIONAL_TRANSPORT_CHART_V1 -->
 <h3>Chart — Travel to work in Corvane</h3>
 <p><strong>Datos completamente ficticios para práctica académica; no representan estadísticas reales.</strong> Share of journeys by transport mode:</p>
 <table><thead><tr><th>Mode</th><th>2000</th><th>2025</th></tr></thead><tbody>
@@ -95,7 +96,7 @@ HTML
 </tbody></table>
 <h3>Grammar — Hedging</h3>
 <p>Hedging suaviza una afirmación para ajustarla a la evidencia: <em>may, might, could, tend to, seem, appear, arguably, relatively, to some extent, it is likely that, there is some evidence that</em>. Evita absolutos como <em>always, never, everyone</em>, salvo que la evidencia sea absoluta. No debilites tu propia postura: <em>I largely agree</em> es clara; <em>I might perhaps possibly agree</em> no lo es.</p>
-<h3>Listening — A media literacy project</h3><blockquote><p>Our survey suggests that most students tend to trust a story if several friends have shared it. More than seventy per cent said they rarely look for the original source. However, we only surveyed first-year students, so the results may not apply to the whole university. Journalism students were sceptical about headlines but less sceptical about photographs. Apparently, they assumed that a photo could not be edited. We should therefore include a short quiz about manipulated images. The final draft is due on the twenty-second, not the twenty-ninth.</p></blockquote>
+<h3>Listening — A media literacy project</h3><blockquote><p>Our survey suggests that most students tend to trust a story if several friends have shared it. More than seventy per cent said they rarely look for the original source. However, we only surveyed first-year students, so the results may not apply to the whole university. Journalism students were sceptical about headlines but less sceptical about photographs. Apparently, they assumed that a photo could not be edited. We should therefore include a short quiz about manipulated images. <!-- UDO_C1_U27_TRANSCRIPT_CORRECTION_V1 --> The final draft is due on the twenty-second, not the twenty-ninth.</p></blockquote>
 <h3>Reading — Is misinformation really new?</h3><blockquote><p>Headlines about fake news can give the impression that misinformation is a product of the digital age. Historians, however, tend to disagree: printed pamphlets spread invented stories in sixteenth-century Europe. What has changed, arguably, is their speed. Studies suggest that false stories travel further and faster than accurate ones, particularly when they provoke surprise or anger. Ordinary users appear to be responsible for much of the spread. Governments and platforms have tried warning labels and fact-checking, but the results remain mixed. Teaching people how to evaluate sources may be the most promising approach.</p></blockquote>
 <h3>Exam focus — IELTS Reading and TOEFL Academic Discussion</h3><p>En Yes/No/Not Given la fuerza de la afirmación debe coincidir con el texto. Si la afirmación dice always y el texto tend to, probablemente es No. En una discusión académica expresa postura, razón o ejemplo y añade un punto nuevo en respuesta a otra persona.</p>
 <h3>Practice</h3><ol><li>Rewrite cautiously: Social media causes polarisation.</li><li>Complete: Young people ___ to trust influencers. (appear)</li><li>Choose the hedged sentence: Newspapers will disappear / Newspapers may decline.</li><li>Write one argument with arguably and one with to some extent.</li></ol><p><strong>Respuestas:</strong> Social media may contribute to polarisation; appear; Newspapers may decline.</p>
@@ -307,6 +308,43 @@ function udo_english_c1_ensure_page(stdClass $course, int $section, array $page)
     } finally {
         $USER = $previoususer;
     }
+    return true;
+}
+
+function udo_english_c1_ensure_page_block(
+    stdClass $course,
+    string $idnumber,
+    string $marker,
+    string $requiredtext,
+    string $html
+): bool {
+    global $DB;
+
+    $cm = $DB->get_record('course_modules', [
+        'course' => $course->id,
+        'idnumber' => $idnumber,
+    ], '*', MUST_EXIST);
+    $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
+    if ($modulename !== 'page') {
+        throw new coding_exception('Expected a Moodle page for supplemental curriculum content: ' . $idnumber);
+    }
+    $page = $DB->get_record('page', ['id' => $cm->instance], '*', MUST_EXIST);
+    $content = (string)$page->content;
+    if (str_contains($content, $marker)) {
+        if (!str_contains($content, $requiredtext)) {
+            throw new coding_exception('Supplemental page marker exists but required content is missing: ' . $idnumber);
+        }
+        return false;
+    }
+    if (!str_contains($html, $marker) || !str_contains($html, $requiredtext)) {
+        throw new coding_exception('Supplemental page block is missing its marker or verification text: ' . $idnumber);
+    }
+
+    $page->content = rtrim($content) . "\n\n" . $html;
+    $page->revision = (int)$page->revision + 1;
+    $page->timemodified = time();
+    $DB->update_record('page', $page);
+    rebuild_course_cache($course->id, true);
     return true;
 }
 
@@ -809,6 +847,38 @@ function udo_english_c1_build_course(): void {
             if(udo_english_c1_ensure_page($course,(int)$number,$page))$pagescreated++;
         }
     } finally{$USER=$previous;}
+
+    $pageblocksupdated = 0;
+    $chartblock = '<!-- UDO_C1_U25_FICTIONAL_TRANSPORT_CHART_V1 -->'
+        . '<h3>Chart — Travel to work in Corvane</h3>'
+        . '<p><strong>Datos completamente ficticios para práctica académica; no representan estadísticas reales.</strong> Share of journeys by transport mode:</p>'
+        . '<table><thead><tr><th>Mode</th><th>2000</th><th>2025</th></tr></thead><tbody>'
+        . '<tr><td>Private car</td><td>62%</td><td>41%</td></tr>'
+        . '<tr><td>Public transport</td><td>24%</td><td>27%</td></tr>'
+        . '<tr><td>Cycling</td><td>4%</td><td>22%</td></tr>'
+        . '</tbody></table>'
+        . '<p>Use the figures to compare the largest changes. Do not add causes that the data do not show.</p>';
+    if (udo_english_c1_ensure_page_block(
+        $course,
+        'UDO-ENG-C1-U01',
+        '<!-- UDO_C1_U25_FICTIONAL_TRANSPORT_CHART_V1 -->',
+        'Private car',
+        $chartblock
+    )) {
+        $pageblocksupdated++;
+    }
+
+    $transcriptblock = '<!-- UDO_C1_U27_TRANSCRIPT_CORRECTION_V1 -->'
+        . '<p><strong>Transcript continuation:</strong> The final draft is due on the twenty-second, not the twenty-ninth.</p>';
+    if (udo_english_c1_ensure_page_block(
+        $course,
+        'UDO-ENG-C1-U03',
+        '<!-- UDO_C1_U27_TRANSCRIPT_CORRECTION_V1 -->',
+        'The final draft is due on the twenty-second, not the twenty-ninth.',
+        $transcriptblock
+    )) {
+        $pageblocksupdated++;
+    }
 
     $audio=udo_english_c1_attach_unit_audio($course);
     $writingtasks=udo_english_c1_writing_tasks();$speakingtasks=udo_english_c1_speaking_pages();
