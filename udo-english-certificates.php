@@ -600,6 +600,10 @@ function umi_english_build_completion_certificates(): void {
             );
             $requiredcmids[] = $approvalcmid;
 
+            $showconditions = array_fill(0, count($requiredcmids), true);
+            // Keep the internal academic sign-off as a real gating condition, but
+            // do not disclose the hidden staff-only activity in learner availability text.
+            $showconditions[count($showconditions) - 1] = false;
             $availability = [
                 'op' => '&',
                 'c' => array_map(static fn(int $cmid): array => [
@@ -607,7 +611,7 @@ function umi_english_build_completion_certificates(): void {
                     'cm' => $cmid,
                     'e' => 1,
                 ], $requiredcmids),
-                'showc' => array_fill(0, count($requiredcmids), true),
+                'showc' => $showconditions,
             ];
             $availabilityjson = json_encode($availability);
 
