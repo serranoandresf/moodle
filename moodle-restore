@@ -16,6 +16,13 @@ data=/var/moodledata
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 if [ ! -f "$src" ]; then
+  case "$src" in
+    Mon|Tue|Wed|Thu|Fri|Sat|Sun) ;;
+    *)
+      echo "moodle-restore: source must be a local archive or a three-letter weekday (Mon-Sun)." >&2
+      exit 2
+      ;;
+  esac
   curl -fsS --aws-sigv4 "aws:amz:${S3_REGION:-auto}:s3" -u "$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY" \
     -o "$tmp/backup.tar.gz" "https://$S3_BUCKET.${S3_ENDPOINT#https://}/moodle-$src.tar.gz"
   src=$tmp/backup.tar.gz
