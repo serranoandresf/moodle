@@ -413,7 +413,7 @@ function udo_english_c1_rubric_criteria(string $type): array {
             'The response is limited, unclear or does not address the task.',
             'Main ideas are expressed but development, nuance or response to the supporting question is limited.',
             'Complex issues are developed with relevant evidence, balanced views and a clear response to the supporting question.',
-            'Arguments are nuanced and persuasive; the response is flexible, spontaneous and fully developed.',
+            'Arguments are nuanced and persuasive; the response is flexible, coherent and fully developed.',
         ]],
         ['Intelligibility, pronunciation and prosody', [
             'No assessable spoken evidence.',
