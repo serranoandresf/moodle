@@ -342,14 +342,14 @@ function udo_english_b2_ensure_transcript_version(
     }
     $page = $DB->get_record('page', ['id' => $cm->instance], '*', MUST_EXIST);
     $content = (string)$page->content;
-    if (str_contains($content, $marker)) {
-        if (!str_contains($content, $requiredtext)) {
-            throw new coding_exception('Transcript marker exists but audio-matching text is missing: ' . $idnumber);
-        }
-        return false;
-    }
     if (!str_contains($newblock, $marker) || !str_contains($newblock, $requiredtext)) {
         throw new coding_exception('New transcript version is missing its marker or required audio line: ' . $idnumber);
+    }
+    if (str_contains($content, $marker)) {
+        if (substr_count($content, $marker) !== 1 || substr_count($content, $newblock) !== 1) {
+            throw new coding_exception('Transcript marker exists but the full approved audio-matched block is missing or duplicated: ' . $idnumber);
+        }
+        return false;
     }
     if (substr_count($content, $oldblock) !== 1) {
         throw new coding_exception('Existing transcript differs from the known version; manual review required before updating ' . $idnumber);
