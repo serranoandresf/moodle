@@ -169,7 +169,7 @@ function udo_english_c2_question_sets(): array {
             ["What did the reviewer think of the final sculpture?",["It was technically poor.","It was extraordinary.","It was too sentimental.","It was badly arranged."],1,"The reviewer describes the final sculpture as absolutely extraordinary."],
             ["Why did the reviewer call the portrait poignant?",["It was expensive.","It conveyed a whole life without sentimentality.","It was unusually large.","It copied an older artist."],1,"The portrait conveyed a life without looking sentimental."],
             ["The speaker considered the artist arrogant.",[],0,"The dialogue says the artist was self-assured but never arrogant.","truefalse"],
-            ["The speaker found the exhibition conventional.",[],0,"The speaker expected it to be conventional but found it unconventional.","truefalse"],
+            ["The speaker says some paintings felt sentimental rather than genuinely moving.",[],1,"Speaker B says that some paintings felt sentimental rather than genuinely moving.","truefalse"],
             ["Which word means 'intact and apparently unused'?",["pristine","eccentric","slim","sentimental"],0,"Pristine means in its original condition and not damaged or used."],
             ["Choose the correct sentence.",["The painting is absolutely unique.","The painting is very unique.","The painting is fairly unique.","The painting is quite unique."],0,"Unique is conventionally treated as non-gradable in formal usage."],
             ["Which word best describes a design that deliberately rejects convention but is not strange?",["unconventional","bizarre","arrogant","stingy"],0,"Unconventional means not following traditional patterns."]
@@ -292,6 +292,47 @@ function udo_english_c2_ensure_page(stdClass $course, int $section, array $page)
     } finally {
         $USER = $previoususer;
     }
+    return true;
+}
+
+function udo_english_c2_ensure_transcript_version(
+    stdClass $course,
+    string $idnumber,
+    string $marker,
+    string $oldblock,
+    string $newblock,
+    string $requiredtext
+): bool {
+    global $DB;
+
+    $cm = $DB->get_record('course_modules', [
+        'course' => $course->id,
+        'idnumber' => $idnumber,
+    ], '*', MUST_EXIST);
+    $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
+    if ($modulename !== 'page') {
+        throw new coding_exception('Expected a Moodle page for transcript synchronization: ' . $idnumber);
+    }
+    $page = $DB->get_record('page', ['id' => $cm->instance], '*', MUST_EXIST);
+    $content = (string)$page->content;
+    if (str_contains($content, $marker)) {
+        if (!str_contains($content, $requiredtext)) {
+            throw new coding_exception('Transcript marker exists but audio-matching text is missing: ' . $idnumber);
+        }
+        return false;
+    }
+    if (!str_contains($newblock, $marker) || !str_contains($newblock, $requiredtext)) {
+        throw new coding_exception('New transcript version is missing its marker or required audio line: ' . $idnumber);
+    }
+    if (substr_count($content, $oldblock) !== 1) {
+        throw new coding_exception('Existing transcript differs from the known version; manual review required before updating ' . $idnumber);
+    }
+
+    $page->content = str_replace($oldblock, $newblock, $content);
+    $page->revision = (int)$page->revision + 1;
+    $page->timemodified = time();
+    $DB->update_record('page', $page);
+    rebuild_course_cache($course->id, true);
     return true;
 }
 
@@ -794,6 +835,24 @@ function udo_english_c2_build_course(): void {
             if(udo_english_c2_ensure_page($course,(int)$number,$page))$pagescreated++;
         }
     } finally{$USER=$previous;}
+
+    $oldtranscript = <<<'OLD'
+<h3>Listening — Reviewing a sculpture exhibition</h3><blockquote><p><strong>A:</strong> I expected the exhibition to be rather conventional, but the final sculpture was absolutely extraordinary.<br><strong>B:</strong> I agree. The first room was beautifully arranged, although some pieces felt sentimental rather than genuinely moving.<br><strong>A:</strong> The portrait of the old sailor was particularly poignant. It conveyed a whole life without looking sentimental.<br><strong>B:</strong> Exactly. The artist is clearly self-assured, but never arrogant.<br><strong>A:</strong> I would call the collection unconventional rather than bizarre.</p></blockquote>
+OLD;
+    $newtranscript = <<<'NEW'
+<!-- UDO_C2_U31_AUDIO_TRANSCRIPT_V1 --><h3>Listening — Reviewing a sculpture exhibition</h3><blockquote><p><strong>A:</strong> The final exhibition was absolutely extraordinary.<br><strong>B:</strong> I agree about the sculpture, although some of the paintings felt sentimental rather than genuinely moving.<br><strong>A:</strong> The portrait of the old sailor was particularly poignant.<br><strong>B:</strong> Yes. It conveyed a whole life without looking sentimental.<br><strong>A:</strong> The artist is clearly self-assured, but never arrogant.</p></blockquote>
+NEW;
+    $transcriptspagesupdated = 0;
+    if (udo_english_c2_ensure_transcript_version(
+        $course,
+        'UDO-ENG-C2-U01',
+        '<!-- UDO_C2_U31_AUDIO_TRANSCRIPT_V1 -->',
+        $oldtranscript,
+        $newtranscript,
+        'I agree about the sculpture, although some of the paintings felt sentimental rather than genuinely moving.'
+    )) {
+        $transcriptspagesupdated++;
+    }
 
     $audio=udo_english_c2_attach_unit_audio($course);
     $writingtasks=udo_english_c2_writing_tasks();$speakingtasks=udo_english_c2_speaking_pages();
