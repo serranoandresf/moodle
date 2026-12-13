@@ -420,7 +420,7 @@ function umi_english_apply_quality_gates(): void {
                 'idnumber' => $pageidnumber,
             ], '*', MUST_EXIST);
             $lessonmodule = $DB->get_field('modules', 'name', ['id' => $lessoncm->module], IGNORE_MISSING);
-            $lessoncriterion = \\completion_criteria_activity::fetch([
+            $lessoncriterion = \completion_criteria_activity::fetch([
                 'course' => $course->id,
                 'moduleinstance' => (int)$lessoncm->id,
             ]);
