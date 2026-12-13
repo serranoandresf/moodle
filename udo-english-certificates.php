@@ -84,7 +84,7 @@ function umi_english_certificate_refresh_course_copy(
         . '<p>Al completar las actividades obligatorias, las evaluaciones con revisión docente y la aprobación académica final, '
         . 'Moodle emitirá un certificado interno de finalización de este curso. '
         . 'El documento tendrá un código único y un código QR de verificación pública.</p>'
-        . '<p>Este certificado acredita la finalización del curso en la Universidad del Oriente. '
+        . '<p>Este certificado acredita exclusivamente la finalización interna de este curso en el campus. '
         . 'No constituye por sí solo una acreditación externa ni una certificación oficial MCER/CEFR, IELTS o TOEFL.</p>'
         . '</section>';
 
@@ -456,7 +456,7 @@ function umi_english_certificate_ensure_template(
     );
     $created += (int)umi_english_certificate_ensure_element(
         (int)$page->id, 'UDO recipient introduction', 'text',
-        ['text' => 'La Universidad del Oriente hace constar que', 'font' => 'freesans', 'fontsize' => 12, 'colour' => '#333333', 'width' => 176],
+        ['text' => 'El campus virtual deja constancia de que', 'font' => 'freesans', 'fontsize' => 12, 'colour' => '#333333', 'width' => 176],
         105, 70, $center, 'C', $factory, $repository
     );
     $created += (int)umi_english_certificate_ensure_element(
@@ -476,7 +476,7 @@ function umi_english_certificate_ensure_template(
     );
     $created += (int)umi_english_certificate_ensure_element(
         (int)$page->id, 'UDO certificate scope', 'text',
-        ['text' => 'Este documento acredita la finalización del curso en la Universidad del Oriente. No equivale a una acreditación externa ni a una certificación oficial MCER/CEFR, IELTS o TOEFL.', 'font' => 'freesans', 'fontsize' => 9, 'colour' => '#444444', 'width' => 174],
+        ['text' => 'Este documento acredita exclusivamente la finalización interna de este curso en el campus. No confiere un título ni un certificado ETDH de conocimientos académicos o de aptitud ocupacional, y no acredita oficialmente un nivel MCER/CEFR ni equivale a IELTS o TOEFL.', 'font' => 'freesans', 'fontsize' => 9, 'colour' => '#444444', 'width' => 174],
         105, 164, $center, 'C', $factory, $repository
     );
     $created += (int)umi_english_certificate_ensure_element(
