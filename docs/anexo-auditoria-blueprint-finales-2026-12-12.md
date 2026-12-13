@@ -52,7 +52,7 @@ El gradebook solo contiene una nota total del quiz y un gradepass global. Inclus
 
 ## 6. Prueba añadida
 
-E2E-47 verifica la división entre habilidad, encabezados y fuente de cada pregunta final; incluye expresamente C1/C2 Q15, consistencia de la cantidad de preguntas por bloque, lectura en Q06 y el retorno al gráfico.
+E2E-54 verifica la división entre habilidad, encabezados y fuente de cada pregunta final; incluye expresamente C1/C2 Q15, consistencia de la cantidad de preguntas por bloque, lectura en Q06 y el retorno al gráfico.
 
 ## 7. Estado
 
