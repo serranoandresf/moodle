@@ -43,6 +43,14 @@ HTML
 <p>Condicional invertido: <em>Had I known, I would have objected</em> (= If I had known); <em>Were the council to expand the metro, congestion might fall</em>; <em>Should you require further information, contact the planning office.</em> No uses <em>if</em> con esta inversión.</p>
 <h3>Listening — Closing Harbour Street to traffic</h3><blockquote><p><strong>A:</strong> The proposal is to close Harbour Street to private cars from June.<br><strong>B:</strong> Not only would that reduce congestion, but it might also improve air quality.<br><strong>C:</strong> I support the idea, although residents must still be able to reach their homes.<br><strong>A:</strong> Under no circumstances should emergency vehicles be delayed. We will consult shop owners before the final decision.<br><strong>B:</strong> Only after the consultation should the council publish the timetable.</p></blockquote>
 <h3>Reading — What happened when Corvane took down its highway</h3><blockquote><p>When Corvane removed an elevated highway in 2018, critics predicted gridlock. Instead, traffic gradually dispersed across several routes. New public spaces were created along the river, and local businesses reported more visitors. Yet the regeneration also raised rents and displaced some long-term residents. The project is now regarded as a success by transport planners, although its social costs remain contested.</p></blockquote>
+<h3>Chart — Travel to work in Corvane</h3>
+<p><strong>Datos completamente ficticios para práctica académica; no representan estadísticas reales.</strong> Share of journeys by transport mode:</p>
+<table><thead><tr><th>Mode</th><th>2000</th><th>2025</th></tr></thead><tbody>
+<tr><td>Private car</td><td>62%</td><td>41%</td></tr>
+<tr><td>Public transport</td><td>24%</td><td>27%</td></tr>
+<tr><td>Cycling</td><td>4%</td><td>22%</td></tr>
+</tbody></table>
+<p>Use the figures to compare the largest changes. Do not add causes that the data do not show.</p>
 <h3>Exam focus</h3><p>En Listening Section 3 distingue la opinión de cada participante y la decisión final. En Task 1 agrupa series por tendencia y compara con precisión. En una queja formal, explica el problema, el impacto y la solución solicitada.</p>
 <h3>Practice</h3><ol><li>Never ___ (we / see) such a rapid increase.</li><li>Had the council acted earlier, rents ___ (not rise) so sharply.</li><li>Rewrite with inversion: If you need help, contact reception.</li><li>Write one sentence with Not only… but also…</li></ol><p><strong>Respuestas:</strong> have we seen; would not have risen; Should you need help, contact reception.</p>
 HTML
@@ -176,8 +184,8 @@ function udo_english_c1_question_sets(): array {
             ["What did the city remove in 2018?",["A railway station","An elevated highway","A shopping centre","A river bridge"],1,"The reading says an elevated highway was removed."],
             ["What happened to traffic after the highway was removed?",["It disappeared completely.","It dispersed across several routes.","It doubled on every road.","It moved to the river."],1,"The text says traffic gradually dispersed across several routes."],
             ["Some long-term residents were displaced by rising rents.",[],1,"The reading says regeneration displaced some long-term residents.","truefalse"],
-            ["The visitor centre is on the left of the path.",[],1,"The audio states that the visitor centre is the large building on the left.","truefalse"],
-            ["What is opposite the visitor centre?",["The café","The recycling workshop","The lake","The metro station"],1,"The workshop is opposite the visitor centre."],
+            ["Emergency vehicles must not be delayed by the proposed street closure.",[],1,"Speaker A says: Under no circumstances should emergency vehicles be delayed.","truefalse"],
+            ["When should the council publish the timetable?",["Before consulting shop owners","Only after the consultation","Immediately, before June","After the street has closed"],1,"Speaker B says the timetable should be published only after the consultation."],
             ["Which expression means 'building work to improve an existing structure'?",["urban sprawl","retrofit","zoning","commuter"],1,"Retrofit means add new features to an existing building."],
             ["Choose the correct inverted conditional.",["Should you need further information, contact the office.","If should you need further information, contact the office.","Should you needed information, contact the office.","Do you need information, contact the office."],0,"Should you need… is a formal inverted conditional."]
         ],
