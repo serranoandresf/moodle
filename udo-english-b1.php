@@ -627,7 +627,8 @@ function udo_english_b1_verify_integrity(stdClass $course, array $build): array 
         && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
         && $pluginvalue((int)$finalspeaking->id,'file')==='1'
         && $pluginvalue((int)$finalspeaking->id,'file','maxfilesubmissions')==='1'
-        && $pluginvalue((int)$finalspeaking->id,'file','filetypeslist')==='.mp3,.m4a,.wav,.ogg');
+        && $pluginvalue((int)$finalspeaking->id,'file','filetypeslist')==='.mp3,.m4a,.ogg'
+        && $pluginvalue((int)$finalspeaking->id,'file','maxsubmissionsizebytes')==='12582912');
     $assert('final Speaking has active B1 rubric and grading completion',
         $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
     $assert('final Speaking waits for final Writing grading',
@@ -797,7 +798,7 @@ function udo_english_b1_build_course(): void {
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
             $course,7,'speaking','UDO-ENG-B1-FINAL-SPEAKING','Speaking — Prueba oral B1 (audio asincrónico)',
-            '<h2>Speaking — B1 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 3 minutos. Graba una sola respuesta de audio en inglés sobre una persona que te ayudó cuando eras más joven. Explica quién era, qué solía hacer, un recuerdo concreto y por qué lo recuerdas. Después responde en la misma grabación: Why is volunteering useful for a community? What could a young person do to help?</p><p>Organiza tus ideas con claridad y usa estructuras B1, conectores y vocabulario específico. Puedes usar nombres y detalles ficticios. El docente escuchará el audio después de la entrega y aplicará la rúbrica B1 en Moodle; no se requiere sesión en directo.</p><p>Sube solo un archivo MP3, M4A, WAV u OGG. No envíes video, transcripciones ni datos personales sensibles. La entrega no equivale por sí sola a aprobación: se necesita la calificación mínima de la rúbrica. La rúbrica es piloto y no constituye una certificación oficial.</p>',
+            '<h2>Speaking — B1 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 3 minutos. Graba una sola respuesta de audio en inglés sobre una persona que te ayudó cuando eras más joven. Explica quién era, qué solía hacer, un recuerdo concreto y por qué lo recuerdas. Después responde en la misma grabación: Why is volunteering useful for a community? What could a young person do to help?</p><p>Organiza tus ideas con claridad y usa estructuras B1, conectores y vocabulario específico. Puedes usar nombres y detalles ficticios. El docente escuchará el audio después de la entrega y aplicará la rúbrica B1 en Moodle; no se requiere sesión en directo.</p><p>Sube solo un archivo MP3, M4A u OGG de máximo 12 MB. No envíes video, transcripciones ni datos personales sensibles. La entrega no equivale por sí sola a aprobación: se necesita la calificación mínima de la rúbrica. La rúbrica es piloto y no constituye una certificación oficial.</p>',
             'B1'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
