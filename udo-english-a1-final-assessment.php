@@ -279,6 +279,22 @@ function udo_english_a1_ensure_final_skill_assignment(
     }
 
     $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', MUST_EXIST);
+    $tasktextchanged = (string)$assignment->name !== $name
+        || (string)$assignment->intro !== $intro
+        || (int)$assignment->introformat !== FORMAT_HTML;
+    if ($tasktextchanged) {
+        // Never rewrite the learner-facing task after evidence exists. Historical
+        // submissions and grades must stay tied to the prompt version they received.
+        $hassubmissions = $DB->record_exists('assign_submission', ['assignment' => $assignment->id]);
+        $hasgrades = $DB->record_exists('assign_grades', ['assignment' => $assignment->id]);
+        if ($hassubmissions || $hasgrades) {
+            throw new coding_exception(
+                'Refusing to change final ' . $type . ' instructions after learner evidence exists for '
+                . $idnumber . '. Create and approve a versioned replacement activity; preserve previous submissions and grades.'
+            );
+        }
+    }
+
     $changes = false;
     if ((string)$assignment->name !== $name) {
         $assignment->name = $name;
