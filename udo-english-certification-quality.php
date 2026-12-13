@@ -243,8 +243,8 @@ function umi_english_quality_final_skill(stdClass $course, string $level, string
     if ($voiceupload) {
         umi_english_quality_set_submission_config((int)$assignment->id, 'file', 'maxfilesubmissions', '1');
         // Zero uses Moodle's configured course/site upload limit.
-        umi_english_quality_set_submission_config((int)$assignment->id, 'file', 'maxsubmissionsizebytes', '0');
-        umi_english_quality_set_submission_config((int)$assignment->id, 'file', 'filetypeslist', '.mp3,.m4a,.wav,.ogg');
+        umi_english_quality_set_submission_config((int)$assignment->id, 'file', 'maxsubmissionsizebytes', '12582912');
+        umi_english_quality_set_submission_config((int)$assignment->id, 'file', 'filetypeslist', '.mp3,.m4a,.ogg');
         $fileenabled = $DB->get_field('assign_plugin_config', 'value', [
             'assignment' => $assignment->id, 'subtype' => 'assignsubmission',
             'plugin' => 'file', 'name' => 'enabled',
@@ -257,15 +257,20 @@ function umi_english_quality_final_skill(stdClass $course, string $level, string
             'assignment' => $assignment->id, 'subtype' => 'assignsubmission',
             'plugin' => 'file', 'name' => 'filetypeslist',
         ], IGNORE_MISSING);
+        $maxsize = $DB->get_field('assign_plugin_config', 'value', [
+            'assignment' => $assignment->id, 'subtype' => 'assignsubmission',
+            'plugin' => 'file', 'name' => 'maxsubmissionsizebytes',
+        ], IGNORE_MISSING);
         if ((int)$assignment->nosubmissions !== 0 || (string)$fileenabled !== '1'
-            || (string)$maxfiles !== '1' || (string)$filetypes !== '.mp3,.m4a,.wav,.ogg') {
+            || (string)$maxfiles !== '1' || (string)$filetypes !== '.mp3,.m4a,.ogg'
+            || (string)$maxsize !== '12582912') {
             throw new coding_exception('Asynchronous Speaking audio submission is not configured correctly for ' . $idnumber . '.');
         }
     }
 
     umi_english_quality_set_grade_completion($course, $cm, 'assign', (int)$assignment->id, 16.0, 11.2, $idnumber);
     $extra = $type === 'speaking'
-        ? '<p><strong>Evidencia oral asincrónica:</strong> el estudiante entrega un único archivo de audio MP3, M4A, WAV u OGG. No se aceptan videos, transcripciones ni textos preparados como sustituto del habla. El docente escucha el archivo y aplica la rúbrica activa en Moodle; la entrega por sí sola no completa el requisito. No se requiere clase ni sesión en directo. El estudiante puede usar nombres y datos ficticios y no debe incluir información sensible.</p>'
+        ? '<p><strong>Evidencia oral asincrónica:</strong> el estudiante entrega un único archivo de audio MP3, M4A u OGG de máximo 12 MB. No se aceptan videos, transcripciones ni textos preparados como sustituto del habla. El docente escucha el archivo y aplica la rúbrica activa en Moodle; la entrega por sí sola no completa el requisito. No se requiere clase ni sesión en directo. El estudiante puede usar nombres y datos ficticios y no debe incluir información sensible.</p>'
         : '<p><strong>Evidencia escrita:</strong> el estudiante entrega una producción original; el docente aplica la rúbrica activa, registra la calificación y proporciona retroalimentación. Una entrega sin calificación aprobatoria no completa el requisito.</p>';
     umi_english_quality_append_intro(
         'assign', (int)$assignment->id, '<!-- UMI_FINAL_SKILL_GATE_V1 -->',
