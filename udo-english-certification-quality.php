@@ -399,6 +399,12 @@ function umi_english_apply_quality_gates(): void {
             'course' => $course->id, 'idnumber' => $approvalid,
         ], '*', MUST_EXIST);
         $approval = $DB->get_record('assign', ['id' => $approvalcm->instance], '*', MUST_EXIST);
+        if (!str_contains((string)$approval->intro, 'NO APROBAR:')
+                || !str_contains((string)$approval->intro, 'grabación fuente validada')
+                || !str_contains((string)$approval->intro, 'interacción oral real')
+                || !str_contains((string)$approval->intro, 'banco fuente')) {
+            throw new coding_exception('Institutional certificate sign-off is missing the assessment-evidence checklist in ' . $level . '.');
+        }
         $approvalgrade = \grade_item::fetch([
             'itemtype' => 'mod', 'itemmodule' => 'assign',
             'iteminstance' => $approval->id, 'itemnumber' => 0,
