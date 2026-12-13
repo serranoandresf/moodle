@@ -699,6 +699,7 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
     $assert('C1 final Writing is a differentiated policy briefing',
         str_contains((string)$finalwriting->intro,'C1 policy briefing')
         && str_contains((string)$finalwriting->intro,'dos salvaguardas')
+        && str_contains((string)$finalwriting->intro,'12 min')
         && !str_contains((string)$finalwriting->intro,'public libraries are no longer necessary'));
     $assert('final Writing has active C1 rubric and grading completion',
         $rubricready((int)$finalwritingcm->id) && $finalwritingcm->completiongradeitemnumber!==null);
@@ -713,7 +714,8 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
         && $pluginvalue((int)$finalspeaking->id,'file')==='0');
     $assert('C1 final Speaking is a live policy defence with follow-up questions',
         str_contains((string)$finalspeaking->intro,'C1 policy defence')
-        && str_contains((string)$finalspeaking->intro,'evidencia necesitarías'));
+        && str_contains((string)$finalspeaking->intro,'evidencia necesitarías')
+        && str_contains((string)$finalspeaking->intro,'5 min'));
     $assert('final Speaking has active C1 rubric and grading completion',
         $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
     $assert('final Speaking waits for final Writing grading',
