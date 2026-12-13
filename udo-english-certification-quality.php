@@ -243,8 +243,7 @@ function umi_english_quality_final_skill(stdClass $course, string $level, string
     umi_english_quality_set_submission_config((int)$assignment->id, 'file', 'enabled', $voiceupload ? '1' : '0');
     if ($voiceupload) {
         umi_english_quality_set_submission_config((int)$assignment->id, 'file', 'maxfilesubmissions', '1');
-        // Zero uses Moodle's configured course/site upload limit.
-        // Use the largest valid Moodle select option at or below 10 MiB.
+        // Use the largest explicit Moodle select option at or below 10 MiB.
         umi_english_quality_set_submission_config((int)$assignment->id, 'file', 'maxsubmissionsizebytes', (string)$speakingfilesize);
         umi_english_quality_set_submission_config((int)$assignment->id, 'file', 'filetypeslist', '.mp3,.m4a,.ogg');
         $fileenabled = $DB->get_field('assign_plugin_config', 'value', [
