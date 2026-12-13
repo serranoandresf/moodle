@@ -8,7 +8,7 @@ function udo_english_a1_final_skill_questions(): array {
     return [
         // Listening Q01-Q05: five questions based on the source phone-call dialogue.
         ["What time do Jon and Carla plan to meet?", ["9:30", "10:00", "10:30", "11:30"], 2, "Half past ten means 10:30."],
-        ["Where is Café Sol?", ["next to the library", "next to library"], 0, "Jon says: It is next to the library.", "shortanswer"],
+        ["Where is Café Sol?", ["next to the library"], 0, "Jon says: It is next to the library.", "shortanswer"],
         ["A coffee costs $______.", ["3", "three"], 0, "Jon says that a coffee is three dollars.", "shortanswer"],
         ["Carla can bring her sister.", [], 1, "Jon answers: Yes, of course.", "truefalse"],
         ["Who makes the call?", ["Carla", "Jon", "Carla's sister", "A teacher"], 1, "Jon introduces himself: It's Jon."],
