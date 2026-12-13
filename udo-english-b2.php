@@ -1012,6 +1012,7 @@ NEW,
     mtrace('udo: B2 pilot course '.($created?'created':'ensured')
         .'; courseid='.$course->id
         .'; lesson pages created='.$pagescreated
+        .'; audio transcript pages updated='.$transcriptspagesupdated
         .'; unit audio files created='.$audio['created']
         .'; audio pages updated='.$audio['updated']
         .'; audio skipped='.$audio['skipped']
