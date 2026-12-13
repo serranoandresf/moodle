@@ -548,3 +548,8 @@ La revisión dirigida de preguntas True/False/Not Given encontró que la mayorí
 ## 31. Clasificación de habilidades en los exámenes finales C1/C2 — 12 de diciembre de 2026
 
 Se confirmó una contradicción de blueprint: en C1 el reading/tabla anexado en Q06 dice que sirve a Q6–Q8 y Q15; Q15 interpreta la tabla de biblioteca. No obstante el encabezado Language use insertado en Q09 pide responder Q9–Q15. En C2 la lectura/gráfico anexado en Q06 sirve a Q5–Q7 y Q15; Q15 interpreta la tabla estacional, pero el encabezado Language use desde Q08 pide responder Q8–Q15. Ambos Q15 son claramente Reading/data por contenido y fuente, por lo que están doblemente clasificados. Se añade DEC-81/R-84 y E2E-47. B2 tiene división consistente Q1–5/Q6–8/Q9–15 (5/3/7), distinta de la distribución 5/5/5 de A1/A2/B1; el blueprint académico debe ratificar ese peso relativo. El scoring sigue siendo un total global sin subnotas por habilidad (DEC-73/R-76).
+
+
+## 32. Ponderación efectiva de los exámenes objetivos por habilidad — 12 de diciembre de 2026
+
+Moodle GIFT asigna defaultmark=1 y el constructor UDO agrega cada pregunta con `quiz_add_quiz_question(..., 0)`, dejando el mark por defecto; luego recalcula sumgrades y asigna un solo grade item global 0–100/gradepass 75. En consecuencia, el número de preguntas por bloque define el peso: A1–B1 5/5/5 (33,3% cada uno); B2 5/3/7 (33,3/20/46,7%); C1 5/4/6 (33,3/26,7/40); C2 4/4/7 (26,7/26,7/46,7). En C1/C2 Q15 se clasifica por fuente como Reading, aunque las instrucciones Language use actuales también lo incluyen. No hay subnotas por habilidad. Los pesos desiguales no son por sí solos inválidos, pero no se encontró aprobación académica/blueprint que los justifique. Se añade DEC-82/R-85 y E2E-48.
