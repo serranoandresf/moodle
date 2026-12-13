@@ -258,7 +258,7 @@ function udo_english_c2_ensure_page(stdClass $course, int $section, array $page)
         if ($page['idnumber'] === 'UDO-ENG-C2-GUIDE') {
             $existingpage = $DB->get_record('page', ['id' => $cm->instance], '*', IGNORE_MISSING);
             if ($existingpage) {
-                $newguidecopy = 'El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking. La prueba de logro EX-C2-1 tiene 45 minutos de referencia: cuestionario objetivo de 28 minutos (Listening 10, Reading 10 y Language 8), Writing de síntesis crítica con revisión docente (12) y defensa oral en directo (5). El Writing utiliza un caso hipotético identificado como material didáctico y exige evaluar límites metodológicos, no repetir datos como hechos reales. Hay además un simulacro independiente EX-C2-2 para práctica adicional. Las rúbricas y los umbrales son pilotos académicos. El curso puede emitir un certificado institucional de finalización al cumplir todos los requisitos y la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.';
+                $newguidecopy = 'El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking. La prueba de logro EX-C2-1 tiene 45 minutos de referencia: cuestionario objetivo de 26 minutos (Listening 8, Reading 10 y Language 8), Writing de al menos 200 palabras (14) y Speaking oral en directo (5). La tarea escrita aborda la resiliencia de los jóvenes; la oral, una experiencia de adaptación a un cambio importante. Estas consignas siguen el documento curricular fuente. Hay además un simulacro independiente EX-C2-2 para práctica adicional. Las rúbricas y los umbrales son pilotos académicos. El curso puede emitir un certificado institucional de finalización al cumplir todos los requisitos y la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.';
                 $updatedcontent = preg_replace(
                     '/<p>El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking\\..*?<\\/p>/s',
                     '<p>' . $newguidecopy . '</p>',
@@ -569,11 +569,11 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
     };
     $guidecm=$getcm('UDO-ENG-C2-GUIDE');
     $guidepage=$DB->get_record('page',['id'=>$guidecm->instance],'*',MUST_EXIST);
-    $assert('C2 guide shows the differentiated assessment and consistent 45-minute timing',
-        str_contains((string)$guidepage->content,'cuestionario objetivo de 28 minutos (Listening 10, Reading 10 y Language 8)')
-        && str_contains((string)$guidepage->content,'caso hipotético')
-        && str_contains((string)$guidepage->content,'defensa oral en directo (5)')
-        && !str_contains((string)$guidepage->content,'Listening (8), Reading (10)'));
+    $assert('C2 guide matches source EX-C2-1 45-minute allocation and differentiated tasks',
+        str_contains((string)$guidepage->content,'cuestionario objetivo de 26 minutos (Listening 8, Reading 10 y Language 8)')
+        && str_contains((string)$guidepage->content,'resiliencia de los jóvenes')
+        && str_contains((string)$guidepage->content,'experiencia de adaptación')
+        && str_contains((string)$guidepage->content,'Writing de al menos 200 palabras (14)'));
     $rubricready = static function(int $cmid): bool {
         $manager = get_grading_manager(context_module::instance($cmid),'mod_assign','submissions');
         return (bool)$manager->get_controller('rubric')->get_definition(true);
@@ -657,10 +657,10 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
     $finalcm=$getcm('UDO-ENG-C2-Q-ACHIEVEMENT');
     $finalquiz=$DB->get_record('quiz',['id'=>$finalcm->instance],'*',MUST_EXIST);
     $assert('C2 achievement quiz has 15 objective questions',(int)$DB->count_records('quiz_slots',['quizid'=>$finalquiz->id])===15);
-    $assert('C2 achievement quiz is 28 minutes, one page and unlimited attempts',
-        (int)$finalquiz->timelimit===1680 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts===0);
-    $assert('C2 assessment timing totals 45 minutes: 28 objective, 12 Writing and 5 oral',
-        (int)$finalquiz->timelimit===28*60);
+    $assert('C2 achievement quiz is 26 minutes, one page and unlimited attempts',
+        (int)$finalquiz->timelimit===1560 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts===0);
+    $assert('C2 assessment timing totals 45 minutes: 26 objective, 14 Writing and 5 oral',
+        (int)$finalquiz->timelimit===26*60);
     $assert('C2 objective capstone completes on attempt, not an unapproved pass grade',
         (int)$finalquiz->completionminattempts===1 && $finalcm->completiongradeitemnumber===null && (int)$finalcm->completionpassgrade===0);
 
@@ -708,11 +708,11 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
         $pluginvalue((int)$finalwriting->id,'onlinetext')==='1'
         && $pluginvalue((int)$finalwriting->id,'file')==='0'
         && (int)$finalwriting->nosubmissions===0);
-    $assert('C2 final Writing is a differentiated critical synthesis of fictional sources',
-        str_contains((string)$finalwriting->intro,'C2 critical synthesis')
-        && str_contains((string)$finalwriting->intro,'reducción del 18%')
-        && str_contains((string)$finalwriting->intro,'sesgo de selección')
-        && str_contains((string)$finalwriting->intro,'12 min')
+    $assert('C2 final Writing matches source EX-C2-1 resilience essay and timing',
+        str_contains((string)$finalwriting->intro,'C2 achievement task')
+        && str_contains((string)$finalwriting->intro,'al menos 200 palabras')
+        && str_contains((string)$finalwriting->intro,'less resilient than earlier generations')
+        && str_contains((string)$finalwriting->intro,'14 min')
         && !str_contains((string)$finalwriting->intro,'public libraries are no longer necessary'));
     $assert('final Writing has active C2 rubric and grading completion',
         $rubricready((int)$finalwritingcm->id) && $finalwritingcm->completiongradeitemnumber!==null);
@@ -725,10 +725,10 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
         (int)$finalspeaking->nosubmissions===1
         && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
         && $pluginvalue((int)$finalspeaking->id,'file')==='0');
-    $assert('C2 final Speaking is an evidence viva testing uncertainty and causal inference',
-        str_contains((string)$finalspeaking->intro,'C2 evidence viva')
-        && str_contains((string)$finalspeaking->intro,'inferencia causal')
-        && str_contains((string)$finalspeaking->intro,'revisar o limitar tu conclusión')
+    $assert('C2 final Speaking matches source EX-C2-1 adaptation task and follow-up',
+        str_contains((string)$finalspeaking->intro,'C2 live oral assessment')
+        && str_contains((string)$finalspeaking->intro,'adapt to a big change')
+        && str_contains((string)$finalspeaking->intro,'adapt quickly in the modern world')
         && str_contains((string)$finalspeaking->intro,'5 min'));
     $assert('final Speaking has active C2 rubric and grading completion',
         $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
@@ -856,12 +856,12 @@ function udo_english_c2_build_course(): void {
         $finalquestions=udo_english_c2_final_questions();
         $final=udo_english_a1_build_one_quiz(
             $course,7,'UDO-ENG-C2-Q-ACHIEVEMENT','Prueba de logro C2 — Listening, Reading y Language',
-            '<p>Prueba de logro C2 basada en EX-C2-1. Tiempo total de referencia: 45 minutos: Listening (10 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (12 min) y Speaking docente (5 min) en las actividades siguientes. Los dos audios aparecen en las preguntas 1 y 4; el texto de lectura y sus párrafos aparecen en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
+            '<p>Prueba de logro C2 basada en EX-C2-1. Tiempo total de referencia: 45 minutos: Listening (8 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (14 min) y Speaking docente (5 min) en las actividades siguientes. Los audios asociados a Listening en esta instalación son provisionales y sintéticos; no sustituyen las grabaciones fuente EX-C2-AU01 y EX-C2-AU02, que siguen pendientes de generación, aprobación editorial e importación. Hasta completar ese control, Listening no debe presentarse como evidencia estandarizada de dominio. El texto de lectura y sus párrafos aparecen en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
             $finalquestions,null,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('C2 achievement quiz must have 15 questions.');
         $quizrecord=$DB->get_record('quiz',['id'=>$final['quizid']],'*',MUST_EXIST);
-        $quizrecord->timelimit=28*60;$quizrecord->attempts=0;$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
+        $quizrecord->timelimit=26*60;$quizrecord->attempts=0;$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
         $DB->update_record('quiz',$quizrecord);
 
         foreach([
@@ -893,13 +893,13 @@ function udo_english_c2_build_course(): void {
 
         $finalwriting=udo_english_a1_ensure_final_skill_assignment(
             $course,7,'writing','UDO-ENG-C2-FINAL-WRITING','Writing — Prueba de logro C2',
-            '<h2>Writing — C2 critical synthesis (12 min)</h2><p><strong>Tiempo de referencia:</strong> 12 minutos. Lee este caso ficticio, creado exclusivamente para la evaluación didáctica:</p><p><strong>Fuente A — Informe municipal:</strong> dos años después de introducir una zona de bajas emisiones, el registro de la ciudad muestra una reducción del 18% en NO2 en el distrito central. El informe no compara el resultado con un distrito de control ni aísla otros cambios de movilidad.</p><p><strong>Fuente B — Encuesta empresarial:</strong> 41% de 74 negocios que respondieron declaró menos visitas de clientes. La encuesta fue voluntaria, respondió el 22% de los negocios contactados y no existe una medición equivalente anterior a la medida.</p><p>Redacta una síntesis crítica de 180–220 palabras para un comité independiente. Integra ambas fuentes sin tratarlas como pruebas equivalentes; distingue asociación de causalidad, evalúa sesgo de selección y límites de comparación, formula una conclusión proporcionada y especifica qué evidencia adicional cambiaría tu juicio. Mantén la incertidumbre y el alcance exacto de cada dato; no inventes explicaciones causales.</p><p>Entrega el texto en el editor de Moodle. El docente valorará síntesis, juicio crítico, precisión léxica, registro y control gramatical con la rúbrica piloto C2. No adjuntes archivos.</p>',
+            '<h2>Writing — C2 achievement task (14 min)</h2><p><strong>Tiempo de referencia:</strong> 14 minutos. Escribe un ensayo de al menos 200 palabras sobre esta pregunta de EX-C2-1: <em>“Many people believe that young people today are less resilient than earlier generations. To what extent do you agree or disagree?”</em></p><p>Presenta una postura matizada, razones y ejemplos, y reconoce una perspectiva contraria. Usa vocabulario preciso y variado, al menos dos recursos de hedging, una paráfrasis de la pregunta y un recurso retórico controlado. Evita la repetición y las afirmaciones absolutas sin sustento.</p><p>Entrega el texto en el editor de Moodle. El docente aplicará la rúbrica piloto C2 y dejará comentarios. No adjuntes archivos.</p>',
             'C2'
         );
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
             $course,7,'speaking','UDO-ENG-C2-FINAL-SPEAKING','Speaking — Prueba oral C2 (observación docente)',
-            '<h2>Speaking — C2 evidence viva (5 min, live with a teacher)</h2><p>En una defensa oral en directo, presenta en 60–90 segundos tu conclusión sobre el caso hipotético de la zona de bajas emisiones. El docente actuará como examinador y cuestionará la fuerza de la inferencia causal, la representatividad de la encuesta y la comparabilidad de las mediciones. Después introducirá una condición nueva —por ejemplo, que el distrito de control también haya reducido sus emisiones— y te pedirá revisar o limitar tu conclusión. Justifica qué información adicional sería decisiva y distingue con precisión lo que sabes, lo que infieres y lo que no puede concluirse.</p><p>El docente valorará síntesis espontánea, sensibilidad a la incertidumbre, precisión conceptual, respuesta a objeciones, control discursivo, léxico y gramática de nivel avanzado. Registrará la rúbrica piloto C2 y sus comentarios en Moodle. No se solicitan ni se aceptan archivos de voz.</p><p>La evaluación es un instrumento piloto y no constituye una certificación oficial de nivel.</p>',
+            '<h2>Speaking — C2 live oral assessment (5 min)</h2><p>En una sesión oral en directo, realiza la tarea fuente EX-C2-1: <em>“Describe a time when you had to adapt to a big change. You should say what the change was, how you reacted, what you learned, and explain whether you would handle it differently now.”</em> Habla durante aproximadamente dos minutos. Después responde y desarrolla esta pregunta de seguimiento: <em>“Is it important for people to learn to adapt quickly in the modern world?”</em></p><p>El docente observará fluidez y coherencia, vocabulario preciso y matizado, al menos una expresión idiomática natural, hedging, variedad gramatical y respuesta argumentada a la pregunta de seguimiento. Registrará la rúbrica piloto C2 y comentarios en Moodle. La pronunciación se autoevalúa conforme al currículo fuente; no se solicitan ni se aceptan archivos de voz.</p><p>La evaluación es un instrumento piloto y no constituye una certificación oficial de nivel.</p>',
             'C2'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
