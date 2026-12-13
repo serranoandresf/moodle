@@ -735,11 +735,13 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
         (int)$finalspeaking->nosubmissions===1
         && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
         && $pluginvalue((int)$finalspeaking->id,'file')==='0');
-    $assert('C1 final Speaking matches the public-service Part 2 and tax Part 3 source task',
-        str_contains((string)$finalspeaking->intro,'C1 live oral assessment')
-        && str_contains((string)$finalspeaking->intro,'public service in your city')
-        && str_contains((string)$finalspeaking->intro,'even if taxes rise')
-        && str_contains((string)$finalspeaking->intro,'5 min'));
+    $speakinghistory = $DB->record_exists('assign_submission', ['assignment' => $finalspeaking->id])
+        || $DB->record_exists('assign_grades', ['assignment' => $finalspeaking->id]);
+    $assert('C1 source Speaking task is applied before first evidence; historic task text is preserved',
+        $speakinghistory || (str_contains((string)$finalspeaking->intro,'C1 live oral assessment')
+            && str_contains((string)$finalspeaking->intro,'public service in your city')
+            && str_contains((string)$finalspeaking->intro,'even if taxes rise')
+            && str_contains((string)$finalspeaking->intro,'5 min')));
     $assert('final Speaking has active C1 rubric and grading completion',
         $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
     $assert('final Speaking waits for final Writing grading',
