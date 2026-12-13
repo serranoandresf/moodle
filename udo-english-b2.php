@@ -732,7 +732,8 @@ function udo_english_b2_verify_integrity(stdClass $course, array $build): array 
         && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
         && $pluginvalue((int)$finalspeaking->id,'file')==='1'
         && $pluginvalue((int)$finalspeaking->id,'file','maxfilesubmissions')==='1'
-        && $pluginvalue((int)$finalspeaking->id,'file','filetypeslist')==='.mp3,.m4a,.wav,.ogg');
+        && $pluginvalue((int)$finalspeaking->id,'file','filetypeslist')==='.mp3,.m4a,.ogg'
+        && $pluginvalue((int)$finalspeaking->id,'file','maxsubmissionsizebytes')==='12582912');
     $assert('final Speaking has active B2 rubric and grading completion',
         $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
     $assert('final Speaking waits for final Writing grading',
@@ -908,7 +909,7 @@ function udo_english_b2_build_course(): void {
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
             $course,7,'speaking','UDO-ENG-B2-FINAL-SPEAKING','Speaking — Prueba oral B2 (audio asincrónico)',
-            '<h2>Speaking — B2 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 4 minutos. Graba una presentación oral sobre un lugar que te gustaría visitar. Explica dónde está, qué harías allí, con quién viajarías y por qué te atrae. Después responde: Why do people travel? Does tourism always benefit a country? Justifica tus respuestas con ejemplos y matices.</p><p>Utiliza estructuras B2 como condicionales, pasiva, wish, gerund/infinitive y paráfrasis. El docente escuchará el archivo después de la entrega y calificará fluidez, desarrollo, inteligibilidad, vocabulario y control gramatical mediante la rúbrica B2 en Moodle. No se necesita una sesión en directo.</p><p>Sube un solo archivo MP3, M4A, WAV u OGG. No incluyas video, transcripción ni datos sensibles. La entrega no equivale por sí sola a aprobación; se requiere la calificación mínima de la rúbrica. La rúbrica es piloto y no constituye una certificación oficial.</p>',
+            '<h2>Speaking — B2 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 4 minutos. Graba una presentación oral sobre un lugar que te gustaría visitar. Explica dónde está, qué harías allí, con quién viajarías y por qué te atrae. Después responde: Why do people travel? Does tourism always benefit a country? Justifica tus respuestas con ejemplos y matices.</p><p>Utiliza estructuras B2 como condicionales, pasiva, wish, gerund/infinitive y paráfrasis. El docente escuchará el archivo después de la entrega y calificará fluidez, desarrollo, inteligibilidad, vocabulario y control gramatical mediante la rúbrica B2 en Moodle. No se necesita una sesión en directo.</p><p>Sube un solo archivo MP3, M4A u OGG de máximo 12 MB. No incluyas video, transcripción ni datos sensibles. La entrega no equivale por sí sola a aprobación; se requiere la calificación mínima de la rúbrica. La rúbrica es piloto y no constituye una certificación oficial.</p>',
             'B2'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
