@@ -24,6 +24,8 @@ Formatos aceptados: MP3, M4A, WAV y OGG. Se configura una sola entrega de archiv
 
 La mera carga del archivo **no** aprueba Speaking ni completa el criterio. El docente debe escuchar la evidencia, aplicar la rúbrica y registrar calificación y retroalimentación en Moodle. Se mantiene la condición técnica propuesta de al menos 11,2/16 (70%) para completar la tarea final abierta. El control de calidad comprueba que la actividad acepte exactamente un archivo y limite sus tipos a los cuatro formatos de audio indicados.
 
+También se adaptaron los descriptores de las rúbricas A2–C2: se retiraron criterios que solo pueden observarse en una conversación en vivo (interacción espontánea, turn-taking, respuesta a retos en tiempo real) y se reemplazaron por desarrollo de respuestas grabadas, cobertura de consignas, coherencia, argumentación, pronunciación, fluidez y control lingüístico. A1 ya evalúa inteligibilidad, fluidez, cumplimiento de la tarea y lenguaje básico, por lo que no dependía de interacción síncrona.
+
 Las páginas de Speaking de práctica de las unidades permanecen como ejercicios personales sin calificación ni subida obligatoria de archivos. La nueva entrega se utiliza únicamente para la evaluación oral final del nivel.
 
 ## Privacidad y operación
