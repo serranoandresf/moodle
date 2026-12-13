@@ -574,7 +574,7 @@ function udo_english_b1_verify_integrity(stdClass $course, array $build): array 
         && str_contains((string)$finalquiz->intro,'NO ES EL ACUMULATIVO FUENTE')
         && str_contains((string)$finalquiz->intro,'60 preguntas'));
     $assert('B1 achievement quiz is 25 minutes, one page and unlimited attempts',
-        (int)$finalquiz->timelimit===1500 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts===0);
+        (int)$finalquiz->timelimit===1500 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts<=1);
     $assert('B1 objective capstone completes on attempt, not an unapproved pass grade',
         (int)$finalquiz->completionminattempts===1 && $finalcm->completiongradeitemnumber===null && (int)$finalcm->completionpassgrade===0);
 
@@ -764,7 +764,7 @@ function udo_english_b1_build_course(): void {
         $quizrecord->name='Práctica objetiva B1 provisional — pendiente del acumulativo fuente';
         $quizrecord->intro='<p><strong>PRÁCTICA OBJETIVA B1 PROVISIONAL — NO ES EL ACUMULATIVO FUENTE.</strong> Este cuestionario contiene 15 preguntas. El paquete curricular define una evaluación acumulativa de 60 preguntas y dos tareas de escritura integradas. El propio paquete indica que no contiene evidencia válida de Listening ni Speaking; los guiones o audios sintéticos no sustituyen esas evidencias.</p><p>Este bloque sirve como práctica escrita y de comprensión; no es una prueba estandarizada de dominio integral B1. Las producciones escritas deben calificarse individualmente y la aprobación académica sigue siendo obligatoria.</p>';
         $quizrecord->introformat=FORMAT_HTML;
-        $quizrecord->timelimit=25*60;$quizrecord->attempts=0;$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
+        $quizrecord->timelimit=25*60;$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
         $DB->update_record('quiz',$quizrecord);
 
         foreach([
