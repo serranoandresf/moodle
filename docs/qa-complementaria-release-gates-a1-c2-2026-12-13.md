@@ -54,6 +54,8 @@ La lectura del helper compartido de construcción de cuestionarios detecta que i
 
 **Consecuencia:** corregir el array de preguntas de un constructor no garantiza que el cambio llegue a un curso Moodle ya creado. Incluso un nuevo build puede seguir usando preguntas antiguas. Una reparación de C1 U25, B2 U24, C2 U32 u otro banco necesita una migración versionada, no destructiva y específica por pregunta.
 
+**Distinción importante:** Moodle 5.2 core `quiz_add_quiz_question()` busca la entrada de banco (`question_bank_entry`) ya incluida en el quiz y devuelve `false` si esa misma entrada ya tiene slot. Por tanto, repetir la llamada para la misma pregunta no debería duplicar la ranura. El hueco real está antes: el constructor UDO solo importa GIFT cuando la categoría no contiene ninguna pregunta; si la categoría ya está poblada, las nuevas preguntas o correcciones del array no se importan automáticamente. Además, una nueva versión del banco necesita una decisión de actualización explícita para intentos futuros, preservando el historial.
+
 ### Correcciones de fuente aplicadas en esta rama (sin sincronización de banco todavía)
 
 - **B1 U15:** la lección contiene ahora una tabla de tecnología de uso completamente ficticia, identificada expresamente como material de práctica. Computer ownership baja de 55% a 45% entre 2010 y 2025; también hay dos series adicionales para la tarea Writing.
