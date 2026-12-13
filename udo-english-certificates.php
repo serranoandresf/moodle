@@ -8,6 +8,8 @@ function umi_english_certificate_required_activity_ids(string $level): array {
 
     for ($unit = 1; $unit <= 6; $unit++) {
         $unitid = sprintf('%02d', $unit);
+        // Opening each lesson page is a required course-completion activity.
+        $required[] = $prefix . 'U' . $unitid;
         $required[] = $prefix . 'Q-U' . $unitid;
         $required[] = $prefix . 'U' . $unitid . '-WRITING';
     }
@@ -258,8 +260,8 @@ function umi_english_certificate_ensure_academic_approval(
             'assignfeedback_comments_enabled' => 1,
             'assignfeedback_file_enabled' => 0,
             'assignfeedback_editpdf_enabled' => 0,
-            'visible' => 1,
-            'visibleoncoursepage' => 1,
+            'visible' => 0,
+            'visibleoncoursepage' => 0,
             'cmidnumber' => $idnumber,
             'groupmode' => 0,
             'groupingid' => 0,
@@ -317,8 +319,8 @@ function umi_english_certificate_ensure_academic_approval(
 
     foreach ([
         'availability' => $availabilityjson,
-        'visible' => 1,
-        'visibleoncoursepage' => 1,
+        'visible' => 0,
+        'visibleoncoursepage' => 0,
         'completion' => COMPLETION_TRACKING_AUTOMATIC,
         'completiongradeitemnumber' => 0,
         'completionpassgrade' => 1,
@@ -345,10 +347,13 @@ function umi_english_certificate_ensure_academic_approval(
     $gradeitem->hidden = 1;
     $gradeitem->update();
 
+    $approvalcmcheck = $DB->get_record('course_modules', ['id' => $cm->id], '*', MUST_EXIST);
     if ((float)$gradeitem->gradepass !== 100.0
         || (float)$gradeitem->aggregationcoef !== 0.0
         || (int)$gradeitem->weightoverride !== 1
-        || (int)$gradeitem->hidden === 0) {
+        || (int)$gradeitem->hidden === 0
+        || (int)$approvalcmcheck->visible !== 0
+        || (int)$approvalcmcheck->visibleoncoursepage !== 0) {
         throw new coding_exception('Academic sign-off must be pass-marked at 100, hidden from learners and excluded from grade aggregation: ' . $idnumber);
     }
 
@@ -550,13 +555,36 @@ function umi_english_build_completion_certificates(): void {
                 if (!$cm) {
                     throw new coding_exception('Certificate prerequisite activity is missing: ' . $idnumber);
                 }
-                if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
-                    throw new coding_exception('Certificate prerequisite does not track completion: ' . $idnumber);
+
+                $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], IGNORE_MISSING);
+                $islessonpage = (bool)preg_match('/^UDO-ENG-[A-Z][0-9]?\-U[0-9]{2}$/', $idnumber);
+                if ($islessonpage) {
+                    if ($modulename !== 'page') {
+                        throw new coding_exception('Expected a Moodle lesson page for certificate prerequisite: ' . $idnumber);
+                    }
+                    // Require the student to open each of the six actual lesson pages.
+                    $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
+                    $DB->set_field('course_modules', 'completionview', 1, ['id' => $cm->id]);
+                    $cm = $DB->get_record('course_modules', ['id' => $cm->id], '*', MUST_EXIST);
+                }
+
+                if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                    || ($islessonpage && (int)$cm->completionview !== 1)) {
+                    throw new coding_exception('Certificate prerequisite does not track the required completion event: ' . $idnumber);
                 }
                 $criterion = \completion_criteria_activity::fetch([
                     'course' => $course->id,
                     'moduleinstance' => (int)$cm->id,
                 ]);
+                if (!$criterion && $islessonpage) {
+                    // Lesson pages were previously excluded from course completion.
+                    // Add their view criterion now so the certificate gate is enforceable.
+                    $criterion = new \completion_criteria_activity();
+                    $criterion->course = (int)$course->id;
+                    $criterion->module = 'page';
+                    $criterion->moduleinstance = (int)$cm->id;
+                    $criterion->insert();
+                }
                 if (!$criterion) {
                     throw new coding_exception('Certificate prerequisite is not part of course completion: ' . $idnumber);
                 }
