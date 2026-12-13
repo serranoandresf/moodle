@@ -472,6 +472,7 @@ function umi_english_apply_quality_gates(): void {
         if (!$approvalgrade
             || abs((float)$approvalgrade->gradepass - 100.0) > 0.001
             || (float)$approvalgrade->aggregationcoef !== 0.0
+            || (float)$approvalgrade->aggregationcoef2 !== 0.0
             || (int)$approvalgrade->weightoverride !== 1
             || (int)$approvalgrade->hidden === 0
             || (int)$approvalcm->visible !== 0
