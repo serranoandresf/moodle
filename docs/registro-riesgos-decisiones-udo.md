@@ -692,3 +692,13 @@ La revisión de los seis constructores encontró encabezados H2/H3 sin saltos de
 |---|---|---|---|---|---|
 | DEC-79 | Reescribir C2 U32 Q06–Q08 con fuentes de salud/bienestar o añadir fuente C2 específica | Pendiente | Las preguntas tratan de encuesta de confianza en noticias, consulta de fuentes y estudiantes de primer año; esos datos aparecen en C1 U27, no C2 U32 | Sustituir por preguntas sustentadas por audio/reading de bienestar/aislamiento y revisar blueprint | Bloqueado para aceptación |
 | R-82 | C2 U32 contiene tres reactivos fuera de su unidad y reutiliza datos de C1 | Alto | Q06–Q08 preguntan exactamente datos de la encuesta C1 U27; el audio/reading C2 trata otros contenidos. Puede penalizar por contenido no enseñado y filtrar preguntas entre niveles | Retirar/corregir en release, mantener trazabilidad de fuente y ejecutar E2E-45 | Abierto |
+
+
+## 41. Calidad del reactivo Not Given B1 U18 — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-80 | Reescribir B1 U18 “Mr Adams is retired” con referente que aparezca en la lectura | Pendiente | El texto de community project no menciona a Mr Adams; el ítem se marca Not Given solo porque el personaje no aparece | Usar un actor ya introducido y afirmar un dato que la lectura no confirma ni niega; validar que no sea inferible | Abierto |
+| R-83 | Reactivo Not Given débil por personaje no presentado en B1 U18 | Bajo/medio | La respuesta es literalmente Not Given, pero no mide si el alumno distingue información omitida sobre el texto; basta notar un nombre ajeno | Aplicar estándar Not Given con referentes del texto, no contradicción ni confirmación e ítem de prueba en staging | Abierto |
+
+**Resultado complementario:** la pasada True/False/Not Given no detectó otras claves evidentemente invertidas; los principales fallos observados fueron desajustes de fuente ya registrados para C1 U25 y C2 U32.
