@@ -695,6 +695,7 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
         str_contains((string)$finalwriting->intro,'C2 critical synthesis')
         && str_contains((string)$finalwriting->intro,'reducción del 18%')
         && str_contains((string)$finalwriting->intro,'sesgo de selección')
+        && str_contains((string)$finalwriting->intro,'12 min')
         && !str_contains((string)$finalwriting->intro,'public libraries are no longer necessary'));
     $assert('final Writing has active C2 rubric and grading completion',
         $rubricready((int)$finalwritingcm->id) && $finalwritingcm->completiongradeitemnumber!==null);
@@ -710,7 +711,8 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
     $assert('C2 final Speaking is an evidence viva testing uncertainty and causal inference',
         str_contains((string)$finalspeaking->intro,'C2 evidence viva')
         && str_contains((string)$finalspeaking->intro,'inferencia causal')
-        && str_contains((string)$finalspeaking->intro,'revisar o limitar tu conclusión'));
+        && str_contains((string)$finalspeaking->intro,'revisar o limitar tu conclusión')
+        && str_contains((string)$finalspeaking->intro,'5 min'));
     $assert('final Speaking has active C2 rubric and grading completion',
         $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
     $assert('final Speaking waits for final Writing grading',
