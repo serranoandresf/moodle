@@ -134,6 +134,10 @@ function umi_english_quality_writing(stdClass $course, string $level, int $unit,
     $assignment->completionsubmit = 0;
     $assignment->timemodified = time();
     $DB->update_record('assign', $assignment);
+    $assignmentcheck = $DB->get_record('assign', ['id' => $assignment->id], 'id,completionsubmit', MUST_EXIST);
+    if ((int)$assignmentcheck->completionsubmit !== 0) {
+        throw new coding_exception('A written task must not complete on submission alone: ' . $idnumber);
+    }
 
     umi_english_quality_set_grade_completion($course, $cm, 'assign', (int)$assignment->id, 16.0, 11.2, $idnumber);
     umi_english_quality_append_intro(
@@ -214,6 +218,11 @@ function umi_english_quality_final_skill(stdClass $course, string $level, string
         $assignment->completionsubmit = 0;
     }
     $DB->update_record('assign', $assignment);
+    $assignmentcheck = $DB->get_record('assign', ['id' => $assignment->id], 'id,completionsubmit,nosubmissions', MUST_EXIST);
+    if ((int)$assignmentcheck->completionsubmit !== 0
+            || (int)$assignmentcheck->nosubmissions !== ($type === 'speaking' ? 1 : 0)) {
+        throw new coding_exception('Final skill completion/submission mode is not correctly configured: ' . $idnumber);
+    }
 
     umi_english_quality_set_grade_completion($course, $cm, 'assign', (int)$assignment->id, 16.0, 11.2, $idnumber);
     $extra = $type === 'speaking'
@@ -390,6 +399,12 @@ function umi_english_apply_quality_gates(): void {
             'course' => $course->id, 'idnumber' => $approvalid,
         ], '*', MUST_EXIST);
         $approval = $DB->get_record('assign', ['id' => $approvalcm->instance], '*', MUST_EXIST);
+        if (!str_contains((string)$approval->intro, 'NO APROBAR:')
+                || !str_contains((string)$approval->intro, 'grabación fuente validada')
+                || !str_contains((string)$approval->intro, 'interacción oral real')
+                || !str_contains((string)$approval->intro, 'banco fuente')) {
+            throw new coding_exception('Institutional certificate sign-off is missing the assessment-evidence checklist in ' . $level . '.');
+        }
         $approvalgrade = \grade_item::fetch([
             'itemtype' => 'mod', 'itemmodule' => 'assign',
             'iteminstance' => $approval->id, 'itemnumber' => 0,
