@@ -926,6 +926,23 @@ NEW;
         $pageblocksupdated++;
     }
 
+    $oldidentitytranscript = <<<'OLD'
+<h3>Listening — Why languages disappear</h3><blockquote><p>There are currently around seven thousand languages in the world. Researchers estimate that nearly half may disappear by the end of this century. Economic pressure, urbanisation and the weakening of intergenerational transmission are major factors. Yet language revival is possible: Welsh has gained speakers through schools, broadcasting and public services. The preservation of a language requires not only documentation but also opportunities to use it in daily life.</p></blockquote>
+OLD;
+    $newidentitytranscript = <<<'NEW'
+<!-- UDO_C1_U28_AUDIO_TRANSCRIPT_V1 --><h3>Listening — Why languages disappear</h3><blockquote><p><strong>A:</strong> There are currently around seven thousand languages in the world.<br><strong>B:</strong> And researchers estimate that nearly half may disappear by the end of this century.<br><strong>A:</strong> Economic pressure, urbanisation and the weakening of intergenerational transmission are major factors.<br><strong>B:</strong> Yet language revival is possible. Welsh has gained speakers through schools, broadcasting and public services.<br><strong>A:</strong> The preservation of a language requires not only documentation but also opportunities to use it in daily life.</p></blockquote>
+NEW;
+    if (udo_english_c1_ensure_transcript_version(
+        $course,
+        'UDO-ENG-C1-U04',
+        '<!-- UDO_C1_U28_AUDIO_TRANSCRIPT_V1 -->',
+        $oldidentitytranscript,
+        $newidentitytranscript,
+        'And researchers estimate that nearly half may disappear by the end of this century.'
+    )) {
+        $pageblocksupdated++;
+    }
+
     $audio=udo_english_c1_attach_unit_audio($course);
     $writingtasks=udo_english_c1_writing_tasks();$speakingtasks=udo_english_c1_speaking_pages();
     $writingcmids=[];$assignmentscreated=0;$rubricscreated=0;$speakingcreated=0;
