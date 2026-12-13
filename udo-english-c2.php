@@ -20,7 +20,7 @@ function udo_english_c2_unit_pages(): array {
 <li><strong>Unit 36 — Specialised texts and exam mastery:</strong> textos densos de investigación, economía y derecho; estructuras nominales complejas y cláusulas participiales.</li>
 </ol>
 <h3>Cómo estudiar</h3><ol><li>Aprende las palabras por connotación, colocación y registro; registra por qué un sinónimo no siempre es intercambiable.</li><li>Escucha los audios a velocidad normal y observa sarcasmo, ironía, intención y matices de tono.</li><li>Lee textos extensos y especializados; distingue afirmaciones, inferencias y reservas.</li><li>Practica paráfrasis a nivel de oración y párrafo sin cambiar datos ni postura del autor.</li><li>Completa el cuestionario y la tarea Writing; practica Speaking en voz alta y con retroalimentación docente al final.</li></ol>
-<h3>Evaluación</h3><p>El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking. La prueba de logro EX-C2-1 tiene 45 minutos de referencia: Listening (8), Reading (10), lenguaje y datos (8), Writing (14) y Speaking (5). Hay además un simulacro independiente EX-C2-2 con tareas de escritura y TOEFL. La rúbrica y los umbrales son pilotos académicos; no se emite certificado oficial ni se garantiza puntuación de un examen externo.</p>
+<h3>Evaluación</h3><p>El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking. La prueba de logro EX-C2-1 tiene 45 minutos de referencia: cuestionario objetivo de 28 minutos (Listening 10, Reading 10 y Language 8), Writing de síntesis crítica con revisión docente (12) y defensa oral en directo (5). El Writing utiliza un caso hipotético identificado como material didáctico y exige evaluar límites metodológicos, no repetir datos como hechos reales. Hay además un simulacro independiente EX-C2-2 para práctica adicional. Las rúbricas y los umbrales son pilotos académicos. El curso puede emitir un certificado institucional de finalización al cumplir todos los requisitos y la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.</p>
 HTML
         ],
         1 => [
@@ -255,6 +255,20 @@ function udo_english_c2_ensure_page(stdClass $course, int $section, array $page)
         'idnumber' => $page['idnumber'],
     ], '*', IGNORE_MISSING);
     if ($cm) {
+        if ($page['idnumber'] === 'UDO-ENG-C2-GUIDE') {
+            $existingpage = $DB->get_record('page', ['id' => $cm->instance], '*', IGNORE_MISSING);
+            if ($existingpage) {
+                $oldguidecopy = 'El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking. La prueba de logro EX-C2-1 tiene 45 minutos de referencia: Listening (8), Reading (10), lenguaje y datos (8), Writing (14) y Speaking (5). Hay además un simulacro independiente EX-C2-2 con tareas de escritura y TOEFL. La rúbrica y los umbrales son pilotos académicos; no se emite certificado oficial ni se garantiza puntuación de un examen externo.';
+                $newguidecopy = 'El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking. La prueba de logro EX-C2-1 tiene 45 minutos de referencia: cuestionario objetivo de 28 minutos (Listening 10, Reading 10 y Language 8), Writing de síntesis crítica con revisión docente (12) y defensa oral en directo (5). El Writing utiliza un caso hipotético identificado como material didáctico y exige evaluar límites metodológicos, no repetir datos como hechos reales. Hay además un simulacro independiente EX-C2-2 para práctica adicional. Las rúbricas y los umbrales son pilotos académicos. El curso puede emitir un certificado institucional de finalización al cumplir todos los requisitos y la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.';
+                $updatedcontent = str_replace($oldguidecopy, $newguidecopy, (string)$existingpage->content);
+                if ($updatedcontent !== (string)$existingpage->content) {
+                    $existingpage->content = $updatedcontent;
+                    $existingpage->contentformat = FORMAT_HTML;
+                    $DB->update_record('page', $existingpage);
+                    rebuild_course_cache($course->id, true);
+                }
+            }
+        }
         return false;
     }
 
@@ -628,6 +642,8 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
     $assert('C2 achievement quiz has 15 objective questions',(int)$DB->count_records('quiz_slots',['quizid'=>$finalquiz->id])===15);
     $assert('C2 achievement quiz is 28 minutes, one page and unlimited attempts',
         (int)$finalquiz->timelimit===1680 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts===0);
+    $assert('C2 assessment timing totals 45 minutes: 28 objective, 12 Writing and 5 oral',
+        (int)$finalquiz->timelimit===28*60);
     $assert('C2 objective capstone completes on attempt, not an unapproved pass grade',
         (int)$finalquiz->completionminattempts===1 && $finalcm->completiongradeitemnumber===null && (int)$finalcm->completionpassgrade===0);
 
@@ -675,6 +691,11 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
         $pluginvalue((int)$finalwriting->id,'onlinetext')==='1'
         && $pluginvalue((int)$finalwriting->id,'file')==='0'
         && (int)$finalwriting->nosubmissions===0);
+    $assert('C2 final Writing is a differentiated critical synthesis of fictional sources',
+        str_contains((string)$finalwriting->intro,'C2 critical synthesis')
+        && str_contains((string)$finalwriting->intro,'reducción del 18%')
+        && str_contains((string)$finalwriting->intro,'sesgo de selección')
+        && !str_contains((string)$finalwriting->intro,'public libraries are no longer necessary'));
     $assert('final Writing has active C2 rubric and grading completion',
         $rubricready((int)$finalwritingcm->id) && $finalwritingcm->completiongradeitemnumber!==null);
     $assert('final Writing waits for all unit evidence and objective quiz',
@@ -686,6 +707,10 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
         (int)$finalspeaking->nosubmissions===1
         && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
         && $pluginvalue((int)$finalspeaking->id,'file')==='0');
+    $assert('C2 final Speaking is an evidence viva testing uncertainty and causal inference',
+        str_contains((string)$finalspeaking->intro,'C2 evidence viva')
+        && str_contains((string)$finalspeaking->intro,'inferencia causal')
+        && str_contains((string)$finalspeaking->intro,'revisar o limitar tu conclusión'));
     $assert('final Speaking has active C2 rubric and grading completion',
         $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
     $assert('final Speaking waits for final Writing grading',
@@ -849,13 +874,13 @@ function udo_english_c2_build_course(): void {
 
         $finalwriting=udo_english_a1_ensure_final_skill_assignment(
             $course,7,'writing','UDO-ENG-C2-FINAL-WRITING','Writing — Prueba de logro C2',
-            '<h2>Writing — C2 achievement task (12 min)</h2><p>Escribe un ensayo de al menos 200 palabras: “Some people believe that public libraries are no longer necessary because information is available online. To what extent do you agree or disagree?” Usa registro formal, al menos dos expresiones de hedging, una topic sentence nominalizada y una oración hendida o una inversión. Desarrolla razones, ejemplos y una conclusión.</p><p>Entrega el texto en el editor de Moodle. El docente revisará la respuesta con la rúbrica C2 piloto y dejará comentarios. No adjuntes archivos.</p>',
+            '<h2>Writing — C2 critical synthesis (12 min)</h2><p><strong>Tiempo de referencia:</strong> 12 minutos. Lee este caso ficticio, creado exclusivamente para la evaluación didáctica:</p><p><strong>Fuente A — Informe municipal:</strong> dos años después de introducir una zona de bajas emisiones, el registro de la ciudad muestra una reducción del 18% en NO2 en el distrito central. El informe no compara el resultado con un distrito de control ni aísla otros cambios de movilidad.</p><p><strong>Fuente B — Encuesta empresarial:</strong> 41% de 74 negocios que respondieron declaró menos visitas de clientes. La encuesta fue voluntaria, respondió el 22% de los negocios contactados y no existe una medición equivalente anterior a la medida.</p><p>Redacta una síntesis crítica de 250–300 palabras para un comité independiente. Integra ambas fuentes sin tratarlas como pruebas equivalentes; distingue asociación de causalidad, evalúa sesgo de selección y límites de comparación, formula una conclusión proporcionada y especifica qué evidencia adicional cambiaría tu juicio. Mantén la incertidumbre y el alcance exacto de cada dato; no inventes explicaciones causales.</p><p>Entrega el texto en el editor de Moodle. El docente valorará síntesis, juicio crítico, precisión léxica, registro y control gramatical con la rúbrica piloto C2. No adjuntes archivos.</p>',
             'C2'
         );
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
             $course,7,'speaking','UDO-ENG-C2-FINAL-SPEAKING','Speaking — Prueba oral C2 (observación docente)',
-            '<h2>Speaking — C2 live oral assessment (5 min)</h2><p>En una sesión en directo con un docente, describe un servicio público importante de tu ciudad (por ejemplo, una biblioteca, un hospital o el transporte público). Explica cómo lo utiliza la gente, qué problemas tiene y por qué importa a la comunidad. Después responde: ¿deberían los gobiernos gastar más en servicios públicos aunque suban los impuestos?</p><p>El docente observará fluidez, desarrollo, interacción, inteligibilidad, vocabulario académico, hedging, nominalización y control de estructuras C2, y registrará la rúbrica C2 y comentarios en Moodle. No se solicitan ni se aceptan archivos de voz.</p><p>La rúbrica es piloto y no constituye una certificación oficial.</p>',
+            '<h2>Speaking — C2 evidence viva (5 min, live with a teacher)</h2><p>En una defensa oral en directo, presenta en 60–90 segundos tu conclusión sobre el caso hipotético de la zona de bajas emisiones. El docente actuará como examinador y cuestionará la fuerza de la inferencia causal, la representatividad de la encuesta y la comparabilidad de las mediciones. Después introducirá una condición nueva —por ejemplo, que el distrito de control también haya reducido sus emisiones— y te pedirá revisar o limitar tu conclusión. Justifica qué información adicional sería decisiva y distingue con precisión lo que sabes, lo que infieres y lo que no puede concluirse.</p><p>El docente valorará síntesis espontánea, sensibilidad a la incertidumbre, precisión conceptual, respuesta a objeciones, control discursivo, léxico y gramática de nivel avanzado. Registrará la rúbrica piloto C2 y sus comentarios en Moodle. No se solicitan ni se aceptan archivos de voz.</p><p>La evaluación es un instrumento piloto y no constituye una certificación oficial de nivel.</p>',
             'C2'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
