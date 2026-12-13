@@ -751,12 +751,7 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
     ]);
     $assert('A2 new cohorts receive one attempt; pre-existing attempts are preserved',
         $historicalattemptcount > 0 || (int)$finalquiz->attempts === 1);
-    $assert('A2 objective capstone retains the 75 percent grade-based gate',
-        $finalgrade && abs((float)$finalgrade->gradepass - 75.0) < 0.001
-        && (int)$finalquiz->completionminattempts === 0
-        && $finalquizcm->completiongradeitemnumber === 0
-        && (int)$finalquizcm->completionpassgrade === 1);
-    $assert('A2 objective capstone requires 75 percent grade-based completion',
+        $assert('A2 objective capstone requires 75 percent grade-based completion',
         $finalgrade && abs((float)$finalgrade->gradepass - 75.0) < 0.001
         && (int)$finalquiz->completionminattempts === 0
         && $finalquizcm->completiongradeitemnumber === 0
