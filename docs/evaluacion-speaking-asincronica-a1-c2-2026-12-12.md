@@ -18,7 +18,7 @@ La actividad final de Speaking pasa a recibir **un único archivo de audio** env
 - C1: 4–5 minutos; análisis crítico de un servicio público y una postura equilibrada.
 - C2: aproximadamente 5 minutos; evaluación estructurada de un servicio público, contrapunto y conclusión matizada.
 
-Formatos aceptados: MP3, M4A y OGG. Se configura una sola entrega de archivo, sin texto en la actividad de Speaking final y sin video. El límite propio es 10 MiB (10.485.760 bytes) como máximo, usando una opción válida del selector de Moodle por archivo para mantener las grabaciones comprimidas y controlar el uso del volumen de Moodle. El estudiante puede utilizar la grabadora de su móvil o una herramienta local gratuita y exportar el audio a uno de esos formatos.
+Formatos aceptados: MP3, M4A y OGG. Se configura una sola entrega de archivo por envío, sin texto ni video. El constructor selecciona la mayor opción válida del selector de Moodle que no supere 10 MiB (10.485.760 bytes); si el sitio no ofrece ninguna opción positiva dentro de ese límite, detiene la configuración. El estudiante puede usar la grabadora de su móvil o una herramienta local gratuita y exportar el audio a uno de esos formatos.
 
 ## Evaluación y finalización
 
@@ -34,7 +34,9 @@ El estudiante puede emplear nombres y datos ficticios y no debe incluir direcci�
 
 ## Condiciones adicionales para el certificado
 
-La emisión exige que el estudiante haya abierto y completado con vista registrada las seis páginas de lección del nivel, además de los seis cuestionarios, las seis tareas Writing, la prueba objetiva final, el Writing final y el Speaking final. La actividad de aprobación académica interna queda oculta al estudiante y solo la coordinación autorizada puede registrar la aprobación 100/100; esta marca no se suma a la nota del curso.
+La emisión exige que el estudiante haya abierto y completado con vista registrada las seis páginas de lección del nivel, además de los seis cuestionarios, las seis tareas Writing, la prueba objetiva final, el Writing final y el Speaking final. La actividad de aprobación académica interna queda oculta al estudiante y exige una calificación 100/100; esa marca no se suma a la nota del curso.
+
+La autorización debe registrarla una persona institucional habilitada y distinta del estudiante. La matriz de QA propone cuentas separadas para Editing teacher, Non-editing teacher/marker y Student, pero este repositorio no demuestra que esas cuentas estén ya provisionadas. El código oculta la actividad y excluye la marca de la agregación, pero no impone por sí solo que el calificador sea distinto del estudiante. Esa separación de funciones debe probarse con cuentas independientes antes de emitir certificados reales.
 
 Las páginas de lección se incorporan ahora al conjunto formal de criterios de finalización de Moodle. La actividad de certificado depende de todas esas condiciones y de la aprobación interna. La verificación técnica también comprueba que la tarea de autorización permanezca oculta y excluida de la agregación de notas.
 
@@ -44,8 +46,8 @@ Este cambio **no** convierte por sí mismo el curso en una certificación oficia
 
 Antes de integrar a producción siguen pendientes:
 1. PHP lint y compilación completa de la imagen Docker.
-2. Verificar que el plugin de entregas de archivo está habilitado en Moodle y respeta el límite de tamaño del curso/sitio.
-3. Hacer una entrega real de audio con una cuenta independiente de estudiante, comprobar que el alumno solo puede entregar una vez según las reglas configuradas, y comprobar reproducción/descarga por parte del docente.
+2. Verificar en Moodle que el plugin de entregas de archivo está habilitado y que el límite calculado no supera la opción seleccionada ni el máximo global del sitio.
+3. Provisionar cuentas independientes de estudiante y calificador; entregar un audio como estudiante, verificar que se permita un solo archivo por envío y probar la reapertura manual por el docente, si la política la autoriza. Comprobar reproducción y descarga desde el rol docente.
 4. Calificar mediante la rúbrica, comprobar retroalimentación y confirmar que la finalización solo se activa con 11,2/16 o más.
 5. Probar formatos soportados y reproducción en escritorio y móvil.
 6. Repetir todas las comprobaciones A1–C2 y las pruebas de flujo de certificado en un entorno controlado.
