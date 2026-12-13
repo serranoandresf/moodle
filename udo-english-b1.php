@@ -569,10 +569,14 @@ function udo_english_b1_verify_integrity(stdClass $course, array $build): array 
     $finalcm=$getcm('UDO-ENG-B1-Q-ACHIEVEMENT');
     $finalquiz=$DB->get_record('quiz',['id'=>$finalcm->instance],'*',MUST_EXIST);
     $assert('B1 achievement quiz has 15 objective questions',(int)$DB->count_records('quiz_slots',['quizid'=>$finalquiz->id])===15);
-    $assert('B1 achievement quiz is 25 minutes, one page and unlimited attempts',
-        (int)$finalquiz->timelimit===1500 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts===0);
-    $assert('B1 objective capstone completes on attempt, not an unapproved pass grade',
-        (int)$finalquiz->completionminattempts===1 && $finalcm->completiongradeitemnumber===null && (int)$finalcm->completionpassgrade===0);
+    $finalgrade=grade_item::fetch(['itemtype'=>'mod','itemmodule'=>'quiz','iteminstance'=>$finalquiz->id,'itemnumber'=>0]);
+    $assert('B1 achievement quiz is 25 minutes, one page and one controlled attempt',
+        (int)$finalquiz->timelimit===1500 && (int)$finalquiz->questionsperpage===0
+        && (int)$finalquiz->attempts===1 && $finalquiz->preferredbehaviour==='deferredfeedback');
+    $assert('B1 objective capstone requires 75 percent grade-based completion',
+        $finalgrade && abs((float)$finalgrade->gradepass-75.0)<0.001
+        && (int)$finalquiz->completionminattempts===0
+        && $finalcm->completiongradeitemnumber===0 && (int)$finalcm->completionpassgrade===1);
 
     $question=static function(string $name) use ($DB,$build): stdClass {
         return $DB->get_record_sql(
@@ -752,12 +756,12 @@ function udo_english_b1_build_course(): void {
         $finalquestions=udo_english_b1_final_questions();
         $final=udo_english_a1_build_one_quiz(
             $course,7,'UDO-ENG-B1-Q-ACHIEVEMENT','Prueba de logro B1 — Listening, Reading y Language',
-            '<p>Prueba de logro piloto: cinco preguntas de Listening (dos audios), cinco de Reading y gráfico, y cinco de uso del idioma. Tiempo de referencia: 25 minutos. El audio 1 aparece en la pregunta 1, el audio 2 en la pregunta 4 y la lectura con gráfico en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. La producción escrita y la entrevista oral se completan después con revisión docente.</p>',
-            $finalquestions,null,0
+            '<p>Prueba objetiva final B1: 15 preguntas de Listening, Reading y uso del idioma; tiempo máximo 25 minutos y un solo intento. Se exige 75/100 para aprobar este componente. La retroalimentación es diferida y no revela respuestas ni explicaciones durante la evaluación. La producción escrita y la entrevista oral se califican por separado. No constituye por sí sola una certificación oficial.</p>',
+            $finalquestions,75,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('B1 achievement quiz must have 15 questions.');
         $quizrecord=$DB->get_record('quiz',['id'=>$final['quizid']],'*',MUST_EXIST);
-        $quizrecord->timelimit=25*60;$quizrecord->attempts=0;$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
+        $quizrecord->timelimit=25*60;$quizrecord->attempts=1;$quizrecord->preferredbehaviour='deferredfeedback';$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
         $DB->update_record('quiz',$quizrecord);
 
         foreach([
