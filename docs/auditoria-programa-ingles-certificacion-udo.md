@@ -454,3 +454,35 @@ Por tanto, el parche de #40 a `certificate_repository` no sustituye esos control
 Cuando no hay destinatarios de correo configurados, el servicio de email no invoca `email_to_user` para estudiantes, docentes ni terceros. La ruta de proceso aun así genera y marca como procesado el registro de emisión; el PDF se obtiene por la funcionalidad de descarga del certificado. Esto no requiere un servicio externo de correo ni una plataforma SaaS de certificación.
 
 **Implicación operativa:** la prueba de aceptación debe confirmar los dos caminos por separado: (a) cron crea una única emisión elegible sin enviar correos; y (b) el endpoint manual/directo rechaza a un usuario que aún no satisface la disponibilidad del certificado, incluso cuando accede con privilegios de administración. La inspección estática no sustituye esas pruebas.
+
+## 21. Auditoría de respaldo y restauración — 13 de diciembre de 2026
+
+### Cobertura del respaldo
+
+El script `moodle-backup` produce un archivo por día de la semana con:
+- un volcado PostgreSQL en formato custom (`pg_dump -Fc`);
+- el directorio `/var/moodledata`, incluidos los archivos del curso y entregas;
+- exclusión de cachés, sesiones, temporales, papelera, bloqueos y archivo temporal de mantenimiento.
+
+El objeto se sube al bucket S3/Railway ya configurado. La clave por día de semana limita el histórico a las últimas siete ejecuciones exitosas de cada ciclo semanal; no se ha propuesto ampliar la retención para evitar costos adicionales. El entrypoint programa el respaldo diario a las 03:00 UTC cuando están disponibles las variables S3. Una falla se registra y no detiene Moodle, pero el script no genera una alerta externa.
+
+### Riesgo detectado en la restauración
+
+El script `moodle-restore` reemplaza la base de datos y los archivos del sitio. Antes de hacerlo:
+1. extrae `database.dump`, pero no verifica previamente la integridad completa del archivo tar ni que el árbol `moodledata/filedir` esté incluido;
+2. no ejecuta `pg_restore --list` para validar el volcado antes de borrar el esquema público;
+3. no exige una variable de confirmación explícita para una operación destructiva.
+
+Después ejecuta `DROP SCHEMA public CASCADE`, restaura el dump, elimina el contenido existente de `/var/moodledata` y extrae el directorio respaldado. Un archivo incompleto o dañado puede, por tanto, fallar después de que el destino haya sido borrado.
+
+**No ejecutar `moodle-restore` sobre producción como prueba.** La rutina es destructiva y no se ha llevado a cabo ninguna restauración controlada.
+
+### Controles propuestos antes de declarar recuperabilidad
+
+- Añadir prevalidación íntegra de `tar -tzf`, contenido `database.dump`, directorio `moodledata/filedir` y `pg_restore --list`, todo antes de escribir la página de mantenimiento o modificar datos.
+- Exigir una confirmación por ejecución, por ejemplo `MOODLE_RESTORE_CONFIRM=YES`, además del nombre/día de backup.
+- Probar una restauración aislada, con la misma versión de Moodle/código, validando login, cursos, actividades, entregas, intentos y archivos.
+- Registrar fecha, hash del archivo, versión de código y resultado de restauración en un informe de recuperación.
+- Mantener el bucket y la retención actuales; no añadir un servicio, almacenamiento ni una ampliación paga como parte de esta mejora.
+
+**Estado:** respaldo lógico y de archivos preparado y subida nocturna confirmada previamente; alcance revisado estáticamente. Integridad de una copia descargada, prevalidación mejorada y restauración de ensayo permanecen **Not run**. No se modificó el bucket, el volumen, la base de datos ni la configuración de Railway.
