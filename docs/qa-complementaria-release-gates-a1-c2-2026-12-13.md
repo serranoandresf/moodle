@@ -79,6 +79,32 @@ Estas son correcciones de los arrays de construcción y del contenido de página
 
 **Estado:** Not run. No modificar bancos ni intentos de producción.
 
+### Correcciones complementarias de esta rama que aún necesitan prueba
+
+- **B2 mapa Northbridge:** el helper de mapa ahora incluye una descripción espacial lineal vinculada al diagrama por `aria-describedby`, sin asociar funciones a números de sala ni revelar respuestas. Esto mejora instalaciones limpias; el helper actual solo lo inserta cuando falta el marcador, por lo que una pregunta que ya tenga el mapa no recibe la descripción automáticamente. Requiere migración versionada y prueba con lector de pantalla.
+- **C2 tareas finales:** la consigna final de Writing ahora exige síntesis crítica de dos posturas ficticias sobre biblioteca física/acceso digital; Speaking propone un dilema de asignación de presupuesto con intereses en conflicto. Se distingue así el estímulo C2 del C1. El tiempo de referencia y la longitud de Writing siguen sujetos a pilotaje; no se consideran validados.
+
+### E2E-58 — Accesibilidad y versionado del mapa B2
+
+1. Instalar el cuestionario B2 final en un Moodle de prueba y confirmar que el mapa conserva su geometría.
+2. Confirmar que la descripción lineal está disponible mediante el texto asociado a `aria-describedby` y que el lector de pantalla anuncia entrada, corredor, habitaciones izquierda/derecha y habitación al final.
+3. Verificar que la descripción no asigna funciones a habitaciones ni contiene pistas de respuestas del audio.
+4. Probar teclado, zoom, móvil y ambos idiomas de interfaz; confirmar que la tabla visual y la descripción no se contradicen.
+5. Repetir con pregunta existente que ya tenga el marcador del mapa. Si no contiene descripción accesible, diseñar una nueva versión de la pregunta y preservar la versión que usaron intentos históricos.
+
+**Estado:** Not run. No editar preguntas de producción en el lugar.
+
+### E2E-59 — Protección de consignas finales con evidencia histórica
+
+1. En staging, crear una actividad final sin entregas y comprobar que una modificación autorizada de la consigna puede aplicarse.
+2. Crear una segunda actividad con una entrega ficticia y una tercera con calificación ficticia; volver a ejecutar el constructor con texto cambiado.
+3. Confirmar que el constructor se detiene ante registros en `assign_submission` o `assign_grades` y que el nombre, texto, formato, entrega y calificación existentes permanecen intactos.
+4. Verificar que una consigna no modificada sigue siendo idempotente aunque tenga evidencia histórica.
+5. Si hace falta modificar una tarea que ya recibió evidencia, crear una actividad versionada aprobada por coordinación; no sobrescribir, borrar ni reiniciar los registros antiguos.
+6. Comparar la tarea C1/C2 visible, la rúbrica activa y muestras ancla; validar el tiempo, la longitud, la carga de síntesis y los ajustes razonables antes de aceptación.
+
+**Estado:** Not run. Esta protección no sustituye la creación de una actividad versionada cuando ya existe evidencia.
+
 ## 4. Validez de evaluación y diferenciación A1–C2
 
 - Los exámenes finales usan 15 reactivos fijos por nivel; barajar opciones no crea formas paralelas ni aleatoriza preguntas. Se necesitan blueprint, banco ampliado, equivalencia y decisión sobre exposición.
