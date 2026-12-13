@@ -764,7 +764,10 @@ function udo_english_b1_build_course(): void {
         $quizrecord->name='Práctica objetiva B1 provisional — pendiente del acumulativo fuente';
         $quizrecord->intro='<p><strong>PRÁCTICA OBJETIVA B1 PROVISIONAL — NO ES EL ACUMULATIVO FUENTE.</strong> Este cuestionario contiene 15 preguntas. El paquete curricular define una evaluación acumulativa de 60 preguntas y dos tareas de escritura integradas. El propio paquete indica que no contiene evidencia válida de Listening ni Speaking; los guiones o audios sintéticos no sustituyen esas evidencias.</p><p>Este bloque sirve como práctica escrita y de comprensión; no es una prueba estandarizada de dominio integral B1. Las producciones escritas deben calificarse individualmente y la aprobación académica sigue siendo obligatoria.</p>';
         $quizrecord->introformat=FORMAT_HTML;
-        $quizrecord->timelimit=25*60;$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
+        $objectiveattemptcount=$DB->count_records('quiz_attempts',['quiz'=>$quizrecord->id]);
+        if($objectiveattemptcount===0) $quizrecord->timelimit=25*60;
+        else if((int)$quizrecord->timelimit!==25*60) mtrace('udo: B1 objective quiz time limit preserved because historical attempts exist.');
+        $quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
         $DB->update_record('quiz',$quizrecord);
 
         foreach([
