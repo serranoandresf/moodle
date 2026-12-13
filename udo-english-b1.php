@@ -57,7 +57,15 @@ HTML
 <h3>Grammar — First conditional and possibility</h3><p><strong>If + present simple, will + base verb:</strong> <em>If you update the app, it will work.</em> Con <em>unless</em> (= if not): <em>The app won't work unless you update it.</em> <em>May/might + base verb</em> expresa posibilidad. Nunca uses will inmediatamente después de if en este patrón.</p>
 <h3>Listening — A phone problem</h3><blockquote><p><strong>A:</strong> My phone keeps switching off. The battery is at five per cent.<br><strong>B:</strong> If you plug it in for an hour, it will probably work.<br><strong>A:</strong> I did that yesterday, but it died again.<br><strong>B:</strong> You may need a new battery. If it's still under guarantee, the shop will fix it for free.<br><strong>A:</strong> I bought it eight months ago. I'll take it to the shop tomorrow, unless it rains heavily.</p></blockquote>
 <h3>Reading — Living online</h3><blockquote><p>A recent survey in a small town found that 70 per cent of teenagers check their phones within ten minutes of waking up. Experts warn that if young people sleep with their phones beside the bed, they will sleep less. However, technology also has clear advantages. If you have a reliable connection, you can study online or talk to relatives abroad. Some schools have introduced phone-free hours, and teachers report that students concentrate better. The experts suggest that families agree on simple rules, such as switching off devices at dinner.</p></blockquote>
-<h3>Describing trends</h3><table><thead><tr><th>Trend</th><th>Language</th><th>Example</th></tr></thead><tbody><tr><td>Upward</td><td>rise, increase, go up</td><td>Smartphone ownership rose sharply.</td></tr><tr><td>Downward</td><td>drop, fall, decrease</td><td>Computer ownership fell gradually.</td></tr><tr><td>No change</td><td>remain stable, stay the same</td><td>The figure remained stable.</td></tr><tr><td>Twice as much</td><td>double</td><td>The number doubled in five years.</td></tr></tbody></table><p>Un gráfico breve se describe con introducción, resumen general (overall) y dos frases con datos. No inventes cifras que no aparecen.</p>
+<h3>Describing trends</h3><table><thead><tr><th>Trend</th><th>Language</th><th>Example</th></tr></thead><tbody><tr><td>Upward</td><td>rise, increase, go up</td><td>Smartphone ownership rose sharply.</td></tr><tr><td>Downward</td><td>drop, fall, decrease</td><td>Computer ownership fell gradually.</td></tr><tr><td>No change</td><td>remain stable, stay the same</td><td>The figure remained stable.</td></tr><tr><td>Twice as much</td><td>double</td><td>The number doubled in five years.</td></tr></tbody></table><p>Un gráfico breve se describe con introducción, resumen general (overall) y dos frases con datos. Usa únicamente las cifras mostradas en la fuente.</p>
+<h3>Fictional dataset — Technology use in a local survey</h3>
+<p><strong>Datos completamente ficticios para práctica lingüística; no representan estadísticas nacionales ni una encuesta real.</strong> Share of surveyed households (%):</p>
+<table><thead><tr><th>Technology</th><th>2010</th><th>2015</th><th>2020</th><th>2025</th></tr></thead><tbody>
+<tr><td>Computer ownership</td><td>55</td><td>52</td><td>48</td><td>45</td></tr>
+<tr><td>Smartphone ownership</td><td>20</td><td>45</td><td>70</td><td>85</td></tr>
+<tr><td>Regular online study</td><td>10</td><td>25</td><td>40</td><td>60</td></tr>
+</tbody></table>
+<p>Describe the overall trends, compare at least two technologies and include at least three accurate figures. Remember that these figures are fictional classroom data.</p>
 <h3>Practice</h3><ol><li>If you ___ (not charge) your phone, it will die.</li><li>I won't go ___ you come with me. (unless / if)</li><li>The number rose from 20 to 40. It ___ in five years.</li><li>Write one sentence with may and one with first conditional.</li></ol><p><strong>Respuestas:</strong> don't charge; unless; doubled.</p>
 HTML
         ],
@@ -188,7 +196,7 @@ function udo_english_b1_question_sets(): array {
             ["Who provided a small grant?", ["The police","The council","A local shop","The school"], 1, "The council provided a small grant."],
             ["What does the teenager want to study?", ["Social work"], 0, "The text says social work.", "shortanswer"],
             ["The building had been empty for years.", [], 1, "The reading says it was empty for years.", "truefalse"],
-            ["Mr Adams is retired.", ["True","False","Not Given"], 2, "The text does not mention this.", "multichoice"],
+            ["The teenager lives near the youth centre.", ["True","False","Not Given"], 2, "The reading says what the teenager wants to study, but it does not state where the teenager lives.", "multichoice"],
             ["The building, ___ was empty for years, is now used by families.", ["who","which","where","whose"], 1, "Which refers to things."],
             ["Choose the correct reported sentence.", ["He told me he was late.","He told that me he was late.","He said me that he was late.","He told me that he is late yesterday."], 0, "Tell + person; reported tense agrees with the past reporting verb."]
         ]
