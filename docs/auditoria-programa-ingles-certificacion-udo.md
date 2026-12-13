@@ -357,3 +357,50 @@ Fuentes técnicas contrastadas:
 - Dockerfile y `udo-english-certificates.php` del repositorio UDO.
 - Entry point `railway-entrypoint.sh`, que ejecuta cron cada 60 segundos.
 - Plugin Custom Certificate, commit fijado en el Dockerfile: [version.php](https://github.com/mdjnelson/moodle-mod_customcert/blob/0bb261441e65cb020e2361aea234482f0850409e/version.php), [verify_certificate.php](https://github.com/mdjnelson/moodle-mod_customcert/blob/0bb261441e65cb020e2361aea234482f0850409e/verify_certificate.php), [QR element](https://github.com/mdjnelson/moodle-mod_customcert/blob/0bb261441e65cb020e2361aea234482f0850409e/element/qrcode/classes/element.php) y [changelog](https://github.com/mdjnelson/moodle-mod_customcert/blob/0bb261441e65cb020e2361aea234482f0850409e/CHANGES.md).
+
+## 17. Bloqueo de emisión automática y revisión de integración de propuestas — 13 de diciembre de 2026
+
+### Hallazgo confirmado en el plugin fijado
+
+La inspección del commit exacto de Custom Certificate 5.2.14 usado por el Dockerfile revela una diferencia entre el servicio de emisión y su consulta de selección:
+
+- El servicio `certificate_issuer_service` sabe crear una emisión cuando `issueautomatically=1`.
+- Sin embargo, `certificate_repository::list_for_issuance_run()` selecciona las actividades programadas solo cuando hay correo a estudiantes, correo a docentes o destinatarios externos. Su `WHERE` no incluye `c.issueautomatically`.
+- UDO desactiva todos los envíos de correo. Por ello, el valor `issueautomatically=1` por sí solo **no garantiza que la actividad entre en el lote de emisión automática**.
+
+La rama de integración de audio/Speaking (#40) incluye `scripts/patch-customcert-automatic-issuance.php`, que modifica la consulta para incluir `c.issueautomatically = :issueautomatically` y añade el parámetro correspondiente. También añade en el servicio de emisión directa una comprobación de `uservisible` y `available` calculada para el estudiante destinatario, no para el administrador que pueda estar operando la sesión. El parche valida los patrones upstream esperados, admite la forma ya parcheada y falla de forma cerrada si el código fijado cambia. El Dockerfile ejecuta PHP lint sobre el script y los dos servicios modificados.
+
+**Estado:** corrección de código preparada, pero no ejecutada ni probada en una construcción/instancia Moodle. Hasta demostrar una emisión real sin correo, no marcar la emisión automática como aceptada.
+
+### Protección de la aprobación académica
+
+La misma rama #40 incorpora `local_udogradeguard`, un complemento local que observa los eventos de calificación de Assignment y del libro de calificaciones. Para los seis identificadores de aprobación UDO:
+
+- exige un calificador distinto del estudiante;
+- exige la capacidad `local/udogradeguard:approve`;
+- comprueba las recalificaciones de sistema contra el registro del calificador original;
+- retira la nota inválida del Assignment y del libro de calificaciones y deja incompleta la actividad de aprobación.
+
+La capacidad se concede por defecto a los arquetipos **Manager** y **Editing teacher**. Esto separa las cuentas y evita la autoaprobación, pero no restringe la autorización a una persona o grupo de coordinación específicamente nombrado. Si la política institucional exige solo coordinación académica, habrá que limitar y asignar explícitamente esa capacidad. El complemento no almacena datos de perfil adicionales; sí modifica notas inválidas y requiere pruebas de eventos, calificaciones bloqueadas, recálculos y finalización. El README de la propia rama exige esas pruebas y no se encontró un conjunto específico de pruebas automatizadas del complemento en los archivos revisados.
+
+### Comparación y decisión de integración
+
+| Propuesta | Aporte que se conserva | Riesgo o pendiente |
+|---|---|---|
+| PR #43 — [evaluación y evidencia histórica](https://github.com/serranoandresf/moodle/pull/43) | Protege intentos, notas, escalas, configuración de finalización y textos de tareas ya usados; identifica cuestionarios que no coinciden con bancos fuente y los etiqueta como práctica provisional; incluye aprobación académica oculta. | No incorpora por sí sola Speaking final asincrónico ni el parche del programador de Custom Certificate. |
+| PR #40 — [audio local y Speaking asincrónico](https://github.com/serranoandresf/moodle/pull/40) | Agrega audio local, entrega de un único archivo Speaking, compuerta de separación de funciones y los dos arreglos del plugin de certificados descritos arriba. | Su controlador central modifica escalas, condiciones y configuración de actividades sin la protección histórica completa de #43; necesita integrar esa protección antes de aceptar una actualización sobre cursos usados. |
+| PR #45 — [solo umbral objetivo A2–C2](https://github.com/serranoandresf/moodle/pull/45) | Corrige 75/100 en los cinco exámenes objetivos finales. | Se solapa con #43 y es menos amplio; no debe incorporarse separadamente sin resolver la política histórica de #43. |
+| PR #38 — [ocultar compuerta interna](https://github.com/serranoandresf/moodle/pull/38) | Corrige la visibilidad de la aprobación académica. | Su finalidad ya aparece cubierta en #40 y #43; evitar integrar el mismo cambio dos veces. |
+
+**Ruta de revisión recomendada:** utilizar #43 como referencia de preservación de evidencia académica; trasladar desde #40 únicamente el Speaking asincrónico, los audios suplementarios locales, la restricción de emisión directa del certificado y el filtro `issueautomatically`, preservando las salvaguardas históricas y el control de aprobación. La política de permisos de coordinación deberá aprobarse y probarse por separado. No integrar PR #45 ni #38 como cambios paralelos si el contenido ya está contemplado en la rama resultante.
+
+### Condiciones antes de aceptar o desplegar
+
+1. Resolver conflictos de los constructores y el controlador central sin reescribir entregas, intentos, notas ni umbrales de cursos con evidencia histórica.
+2. Ejecutar PHP lint y construcción completa de imagen en un entorno gratuito/aislado; el Dockerfile revisado declara esas comprobaciones, pero no se han ejecutado para esta integración.
+3. Probar con cuentas distintas la aprobación propia, la aprobación por docente autorizado, la edición directa desde el libro de calificaciones, la recalificación de sistema y la calificación bloqueada.
+4. Probar emisión automática con todos los correos desactivados; comprobar que se crea una sola emisión por estudiante elegible y que la actividad no se puede emitir antes de las condiciones de disponibilidad.
+5. Probar Speaking asincrónico desde escritorio y móvil; comprobar que la entrega del archivo no completa la actividad hasta recibir nota docente aprobatoria.
+6. Revisar privacidad y retención de archivos de voz, así como los datos personales que expone la verificación pública QR (sección 16).
+
+**Estado de liberación:** no hay fusión, despliegue, cambio de base de datos, emisión real de certificado ni gasto nuevo asociados a esta revisión. Las cuatro propuestas relacionadas permanecen en borrador y main/producción no se modificaron.
