@@ -20,7 +20,7 @@ function udo_english_c2_unit_pages(): array {
 <li><strong>Unit 36 — Specialised texts and exam mastery:</strong> textos densos de investigación, economía y derecho; estructuras nominales complejas y cláusulas participiales.</li>
 </ol>
 <h3>Cómo estudiar</h3><ol><li>Aprende las palabras por connotación, colocación y registro; registra por qué un sinónimo no siempre es intercambiable.</li><li>Escucha los audios a velocidad normal y observa sarcasmo, ironía, intención y matices de tono.</li><li>Lee textos extensos y especializados; distingue afirmaciones, inferencias y reservas.</li><li>Practica paráfrasis a nivel de oración y párrafo sin cambiar datos ni postura del autor.</li><li>Completa el cuestionario y la tarea Writing; practica Speaking en voz alta y con retroalimentación docente al final.</li></ol>
-<h3>Evaluación</h3><p>El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking. La prueba de logro EX-C2-1 tiene 45 minutos de referencia: Listening (8), Reading (10), lenguaje y datos (8), Writing (14) y Speaking (5). Hay además un simulacro independiente EX-C2-2 con tareas de escritura y TOEFL. La rúbrica y los umbrales son pilotos académicos; no se emite certificado oficial ni se garantiza puntuación de un examen externo.</p>
+<h3>Evaluación</h3><p>El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking. La prueba de logro EX-C2-1 tiene 45 minutos de referencia: Listening (8), Reading (10), lenguaje y datos (8), Writing (14) y Speaking grabado con revisión docente (5). Hay además un simulacro independiente EX-C2-2 con tareas de escritura y TOEFL. La rúbrica y los umbrales son pilotos académicos. Moodle puede emitir una constancia interna de finalización, pero esta no certifica oficialmente dominio MCER ni equivale a un examen externo.</p>
 HTML
         ],
         1 => [
@@ -815,7 +815,7 @@ function udo_english_c2_build_course(): void {
         $finalquestions=udo_english_c2_final_questions();
         $final=udo_english_a1_build_one_quiz(
             $course,7,'UDO-ENG-C2-Q-ACHIEVEMENT','Prueba de logro C2 — Listening, Reading y Language',
-            '<p>Prueba de logro C2 basada en EX-C2-1. Tiempo total de referencia: 45 minutos: Listening (10 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (12 min) y Speaking docente (5 min) en las actividades siguientes. Los dos audios aparecen en las preguntas 1 y 4; el texto de lectura y sus párrafos aparecen en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
+            '<p>Prueba de logro C2 basada en EX-C2-1. Tiempo total de referencia: 45 minutos: Listening (10 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (12 min) y Speaking grabado con revisión docente (5 min) en las actividades siguientes. Los dos audios aparecen en las preguntas 1 y 4; el texto de lectura y sus párrafos aparecen en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
             $finalquestions,null,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('C2 achievement quiz must have 15 questions.');
