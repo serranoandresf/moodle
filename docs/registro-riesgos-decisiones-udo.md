@@ -702,3 +702,13 @@ La revisión de los seis constructores encontró encabezados H2/H3 sin saltos de
 | R-83 | Reactivo Not Given débil por personaje no presentado en B1 U18 | Bajo/medio | La respuesta es literalmente Not Given, pero no mide si el alumno distingue información omitida sobre el texto; basta notar un nombre ajeno | Aplicar estándar Not Given con referentes del texto, no contradicción ni confirmación e ítem de prueba en staging | Abierto |
 
 **Resultado complementario:** la pasada True/False/Not Given no detectó otras claves evidentemente invertidas; los principales fallos observados fueron desajustes de fuente ya registrados para C1 U25 y C2 U32.
+
+
+## 42. Clasificación doble de C1/C2 Q15 en Reading y Language use — 12 de diciembre de 2026
+
+| ID | Decisión / riesgo | Nivel | Consecuencia / evidencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| DEC-81 | Ratificar clasificación de C1/C2 Q15 y corregir instrucciones visibles de habilidad | Pendiente | Q15 en ambos cursos interpreta un gráfico incluido con Reading; los encabezados Language use abarcan hasta Q15 | O modificar encabezados a Q9–14 (C1) y Q8–14 (C2) y etiquetar Q15 como Reading/data, o reescribir Q15 como Language use; validar blueprint | Bloqueado para aceptación |
+| R-84 | Preguntas Q15 quedan clasificadas simultáneamente como Reading y Language use en C1/C2 | Alto | Instrucciones contradictorias pueden inducir preparación/respuesta errónea y desordenar blueprint/reportes de habilidad | Asignar una sola habilidad por ítem, actualizar encabezado/intro y probar el flujo con estudiante ficticio en E2E-47 | Abierto |
+
+**Evidencia:** C1 attach_final_reading declara que la tabla sirve a Q15; C1 Language heading incluye 9–15. C2 attach_final_reading señala que el gráfico sirve a Q15; C2 Language heading incluye 8–15.
