@@ -733,7 +733,7 @@ function udo_english_b2_verify_integrity(stdClass $course, array $build): array 
         && $pluginvalue((int)$finalspeaking->id,'file')==='1'
         && $pluginvalue((int)$finalspeaking->id,'file','maxfilesubmissions')==='1'
         && $pluginvalue((int)$finalspeaking->id,'file','filetypeslist')==='.mp3,.m4a,.ogg'
-        && $pluginvalue((int)$finalspeaking->id,'file','maxsubmissionsizebytes')==='12582912');
+        && $pluginvalue((int)$finalspeaking->id,'file','maxsubmissionsizebytes')===(string)udo_english_a1_speaking_file_limit_bytes($course));
     $assert('final Speaking has active B2 rubric and grading completion',
         $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
     $assert('final Speaking waits for final Writing grading',
