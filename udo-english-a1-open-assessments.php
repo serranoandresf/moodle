@@ -1,8 +1,8 @@
 <?php
-// Create learner writing and speaking evidence tasks for the UDO A1 pilot.
-// Each task accepts one authentic student submission and gives the teacher
-// a native Moodle rubric. Rubric scores are formative and do not set an
-// institutional pass threshold until Academic Coordination approves one.
+// Create A1 unit Writing submissions and self-practice Speaking pages.
+// Writing is submitted as text; unit Speaking practice is ungraded.
+// The final Speaking task is a separate level-specific audio assignment with
+// asynchronous teacher grading. Rubrics remain provisional pending approval.
 
 function udo_english_a1_open_task_data(): array {
     return [
@@ -554,7 +554,7 @@ function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit, string
     $rubriclabel = $unit > 0 ? 'Unit ' . $unit : 'Final achievement task';
     $definition = (object)[
         'name' => $level . ' ' . ucfirst($type) . ' — ' . $rubriclabel . ' (pilot rubric)',
-        'description' => '<p><strong>Formative ' . s($level) . ' pilot rubric.</strong> Four criteria are scored from 0 to 4 (maximum 16). This rubric supports feedback and consistent observation; it is not a validated CEFR assessment or a certification decision. Academic Coordination must approve the descriptors, weighting and any pass threshold before they are used as a formal progression or award rule.</p>',
+        'description' => '<p><strong>Formative ' . s($level) . ' pilot rubric.</strong> Four criteria are scored from 0 to 4 (maximum 16). This rubric supports feedback and consistent teacher review of submitted evidence; it is not a validated CEFR assessment or a certification decision. Academic Coordination must approve the descriptors, weighting and any pass threshold before they are used as a formal progression or award rule.</p>',
         'descriptionformat' => FORMAT_HTML,
         'status' => gradingform_controller::DEFINITION_STATUS_READY,
         'rubric' => [
