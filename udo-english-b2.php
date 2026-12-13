@@ -267,8 +267,8 @@ function udo_english_b2_question_sets(): array {
             ["How much does the tour ticket cost?",["8 euros","10 euros","12 euros","15 euros"],2,"The ticket costs twelve euros."],
             ["Children under ______ travel free.",["ten"],0,"The guide says children under ten travel free.","shortanswer"],
             ["Tourists should keep away from the boats.",[],1,"The guide says keep away from the boats.","truefalse"],
-            ["What does the notice say about the swimming pool?",["It is closed on Monday from 9 to 1.","It is open all day Monday.","It is closed for the whole week.","It is free on Monday."],0,"The notice says the pool is closed for cleaning on Monday from 9 a.m. to 1 p.m."],
-            ["Guests should inform reception before ______ on the day of departure to extend their stay.",["11 a.m."],0,"The notice says before 11 a.m.","shortanswer"],
+            ["What will the council use the daily visitor charge for?",["Repairing historic buildings","Building a new airport","Paying for free bus travel","Advertising summer festivals"],0,"The reading says the daily charge is used to repair historic buildings."],
+            ["Researchers suggest that visitors stay longer in surrounding ______.",["villages"],0,"The reading recommends staying longer in surrounding villages so the benefits are shared more evenly.","shortanswer"],
             ["Choose the correct collocation.",["do a mistake","make a decision","make research","do a risk"],1,"Make a decision is a standard collocation."]
         ]
     ];
