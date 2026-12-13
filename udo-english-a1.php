@@ -778,3 +778,21 @@ try {
     mtrace('udo: C2 pilot builder failed safely: ' . get_class($e) . ': ' . $e->getMessage());
     mtrace($e->getTraceAsString());
 }
+
+
+// Attach the supplemental locally generated A1-C2 listening and speaking-practice
+// tracks after all six level builders have created their unit pages.
+require_once(__DIR__ . '/udo-english-additional-audio.php');
+try {
+    $additionalAudio = umi_english_attach_supplemental_audio();
+    mtrace('udo: supplemental audio ensured; expected=' . $additionalAudio['expected']
+        . '; attached=' . $additionalAudio['tracksattached']
+        . '; already attached=' . $additionalAudio['alreadyattached']
+        . '; files created=' . $additionalAudio['filescreated']
+        . '; pages updated=' . $additionalAudio['pagesupdated']
+        . '; skipped=' . $additionalAudio['skipped']
+        . '; formative practice only; no quiz or grade policy changed.');
+} catch (Throwable $e) {
+    mtrace('udo: supplemental audio attachment failed safely: ' . get_class($e) . ': ' . $e->getMessage());
+    mtrace($e->getTraceAsString());
+}
