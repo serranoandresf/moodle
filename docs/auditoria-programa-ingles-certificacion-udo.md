@@ -529,3 +529,12 @@ La pregunta Q03 del examen B2 utiliza un mapa espacial Northbridge insertado com
 ### Resultado favorable de jerarquía y enlaces en HTML fuente
 
 La lectura estática de los seis constructores encuentra H2/H3 sin saltos de jerarquía, ningún elemento `img` incrustado y ningún enlace vacío o genérico de “haz clic aquí”. El HTML final del tema y plugins, las etiquetas accesibles y el orden de foco de teclado siguen pendientes de E2E-48.
+
+
+## 29. Desajustes adicionales de fuente B2 U24 y C2 U32 — 12 de diciembre de 2026
+
+La segunda pasada confirmó dos problemas más:
+- B2 U24 Q10/Q11 requieren un aviso de piscina y una política de recepción (cierre lunes 9–1 y hora límite 11 a.m.), pero la página incluye el recorrido por el puerto, un reading sobre turismo en Valdora y una tabla; el audio solo cubre el Old Harbour Heritage Walk. La unidad declara como objetivo leer un aviso cotidiano, pero el aviso requerido no está publicado en el contenido inspeccionado.
+- C2 U32 Q06–Q08 preguntan por una encuesta sobre confianza en noticias compartidas, más de 70% que no consulta la fuente original y muestra limitada a estudiantes de primer año. Esos datos están en C1 U27 (media literacy), no en la unidad C2 U32 sobre bienestar y aislamiento. Los reactivos aparentan haber sido copiados sin actualizar su fuente.
+
+Se registran DEC-78/R-81 y DEC-79/R-82, con E2E-45. Junto con C1 U25 Q09/Q10, quedan tres desajustes confirmados por cotejo con fuente; E2E-44/45 exigen matriz completa de pregunta→objetivo→fuente→clave→feedback para los 432 reactivos antes del release. No se ha modificado ningún banco en Moodle activo.
