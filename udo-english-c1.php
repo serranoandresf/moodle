@@ -641,8 +641,7 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
         $writing=$DB->get_record('assign',['id'=>$writingcm->instance],'*',MUST_EXIST);
         $assert('unit '.$unit.' Writing accepts online text only',
             $pluginvalue((int)$writing->id,'onlinetext')==='1'
-            && $pluginvalue((int)$writing->id,'file')==='0'
-            );
+            && $pluginvalue((int)$writing->id,'file')==='0');
         $assert('unit '.$unit.' has active C1 rubric',$rubricready((int)$writingcm->id));
         $unitwritingcmids[$unit]=(int)$writingcm->id;$allcoursecmids[]=(int)$writingcm->id;
 
