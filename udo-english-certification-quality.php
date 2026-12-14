@@ -698,9 +698,13 @@ function umi_english_quality_apply_certificate_release_hold(stdClass $course, st
         }
     }
 
+    $certificates = $DB->get_records('customcert', ['course' => (int)$course->id]);
+    if (!$certificates) {
+        $reasons[] = 'No Custom Certificate activity is configured for this level.';
+    }
+
     $held = !empty($reasons);
     if ($held) {
-        $certificates = $DB->get_records('customcert', ['course' => (int)$course->id]);
         foreach ($certificates as $certificate) {
             if ((int)$certificate->issueautomatically !== 0) {
                 $certificate->issueautomatically = 0;
@@ -709,7 +713,6 @@ function umi_english_quality_apply_certificate_release_hold(stdClass $course, st
         }
         mtrace('udo: CERTIFICATE RELEASE HOLD — ' . $level . ': ' . implode(' | ', $reasons));
     } else {
-        $certificates = $DB->get_records('customcert', ['course' => (int)$course->id]);
         foreach ($certificates as $certificate) {
             if ((int)$certificate->issueautomatically === 0) {
                 mtrace('udo: CERTIFICATE RELEASE HOLD REMAINS — ' . $level . ': automatic issuance is disabled pending an explicit institutional release.');
