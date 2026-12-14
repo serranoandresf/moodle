@@ -1,20 +1,37 @@
 #!/bin/bash
-# Pack a database dump and the data directory (uploaded files, without caches) and
-# upload them to the Railway bucket. Keyed by weekday: the bucket always holds the
-# last 7 nightly backups. Run it by hand (railway ssh) before risky changes.
+# Pack the Moodle database and uploaded files, then upload the last 7 weekday copies.
+# A shared lock prevents a backup from racing with a restore.
 set -euo pipefail
 
+data=/var/moodledata
+lockfile=/tmp/moodle-operation.lock
+restore_request=/tmp/moodle-restore-requested
+if [ -e "$restore_request" ] || [ -e "$data/.moodle-restore-failed" ]; then
+  echo "moodle-backup: skipped because a restore is pending or manual recovery is required."
+  exit 0
+fi
+
+exec 9>"$lockfile"
+if ! flock -n -s 9; then
+  echo "moodle-backup: skipped because another exclusive Moodle operation is active."
+  exit 0
+fi
+if [ -e "$restore_request" ] || [ -e "$data/.moodle-restore-failed" ]; then
+  echo "moodle-backup: skipped because a restore is pending or manual recovery is required."
+  exit 0
+fi
+
 f=/tmp/moodle-$(date -u +%a).tar.gz
-tmp=$(mktemp -d)
+tmp=$(mktemp -d /tmp/moodle-backup.XXXXXX)
 trap 'rm -rf "$f" "$tmp"' EXIT
 
-pg_dump -Fc -f "$tmp/database.dump"  # reads the PG* variables
+pg_dump -Fc -f "$tmp/database.dump"
 tar -czf "$f" -C "$tmp" database.dump -C /var \
   --exclude=moodledata/cache --exclude=moodledata/localcache --exclude=moodledata/sessions \
   --exclude=moodledata/temp --exclude=moodledata/trashdir --exclude=moodledata/lock \
-  --exclude=moodledata/climaintenance.html moodledata
-# Railway buckets are virtual-hosted style: https://<bucket>.<endpoint host>/<key>
-curl -fsS --aws-sigv4 "aws:amz:${S3_REGION:-auto}:s3" \
+  --exclude=moodledata/climaintenance.html --exclude=moodledata/.moodle-restore-failed \
+  moodledata
+curl -fsS --aws-sigv4 "aws:amz:\${S3_REGION:-auto}:s3" \
   -u "$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY" \
-  -T "$f" "https://$S3_BUCKET.${S3_ENDPOINT#https://}/${f##*/}"
-echo "moodle-backup: uploaded ${f##*/} ($(du -h "$f" | cut -f1))"
+  -T "$f" "https://$S3_BUCKET.\${S3_ENDPOINT#https://}/\${f##*/}"
+echo "moodle-backup: uploaded \${f##*/} ($(du -h "$f" | cut -f1))"
