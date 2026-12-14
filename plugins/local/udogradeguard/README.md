@@ -13,7 +13,8 @@ UDO certificate-approval assignments:
 An approval mark is accepted only when:
 - the grading user is a different Moodle account from the learner; and
 - the grading user has the module capability local/udogradeguard:approve
-  (granted by default to Manager and Editing teacher archetypes).
+  (granted by default to the Manager archetype only; Editing teacher is not
+  authorised by default).
 
 The plugin observes Assignment grading and Gradebook changes. A human actor must
 be a different account from the learner and hold the approval capability. When
