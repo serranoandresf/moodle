@@ -1,20 +1,98 @@
 #!/bin/bash
-# Restore a backup made by moodle-backup, replacing the database and the data
-# directory. This is intentionally destructive and requires an explicit per-run
-# confirmation. Visitors see the maintenance page while data is being replaced.
-#   MOODLE_RESTORE_CONFIRM=YES moodle-restore Mon
-#   MOODLE_RESTORE_CONFIRM=YES moodle-restore /tmp/moodle-Mon.tar.gz
-set -euo pipefail
+# Restore a Moodle backup with an exclusive operation lock and a local rollback copy.
+# A failed restore never silently leaves Moodle serving a partially-restored database.
+set -Eeuo pipefail
 
-if [ "${MOODLE_RESTORE_CONFIRM:-}" != "YES" ]; then
-  echo "moodle-restore: refused; this replaces the live database and moodledata. Re-run with MOODLE_RESTORE_CONFIRM=YES after confirming the target and backup." >&2
+if [ "\${MOODLE_RESTORE_CONFIRM:-}" != "YES" ]; then
+  echo "moodle-restore: refused; set MOODLE_RESTORE_CONFIRM=YES after confirming the target and backup." >&2
   exit 2
 fi
 
-src=${1:?usage: MOODLE_RESTORE_CONFIRM=YES moodle-restore <Mon|Tue|...|Sun|/path/to/moodle-Day.tar.gz>}
+: "\${PGDATABASE:?PGDATABASE is not set}"
+for command in flock pg_dump pg_restore psql tar curl df du stat; do
+  command -v "$command" >/dev/null 2>&1 || {
+    echo "moodle-restore: required command is missing: $command" >&2
+    exit 2
+  }
+done
+
 data=/var/moodledata
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+lockfile=/tmp/moodle-operation.lock
+restore_request=/tmp/moodle-restore-requested
+failed_marker="$data/.moodle-restore-failed"
+tmp=$(mktemp -d /tmp/moodle-restore.XXXXXX)
+added_maintenance=0
+restore_started=0
+restore_finished=0
+
+cleanup() {
+  local status=$?
+  trap - EXIT
+  set +e
+
+  if [ "$restore_started" -eq 1 ] && [ "$restore_finished" -eq 0 ]; then
+    echo "moodle-restore: target restore failed; attempting automatic rollback to the pre-restore snapshot." >&2
+    local db_ok=0 data_ok=0
+    if [ -s "$tmp/pre-restore.dump" ]; then
+      restore_database "$tmp/pre-restore.dump" && db_ok=1
+    fi
+    if [ -s "$tmp/pre-restore-moodledata.tar.gz" ]; then
+      restore_moodledata "$tmp/pre-restore-moodledata.tar.gz" && data_ok=1
+    fi
+    if [ "$db_ok" -eq 1 ] && [ "$data_ok" -eq 1 ]; then
+      rm -f "$failed_marker"
+      if [ "$added_maintenance" -eq 1 ]; then
+        rm -f "$data/climaintenance.html"
+      fi
+      echo "moodle-restore: automatic rollback completed. The requested restore did not complete." >&2
+    else
+      touch "$failed_marker"
+      if [ ! -e "$data/climaintenance.html" ]; then
+        install -o www-data -m 644 /usr/local/share/railway/maintenance.html "$data/climaintenance.html"
+      fi
+      echo "moodle-restore: FATAL — automatic rollback was incomplete. Maintenance is retained and Moodle cron/backups will remain paused until manual recovery." >&2
+    fi
+  elif [ "$restore_started" -eq 0 ] && [ "$added_maintenance" -eq 1 ]; then
+    rm -f "$data/climaintenance.html"
+  fi
+
+  rm -rf "$tmp"
+  rm -f "$restore_request"
+  exit "$status"
+}
+
+restore_database() {
+  local dumpfile="$1"
+  psql -q -v ON_ERROR_STOP=1 -c 'BEGIN; DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public; COMMIT;'
+  pg_restore --no-owner --exit-on-error --single-transaction -d "$PGDATABASE" "$dumpfile"
+}
+
+restore_moodledata() {
+  local archive="$1"
+  find "$data" -mindepth 1 -maxdepth 1 ! -name climaintenance.html -exec rm -rf -- {} +
+  tar -xzf "$archive" -C /var --no-same-owner --no-same-permissions --exclude=database.dump moodledata
+  chown -R www-data: "$data"
+}
+
+trap cleanup EXIT
+
+if [ -e "$failed_marker" ]; then
+  echo "moodle-restore: a previous rollback failed; inspect and clear $failed_marker only after manual recovery." >&2
+  exit 2
+fi
+if [ -e "$restore_request" ]; then
+  echo "moodle-restore: another restore request is already active." >&2
+  exit 2
+fi
+printf 'requested %s\n' "$(date -u +%FT%TZ)" > "$restore_request"
+
+exec 9>"$lockfile"
+if ! flock -x -w "\${MOODLE_RESTORE_LOCK_TIMEOUT:-180}" 9; then
+  echo "moodle-restore: could not obtain the exclusive operation lock; cron or a backup may still be running." >&2
+  exit 2
+fi
+
+src=\${1:?usage: MOODLE_RESTORE_CONFIRM=YES moodle-restore <Mon|Tue|...|Sun|/path/to/moodle-Day.tar.gz>}
 if [ ! -f "$src" ]; then
   case "$src" in
     Mon|Tue|Wed|Thu|Fri|Sat|Sun) ;;
@@ -23,13 +101,16 @@ if [ ! -f "$src" ]; then
       exit 2
       ;;
   esac
-  curl -fsS --aws-sigv4 "aws:amz:${S3_REGION:-auto}:s3" -u "$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY" \
-    -o "$tmp/backup.tar.gz" "https://$S3_BUCKET.${S3_ENDPOINT#https://}/moodle-$src.tar.gz"
-  src=$tmp/backup.tar.gz
+  : "\${S3_BUCKET:?S3_BUCKET is not set}"
+  : "\${S3_ACCESS_KEY_ID:?S3_ACCESS_KEY_ID is not set}"
+  : "\${S3_SECRET_ACCESS_KEY:?S3_SECRET_ACCESS_KEY is not set}"
+  : "\${S3_ENDPOINT:?S3_ENDPOINT is not set}"
+  curl -fsS --aws-sigv4 "aws:amz:\${S3_REGION:-auto}:s3" -u "$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY" \
+    -o "$tmp/backup.tar.gz" "https://$S3_BUCKET.\${S3_ENDPOINT#https://}/moodle-$src.tar.gz"
+  src="$tmp/backup.tar.gz"
 fi
 
-# Read and validate the complete archive before touching the database or volume.
-# tar -tzf reads the entire gzip stream, so truncation/checksum errors fail here.
+# Validate the entire compressed archive and its paths before touching live data.
 tar -tzf "$src" > "$tmp/archive.list"
 rootdbcount=$(awk '$0 == "database.dump" { count++ } END { print count + 0 }' "$tmp/archive.list")
 if [ "$rootdbcount" -ne 1 ]; then
@@ -60,34 +141,78 @@ if [ ! -s "$tmp/database.dump" ]; then
 fi
 pg_restore --list "$tmp/database.dump" > "$tmp/restore-list.txt"
 if [ ! -s "$tmp/restore-list.txt" ]; then
-  echo "moodle-restore: PostgreSQL dump validation returned no archive entries." >&2
+  echo "moodle-restore: database dump validation returned no archive entries." >&2
   exit 1
 fi
-: "${PGDATABASE:?PGDATABASE is not set}"
 
-# All archive and database-dump checks above finish before the destructive steps.
-install -o www-data -m 644 /usr/local/share/railway/maintenance.html "$data/climaintenance.html"
-psql -q -v ON_ERROR_STOP=1 -c 'set client_min_messages = warning' -c 'drop schema public cascade' -c 'create schema public'
-pg_restore --no-owner --exit-on-error -d "$PGDATABASE" "$tmp/database.dump"
-find "$data" -mindepth 1 -maxdepth 1 ! -name climaintenance.html -exec rm -rf {} +
-tar -xzf "$src" -C /var --exclude=database.dump moodledata
+# Pause new Moodle requests using the standard dataroot maintenance marker.
+# Existing cron/backup operations are drained by the exclusive lock above.
+if [ ! -e "$data/climaintenance.html" ]; then
+  install -o www-data -m 644 /usr/local/share/railway/maintenance.html "$data/climaintenance.html"
+  added_maintenance=1
+fi
+sleep "\${MOODLE_RESTORE_DRAIN_SECONDS:-5}"
+
+# A rollback snapshot is mandatory. Check free ephemeral space conservatively before
+# creating it; if space is insufficient, abort before replacing any production data.
+database_bytes=$(psql -XAtq -v ON_ERROR_STOP=1 -c 'SELECT pg_database_size(current_database())')
+data_bytes=$(du -sb "$data" | awk '{print $1}')
+available_bytes=$(df -PB1 "$tmp" | awk 'NR == 2 {print $4}')
+for value in "$database_bytes" "$data_bytes" "$available_bytes"; do
+  [[ "$value" =~ ^[0-9]+$ ]] || {
+    echo "moodle-restore: could not calculate safe local rollback space." >&2
+    exit 1
+  }
+done
+required_bytes=$((database_bytes + data_bytes + 67108864))
+if [ "$available_bytes" -lt "$required_bytes" ]; then
+  echo "moodle-restore: insufficient ephemeral disk for a rollback snapshot; required at least $required_bytes bytes, available $available_bytes. No live data was replaced." >&2
+  exit 1
+fi
+
+pg_dump -Fc -f "$tmp/pre-restore.dump"
+pg_restore --list "$tmp/pre-restore.dump" > "$tmp/pre-restore-list.txt"
+if [ ! -s "$tmp/pre-restore-list.txt" ]; then
+  echo "moodle-restore: pre-restore database snapshot could not be verified." >&2
+  exit 1
+fi
+tar -czf "$tmp/pre-restore-moodledata.tar.gz" -C /var \
+  --exclude=moodledata/cache --exclude=moodledata/localcache --exclude=moodledata/sessions \
+  --exclude=moodledata/temp --exclude=moodledata/trashdir --exclude=moodledata/lock \
+  --exclude=moodledata/climaintenance.html --exclude=moodledata/.moodle-restore-failed \
+  moodledata
+if ! tar -tzf "$tmp/pre-restore-moodledata.tar.gz" | grep -Eq '^moodledata/filedir(/|$)'; then
+  echo "moodle-restore: pre-restore moodledata snapshot is incomplete." >&2
+  exit 1
+fi
+
+# Destructive work starts only after the target archive and rollback copies validate.
+restore_started=1
+restore_database "$tmp/database.dump"
+find "$data" -mindepth 1 -maxdepth 1 ! -name climaintenance.html -exec rm -rf -- {} +
+tar -xzf "$src" -C /var --no-same-owner --no-same-permissions --exclude=database.dump moodledata
 chown -R www-data: "$data"
 
-# A backup from an older release: bring its database up to this one.
-rc=0; moodle upgrade --is-pending >/dev/null 2>&1 || rc=$?
+# A backup from an older release must be upgraded. Never hide a CLI failure.
+rc=0
+moodle upgrade --is-pending >/dev/null 2>&1 || rc=$?
 case "$rc" in
   0)
-    # The restored database is already at the image version.
+    echo "moodle-restore: restored database is already at the image version."
     ;;
   2)
-    # A backup from an older release: bring its database up to this one.
-    moodle upgrade --non-interactive | { grep -v -e '^++ Success' -e '^-->' || true; }
+    echo "moodle-restore: upgrading restored database to the image/plugin version."
+    moodle upgrade --non-interactive
     ;;
   *)
-    echo "moodle-restore: Moodle upgrade preflight failed with exit code $rc; maintenance remains enabled" >&2
+    echo "moodle-restore: Moodle upgrade preflight failed with exit code $rc." >&2
     exit "$rc"
     ;;
 esac
 moodle purge_caches
-rm -f "$data/climaintenance.html"
-echo "moodle-restore: done"
+
+if [ "$added_maintenance" -eq 1 ]; then
+  rm -f "$data/climaintenance.html"
+fi
+restore_finished=1
+echo "moodle-restore: done; target restore validated and rollback snapshot discarded."
