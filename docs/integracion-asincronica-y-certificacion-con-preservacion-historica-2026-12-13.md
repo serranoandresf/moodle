@@ -82,6 +82,22 @@ Antes de considerar esta rama lista para producción deben superarse todas estas
 - Las pruebas de restauración completas, Speaking real, QR y emisión automática están **Not run**.
 - Los certificados generados por Moodle son credenciales internas de finalización. Esta integración no demuestra registro ETDH, reconocimiento de institución de educación superior ni certificación oficial MCER/CEFR, IELTS o TOEFL.
 
+## 6. Bloqueo jurídico e institucional de la certificación oficial
+
+Esta integración es exclusivamente técnica y pedagógica. La credencial Moodle configurada aquí es un certificado interno de finalización; no convierte a UDO en una IES reconocida, IETDH licenciada ni programa ETDH registrado, y no acredita oficialmente un nivel MCER/CEFR.
+
+La ruta jurídica de UDO permanece **BLOQUEADA / PENDIENTE DE EVIDENCIA** hasta identificar al titular legal y probar documentalmente la vía aplicable (IES reconocida o IETDH), la jurisdicción, la licencia o reconocimiento, los registros de programa y las certificaciones de calidad exigibles. Si se opta por ETDH, cada programa de formación académica debe documentar la intensidad mínima aplicable (160 horas), y la oferta virtual requiere demostrar los requisitos de la Resolución MEN 015177 de 2022, entre ellos estrategia virtual, tutorías, identidad/participación, personal idóneo y portal institucional propio .edu.co. No se debe anunciar la oferta como registrada ni emitir un Certificado de Conocimientos Académicos sin los actos y evidencias correspondientes.
+
+Además, la Ley 2630 de 2026 (vigente desde el 27 de agosto de 2026) establece el registro de los proyectos de formación en lenguas ante la Comisión Asesora de la Política Pública Nacional de Multilingüismo (art. 23) y prevé una nueva Norma Técnica Colombiana en el plazo máximo legal de seis meses (art. 14). La NTC 5580 conserva vigencia hasta la adopción de la nueva norma; la ley no la deroga automáticamente el día de su promulgación. Al corte de esta auditoría, la instalación/procedimiento operativo de registro y la adopción de la nueva norma requieren confirmación documental directa. La fecha límite legal calculada para el plazo de seis meses es el **27 de febrero de 2027**.
+
+El expediente documental y las puertas L0–L9/PPNM-1 a PPNM-5 están desarrollados en la [PR #44 — auditoría normativa y ruta jurídica](https://github.com/serranoandresf/moodle/pull/44). Esa PR también está en borrador y no equivale a radicación, licencia, registro ni autorización. No se ha presentado solicitud ni se ha realizado pago alguno.
+
+**Regla de liberación:** ningún pase de Docker, Moodle, rúbricas, audio, cron o QR puede levantar estas condiciones legales. La emisión y la publicidad como programa reconocido deben permanecer bloqueadas hasta contar con pruebas oficiales y aprobación institucional documentada.
+
+## 7. Comprobaciones posteriores a este expediente
+
+Se añadió una revisión fail-closed del control de liberación: además de las actividades académicas, ahora exige que la compuerta UDO-ENG-{nivel}-CERT-APPROVAL exista, conserve su rúbrica documental de aprobación, criterio de finalización y marca 100/100 oculta y sin ponderación; el interruptor issueautomatically se limita al UDO-ENG-{nivel}-CERT exacto y no afecta otras actividades CustomCert que pudieran existir en el curso. Esta verificación es por inspección de código; requiere PHP lint y pruebas Moodle aisladas antes de aceptarse.
+
 ## 5. Referencias de propuestas
 
 - PR #40: audios locales y Speaking asincrónico.
