@@ -359,6 +359,10 @@ La auditoría #36 señaló que la línea base localizada contenía 18/36 paquete
 
 También se registró una discrepancia grande entre las horas guiadas calculadas en el manual (22,4 horas) y una propuesta separada de 1.160 horas. Falta un plan verificado por nivel con horas de contacto/estudio autónomo, actividades, evaluación y justificación. No publicar duración ni créditos hasta conciliarlos y aprobarlos.
 
+### Expediciones de certificado y requisitos internos
+
+Cuando `customcert_issues` ya contiene expediciones, el constructor conserva disponibilidad y plantilla del CustomCert heredado para permitir su re-descarga/verificación; desactiva nuevas emisiones desde esa actividad antigua y exige una actividad/plantilla versionada para cohortes futuras. En actividades sin expediciones, se pueden aplicar los nuevos prerrequisitos y la plantilla UDO. El requisito de aprobación académica se aplica con `showc=false`: sigue siendo obligatorio, pero no revela el nombre ni los detalles del control interno en el texto de disponibilidad visible al estudiante.
+
 ## 8. Continuidad, seguridad y restauración
 
 - La auditoría del proceso de backup observó que `pg_dump` y `moodledata` se copian en momentos distintos mientras Moodle está activo; no demuestra consistencia temporal conjunta.
