@@ -789,9 +789,11 @@ function umi_english_build_completion_certificates(): void {
             if ($certificatehistory) {
                 // Preserve the activity's existing availability and PDF template so
                 // issued learners can still reach and re-download historical certificates.
-                // Do not create more issues through this legacy activity; a versioned
-                // certificate activity is required for future cohorts.
-                $customcert->issueautomatically = 0;
+                // Also preserve an already-authorised issuance switch: one previous issue
+                // must not block every subsequent eligible learner in the same cohort.
+                // A new technical/institutional hold still takes precedence.
+                $previousissuance = (int)$customcert->issueautomatically;
+                $customcert->issueautomatically = $prerequisitehold ? 0 : $previousissuance;
                 $customcert->emailstudents = 0;
                 $customcert->notifystudents = 0;
                 $customcert->emailteachers = 0;
