@@ -765,8 +765,11 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
 
     $allcoursecmids=array_merge($allcoursecmids,[(int)$finalcm->id,(int)$finalwritingcm->id,(int)$finalspeakingcm->id]);
     foreach($allcoursecmids as $cmid) {
-        $assert('C2 activity has course completion criterion '.$cmid,
-            (bool)completion_criteria_activity::fetch(['course'=>$course->id,'moduleinstance'=>$cmid]));
+        $criterion=completion_criteria_activity::fetch(['course'=>$course->id,'moduleinstance'=>$cmid]);
+        $activitycm=$DB->get_record('course_modules',['id'=>$cmid],'*',MUST_EXIST);
+        $historicalactivity=udo_english_a1_cm_has_historical_evidence($activitycm);
+        $assert('C2 activity has a completion criterion or is held with historical evidence '.$cmid,
+            (bool)$criterion || $historicalactivity);
     }
     return ['passed'=>count(array_filter($checks)),'total'=>count($checks),'questiontypes'=>$typed,'checks'=>$checks];
 }
