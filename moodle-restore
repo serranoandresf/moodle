@@ -84,6 +84,24 @@ restore_moodledata() {
   chown -R www-data: "$data"
 }
 
+# Do not extract symlinks, hard links, devices or FIFOs from a backup archive.
+# These can redirect writes outside moodledata even when member names look safe.
+validate_moodledata_tar_types() {
+  local archive="$1"
+  local verbose_list="$2"
+  local label="$3"
+
+  tar -tvzf "$archive" > "$verbose_list"
+  if ! awk 'substr($1, 1, 1) != "d" && substr($1, 1, 1) != "-" { invalid = 1 } END { exit invalid }' "$verbose_list"; then
+    echo "moodle-restore: $label contains a symlink, hard link or special filesystem entry; refusing extraction." >&2
+    return 1
+  fi
+  if ! awk '$1 ~ /^d/ && $NF ~ /^moodledata\\/filedir\\/?$/ { found = 1 } END { exit !found }' "$verbose_list"; then
+    echo "moodle-restore: $label does not contain moodledata/filedir as a real directory." >&2
+    return 1
+  fi
+}
+
 trap cleanup EXIT
 
 if [ -e "$failed_marker" ]; then
@@ -150,6 +168,7 @@ if ! awk '
   echo "moodle-restore: backup contains unexpected top-level paths; refusing extraction." >&2
   exit 1
 fi
+validate_moodledata_tar_types "$src" "$tmp/archive.verbose" "backup archive"
 
 tar -xzf "$src" -C "$tmp" database.dump
 if [ ! -s "$tmp/database.dump" ]; then
@@ -199,10 +218,7 @@ tar -czf "$tmp/pre-restore-moodledata.tar.gz" -C /var \
   --exclude=moodledata/climaintenance.html --exclude=moodledata/.moodle-restore-failed \
   moodledata
 tar -tzf "$tmp/pre-restore-moodledata.tar.gz" > "$tmp/pre-restore-moodledata.list"
-if ! grep -Eq '^moodledata/filedir(/|$)' "$tmp/pre-restore-moodledata.list"; then
-  echo "moodle-restore: pre-restore moodledata snapshot is incomplete." >&2
-  exit 1
-fi
+validate_moodledata_tar_types "$tmp/pre-restore-moodledata.tar.gz" "$tmp/pre-restore-moodledata.verbose" "pre-restore snapshot"
 
 # Destructive work starts only after the target archive and rollback copies validate.
 restore_started=1
