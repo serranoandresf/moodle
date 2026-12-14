@@ -400,22 +400,33 @@ function umi_english_certificate_ensure_academic_approval(
         mtrace('udo: HOLD REVIEW — ' . $idnumber . ' historical approval grade item differs from the current 100/100 hidden marker; no historical values changed.');
     }
 
+    // Existing course/module completion history is also protected. Adding the new
+    // sign-off as a course-completion criterion could recalculate historic completion
+    // statuses even when this approval Assignment itself has never been used.
+    $coursecompletionhistory = $DB->record_exists('course_completions', ['course' => (int)$course->id])
+        || $DB->record_exists_select(
+            'course_modules_completion',
+            'coursemoduleid IN (SELECT id FROM {course_modules} WHERE course = :courseid)',
+            ['courseid' => (int)$course->id]
+        );
+
     $criterion = \completion_criteria_activity::fetch([
         'course' => $course->id,
         'moduleinstance' => (int)$cm->id,
     ]);
-    if (!$criterion && !$approvalhistory) {
+    if (!$criterion && !$approvalhistory && !$coursecompletionhistory) {
         $criterion = new \completion_criteria_activity();
         $criterion->course = (int)$course->id;
         $criterion->module = 'assign';
         $criterion->moduleinstance = (int)$cm->id;
         $criterion->insert();
+    } else if (!$criterion && $coursecompletionhistory) {
+        mtrace('udo: HOLD REVIEW — academic approval criterion not added to a course with historic completion records; certificate remains unavailable pending controlled migration: ' . $idnumber);
     }
 
     // Course-completion aggregation can recalculate existing learner completion status.
     // Keep historical course aggregation intact; the certificate activity itself has explicit
     // availability conditions for every required activity and this staff approval.
-    $coursecompletionhistory = $DB->record_exists('course_completions', ['course' => $course->id]);
     if (!$approvalhistory && !$coursecompletionhistory) {
         $overall = new \completion_aggregation(['course' => $course->id, 'criteriatype' => null]);
         $overall->setMethod(COMPLETION_AGGREGATION_ALL);
