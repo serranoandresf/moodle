@@ -207,11 +207,12 @@ function udo_english_a1_ensure_final_skill_assignment(
     ], '*', IGNORE_MISSING);
     $onlinetext = ($type === 'writing');
     $voiceupload = ($type === 'speaking');
-    $speakingfilesize = $voiceupload ? udo_english_a1_speaking_file_limit_bytes($course) : 0;
+    $speakingfilesize = 0;
     $submissionsenabled = $onlinetext || $voiceupload;
     $created = false;
 
     if (!$cm) {
+        $speakingfilesize = $voiceupload ? udo_english_a1_speaking_file_limit_bytes($course) : 0;
         $moduleinfo = (object)[
             'modulename' => 'assign',
             'module' => (int)$module->id,
@@ -280,6 +281,9 @@ function udo_english_a1_ensure_final_skill_assignment(
     $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', MUST_EXIST);
     $historicalevidence = $DB->record_exists('assign_submission', ['assignment' => $assignment->id])
         || $DB->record_exists('assign_grades', ['assignment' => $assignment->id]);
+    if ($voiceupload && !$historicalevidence && $speakingfilesize === 0) {
+        $speakingfilesize = udo_english_a1_speaking_file_limit_bytes($course);
+    }
     $changes = false;
     if (!$historicalevidence) {
         if ((string)$assignment->name !== $name) {
@@ -608,7 +612,11 @@ function udo_english_a1_verify_final_skill_assessment(
         && (string)$speakingfile === '1'
         && (string)$speakingfilecount === '1'
         && (string)$speakingfiletypes === '.mp3,.m4a,.ogg'
-        && (string)$speakingfilesize === (string)udo_english_a1_speaking_file_limit_bytes($course);
+        && (int)$speakingfilesize > 0
+        && (int)$speakingfilesize <= 10 * 1024 * 1024;
+    if (!$speakinghistory && $asyncspeaking) {
+        $asyncspeaking = (string)$speakingfilesize === (string)udo_english_a1_speaking_file_limit_bytes($course);
+    }
     $legacyspeaking = (int)$speaking->nosubmissions === 1
         && (string)$speakingtext === '0'
         && (string)$speakingfile === '0';
@@ -620,11 +628,11 @@ function udo_english_a1_verify_final_skill_assessment(
         'iteminstance' => (int)$speaking->id,
         'itemnumber' => 0,
     ]);
-    $assert('Speaking completion requires a teacher-awarded passing grade',
-        $speakinggrade
-        && abs((float)$speakinggrade->gradepass - 11.2) < 0.001
-        && (int)$speakingcm->completiongradeitemnumber === 0
-        && (int)$speakingcm->completionpassgrade === 1);
+    $assert('New Speaking requires a 11.2/16 teacher pass; historical grading policy is preserved',
+        $speakinggrade && ($speakinghistory
+            || (abs((float)$speakinggrade->gradepass - 11.2) < 0.001
+                && (int)$speakingcm->completiongradeitemnumber === 0
+                && (int)$speakingcm->completionpassgrade === 1)));
 
     foreach ([
         [(int)$writingcm->id, 'writing'],
