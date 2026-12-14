@@ -55,11 +55,11 @@ public function issue_certificate(int $certificateid, int $userid): int {
         // Other CustomCert activities retain Moodle's normal manual-issue behaviour.
         $certificate = $this->db->get_record('customcert', ['id' => $certificateid], 'id,issueautomatically', MUST_EXIST);
         $cm = get_coursemodule_from_instance('customcert', $certificateid, 0, false, MUST_EXIST);
-        if (preg_match('/\\AUDO-ENG-(?:A1|A2|B1|B2|C1|C2)-CERTIFICATE\\z/', (string)$cm->idnumber)
+        if (preg_match('/\AUDO-ENG-(?:A1|A2|B1|B2|C1|C2)-CERTIFICATE\z/', (string)$cm->idnumber)
             && empty($certificate->issueautomatically)) {
             // Do not create a new issue through cron or a direct download request.
             // Existing issue rows remain available for verification/re-download.
-            throw new \\moodle_exception('notavailable', 'error');
+            throw new \moodle_exception('notavailable', 'error');
         }
 
         // Enforce activity availability for the learner, not the current actor.
