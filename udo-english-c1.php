@@ -719,9 +719,7 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
 
     $finalwritingcm=$getcm('UDO-ENG-C1-FINAL-WRITING');
     $finalwriting=$DB->get_record('assign',['id'=>$finalwritingcm->instance],'*',MUST_EXIST);
-    $writinghistory = $DB->record_exists('assign_submission', ['assignment' => $finalwriting->id])
-        || $DB->record_exists('assign_grades', ['assignment' => $finalwriting->id])
-        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$finalwritingcm->id]);
+    $writinghistory = udo_english_a1_cm_has_historical_evidence($finalwritingcm);
     $assert('final Writing accepts online text for new cohorts; historical task mode is preserved',
         $writinghistory || ($pluginvalue((int)$finalwriting->id,'onlinetext')==='1'
             && $pluginvalue((int)$finalwriting->id,'file')==='0'
@@ -739,9 +737,7 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
 
     $finalspeakingcm=$getcm('UDO-ENG-C1-FINAL-SPEAKING');
     $finalspeaking=$DB->get_record('assign',['id'=>$finalspeakingcm->instance],'*',MUST_EXIST);
-    $speakinghistory=$DB->record_exists('assign_submission',['assignment'=>$finalspeaking->id])
-        || $DB->record_exists('assign_grades',['assignment'=>$finalspeaking->id])
-        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$finalspeakingcm->id]);
+    $speakinghistory = udo_english_a1_cm_has_historical_evidence($finalspeakingcm);
     $speakingfiles=$pluginvalue((int)$finalspeaking->id,'file','maxfilesubmissions');
     $speakingtypes=$pluginvalue((int)$finalspeaking->id,'file','filetypeslist');
     $speakingsize=$pluginvalue((int)$finalspeaking->id,'file','maxsubmissionsizebytes');
