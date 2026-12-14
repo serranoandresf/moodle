@@ -23,6 +23,10 @@ La integración toma como base las protecciones académicas de PR #43 y traslada
 ### Preservación del historial académico
 
 Los constructores distinguen entre actividades nuevas y actividades usadas. En términos generales se preservan:
+
+En el constructor A1, la detección de historial también incluye filas de calificación del Gradebook, instancias de rúbrica y vistas registradas. Una Writing ya utilizada conserva `completionsubmit`, finalización, umbral, disponibilidad, visibilidad y rúbrica; las tareas de Speaking finales con evidencia conservan modalidad y rúbrica. El constructor no añade retrospectivamente un criterio de curso ni cambia las condiciones de acceso en esas actividades.
+
+Las seis actividades antiguas de Speaking que admitían archivos se archivan automáticamente solo cuando no tienen entregas, notas, rúbricas, vistas ni finalizaciones. Si alguna tiene historial, se conserva íntegra y se registra `HOLD REVIEW`; no se desactivan sus archivos ni se eliminan criterios en el sitio. Mientras una de esas rutas antiguas siga aceptando archivos, la compuerta de calidad mantiene retenido el certificado A1 hasta una migración de cohorte revisada y versionada.
 - intentos, límites de intentos y configuración de revisión de cuestionarios;
 - entregas, calificaciones, escala, regla de finalización, instrucciones y rúbricas de Assignment;
 - criterios y agregación de finalización del curso cuando ya hay registros históricos;
