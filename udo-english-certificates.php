@@ -575,6 +575,9 @@ function umi_english_build_completion_certificates(): void {
     ];
 
     $module = $DB->get_record('modules', ['name' => 'customcert'], 'id', MUST_EXIST);
+    // The first run applies an initial institutional hold to every UDO certificate.
+    // Later runs preserve a deliberate human release made in the CustomCert activity.
+    $initialreleasehold = (string)get_config('local_udogradeguard', 'certificate_initial_hold_applied') !== '1';
     $previoususer = $USER;
     $USER = get_admin();
 
@@ -591,7 +594,10 @@ function umi_english_build_completion_certificates(): void {
 
             $requiredids = umi_english_certificate_required_activity_ids($spec['level']);
             $requiredcmids = [];
-            $prerequisitehold = false;
+            $prerequisitehold = $initialreleasehold;
+            if ($initialreleasehold) {
+                mtrace('udo: INITIAL INSTITUTIONAL RELEASE HOLD — automatic issuance disabled for ' . $spec['level'] . '.');
+            }
             foreach ($requiredids as $idnumber) {
                 $cm = $DB->get_record('course_modules', [
                     'course' => $course->id,
@@ -740,7 +746,8 @@ function umi_english_build_completion_certificates(): void {
                     'notifystudents' => 0,
                     'emailteachers' => 0,
                     'emailothers' => '',
-                    'issueautomatically' => $prerequisitehold ? 0 : 1,
+                    // Never auto-issue a newly-created certificate. Human release is a separate act.
+                    'issueautomatically' => 0,
                     'verifyany' => 1,
                     'requiredtime' => 0,
                     'protection_print' => 0,
@@ -793,6 +800,10 @@ function umi_english_build_completion_certificates(): void {
                     : 'held; manual institutional release required')
                 . '; public verification=enabled; email=disabled.');
             umi_english_certificate_refresh_course_copy($course, $spec['idnumber'], $spec['title']);
+        }
+        if ($initialreleasehold) {
+            set_config('certificate_initial_hold_applied', 1, 'local_udogradeguard');
+            mtrace('udo: initial institutional certificate hold recorded; each level requires explicit human release.');
         }
     } finally {
         $USER = $previoususer;
