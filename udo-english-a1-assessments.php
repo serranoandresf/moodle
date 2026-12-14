@@ -507,7 +507,10 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
 }
 
 function udo_english_a1_apply_completion_restriction(int $cmid, array $requiredcmids): void {
-    global $DB;
+    global $CFG, $DB;
+
+    $cm = $DB->get_record('course_modules', ['id' => $cmid], '*', MUST_EXIST);
+    $modulename = $DB->get_field('modules', 'name', ['id' => (int)$cm->module], MUST_EXIST);
     $conditions = [];
     foreach ($requiredcmids as $requiredcmid) {
         $conditions[] = [
@@ -524,7 +527,47 @@ function udo_english_a1_apply_completion_restriction(int $cmid, array $requiredc
         'c' => $conditions,
         'showc' => array_fill(0, count($conditions), true),
     ];
-    $DB->set_field('course_modules', 'availability', json_encode($availability), ['id' => $cmid]);
+    $availabilityjson = json_encode($availability);
+
+    // Availability controls are learner-facing policy too. Do not retrofit a
+    // prerequisite chain onto an activity/course with historical learner evidence.
+    $historicalevidence = $DB->record_exists('course_modules_completion', ['coursemoduleid' => $cmid])
+        || $DB->record_exists('course_completions', ['course' => (int)$cm->course]);
+    if ($modulename === 'quiz') {
+        $historicalevidence = $historicalevidence
+            || $DB->record_exists('quiz_attempts', ['quiz' => (int)$cm->instance]);
+    } else if ($modulename === 'assign') {
+        $historicalevidence = $historicalevidence
+            || $DB->record_exists('assign_submission', ['assignment' => (int)$cm->instance])
+            || $DB->record_exists('assign_grades', ['assignment' => (int)$cm->instance]);
+        if (!$historicalevidence) {
+            require_once($CFG->dirroot . '/grade/grading/lib.php');
+            $manager = get_grading_manager(context_module::instance($cmid), 'mod_assign', 'submissions');
+            $controller = $manager->get_controller('rubric');
+            $historicalevidence = $controller && $controller->has_active_instances();
+        }
+    }
+    $gradeitem = $DB->get_record('grade_items', [
+        'itemtype' => 'mod',
+        'itemmodule' => $modulename,
+        'iteminstance' => (int)$cm->instance,
+        'itemnumber' => 0,
+    ], 'id', IGNORE_MISSING);
+    if ($gradeitem) {
+        $historicalevidence = $historicalevidence || $DB->record_exists_select(
+            'grade_grades',
+            'itemid = :itemid AND (rawgrade IS NOT NULL OR finalgrade IS NOT NULL)',
+            ['itemid' => (int)$gradeitem->id]
+        );
+    }
+
+    if ($historicalevidence) {
+        if ((string)$cm->availability !== (string)$availabilityjson) {
+            mtrace('udo: HOLD REVIEW — existing availability prerequisites preserved for historical activity; cmid=' . $cmid . '.');
+        }
+        return;
+    }
+    $DB->set_field('course_modules', 'availability', $availabilityjson, ['id' => $cmid]);
 }
 
 function udo_english_a1_ensure_course_completion(stdClass $course, array $quizcmids): void {
