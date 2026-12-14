@@ -6,7 +6,7 @@
 
 ## 1. Dictamen
 
-La rama #40 reúne la ampliación de audio local, la entrega asincrónica de Speaking y las barreras técnicas del certificado. No convierte por sí sola el piloto en un programa académico validado ni resuelve las brechas de contenido, medición, privacidad, accesibilidad, seguridad y recuperación registradas en la auditoría global #36.
+La integración #47 reúne la ampliación de audio local, la entrega asincrónica de Speaking y las barreras técnicas del certificado, tomando los componentes compatibles de #40. No convierte por sí sola el piloto en un programa académico validado ni resuelve las brechas de contenido, medición, privacidad, accesibilidad, seguridad y recuperación registradas en la auditoría global #36.
 
 **No apto todavía para publicación como evaluación de alto impacto ni para emisión real de certificados.** La credencial debe seguir limitada a constancia interna de finalización, pendiente de autorización del titular legal y de la política institucional. No se ha aprobado equivalencia MCER, IELTS o TOEFL.
 
@@ -347,8 +347,8 @@ También se registró una discrepancia grande entre las horas guiadas calculadas
 ## 8. Continuidad, seguridad y restauración
 
 - La auditoría del proceso de backup observó que `pg_dump` y `moodledata` se copian en momentos distintos mientras Moodle está activo; no demuestra consistencia temporal conjunta.
-- El restaurador reemplaza datos/esquema activos y no tiene demostración documentada de checksum integral previo ni rollback conjunto. No hay prueba de restauración aislada confirmada.
-- Ejecutar backup/restore solo en un entorno descartable con copia de prueba, validar integridad completa y documentar recuperación. No ejecutar restauraciones sobre producción durante esta etapa.
+- El restaurador ahora valida manifiesto/rutas y tipos de entradas TAR, reclama solicitudes atómicamente, coordina cron/copias con `flock`, activa modo fuera de línea y genera snapshots locales temporales antes de modificar la base o `moodledata`; intenta una reversión conjunta y deja marcadores persistentes tras interrupción o rollback incompleto. Aun así, el bloqueo es local a una sola réplica y las snapshots viven en `/tmp`, por lo que un recreado del contenedor puede exigir recuperación externa. No hay prueba de restauración aislada confirmada.
+- Ejecutar backup/restore solo en un entorno descartable con copia de prueba, validar integridad completa y documentar recuperación. Verificar coherencia entre PostgreSQL y archivos con cargas concurrentes: el backup serializa cron y otros backups, pero aún no bloquea solicitudes web. No ejecutar restauraciones sobre producción durante esta etapa.
 - Releer ajustes efectivos de cookies seguras, HTTPOnly/SameSite, política de contraseñas, roles, perfiles públicos, cURL y registros. Un archivo estático `/healthz` no demuestra salud funcional de Moodle y PostgreSQL.
 - La auditoría anterior no encontró ejecuciones de GitHub Actions para la rama; en la comprobación actual tampoco se registran ejecuciones para el commit revisado.
 
