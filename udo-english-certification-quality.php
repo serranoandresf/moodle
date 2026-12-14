@@ -708,12 +708,12 @@ function umi_english_quality_apply_certificate_release_hold(stdClass $course, st
         $reasons[] = 'Missing academic sign-off activity ' . $approvalidnumber;
     } else {
         $approval = $DB->get_record('assign', ['id' => (int)$approvalcm->instance], '*', IGNORE_MISSING);
-        $approvalcriterion = \\completion_criteria_activity::fetch([
+        $approvalcriterion = \completion_criteria_activity::fetch([
             'course' => (int)$course->id,
             'moduleinstance' => (int)$approvalcm->id,
         ]);
         $approvalgradeitem = $approval
-            ? \\grade_item::fetch([
+            ? \grade_item::fetch([
                 'itemtype' => 'mod',
                 'itemmodule' => 'assign',
                 'iteminstance' => (int)$approval->id,
