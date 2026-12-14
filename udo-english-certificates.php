@@ -589,6 +589,7 @@ function umi_english_build_completion_certificates(): void {
 
             $requiredids = umi_english_certificate_required_activity_ids($spec['level']);
             $requiredcmids = [];
+            $prerequisitehold = false;
             foreach ($requiredids as $idnumber) {
                 $cm = $DB->get_record('course_modules', [
                     'course' => $course->id,
@@ -597,15 +598,20 @@ function umi_english_build_completion_certificates(): void {
                 if (!$cm) {
                     throw new coding_exception('Certificate prerequisite activity is missing: ' . $idnumber);
                 }
-                if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
-                    throw new coding_exception('Certificate prerequisite does not track completion: ' . $idnumber);
-                }
                 $criterion = \completion_criteria_activity::fetch([
                     'course' => $course->id,
                     'moduleinstance' => (int)$cm->id,
                 ]);
-                if (!$criterion) {
-                    throw new coding_exception('Certificate prerequisite is not part of course completion: ' . $idnumber);
+                if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC || !$criterion) {
+                    if (udo_english_a1_cm_has_historical_evidence($cm)) {
+                        $prerequisitehold = true;
+                        mtrace('udo: HOLD REVIEW — certificate issuance disabled for ' . $spec['level']
+                            . '; historical activity completion policy/criterion requires reconciliation: ' . $idnumber);
+                    } else {
+                        throw new coding_exception(
+                            'New certificate prerequisite must track automatic completion and be included in course completion: ' . $idnumber
+                        );
+                    }
                 }
                 $requiredcmids[] = (int)$cm->id;
             }
@@ -671,7 +677,7 @@ function umi_english_build_completion_certificates(): void {
                     'notifystudents' => 0,
                     'emailteachers' => 0,
                     'emailothers' => '',
-                    'issueautomatically' => 1,
+                    'issueautomatically' => $prerequisitehold ? 0 : 1,
                     'verifyany' => 1,
                     'requiredtime' => 0,
                     'protection_print' => 0,
@@ -701,7 +707,7 @@ function umi_english_build_completion_certificates(): void {
             $customcert->notifystudents = 0;
             $customcert->emailteachers = 0;
             $customcert->emailothers = '';
-            $customcert->issueautomatically = 1;
+            $customcert->issueautomatically = $prerequisitehold ? 0 : 1;
             $customcert->verifyany = 1;
             $customcert->requiredtime = 0;
             $customcert->protection = '';
@@ -716,7 +722,8 @@ function umi_english_build_completion_certificates(): void {
                 . '; template elements created=' . $elementscreated
                 . '; academic sign-off CMID=' . $approvalcmid
                 . '; sign-off pass mark=100/100 (authorised reviewer only)'
-                . '; automatic issuance=enabled; public verification=enabled; email=disabled.');
+                . '; automatic issuance=' . ($prerequisitehold ? 'held pending historic completion review' : 'enabled')
+                . '; public verification=enabled; email=disabled.');
             umi_english_certificate_refresh_course_copy($course, $spec['idnumber'], $spec['title']);
         }
     } finally {
