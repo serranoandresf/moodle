@@ -60,8 +60,13 @@ function udo_english_a1_attach_listening_audio(stdClass $course): array {
         $context = context_module::instance((int)$cm->id);
         $marker = '<!-- UDO_A1_AUDIO_U' . sprintf('%02d', $unit) . ' -->';
         if (udo_english_a1_page_has_historical_evidence($course, $cm)) {
+            $storedhistoricalfile = $fs->get_file($context->id, 'mod_page', 'content', 0, '/', $item['filename']);
+            $expectedfilename = s($item['filename']);
             if (!str_contains((string)$page->content, $marker)
-                    || !$fs->get_file($context->id, 'mod_page', 'content', 0, '/', $item['filename'])) {
+                    || !str_contains((string)$page->content, '<source src="@@PLUGINFILE@@/' . $expectedfilename . '"')
+                    || !str_contains((string)$page->content, '<a href="@@PLUGINFILE@@/' . $expectedfilename . '">')
+                    || !$storedhistoricalfile
+                    || $storedhistoricalfile->is_directory()) {
                 mtrace('udo: HOLD REVIEW — historical A1 lesson retained; missing audio/content requires a versioned page migration; unit=' . $unit . '.');
                 $skipped++;
             }
