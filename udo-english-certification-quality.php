@@ -549,6 +549,177 @@ function umi_english_quality_fix_b2_ambiguous_item(): string {
 }
 
 /** Run after all six course builders and the gated certificate activity builder. */
+/**
+ * Fail closed: block new certificate issuance when any required activity is not
+ * configured with the approved technical gate. This routine never re-enables a
+ * certificate that was previously held; institutional release remains a manual act.
+ *
+ * @param stdClass $course
+ * @param string $level
+ * @return array{held: bool, reasons: array}
+ */
+function umi_english_quality_apply_certificate_release_hold(stdClass $course, string $level): array {
+    global $CFG, $DB;
+
+    require_once($CFG->libdir . '/gradelib.php');
+    require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
+    require_once($CFG->dirroot . '/grade/grading/lib.php');
+    require_once($CFG->dirroot . '/grade/grading/form/rubric/lib.php');
+
+    $reasons = [];
+    if (!function_exists('umi_english_certificate_required_activity_ids')) {
+        $reasons[] = 'Certificate prerequisite map is not loaded.';
+    } else {
+        $requiredids = umi_english_certificate_required_activity_ids($level);
+        foreach ($requiredids as $idnumber) {
+            $cm = $DB->get_record('course_modules', [
+                'course' => (int)$course->id,
+                'idnumber' => $idnumber,
+            ], '*', IGNORE_MISSING);
+            if (!$cm) {
+                $reasons[] = 'Missing required activity ' . $idnumber;
+                continue;
+            }
+
+            $criterion = \completion_criteria_activity::fetch([
+                'course' => (int)$course->id,
+                'moduleinstance' => (int)$cm->id,
+            ]);
+            if (!$criterion) {
+                $reasons[] = 'Missing course-completion criterion for ' . $idnumber;
+            }
+            if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
+                $reasons[] = 'Activity is not on automatic completion for ' . $idnumber;
+            }
+
+            $modulename = $DB->get_field('modules', 'name', ['id' => (int)$cm->module], IGNORE_MISSING);
+            if ($modulename === 'page') {
+                if ((int)$cm->completionview !== 1) {
+                    $reasons[] = 'Lesson page does not require a recorded view: ' . $idnumber;
+                }
+                continue;
+            }
+
+            if ($modulename === 'quiz') {
+                $quiz = $DB->get_record('quiz', ['id' => (int)$cm->instance], '*', IGNORE_MISSING);
+                $gradeitem = \grade_item::fetch([
+                    'itemtype' => 'mod',
+                    'itemmodule' => 'quiz',
+                    'iteminstance' => (int)$cm->instance,
+                    'itemnumber' => 0,
+                ]);
+                $expectedpass = str_contains($idnumber, '-Q-U') ? 70.0 : 75.0;
+                if (!$quiz || !$gradeitem
+                    || abs((float)$gradeitem->grademax - 100.0) > 0.001
+                    || abs((float)$gradeitem->gradepass - $expectedpass) > 0.001
+                    || $cm->completiongradeitemnumber === null
+                    || (int)$cm->completiongradeitemnumber !== 0
+                    || (int)$cm->completionpassgrade !== 1) {
+                    $reasons[] = 'Quiz pass-grade/completion gate is not aligned for ' . $idnumber;
+                }
+                if ($quiz && str_contains($idnumber, 'Q-ACHIEVEMENT')) {
+                    if ((int)$quiz->attempts !== 1
+                        || (string)$quiz->preferredbehaviour !== 'deferredfeedback') {
+                        $reasons[] = 'Final objective exam attempt/review policy requires reconciliation for ' . $idnumber;
+                    }
+                }
+                continue;
+            }
+
+            if ($modulename === 'assign') {
+                $assignment = $DB->get_record('assign', ['id' => (int)$cm->instance], '*', IGNORE_MISSING);
+                $gradeitem = \grade_item::fetch([
+                    'itemtype' => 'mod',
+                    'itemmodule' => 'assign',
+                    'iteminstance' => (int)$cm->instance,
+                    'itemnumber' => 0,
+                ]);
+                if (!$assignment || !$gradeitem
+                    || abs((float)$assignment->grade - 16.0) > 0.001
+                    || abs((float)$gradeitem->grademax - 16.0) > 0.001
+                    || abs((float)$gradeitem->gradepass - 11.2) > 0.001
+                    || (int)$assignment->completionsubmit !== 0
+                    || $cm->completiongradeitemnumber === null
+                    || (int)$cm->completiongradeitemnumber !== 0
+                    || (int)$cm->completionpassgrade !== 1) {
+                    $reasons[] = 'Teacher-graded open-task gate is not aligned for ' . $idnumber;
+                }
+
+                $manager = get_grading_manager(context_module::instance((int)$cm->id), 'mod_assign', 'submissions');
+                $controller = $manager->get_controller('rubric');
+                if (!$controller || !$controller->get_definition(true)) {
+                    $reasons[] = 'Active analytic rubric is missing for ' . $idnumber;
+                }
+
+                if (str_contains($idnumber, 'FINAL-SPEAKING')) {
+                    $historical = function_exists('udo_english_a1_cm_has_historical_evidence')
+                        ? udo_english_a1_cm_has_historical_evidence($cm)
+                        : ($DB->record_exists('assign_submission', ['assignment' => (int)$cm->instance])
+                            || $DB->record_exists('assign_grades', ['assignment' => (int)$cm->instance]));
+                    if (!$historical) {
+                        $fileenabled = $DB->get_field('assign_plugin_config', 'value', [
+                            'assignment' => (int)$cm->instance,
+                            'subtype' => 'assignsubmission',
+                            'plugin' => 'file',
+                            'name' => 'enabled',
+                        ], IGNORE_MISSING);
+                        $maxfiles = $DB->get_field('assign_plugin_config', 'value', [
+                            'assignment' => (int)$cm->instance,
+                            'subtype' => 'assignsubmission',
+                            'plugin' => 'file',
+                            'name' => 'maxfilesubmissions',
+                        ], IGNORE_MISSING);
+                        $filetypes = $DB->get_field('assign_plugin_config', 'value', [
+                            'assignment' => (int)$cm->instance,
+                            'subtype' => 'assignsubmission',
+                            'plugin' => 'file',
+                            'name' => 'filetypeslist',
+                        ], IGNORE_MISSING);
+                        $maxsize = $DB->get_field('assign_plugin_config', 'value', [
+                            'assignment' => (int)$cm->instance,
+                            'subtype' => 'assignsubmission',
+                            'plugin' => 'file',
+                            'name' => 'maxsubmissionsizebytes',
+                        ], IGNORE_MISSING);
+                        if ((int)$assignment->nosubmissions !== 0
+                            || (string)$fileenabled !== '1'
+                            || (string)$maxfiles !== '1'
+                            || (string)$filetypes !== '.mp3,.m4a,.ogg'
+                            || (int)$maxsize <= 0
+                            || (int)$maxsize > 10 * 1024 * 1024) {
+                            $reasons[] = 'New-cohort Speaking audio submission is not configured correctly for ' . $idnumber;
+                        }
+                    }
+                }
+                continue;
+            }
+
+            $reasons[] = 'Unsupported certificate prerequisite activity type for ' . $idnumber;
+        }
+    }
+
+    $held = !empty($reasons);
+    if ($held) {
+        $certificates = $DB->get_records('customcert', ['course' => (int)$course->id]);
+        foreach ($certificates as $certificate) {
+            if ((int)$certificate->issueautomatically !== 0) {
+                $certificate->issueautomatically = 0;
+                $DB->update_record('customcert', $certificate);
+            }
+        }
+        mtrace('udo: CERTIFICATE RELEASE HOLD — ' . $level . ': ' . implode(' | ', $reasons));
+    } else {
+        $certificates = $DB->get_records('customcert', ['course' => (int)$course->id]);
+        foreach ($certificates as $certificate) {
+            if ((int)$certificate->issueautomatically === 0) {
+                mtrace('udo: CERTIFICATE RELEASE HOLD REMAINS — ' . $level . ': automatic issuance is disabled pending an explicit institutional release.');
+            }
+        }
+    }
+
+    return ['held' => $held, 'reasons' => $reasons];
+}
+
 function umi_english_apply_quality_gates(): void {
     global $CFG, $DB;
     require_once($CFG->dirroot . '/course/lib.php');
