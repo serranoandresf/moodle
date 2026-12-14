@@ -16,7 +16,7 @@ El bloqueo con `flock` es local al contenedor Moodle. La implementación actual 
 4. Validar el archivo completo, sus rutas, la presencia de `database.dump` y `moodledata/filedir`, y el índice del dump PostgreSQL. El listado detallado del TAR debe contener solo directorios y archivos regulares; se rechazan enlaces simbólicos, enlaces duros y entradas especiales, y se verifica que `moodledata/filedir` sea un directorio real. La misma validación se aplica a la copia local de reversión.
 5. Activar el modo fuera de línea de Moodle mediante `moodledata/climaintenance.html` y esperar el intervalo de drenaje configurado. Moodle 5.2 presenta ese archivo en lugar de la interfaz web; los scripts CLI siguen disponibles salvo el cron.
 6. Comprobar espacio temporal disponible y crear una copia local previa de la base de datos y de `moodledata`. Se verifica el índice PostgreSQL y el manifiesto de archivos de la copia.
-7. Restaurar el esquema PostgreSQL y cargar el dump en una transacción; reemplazar `moodledata`, ejecutar la actualización pendiente si corresponde y purgar cachés.
+7. Restaurar el esquema PostgreSQL y cargar el dump en una transacción; reemplazar `moodledata`, ejecutar la actualización pendiente si corresponde y purgar cachés. El borrado y la extracción deben preservar las marcas persistentes `.moodle-restore-in-progress` y `.moodle-restore-failed`; no pueden venir sobrescritas desde el TAR. La restauración debe preextraer el árbol destino, medir su tamaño real, comprobar espacio de `/tmp` para snapshots y validar que el volumen montado admite el nuevo árbol antes de tocar la base.
 8. Retirar la marca persistente y el mantenimiento añadido por la operación solo después de completar correctamente los pasos anteriores.
 
 ## Manejo de errores
@@ -24,7 +24,7 @@ El bloqueo con `flock` es local al contenedor Moodle. La implementación actual 
 - Si falla una comprobación antes de reemplazar los datos, el script cancela la operación y retira las marcas que él mismo haya creado.
 - Si falla una operación después de iniciar el reemplazo, intenta restaurar la copia local previa de PostgreSQL y `moodledata`.
 - Si la reversión no puede completarse, crea `moodledata/.moodle-restore-failed`, conserva mantenimiento y deja al punto de entrada en modo de recuperación: no ejecuta actualizaciones, cron ni nuevas copias.
-- Si el contenedor se reinicia durante la operación, la marca persistente `.moodle-restore-in-progress` evita que el punto de entrada trate el sitio como una instalación normal. Requiere revisión manual.
+- Si el contenedor se reinicia durante la operación, la marca persistente `.moodle-restore-in-progress` permanece en el volumen: las rutinas de limpieza/extracción la excluyen y el punto de entrada vuelve a poner el sitio fuera de línea antes de arrancar Apache. Requiere revisión manual.
 
 **Importante:** las copias de reversión están en `/tmp`, por lo que no son persistentes ante todos los tipos de recreación o despliegue del contenedor. La marca persistente evita un arranque automático inseguro, pero no garantiza que la copia temporal siga disponible. Ante un reinicio durante la restauración, debe asumirse que puede ser necesaria una recuperación manual desde una copia externa válida.
 
@@ -38,7 +38,7 @@ El bloqueo exclusivo de copias evita dos copias simultáneas y evita que cron co
 - Confirmar que solo existe una réplica Moodle o sustituir el bloqueo local por coordinación distribuida antes de escalar.
 - Confirmar que el archivo elegido corresponde a la fecha correcta y que su base y `moodledata/filedir` pertenecen al mismo respaldo.
 - Verificar espacio suficiente en el sistema temporal; si el script no puede reservar el mínimo calculado, debe abortar sin reemplazar datos.
-- Comprobar que el mantenimiento bloquea las solicitudes web nuevas y que cron/copias no continúan durante la operación.
+- Comprobar que el mantenimiento bloquea las solicitudes web nuevas y que cron/copias no continúan durante la operación. Probar una terminación abrupta/reinicio después del borrado de `moodledata` y antes de terminar la extracción; el marcador debe sobrevivir, Apache debe mostrar mantenimiento y cron/copias deben permanecer detenidos.
 - Probar tanto una restauración exitosa como fallos inducidos de PostgreSQL, extracción de archivos y actualización Moodle; verificar que una reversión deja la base y los archivos consistentes.
 - Inspeccionar el sitio, inicio de sesión, cursos, archivos subidos, finalización, tareas programadas y certificados antes de retirar cualquier marca de recuperación.
 
