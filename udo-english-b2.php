@@ -494,6 +494,9 @@ function udo_english_b2_attach_question_audio(
 ): void {
     global $CFG, $DB;
     require_once($CFG->dirroot . '/lib/filelib.php');
+    if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'B2 Listening audio')) {
+        return;
+    }
     $source = '/usr/local/share/udo-audio/' . $filename;
     if (!is_readable($source) || filesize($source) < 1000) {
         throw new moodle_exception('B2 listening audio is missing or invalid: ' . $filename);
@@ -519,11 +522,14 @@ function udo_english_b2_attach_question_audio(
         $DB->update_record('question', $question);
     }
 }
-function udo_english_b2_attach_final_map(int $questionid): void {
+function udo_english_b2_attach_final_map(int $cmid, int $questionid): void {
     global $DB;
     $question=$DB->get_record('question',['id'=>$questionid],'*',MUST_EXIST);
     $marker='<!-- UDO_B2_ACHIEVEMENT_MAP -->';
     if(!str_contains((string)$question->questiontext,$marker)) {
+        if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'B2 Listening map')) {
+            return;
+        }
         $html=$marker
             . '<section><h3>Listening map — Northbridge Language Centre</h3>'
             . '<p>Use the audio to identify the rooms. The map is schematic and not to scale.</p>'
@@ -539,11 +545,14 @@ function udo_english_b2_attach_final_map(int $questionid): void {
     }
 }
 
-function udo_english_b2_attach_final_reading(int $questionid): void {
+function udo_english_b2_attach_final_reading(int $cmid, int $questionid): void {
     global $DB;
     $question=$DB->get_record('question',['id'=>$questionid],'*',MUST_EXIST);
     $marker='<!-- UDO_B2_ACHIEVEMENT_READING -->';
     if(!str_contains((string)$question->questiontext,$marker)) {
+        if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'B2 Reading passage')) {
+            return;
+        }
         $html=$marker
             . '<section><h3>Reading — The return of the night train</h3>'
             . '<p><strong>Paragraph A.</strong> Night trains were once expected to disappear. During the 1990s, cheap flights and fast motorways led several countries to close their sleeper services, and many carriages were sold.</p>'
@@ -556,12 +565,15 @@ function udo_english_b2_attach_final_reading(int $questionid): void {
         $DB->update_record('question',$question);
     }
 }
-function udo_english_b2_attach_final_language_heading(int $questionid): void {
+function udo_english_b2_attach_final_language_heading(int $cmid, int $questionid): void {
     global $DB;
 
     $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
     $marker = '<!-- UDO_B2_ACHIEVEMENT_LANGUAGE -->';
     if (!str_contains((string)$question->questiontext, $marker)) {
+        if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'B2 Language heading')) {
+            return;
+        }
         $html = $marker
             . '<section class="udo-b2-achievement-language">'
             . '<h3>Language use — Grammar and everyday English</h3>'
@@ -917,19 +929,19 @@ function udo_english_b2_build_course(): void {
              JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
              WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
             ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-B2-Q-ACHIEVEMENT_Q06'],MUST_EXIST);
-        udo_english_b2_attach_final_reading((int)$readingquestion->id);
+        udo_english_b2_attach_final_reading((int)$final['cmid'], (int)$readingquestion->id);
         $mapquestion=$DB->get_record_sql(
             "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
              JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
              WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
             ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-B2-Q-ACHIEVEMENT_Q03'],MUST_EXIST);
-        udo_english_b2_attach_final_map((int)$mapquestion->id);
+        udo_english_b2_attach_final_map((int)$final['cmid'], (int)$mapquestion->id);
         $languagequestion=$DB->get_record_sql(
             "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
              JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
              WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
             ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-B2-Q-ACHIEVEMENT_Q09'],MUST_EXIST);
-        udo_english_b2_attach_final_language_heading((int)$languagequestion->id);
+        udo_english_b2_attach_final_language_heading((int)$final['cmid'], (int)$languagequestion->id);
 
         $core=array_merge(array_values($quizcmids),array_values($writingcmids));
         udo_english_a1_apply_completion_restriction((int)$final['cmid'],$core);
