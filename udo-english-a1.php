@@ -473,6 +473,8 @@ foreach ($DB->get_records('course_sections', ['course' => $englishcourse->id]) a
         $existingsectionupdates++;
     }
 }
+require_once(__DIR__ . '/udo-english-a1-audio.php');
+
 $existingpageupdates = 0;
 $oldassessment = 'El currículo A1 dispone de un banco de práctica y un banco de evaluación final en archivos de trabajo. No se han importado aquí como cuestionarios Moodle ni se ha completado su revisión y aceptación en la instancia UDO. Por eso, esta sección es una autoevaluación formativa y no una prueba oficial de logro.';
 $newassessment = 'El curso incluye seis cuestionarios autocorregibles de unidad y evaluaciones integradoras en Moodle. Las tareas de Writing reciben revisión docente; las páginas de Speaking son de práctica oral personal y no recogen grabaciones. La evaluación oral final se entrega como audio y recibe calificación docente asincrónica en Moodle, sin sesión en directo. Estas evaluaciones siguen siendo formativas y no constituyen por sí solas una acreditación ni una certificación externa.';
@@ -495,6 +497,10 @@ foreach ($unitpages as $unitpage) {
         'id' => $existingcm->instance,
     ], 'id,intro,content', IGNORE_MISSING);
     if (!$existingpage) {
+        continue;
+    }
+    if (udo_english_a1_page_has_historical_evidence($englishcourse, $existingcm)) {
+        mtrace('udo: HOLD REVIEW — historical A1 lesson page content preserved; copy migration requires a versioned page; idnumber=' . $unitpage['idnumber'] . '.');
         continue;
     }
     $pagechanged = false;
