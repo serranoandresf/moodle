@@ -96,7 +96,7 @@ validate_moodledata_tar_types() {
     echo "moodle-restore: $label contains a symlink, hard link or special filesystem entry; refusing extraction." >&2
     return 1
   fi
-  if ! awk '$1 ~ /^d/ && $NF ~ /^moodledata\\/filedir\\/?$/ { found = 1 } END { exit !found }' "$verbose_list"; then
+  if ! awk '$1 ~ /^d/ && $NF ~ /^moodledata\/filedir\/?$/ { found = 1 } END { exit !found }' "$verbose_list"; then
     echo "moodle-restore: $label does not contain moodledata/filedir as a real directory." >&2
     return 1
   fi
