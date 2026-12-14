@@ -51,6 +51,8 @@ function umi_english_quality_set_grade_completion(
         : ($module === 'assign'
             && ($DB->record_exists('assign_submission', ['assignment' => $instanceid])
                 || $DB->record_exists('assign_grades', ['assignment' => $instanceid])));
+    $historicalevidence = $historicalevidence
+        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id]);
     $historicalgrade = (object)[
         'grademax' => $gradeitem->grademax,
         'gradepass' => $gradeitem->gradepass,
@@ -152,10 +154,14 @@ function umi_english_quality_unit_quiz(stdClass $course, string $level, int $uni
     } else if ($historicalattempts > 0 && (int)$quiz->attempts !== 0) {
         mtrace('udo: ' . $idnumber . ' attempt limit preserved because historical attempts exist.');
     }
-    umi_english_quality_append_intro(
-        'quiz', (int)$quiz->id, '<!-- UMI_UNIT_PASS_GATE_V1 -->',
-        '<p><strong>Regla de progreso:</strong> se necesita al menos 70/100 en las preguntas cerradas. La tarea escrita correspondiente se aprueba por separado con calificación docente mínima de 11,2/16 (70%). La mera entrega no equivale a aprobación. Estos umbrales proceden del currículo fuente y requieren adopción formal antes de una oferta con reconocimiento académico.</p>'
-    );
+    if ($historicalattempts === 0) {
+        umi_english_quality_append_intro(
+            'quiz', (int)$quiz->id, '<!-- UMI_UNIT_PASS_GATE_V1 -->',
+            '<p><strong>Regla de progreso:</strong> se necesita al menos 70/100 en las preguntas cerradas. La tarea escrita correspondiente se aprueba por separado con calificación docente mínima de 11,2/16 (70%). La mera entrega no equivale a aprobación. Estos umbrales proceden del currículo fuente y requieren adopción formal antes de una oferta con reconocimiento académico.</p>'
+        );
+    } else {
+        mtrace('udo: HOLD REVIEW — unit quiz intro preserved because learner attempts already exist: ' . $idnumber);
+    }
     umi_english_quality_ensure_criterion($course, $cm);
     $criteria[] = (int)$cm->id;
 }
@@ -180,7 +186,8 @@ function umi_english_quality_writing(stdClass $course, string $level, int $unit,
     }
 
     $assignmenthistory = $DB->record_exists('assign_submission', ['assignment' => $assignment->id])
-        || $DB->record_exists('assign_grades', ['assignment' => $assignment->id]);
+        || $DB->record_exists('assign_grades', ['assignment' => $assignment->id])
+        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id]);
     $historicalgrade = (float)$assignment->grade;
     $historicalsubmitcompletion = (int)$assignment->completionsubmit;
     if (!$assignmenthistory) {
@@ -201,10 +208,14 @@ function umi_english_quality_writing(stdClass $course, string $level, int $unit,
     }
 
     umi_english_quality_set_grade_completion($course, $cm, 'assign', (int)$assignment->id, 16.0, 11.2, $idnumber);
-    umi_english_quality_append_intro(
-        'assign', (int)$assignment->id, '<!-- UMI_WRITING_PASS_GATE_V1 -->',
-        '<h3>Condición de aprobación</h3><p>La tarea se considera aprobada únicamente cuando un docente aplica la rúbrica analítica activa y registra al menos <strong>11,2/16 (70%)</strong>. Enviar el texto no completa el requisito. La rúbrica y el umbral requieren ratificación formal de la autoridad académica; no son una validación externa del MCER.</p>'
-    );
+    if (!$assignmenthistory) {
+        umi_english_quality_append_intro(
+            'assign', (int)$assignment->id, '<!-- UMI_WRITING_PASS_GATE_V1 -->',
+            '<h3>Condición de aprobación</h3><p>La tarea se considera aprobada únicamente cuando un docente aplica la rúbrica analítica activa y registra al menos <strong>11,2/16 (70%)</strong>. Enviar el texto no completa el requisito. La rúbrica y el umbral requieren ratificación formal de la autoridad académica; no son una validación externa del MCER.</p>'
+        );
+    } else {
+        mtrace('udo: HOLD REVIEW — existing Writing intro preserved for historical learner evidence: ' . $idnumber);
+    }
     umi_english_quality_ensure_criterion($course, $cm);
     $criteria[] = (int)$cm->id;
 }
@@ -266,10 +277,14 @@ function umi_english_quality_capstone_quiz(stdClass $course, string $level, arra
         }
     }
 
-    umi_english_quality_append_intro(
-        'quiz', (int)$quiz->id, '<!-- UMI_CAPSTONE_CONTROL_V1 -->',
-        '<p><strong>Evaluación de logro:</strong> umbral provisional de 75/100 en el componente objetivo, además de aprobación independiente de Writing y Speaking con evaluación docente. La prueba debe administrarse bajo supervisión, con identidad comprobada y condiciones equivalentes. Moodle no verifica por sí solo la identidad ni la competencia MCER. La política de intentos, recuperación y apelación requiere aprobación institucional.</p><p>Los audios sintéticos de práctica no constituyen por sí solos materiales de examen auditivo estandarizados ni validados externamente.</p>'
-    );
+    if ($existingattempts === 0) {
+        umi_english_quality_append_intro(
+            'quiz', (int)$quiz->id, '<!-- UMI_CAPSTONE_CONTROL_V1 -->',
+            '<p><strong>Evaluación de logro:</strong> umbral provisional de 75/100 en el componente objetivo, además de aprobación independiente de Writing y Speaking con evaluación docente. La prueba debe administrarse bajo supervisión, con identidad comprobada y condiciones equivalentes. Moodle no verifica por sí solo la identidad ni la competencia MCER. La política de intentos, recuperación y apelación requiere aprobación institucional.</p><p>Los audios sintéticos de práctica no constituyen por sí solos materiales de examen auditivo estandarizados ni validados externamente.</p>'
+        );
+    } else {
+        mtrace('udo: HOLD REVIEW — capstone intro preserved because learner attempts already exist: ' . $idnumber);
+    }
     umi_english_quality_ensure_criterion($course, $cm);
     $criteria[] = (int)$cm->id;
 }
@@ -322,7 +337,8 @@ function umi_english_quality_final_skill(stdClass $course, string $level, string
 
     $voiceupload = ($type === 'speaking');
     $assignmenthistory = $DB->record_exists('assign_submission', ['assignment' => $assignment->id])
-        || $DB->record_exists('assign_grades', ['assignment' => $assignment->id]);
+        || $DB->record_exists('assign_grades', ['assignment' => $assignment->id])
+        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id]);
     $historicalsettings = (object)[
         'grade' => (float)$assignment->grade,
         'completionsubmit' => (int)$assignment->completionsubmit,
@@ -550,12 +566,17 @@ function umi_english_apply_quality_gates(): void {
             umi_english_quality_set_grade_completion(
                 $course, $practicecm, 'quiz', (int)$practicequiz->id, 100.0, 75.0, 'UDO-ENG-A1-Q-FINAL'
             );
-            $practicequiz->attempts = 0;
-            $DB->update_record('quiz', $practicequiz);
-            umi_english_quality_append_intro(
-                'quiz', (int)$practicequiz->id, '<!-- UMI_A1_REVISION_GATE_V1 -->',
-                '<p>Este cuestionario integrador es práctica de repaso. Su referencia curricular para completar es 75/100 y permite intentos ilimitados. No sustituye el examen de logro final ni demuestra por sí solo las cuatro destrezas.</p>'
-            );
+            $practicehistory = $DB->count_records('quiz_attempts', ['quiz' => $practicequiz->id]) > 0;
+            if (!$practicehistory) {
+                $practicequiz->attempts = 0;
+                $DB->update_record('quiz', $practicequiz);
+                umi_english_quality_append_intro(
+                    'quiz', (int)$practicequiz->id, '<!-- UMI_A1_REVISION_GATE_V1 -->',
+                    '<p>Este cuestionario integrador es práctica de repaso. Su referencia curricular para completar es 75/100 y permite intentos ilimitados. No sustituye el examen de logro final ni demuestra por sí solo las cuatro destrezas.</p>'
+                );
+            } else {
+                mtrace('udo: HOLD REVIEW — A1 integrated practice attempt policy and intro preserved because historical attempts exist.');
+            }
             umi_english_quality_ensure_criterion($course, $practicecm);
             $requiredcmids[] = (int)$practicecm->id;
         }
