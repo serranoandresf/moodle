@@ -24,6 +24,7 @@ tmp=$(mktemp -d /tmp/moodle-restore.XXXXXX)
 added_maintenance=0
 restore_started=0
 restore_finished=0
+owns_restore_request=0
 
 cleanup() {
   local status=$?
@@ -57,7 +58,9 @@ cleanup() {
   fi
 
   rm -rf "$tmp"
-  rm -f "$restore_request"
+  if [ "$owns_restore_request" -eq 1 ]; then
+    rm -f "$restore_request"
+  fi
   exit "$status"
 }
 
@@ -85,6 +88,7 @@ if [ -e "$restore_request" ]; then
   exit 2
 fi
 printf 'requested %s\n' "$(date -u +%FT%TZ)" > "$restore_request"
+owns_restore_request=1
 
 exec 9>"$lockfile"
 if ! flock -x -w "${MOODLE_RESTORE_LOCK_TIMEOUT:-180}" 9; then
