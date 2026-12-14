@@ -496,6 +496,14 @@ function udo_english_a1_add_final_completion_criteria(stdClass $course, array $c
     }
 
     $created = 0;
+    $coursehistory = function_exists('udo_english_a1_open_course_has_historical_evidence')
+        ? udo_english_a1_open_course_has_historical_evidence($course)
+        : ($DB->record_exists('course_completions', ['course' => (int)$course->id])
+            || $DB->record_exists_select(
+                'course_modules_completion',
+                'coursemoduleid IN (SELECT id FROM {course_modules} WHERE course = :courseid)',
+                ['courseid' => (int)$course->id
+            ]));
     foreach (array_values(array_unique(array_map('intval', $cmids))) as $cmid) {
         $cm = $DB->get_record('course_modules', [
             'id' => $cmid,
@@ -515,7 +523,7 @@ function udo_english_a1_add_final_completion_criteria(stdClass $course, array $c
 
         // Adding a criterion to a used course can recalculate a learner's historical
         // completion status. Preserve existing course state and leave this item on hold.
-        if (udo_english_a1_cm_has_historical_evidence($cm)) {
+        if ($coursehistory || udo_english_a1_cm_has_historical_evidence($cm)) {
             mtrace('udo: HOLD REVIEW — course completion criterion not added to used activity without an existing criterion; historical completion preserved; cmid=' . $cmid);
             continue;
         }
@@ -533,13 +541,7 @@ function udo_english_a1_add_final_completion_criteria(stdClass $course, array $c
         $created++;
     }
 
-    $coursecompletionhistory = $DB->record_exists('course_completions', ['course' => $course->id])
-        || $DB->record_exists_select(
-            'course_modules_completion',
-            'coursemoduleid IN (SELECT id FROM {course_modules} WHERE course = :courseid)',
-            ['courseid' => $course->id]
-        );
-    if (!$coursecompletionhistory) {
+    if (!$coursehistory) {
         // Establish ALL only before learners have a recorded course/activity completion.
         $overall = new completion_aggregation(['course' => $course->id, 'criteriatype' => null]);
         $overall->setMethod(COMPLETION_AGGREGATION_ALL);
