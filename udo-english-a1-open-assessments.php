@@ -923,6 +923,17 @@ function udo_english_a1_open_course_has_historical_evidence(stdClass $course): b
     if ($DB->record_exists('course_completions', ['course' => (int)$course->id])) {
         return true;
     }
+    $coursegradeitem = $DB->get_record('grade_items', [
+        'courseid' => (int)$course->id,
+        'itemtype' => 'course',
+    ], 'id', IGNORE_MISSING);
+    if ($coursegradeitem && $DB->record_exists_select(
+        'grade_grades',
+        'itemid = :itemid AND (rawgrade IS NOT NULL OR finalgrade IS NOT NULL)',
+        ['itemid' => (int)$coursegradeitem->id]
+    )) {
+        return true;
+    }
     $cms = $DB->get_records('course_modules', ['course' => (int)$course->id], 'id ASC');
     foreach ($cms as $cm) {
         if ($DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
