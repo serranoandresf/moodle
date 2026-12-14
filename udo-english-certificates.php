@@ -258,8 +258,8 @@ function umi_english_certificate_ensure_academic_approval(
             'assignfeedback_comments_enabled' => 1,
             'assignfeedback_file_enabled' => 0,
             'assignfeedback_editpdf_enabled' => 0,
-            'visible' => 1,
-            'visibleoncoursepage' => 1,
+            'visible' => 0,
+            'visibleoncoursepage' => 0,
             'cmidnumber' => $idnumber,
             'groupmode' => 0,
             'groupingid' => 0,
@@ -317,8 +317,8 @@ function umi_english_certificate_ensure_academic_approval(
 
     foreach ([
         'availability' => $availabilityjson,
-        'visible' => 1,
-        'visibleoncoursepage' => 1,
+        'visible' => 0,
+        'visibleoncoursepage' => 0,
         'completion' => COMPLETION_TRACKING_AUTOMATIC,
         'completiongradeitemnumber' => 0,
         'completionpassgrade' => 1,
