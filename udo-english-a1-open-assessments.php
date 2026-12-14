@@ -913,6 +913,27 @@ function udo_english_a1_open_cm_has_historical_evidence(stdClass $cm): bool {
         || $DB->record_exists('course_completions', ['course' => (int)$cm->course]);
 }
 
+/**
+ * Detect any learner evidence in the course before changing course-wide criteria,
+ * aggregation or progression for a cohort that may already have started.
+ */
+function udo_english_a1_open_course_has_historical_evidence(stdClass $course): bool {
+    global $DB;
+
+    if ($DB->record_exists('course_completions', ['course' => (int)$course->id])) {
+        return true;
+    }
+    $cms = $DB->get_records('course_modules', ['course' => (int)$course->id], 'id ASC');
+    foreach ($cms as $cm) {
+        if ($DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+                || $DB->record_exists('course_modules_viewed', ['coursemoduleid' => (int)$cm->id])
+                || udo_english_a1_open_cm_has_historical_evidence($cm)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 function udo_english_a1_retire_legacy_speaking_assignments(stdClass $course): int {
     global $CFG, $DB;
 
@@ -921,6 +942,7 @@ function udo_english_a1_retire_legacy_speaking_assignments(stdClass $course): in
 
     $legacycmids = [];
     $retired = 0;
+    $coursehistory = udo_english_a1_open_course_has_historical_evidence($course);
 
     for ($unit = 1; $unit <= 6; $unit++) {
         $legacyidnumber = 'UDO-ENG-A1-U' . sprintf('%02d', $unit) . '-SPEAKING';
@@ -938,10 +960,12 @@ function udo_english_a1_retire_legacy_speaking_assignments(stdClass $course): in
         }
 
         $legacycmids[] = (int)$cm->id;
-        if (udo_english_a1_open_cm_has_historical_evidence($cm)) {
-            // Preserve every part of a used legacy activity, including its visibility,
-            // upload settings, availability, completion criterion and rubric/history.
-            mtrace('udo: HOLD REVIEW — historical legacy Speaking activity preserved without retirement or migration; cmid=' . $cm->id);
+        if ($coursehistory || udo_english_a1_open_cm_has_historical_evidence($cm)) {
+            // Removing even an unused course criterion can recalculate completion
+            // for a cohort that has already started elsewhere in the course.
+            // Preserve every legacy activity in that case; the A1 certificate gate
+            // separately holds while an old voice-upload route remains active.
+            mtrace('udo: HOLD REVIEW — legacy Speaking activity preserved because the A1 course has historical learner evidence; cmid=' . $cm->id);
             continue;
         }
         $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', IGNORE_MISSING);
@@ -1136,7 +1160,9 @@ function udo_english_a1_add_completion_restrictions(int $cmid, array $requiredcm
     global $DB;
 
     $cm = $DB->get_record('course_modules', ['id' => $cmid], '*', MUST_EXIST);
-    if (udo_english_a1_open_cm_has_historical_evidence($cm)) {
+    $course = $DB->get_record('course', ['id' => (int)$cm->course], '*', MUST_EXIST);
+    if (udo_english_a1_open_course_has_historical_evidence($course)
+            || udo_english_a1_open_cm_has_historical_evidence($cm)) {
         mtrace('udo: HOLD REVIEW — existing activity prerequisites preserved because learner evidence exists; cmid=' . $cmid);
         return;
     }
@@ -1182,6 +1208,7 @@ function udo_english_a1_ensure_open_task_completion_criteria(stdClass $course, a
 
     require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
     $createdcriteria = 0;
+    $coursehistory = udo_english_a1_open_course_has_historical_evidence($course);
     foreach ($assignmentcmids as $cmid) {
         $cm = $DB->get_record('course_modules', [
             'id' => $cmid,
@@ -1196,7 +1223,7 @@ function udo_english_a1_ensure_open_task_completion_criteria(stdClass $course, a
             'course' => $course->id,
             'moduleinstance' => $cmid,
         ]);
-        if (udo_english_a1_open_cm_has_historical_evidence($cm)) {
+        if ($coursehistory || udo_english_a1_open_cm_has_historical_evidence($cm)) {
             if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC
                     || (int)$assignment->completionsubmit !== 1
                     || !$criterion) {
@@ -1229,12 +1256,7 @@ function udo_english_a1_refresh_existing_copy(stdClass $course): array {
     $pagesupdated = 0;
     $coursecopy = $DB->get_record('course', ['id' => $course->id], '*', MUST_EXIST);
     $summarynote = '<p><strong>Actividades A1:</strong> seis cuestionarios autocorregibles, seis audios de práctica con voz sintética, seis entregas de Writing con rúbricas de retroalimentación docente y seis páginas de Speaking para autoestudio oral. Las entregas de Writing registran evidencia recibida; no equivalen automáticamente a PASS. Las páginas Speaking no solicitan grabaciones. Este curso piloto no emite certificados ni acreditaciones.</p>';
-    if ($DB->record_exists('course_completions', ['course' => (int)$course->id])
-            || $DB->record_exists_select(
-                'course_modules_completion',
-                'coursemoduleid IN (SELECT id FROM {course_modules} WHERE course = :courseid)',
-                ['courseid' => (int)$course->id]
-            )) {
+    if (udo_english_a1_open_course_has_historical_evidence($course)) {
         mtrace('udo: HOLD REVIEW — historical A1 course summary preserved; copy migration requires institutional review.');
     } else if (!str_contains((string)$coursecopy->summary, 'Actividades A1:</strong>')) {
         $coursecopy->summary = rtrim((string)$coursecopy->summary) . "\n" . $summarynote;
