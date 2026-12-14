@@ -396,9 +396,16 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
         throw new coding_exception('Quiz ' . $idnumber . ' has duplicate source names in its slots.');
     }
     $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
-    if ($historicalattempts > 0 && $sortedexisting !== $sortedexpected) {
+    $expectedexistingprefix = array_slice($expectednames, 0, count($existingnames));
+    if ($existingnames !== $expectedexistingprefix) {
         throw new coding_exception(
-            'Quiz ' . $idnumber . ' has attempts with a slot set that differs from the current source blueprint. '
+            'Quiz ' . $idnumber . ' has an existing slot order that differs from the source blueprint. '
+            . 'A versioned migration is required; no historical slots were changed.'
+        );
+    }
+    if ($historicalattempts > 0 && $existingnames !== $expectednames) {
+        throw new coding_exception(
+            'Quiz ' . $idnumber . ' has attempts with a slot sequence that differs from the current source blueprint. '
             . 'A versioned migration is required; no historical slots were changed.'
         );
     }
@@ -414,9 +421,8 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
         static fn(stdClass $record): string => (string)$record->name,
         array_values($persistedquizslots)
     );
-    sort($persistednames);
     if (count($persistedquizslots) !== $expectedquestions
-            || $persistednames !== $sortedexpected) {
+            || $persistednames !== $expectednames) {
         throw new coding_exception(
             'Quiz slot/source mismatch for ' . $idnumber . ': expected '
             . $expectedquestions . ' exact question references, found ' . count($persistedquizslots)
