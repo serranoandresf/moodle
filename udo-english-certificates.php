@@ -402,26 +402,19 @@ function umi_english_certificate_ensure_academic_approval(
 
     // Any activity evidence in the course is relevant: adding the sign-off criterion
     // could recalculate historic course completion even if the approval Assignment is new.
-    $coursecompletionhistory = $DB->record_exists('course_completions', ['course' => (int)$course->id]);
-    if (!$coursecompletionhistory && function_exists('udo_english_a1_cm_has_historical_evidence')) {
-        foreach ($DB->get_records('course_modules', ['course' => (int)$course->id], 'id ASC') as $coursecm) {
-            if (udo_english_a1_cm_has_historical_evidence($coursecm)) {
-                $coursecompletionhistory = true;
-                break;
-            }
-        }
-    }
-    if (!$coursecompletionhistory) {
-        $coursecompletionhistory = $DB->record_exists_select(
-            'course_modules_completion',
-            'coursemoduleid IN (SELECT id FROM {course_modules} WHERE course = :courseid)',
-            ['courseid' => (int)$course->id]
-        ) || $DB->record_exists_select(
-            'course_modules_viewed',
-            'coursemoduleid IN (SELECT id FROM {course_modules} WHERE course = :courseid)',
-            ['courseid' => (int)$course->id]
-        );
-    }
+    $coursecompletionhistory = function_exists('udo_english_a1_open_course_has_historical_evidence')
+        ? udo_english_a1_open_course_has_historical_evidence($course)
+        : ($DB->record_exists('course_completions', ['course' => (int)$course->id])
+            || $DB->record_exists_select(
+                'course_modules_completion',
+                'coursemoduleid IN (SELECT id FROM {course_modules} WHERE course = :courseid)',
+                ['courseid' => (int)$course->id]
+            )
+            || $DB->record_exists_select(
+                'course_modules_viewed',
+                'coursemoduleid IN (SELECT id FROM {course_modules} WHERE course = :courseid)',
+                ['courseid' => (int)$course->id]
+            ));
 
     $criterion = \completion_criteria_activity::fetch([
         'course' => $course->id,
