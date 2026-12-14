@@ -17,6 +17,7 @@ data=/var/moodledata
 operation_lock=/tmp/moodle-operation.lock
 restore_request=/tmp/moodle-restore-requested
 restore_failed="$data/.moodle-restore-failed"
+restore_in_progress="$data/.moodle-restore-in-progress"
 : > "$operation_lock"
 chown www-data: "$data"
 
@@ -44,8 +45,8 @@ done
 
 # If rollback previously failed, leave Moodle in maintenance and do not upgrade,
 # run cron, or write another backup until an administrator has recovered it.
-if [ -e "$restore_failed" ]; then
-  echo "railway: restore recovery marker is present; automatic database changes, cron and backups are paused. Manual recovery is required."
+if [ -e "$restore_failed" ] || [ -e "$restore_in_progress" ]; then
+  echo "railway: a restore recovery marker is present; automatic database changes, cron and backups are paused. Manual recovery is required."
   wait -n "$apache_pid"
   exit 1
 fi
@@ -88,7 +89,7 @@ echo "railway: Moodle is up at $MOODLE_URL"
 
 while :; do
   flock -n -s "$operation_lock" bash -c \
-    '[ ! -e /tmp/moodle-restore-requested ] && [ ! -e /var/moodledata/.moodle-restore-failed ] && exec moodle cron' \
+    '[ ! -e /tmp/moodle-restore-requested ] && [ ! -e /var/moodledata/.moodle-restore-in-progress ] && [ ! -e /var/moodledata/.moodle-restore-failed ] && exec moodle cron' \
     2>&1 | grep -E 'task failed:|Fatal error|PHP (Warning|Notice)|^Warning:|Exception' || true
   sleep 60
 done &
