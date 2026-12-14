@@ -3,12 +3,12 @@
 # A failed restore never silently leaves Moodle serving a partially-restored database.
 set -Eeuo pipefail
 
-if [ "\${MOODLE_RESTORE_CONFIRM:-}" != "YES" ]; then
+if [ "${MOODLE_RESTORE_CONFIRM:-}" != "YES" ]; then
   echo "moodle-restore: refused; set MOODLE_RESTORE_CONFIRM=YES after confirming the target and backup." >&2
   exit 2
 fi
 
-: "\${PGDATABASE:?PGDATABASE is not set}"
+: "${PGDATABASE:?PGDATABASE is not set}"
 for command in flock pg_dump pg_restore psql tar curl df du stat; do
   command -v "$command" >/dev/null 2>&1 || {
     echo "moodle-restore: required command is missing: $command" >&2
@@ -87,12 +87,12 @@ fi
 printf 'requested %s\n' "$(date -u +%FT%TZ)" > "$restore_request"
 
 exec 9>"$lockfile"
-if ! flock -x -w "\${MOODLE_RESTORE_LOCK_TIMEOUT:-180}" 9; then
+if ! flock -x -w "${MOODLE_RESTORE_LOCK_TIMEOUT:-180}" 9; then
   echo "moodle-restore: could not obtain the exclusive operation lock; cron or a backup may still be running." >&2
   exit 2
 fi
 
-src=\${1:?usage: MOODLE_RESTORE_CONFIRM=YES moodle-restore <Mon|Tue|...|Sun|/path/to/moodle-Day.tar.gz>}
+src=${1:?usage: MOODLE_RESTORE_CONFIRM=YES moodle-restore <Mon|Tue|...|Sun|/path/to/moodle-Day.tar.gz>}
 if [ ! -f "$src" ]; then
   case "$src" in
     Mon|Tue|Wed|Thu|Fri|Sat|Sun) ;;
@@ -101,12 +101,12 @@ if [ ! -f "$src" ]; then
       exit 2
       ;;
   esac
-  : "\${S3_BUCKET:?S3_BUCKET is not set}"
-  : "\${S3_ACCESS_KEY_ID:?S3_ACCESS_KEY_ID is not set}"
-  : "\${S3_SECRET_ACCESS_KEY:?S3_SECRET_ACCESS_KEY is not set}"
-  : "\${S3_ENDPOINT:?S3_ENDPOINT is not set}"
-  curl -fsS --aws-sigv4 "aws:amz:\${S3_REGION:-auto}:s3" -u "$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY" \
-    -o "$tmp/backup.tar.gz" "https://$S3_BUCKET.\${S3_ENDPOINT#https://}/moodle-$src.tar.gz"
+  : "${S3_BUCKET:?S3_BUCKET is not set}"
+  : "${S3_ACCESS_KEY_ID:?S3_ACCESS_KEY_ID is not set}"
+  : "${S3_SECRET_ACCESS_KEY:?S3_SECRET_ACCESS_KEY is not set}"
+  : "${S3_ENDPOINT:?S3_ENDPOINT is not set}"
+  curl -fsS --aws-sigv4 "aws:amz:${S3_REGION:-auto}:s3" -u "$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY" \
+    -o "$tmp/backup.tar.gz" "https://$S3_BUCKET.${S3_ENDPOINT#https://}/moodle-$src.tar.gz"
   src="$tmp/backup.tar.gz"
 fi
 
@@ -151,7 +151,7 @@ if [ ! -e "$data/climaintenance.html" ]; then
   install -o www-data -m 644 /usr/local/share/railway/maintenance.html "$data/climaintenance.html"
   added_maintenance=1
 fi
-sleep "\${MOODLE_RESTORE_DRAIN_SECONDS:-5}"
+sleep "${MOODLE_RESTORE_DRAIN_SECONDS:-5}"
 
 # A rollback snapshot is mandatory. Check free ephemeral space conservatively before
 # creating it; if space is insufficient, abort before replacing any production data.
