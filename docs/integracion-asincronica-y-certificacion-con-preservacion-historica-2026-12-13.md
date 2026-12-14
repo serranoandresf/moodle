@@ -50,14 +50,16 @@ Si falta el criterio de vista en una página nueva de un curso sin historial, el
 - La emisión directa verifica disponibilidad para el estudiante destinatario, no para el administrador que opera la sesión.
 - El mecanismo de liberación por nivel comprueba criterios, lecciones, notas mínimas, intentos, rúbricas y requisitos de Speaking.
 - Si cualquier control falla, los certificados UDO del nivel pasan a `issueautomatically=0`. El endpoint directo también bloquea la creación de una nueva expedición. Los registros emitidos previamente permanecen consultables.
-- Un pase técnico no reactiva un hold manual. El constructor conserva `issueautomatically=0` entre redeploys; solo una liberación institucional explícita puede volverlo a `1`.
+- La primera ejecución aplica una retención institucional inicial a los seis niveles; también crea certificados nuevos con `issueautomatically=0`. Un pase técnico no reactiva un hold manual. El constructor conserva `issueautomatically=0` entre redeploys; solo una liberación institucional explícita por nivel puede volverlo a `1`.
 - La verificación QR pública expone datos del titular y del curso. La publicación real requiere aprobar privacidad, minimización de datos, revocación y base jurídica aplicable.
 
 ### Audios y restauración
 
 - Los 24 nombres de audio suplementario solicitados por Moodle tienen su correspondiente generador local. Son pistas sintéticas de práctica, no grabaciones humanas ni material de examen estandarizado.
-- Se integra el restaurador de PR #46: confirmación explícita `MOODLE_RESTORE_CONFIRM=YES`, validación de archivo tar completo, rutas permitidas, `moodledata/filedir` y lista de contenido PostgreSQL antes de la operación destructiva.
-- El Dockerfile ejecuta `bash -n` sobre `moodle-restore`. Esto no sustituye una restauración de ensayo completa.
+- Se integra una restauración protegida: confirmación `MOODLE_RESTORE_CONFIRM=YES`, reclamación atómica de solicitud, bloqueo exclusivo frente a cron/copias, modo fuera de línea Moodle, verificación de rutas y tipos de entradas TAR, `moodledata/filedir` real, e índice PostgreSQL antes de reemplazar datos.
+- Antes de modificar el objetivo se generan copias locales temporales de PostgreSQL y `moodledata`; si hay fallo se intenta reversión conjunta. Marcas persistentes fuerzan revisión manual después de una interrupción o reversión incompleta.
+- El Dockerfile ejecuta `bash -n` sobre restauración, backup y arranque, y comprueba que `flock` está instalado. El build no se ha ejecutado y no existe una prueba real de restauración.
+- El bloqueo es local al contenedor y presupone una sola réplica; no sirve como coordinación distribuida. Las copias de reversión viven en `/tmp` y pueden perderse si Railway recrea el contenedor. Las copias nocturnas siguen permitiendo solicitudes web concurrentes, por lo que todavía no se ha demostrado coherencia temporal exacta entre dump y archivos.
 
 ## 3. Compuertas de salida
 
@@ -69,7 +71,7 @@ Antes de considerar esta rama lista para producción deben superarse todas estas
 4. Prueba de vistas U01–U06 y finalización automática en cada nivel nuevo. En cursos históricos, comprobar que el constructor no altera estados/criterios existentes y que la emisión queda retenida cuando corresponde.
 5. Prueba de CustomCert con correo apagado: no emitir antes de aprobación, no crear duplicados, verificar PDF/QR anónimo con código válido, inválido y alterado, y comprobar que la retención `issueautomatically=0` persiste tras un redeploy.
 6. Aprobar la divulgación de datos personales del QR y la política de conservación/eliminación de audios.
-7. Restauración completa de un backup en un entorno aislado: PostgreSQL, `moodledata/filedir`, cursos, intentos, entregas, notas, usuarios y recursos.
+7. Restauración completa de un backup en un entorno aislado: PostgreSQL, `moodledata/filedir`, cursos, intentos, entregas, notas, usuarios y recursos; fallos inducidos, reversión conjunta, interrupción/reinicio, rechazo de symlinks y capacidad de recuperar desde almacenamiento fuera del contenedor.
 8. Validación curricular por especialistas: bancos fuente, audios reales aprobados, ponderación/blueprints por nivel, calibración interevaluador y decisión formal sobre rúbricas/umbrales.
 
 ## 4. Límites y estado de ejecución
