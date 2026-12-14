@@ -735,12 +735,25 @@ function udo_english_b2_verify_integrity(stdClass $course, array $build): array 
 
     $finalspeakingcm=$getcm('UDO-ENG-B2-FINAL-SPEAKING');
     $finalspeaking=$DB->get_record('assign',['id'=>$finalspeakingcm->instance],'*',MUST_EXIST);
-    $assert('final Speaking is teacher observed without text or file uploads',
-        (int)$finalspeaking->nosubmissions===1
+    $speakinghistory=$DB->record_exists('assign_submission',['assignment'=>$finalspeaking->id])
+        || $DB->record_exists('assign_grades',['assignment'=>$finalspeaking->id]);
+    $speakingfiles=$pluginvalue((int)$finalspeaking->id,'file','maxfilesubmissions');
+    $speakingtypes=$pluginvalue((int)$finalspeaking->id,'file','filetypeslist');
+    $speakingsize=$pluginvalue((int)$finalspeaking->id,'file','maxsubmissionsizebytes');
+    $asyncspeaking=(int)$finalspeaking->nosubmissions===0
         && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
-        && $pluginvalue((int)$finalspeaking->id,'file')==='0');
-    $assert('final Speaking has active B2 rubric and grading completion',
-        $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
+        && $pluginvalue((int)$finalspeaking->id,'file')==='1'
+        && $speakingfiles==='1' && $speakingtypes==='.mp3,.m4a,.ogg'
+        && (int)$speakingsize>0 && (int)$speakingsize<=10*1024*1024;
+    if(!$speakinghistory && $asyncspeaking)$asyncspeaking=$speakingsize===(string)udo_english_a1_speaking_file_limit_bytes($course);
+    $legacyspeaking=(int)$finalspeaking->nosubmissions===1
+        && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
+        && $pluginvalue((int)$finalspeaking->id,'file')==='0';
+    $assert('final Speaking accepts one audio file for new cohorts; historical task modality is preserved',
+        $speakinghistory?($asyncspeaking||$legacyspeaking):$asyncspeaking);
+    $assert('final Speaking has an active rubric; historical completion policy is preserved',
+        $rubricready((int)$finalspeakingcm->id)
+        && ($speakinghistory || $finalspeakingcm->completiongradeitemnumber!==null));
     $assert('final Speaking waits for final Writing grading',
         $hasrequirements((int)$finalspeakingcm->id,array_merge($core,[(int)$finalcm->id,(int)$finalwritingcm->id])));
 
@@ -923,8 +936,8 @@ function udo_english_b2_build_course(): void {
         );
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
-            $course,7,'speaking','UDO-ENG-B2-FINAL-SPEAKING','Speaking — Prueba oral B2 (observación docente)',
-            '<h2>Speaking — B2 live oral assessment (5 min)</h2><p>En una sesión en directo con un docente, describe un lugar que te gustaría visitar. Explica dónde está, qué harías allí, con quién viajarías y por qué te atrae. Después responde: ¿por qué viaja la gente y el turismo siempre beneficia a un país? Desarrolla respuestas y usa estructuras B2 como condicionales, pasiva, wish, gerund/infinitive o paráfrasis.</p><p>El docente observará fluidez, desarrollo, interacción, inteligibilidad, vocabulario y control gramatical, y registrará la rúbrica B2 y los comentarios en Moodle. No se solicitan ni se aceptan archivos de voz.</p><p>La rúbrica es piloto y no constituye una certificación oficial.</p>',
+            $course,7,'speaking','UDO-ENG-B2-FINAL-SPEAKING','Speaking — Prueba oral B2 (audio asincrónico)',
+            '<h2>Speaking — B2 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 4 minutos. Graba una presentación oral sobre un lugar que te gustaría visitar. Explica dónde está, qué harías allí, con quién viajarías y por qué te atrae. Después responde: Why do people travel? Does tourism always benefit a country? Justifica tus respuestas con ejemplos y matices.</p><p>Utiliza estructuras B2 como condicionales, pasiva, wish, gerund/infinitive y paráfrasis. El docente escuchará el archivo después de la entrega y calificará fluidez, desarrollo, inteligibilidad, vocabulario y control gramatical mediante la rúbrica B2 en Moodle. No se necesita una sesión en directo.</p><p>Sube un solo archivo MP3, M4A u OGG de máximo 10 MB; Moodle puede mostrar un límite menor según la configuración del sitio. No incluyas video, transcripción ni datos sensibles. La entrega no equivale por sí sola a aprobación; se requiere la calificación mínima de la rúbrica. La rúbrica es piloto y no constituye una certificación oficial.</p>',
             'B2'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
