@@ -153,9 +153,11 @@ function umi_english_quality_unit_quiz(stdClass $course, string $level, int $uni
 
     umi_english_quality_set_grade_completion($course, $cm, 'quiz', (int)$quiz->id, 100.0, 70.0, $idnumber);
     $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
-    $historicalactivity = $historicalattempts > 0
-        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
-        || $DB->record_exists('course_completions', ['course' => (int)$course->id]);
+    $historicalactivity = function_exists('udo_english_a1_cm_has_historical_evidence')
+        ? udo_english_a1_cm_has_historical_evidence($cm)
+        : ($historicalattempts > 0
+            || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+            || $DB->record_exists('course_completions', ['course' => (int)$course->id]));;
     if (!$historicalactivity && (int)$quiz->attempts !== 0) {
         // Unlimited practice attempts are the default for a new unit quiz.
         $quiz->attempts = 0;
@@ -197,11 +199,13 @@ function umi_english_quality_writing(stdClass $course, string $level, int $unit,
         throw new coding_exception('No active analytic rubric for ' . $idnumber . '.');
     }
 
-    $assignmenthistory = $DB->record_exists('assign_submission', ['assignment' => $assignment->id])
-        || $DB->record_exists('assign_grades', ['assignment' => $assignment->id])
-        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
-        || $DB->record_exists('course_completions', ['course' => (int)$course->id])
-        || $controller->has_active_instances();
+    $assignmenthistory = function_exists('udo_english_a1_cm_has_historical_evidence')
+        ? udo_english_a1_cm_has_historical_evidence($cm)
+        : ($DB->record_exists('assign_submission', ['assignment' => $assignment->id])
+            || $DB->record_exists('assign_grades', ['assignment' => $assignment->id])
+            || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+            || $DB->record_exists('course_completions', ['course' => (int)$course->id])
+            || $controller->has_active_instances());;
     $historicalgrade = (float)$assignment->grade;
     $historicalsubmitcompletion = (int)$assignment->completionsubmit;
     if (!$assignmenthistory) {
@@ -250,9 +254,11 @@ function umi_english_quality_capstone_quiz(stdClass $course, string $level, arra
     // Establish controlled exam defaults only before first use. Never rewrite historical
     // attempt/review settings after a learner has an attempt; reconcile them via a controlled migration.
     $existingattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
-    $historiccompletion = $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
-        || $DB->record_exists('course_completions', ['course' => (int)$course->id]);
-    if ($historiccompletion && $existingattempts === 0) {
+    $historicalevidence = function_exists('udo_english_a1_cm_has_historical_evidence')
+        ? udo_english_a1_cm_has_historical_evidence($cm)
+        : ($DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+            || $DB->record_exists('course_completions', ['course' => (int)$course->id]));;
+    if ($historicalevidence && $existingattempts === 0) {
         $existingattempts = 1; // Sentinel: retain attempt/review policy after historic completion.
     }
     $attemptlimitbefore = (int)$quiz->attempts;
@@ -355,11 +361,13 @@ function umi_english_quality_final_skill(stdClass $course, string $level, string
     }
 
     $voiceupload = ($type === 'speaking');
-    $assignmenthistory = $DB->record_exists('assign_submission', ['assignment' => $assignment->id])
-        || $DB->record_exists('assign_grades', ['assignment' => $assignment->id])
-        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
-        || $DB->record_exists('course_completions', ['course' => (int)$course->id])
-        || $controller->has_active_instances();
+    $assignmenthistory = function_exists('udo_english_a1_cm_has_historical_evidence')
+        ? udo_english_a1_cm_has_historical_evidence($cm)
+        : ($DB->record_exists('assign_submission', ['assignment' => $assignment->id])
+            || $DB->record_exists('assign_grades', ['assignment' => $assignment->id])
+            || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+            || $DB->record_exists('course_completions', ['course' => (int)$course->id])
+            || $controller->has_active_instances());;
     $historicalsettings = (object)[
         'grade' => (float)$assignment->grade,
         'completionsubmit' => (int)$assignment->completionsubmit,
