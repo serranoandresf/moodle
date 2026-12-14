@@ -192,7 +192,9 @@ if [ ! -s "$tmp/restore-list.txt" ]; then
 fi
 
 # Pause new Moodle requests using the standard dataroot maintenance marker.
-# Existing cron/backup operations are drained by the exclusive lock above.
+# The lock drains cron/backups, not already-running PHP requests. The configured sleep
+# below is only a grace window, not proof of HTTP worker quiescence; a real restore drill
+# must validate an active-request drain mechanism before production use.
 if [ ! -e "$data/climaintenance.html" ]; then
   install -o www-data -m 644 /usr/local/share/railway/maintenance.html "$data/climaintenance.html"
   added_maintenance=1
