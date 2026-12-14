@@ -78,11 +78,20 @@ fi
 # A new release or plugin in the image: upgrade the database before serving it.
 # --is-pending exits 2 when an upgrade is due.
 rc=0; moodle upgrade --is-pending >/dev/null 2>&1 || rc=$?
-if [ "$rc" = 2 ]; then
-  echo "railway: upgrading the database to Moodle $MOODLE_VERSION and the plugins in the image"
-  moodle upgrade --non-interactive | { grep -v -e '^++ Success' -e '^-->' || true; }
-  moodle purge_caches
-fi
+case "$rc" in
+  0)
+    # No database or plugin upgrade is pending.
+    ;;
+  2)
+    echo "railway: upgrading the database to Moodle $MOODLE_VERSION and the plugins in the image"
+    moodle upgrade --non-interactive | { grep -v -e '^++ Success' -e '^-->' || true; }
+    moodle purge_caches
+    ;;
+  *)
+    echo "railway: Moodle upgrade preflight failed with exit code $rc; refusing to serve the site" >&2
+    exit "$rc"
+    ;;
+esac
 
 # Apply the UDO site identity, Spanish language and Bogota time zone after install/upgrade.
 moodle udo-configure
