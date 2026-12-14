@@ -335,10 +335,12 @@ function udo_english_a1_ensure_final_skill_assignment(
         'completion' => (int)$cm->completion,
         'completiongradeitemnumber' => $cm->completiongradeitemnumber,
         'completionpassgrade' => (int)$cm->completionpassgrade,
+        'visible' => (int)$cm->visible,
+        'visibleoncoursepage' => (int)$cm->visibleoncoursepage,
     ];
-    $DB->set_field('course_modules', 'visible', 1, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'visibleoncoursepage', 1, ['id' => $cm->id]);
     if (!$historicalevidence) {
+        $DB->set_field('course_modules', 'visible', 1, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'visibleoncoursepage', 1, ['id' => $cm->id]);
         $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
         $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $cm->id]);
         $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $cm->id]);
@@ -378,7 +380,7 @@ function udo_english_a1_ensure_final_skill_assignment(
     }
     $assignmentcheck = $DB->get_record('assign', ['id' => $assignment->id], 'id,completionsubmit', MUST_EXIST);
     $cmcheck = $DB->get_record('course_modules', ['id' => $cm->id],
-        'id,completion,completiongradeitemnumber,completionpassgrade', MUST_EXIST);
+        'id,completion,completiongradeitemnumber,completionpassgrade,visible,visibleoncoursepage', MUST_EXIST);
     $gradecheck = \grade_item::fetch([
         'itemtype' => 'mod', 'itemmodule' => 'assign',
         'iteminstance' => (int)$assignment->id, 'itemnumber' => 0,
@@ -388,6 +390,8 @@ function udo_english_a1_ensure_final_skill_assignment(
             || (int)$cmcheck->completion !== $historicalcompletion->completion
             || (int)$cmcheck->completiongradeitemnumber !== (int)$historicalcompletion->completiongradeitemnumber
             || (int)$cmcheck->completionpassgrade !== $historicalcompletion->completionpassgrade
+            || (int)$cmcheck->visible !== $historicalcompletion->visible
+            || (int)$cmcheck->visibleoncoursepage !== $historicalcompletion->visibleoncoursepage
             || (string)$gradecheck->grademax !== (string)$historicalgradeitem->grademax
             || (string)$gradecheck->gradepass !== (string)$historicalgradeitem->gradepass)) {
         throw new coding_exception('Historical final skill grading/completion settings changed during redeployment: ' . $idnumber);
