@@ -117,7 +117,7 @@ $newissuanceblock = <<<'NEW'
                     $issue = $autoissue
                         ? $this->issue_if_needed((int)$customcert->id, (int)$filtereduser->id)
                         : $this->find_existing_issue((int)$customcert->id, (int)$filtereduser->id);
-                } catch (\\moodle_exception $exception) {
+                } catch (\moodle_exception $exception) {
                     if ($exception->errorcode === 'notavailable') {
                         // A learner may not yet have completed UDO's independent staff sign-off.
                         continue;
@@ -149,7 +149,7 @@ if ($oldmethodcount === 1 && $oldcontextcount === 1 && $newmethodcount === 0 && 
     );
 }
 
-// Only write after both source files have passed their drift/idempotency checks.
+// Only write after all upstream source files have passed drift/idempotency checks.
 if (file_put_contents($repositorypath, $repositorysource) === false) {
     throw new RuntimeException('Cannot write patched CustomCert certificate_repository.php');
 }
