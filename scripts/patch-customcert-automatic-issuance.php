@@ -56,7 +56,7 @@ public function issue_certificate(int $certificateid, int $userid): int {
         // remain available for verification/re-download.
         $certificate = $this->db->get_record('customcert', ['id' => $certificateid], 'id,issueautomatically', MUST_EXIST);
         if (empty($certificate->issueautomatically)) {
-            throw new \\moodle_exception('notavailable', 'error');
+            throw new \moodle_exception('notavailable', 'error');
         }
 
         // Enforce activity availability for the learner, not the current actor.
