@@ -911,15 +911,18 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
     );
     udo_english_a1_attach_final_language_heading((int)$quizinfo['cmid'], (int)$languagequestion->id);
     $quiz = $DB->get_record('quiz', ['id' => $quizinfo['quizid']], '*', MUST_EXIST);
-    $quiz->name = 'Práctica objetiva A1 provisional — pendiente del examen fuente integrado';
-    $quiz->intro = '<p><strong>PRÁCTICA OBJETIVA A1 PROVISIONAL — NO ES EL EXAMEN INTEGRADO FUENTE.</strong> Este cuestionario contiene 15 preguntas objetivas. El paquete curricular define una prueba integrada de 40 preguntas y dos tareas de escritura; las actividades fuente de Listening/Speaking también tienen condiciones de evidencia separadas. Por ello este bloque no sustituye ni acredita por sí solo el examen integrado A1. El audio sintético de práctica no equivale a una grabación fuente validada.</p><p>La nota automática es una referencia de práctica. La finalización del curso sigue dependiendo de las tareas calificadas por el docente y de la aprobación académica final.</p>';
-    $quiz->introformat = FORMAT_HTML;
-    $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
-    if ($historicalattempts === 0) {
+    $quizcm = $DB->get_record('course_modules', [
+        'id' => (int)$quizinfo['cmid'],
+        'course' => (int)$course->id,
+    ], '*', MUST_EXIST);
+    $historicalevidence = udo_english_a1_cm_has_historical_evidence($quizcm);
+    if (!$historicalevidence) {
+        $quiz->name = 'Práctica objetiva A1 provisional — pendiente del examen fuente integrado';
+        $quiz->intro = '<p><strong>PRÁCTICA OBJETIVA A1 PROVISIONAL — NO ES EL EXAMEN INTEGRADO FUENTE.</strong> Este cuestionario contiene 15 preguntas objetivas. El paquete curricular define una prueba integrada de 40 preguntas y dos tareas de escritura; las actividades fuente de Listening/Speaking también tienen condiciones de evidencia separadas. Por ello este bloque no sustituye ni acredita por sí solo el examen integrado A1. El audio sintético de práctica no equivale a una grabación fuente validada.</p><p>La nota automática es una referencia de práctica. La finalización del curso sigue dependiendo de las tareas calificadas por el docente y de la aprobación académica final.</p>';
+        $quiz->introformat = FORMAT_HTML;
         $quiz->questionsperpage = 0;
         $quiz->timelimit = 20 * 60;
-        // Certification-style default: one controlled attempt, deferred feedback,
-        // and no answer-key disclosure during/immediately after the first attempt.
+        // Controlled defaults apply only before the first learner/course evidence.
         $quiz->attempts = 1;
         $quiz->preferredbehaviour = 'deferredfeedback';
         $quiz->shuffleanswers = 1;
@@ -934,11 +937,11 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
                 }
             }
         }
+        $quiz->timemodified = time();
+        $DB->update_record('quiz', $quiz);
     } else {
-        mtrace('udo: A1 objective quiz time, attempt and review policy preserved because historical attempts exist.');
+        mtrace('udo: HOLD REVIEW — A1 objective quiz name, instructions, time, attempt and review policy preserved because historical evidence exists.');
     }
-    $quiz->timemodified = time();
-    $DB->update_record('quiz', $quiz);
 
     require_once($CFG->libdir . '/gradelib.php');
     $quizgrade = \grade_item::fetch([
@@ -950,13 +953,26 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
     if (!$quizgrade) {
         throw new coding_exception('Missing A1 level-achievement grade item.');
     }
-    $quizgrade->grademax = 100;
-    $quizgrade->gradepass = 75;
-    $quizgrade->update('UMI curriculum-source level achievement threshold; institutional ratification pending.');
+    if (!$historicalevidence) {
+        $quizgrade->grademax = 100;
+        $quizgrade->gradepass = 75;
+        $quizgrade->update('UMI curriculum-source level achievement threshold; institutional ratification pending.');
 
-    $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $quizinfo['cmid']]);
-    $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $quizinfo['cmid']]);
-    $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $quizinfo['cmid']]);
+        $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $quizinfo['cmid']]);
+        $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $quizinfo['cmid']]);
+        $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $quizinfo['cmid']]);
+    } else {
+        $currentcm = $DB->get_record('course_modules', ['id' => (int)$quizinfo['cmid']],
+            'completion,completiongradeitemnumber,completionpassgrade', MUST_EXIST);
+        if (abs((float)$quizgrade->grademax - 100.0) > 0.001
+                || abs((float)$quizgrade->gradepass - 75.0) > 0.001
+                || (int)$currentcm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                || $currentcm->completiongradeitemnumber === null
+                || (int)$currentcm->completiongradeitemnumber !== 0
+                || (int)$currentcm->completionpassgrade !== 1) {
+            mtrace('udo: HOLD REVIEW — A1 objective quiz historical grade scale, pass threshold or completion rule differs from the current curriculum source and was preserved.');
+        }
+    }
 
     // The achievement instrument opens only after all six unit quizzes, all six
     // unit Writing submissions, and the separate 20-question revision quiz.
