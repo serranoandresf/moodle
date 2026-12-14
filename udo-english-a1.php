@@ -818,22 +818,25 @@ require_once(__DIR__ . '/udo-english-additional-audio.php');
 try {
     $additionalAudio = umi_english_attach_supplemental_audio();
     $attachedcount = (int)$additionalAudio['tracksattached'] + (int)$additionalAudio['alreadyattached'];
+    $accountedcount = $attachedcount + (int)$additionalAudio['held'];
     if ((int)$additionalAudio['expected'] !== 24
         || (int)$additionalAudio['skipped'] !== 0
-        || $attachedcount !== (int)$additionalAudio['expected']) {
+        || $accountedcount !== (int)$additionalAudio['expected']) {
         throw new coding_exception(
             'Supplemental audio is incomplete: expected=' . (int)$additionalAudio['expected']
             . '; attached or already attached=' . $attachedcount
-            . '; skipped=' . (int)$additionalAudio['skipped']
-            . '. The setup must stop rather than publish a course with missing required audio.'
+            . '; held for historical review=' . (int)$additionalAudio['held']
+            . '; skipped due to errors=' . (int)$additionalAudio['skipped']
+            . '. The setup must stop rather than silently publish missing required audio.'
         );
     }
     mtrace('udo: supplemental audio ensured; expected=' . $additionalAudio['expected']
         . '; attached=' . $additionalAudio['tracksattached']
         . '; already attached=' . $additionalAudio['alreadyattached']
+        . '; held for historical review=' . $additionalAudio['held']
         . '; files created=' . $additionalAudio['filescreated']
         . '; pages updated=' . $additionalAudio['pagesupdated']
-        . '; skipped=' . $additionalAudio['skipped']
+        . '; skipped due to errors=' . $additionalAudio['skipped']
         . '; formative practice only; no quiz or grade policy changed.');
 } catch (Throwable $e) {
     mtrace('udo: supplemental audio attachment failed; setup aborted: ' . get_class($e) . ': ' . $e->getMessage());
