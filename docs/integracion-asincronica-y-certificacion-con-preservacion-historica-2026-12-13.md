@@ -52,12 +52,14 @@ Si falta el criterio de vista en una página nueva de un curso sin historial, el
 - Si cualquier control falla, los certificados UDO del nivel pasan a `issueautomatically=0`. El endpoint directo también bloquea la creación de una nueva expedición. Los registros emitidos previamente permanecen consultables.
 - La primera ejecución aplica una retención institucional inicial a los seis niveles; también crea certificados nuevos con `issueautomatically=0`. Un pase técnico no reactiva un hold manual. El constructor conserva `issueautomatically=0` entre redeploys; solo una liberación institucional explícita por nivel puede volverlo a `1`.
 - La verificación QR pública expone datos del titular y del curso. La publicación real requiere aprobar privacidad, minimización de datos, revocación y base jurídica aplicable.
+- Si un CustomCert ya tiene expediciones en `customcert_issues`, se conserva su disponibilidad y plantilla PDF para que las personas titulares puedan seguir descargando/verificando los documentos históricos. La emisión nueva se desactiva en esa actividad heredada; una actividad/plantilla versionada debe servir a futuras cohortes. En actividades sin expediciones, sí se pueden aplicar los nuevos prerrequisitos y la plantilla UDO.
+- El requisito de aprobación interna se aplica al certificado con `showc=false`, de modo que continúa siendo obligatorio sin revelar al estudiante el nombre ni los detalles del control reservado al personal.
 
 ### Audios y restauración
 
 - Los 24 nombres de audio suplementario solicitados por Moodle tienen su correspondiente generador local. Son pistas sintéticas de práctica, no grabaciones humanas ni material de examen estandarizado.
 - Se integra una restauración protegida: confirmación `MOODLE_RESTORE_CONFIRM=YES`, reclamación atómica de solicitud, bloqueo exclusivo frente a cron/copias, modo fuera de línea Moodle, verificación de rutas y tipos de entradas TAR, `moodledata/filedir` real, e índice PostgreSQL antes de reemplazar datos.
-- Antes de modificar el objetivo se generan copias locales temporales de PostgreSQL y `moodledata`; si hay fallo se intenta reversión conjunta. Marcas persistentes fuerzan revisión manual después de una interrupción o reversión incompleta.
+- Antes de modificar el objetivo se generan copias locales temporales de PostgreSQL y `moodledata`; si hay fallo se intenta reversión conjunta. El árbol de destino se promueve desde el staging ya validado, sin volver a leer el TAR después de vaciar el volumen. Marcas persistentes fuerzan revisión manual después de una interrupción o reversión incompleta.
 - El Dockerfile ejecuta `bash -n` sobre restauración, backup y arranque, y comprueba que `flock` está instalado. El build no se ha ejecutado y no existe una prueba real de restauración.
 - El bloqueo es local al contenedor y presupone una sola réplica; no sirve como coordinación distribuida. Las copias de reversión viven en `/tmp` y pueden perderse si Railway recrea el contenedor. Las copias nocturnas siguen permitiendo solicitudes web concurrentes, por lo que todavía no se ha demostrado coherencia temporal exacta entre dump y archivos.
 
