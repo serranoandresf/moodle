@@ -583,6 +583,40 @@ function umi_english_quality_apply_certificate_release_hold(stdClass $course, st
     require_once($CFG->dirroot . '/grade/grading/form/rubric/lib.php');
 
     $reasons = [];
+
+    // A1's legacy unit Speaking uploads may carry historic recordings/grades.
+    // Preserve those records rather than disabling them in place, but do not
+    // release a certificate while an old voice-upload route remains active.
+    if ($level === 'A1') {
+        for ($unit = 1; $unit <= 6; $unit++) {
+            $legacyidnumber = 'UDO-ENG-A1-U' . sprintf('%02d', $unit) . '-SPEAKING';
+            $legacycm = $DB->get_record('course_modules', [
+                'course' => (int)$course->id,
+                'idnumber' => $legacyidnumber,
+            ], '*', IGNORE_MISSING);
+            if (!$legacycm) {
+                continue;
+            }
+            $legacymodname = $DB->get_field('modules', 'name', ['id' => (int)$legacycm->module], IGNORE_MISSING);
+            if ($legacymodname !== 'assign') {
+                continue;
+            }
+            $legacyassignment = $DB->get_record('assign', ['id' => (int)$legacycm->instance],
+                'id,nosubmissions', IGNORE_MISSING);
+            $legacyfileenabled = $DB->get_field('assign_plugin_config', 'value', [
+                'assignment' => (int)$legacycm->instance,
+                'subtype' => 'assignsubmission',
+                'plugin' => 'file',
+                'name' => 'enabled',
+            ], IGNORE_MISSING);
+            if ($legacyassignment
+                    && (int)$legacyassignment->nosubmissions === 0
+                    && (string)$legacyfileenabled === '1') {
+                $reasons[] = 'Legacy Speaking upload remains active and needs a cohort-preserving migration: ' . $legacyidnumber;
+            }
+        }
+    }
+
     if (!function_exists('umi_english_certificate_required_activity_ids')) {
         $reasons[] = 'Certificate prerequisite map is not loaded.';
     } else {
