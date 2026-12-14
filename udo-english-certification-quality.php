@@ -53,6 +53,7 @@ function umi_english_quality_set_grade_completion(
                 || $DB->record_exists('assign_grades', ['assignment' => $instanceid])));
     $historicalevidence = $historicalevidence
         || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+        || $DB->record_exists('course_modules_viewed', ['coursemoduleid' => (int)$cm->id])
         || $DB->record_exists('course_completions', ['course' => (int)$course->id])
         || $DB->record_exists_select(
             'grade_grades',
@@ -860,8 +861,11 @@ function umi_english_apply_quality_gates(): void {
                 'course' => $course->id,
                 'idnumber' => $pageidnumber,
             ], '*', MUST_EXIST);
-            $lessonhistory = $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$lessoncm->id])
-                || $DB->record_exists('course_completions', ['course' => (int)$course->id]);
+            $lessonhistory = function_exists('udo_english_a1_open_course_has_historical_evidence')
+                ? udo_english_a1_open_course_has_historical_evidence($course)
+                : ($DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$lessoncm->id])
+                    || $DB->record_exists('course_modules_viewed', ['coursemoduleid' => (int)$lessoncm->id])
+                    || $DB->record_exists('course_completions', ['course' => (int)$course->id]));
             if ((int)$lessoncm->completion !== COMPLETION_TRACKING_AUTOMATIC
                 || (int)$lessoncm->completionview !== 1) {
                 if ($lessonhistory) {
@@ -888,9 +892,12 @@ function umi_english_apply_quality_gates(): void {
             umi_english_quality_set_grade_completion(
                 $course, $practicecm, 'quiz', (int)$practicequiz->id, 100.0, 75.0, 'UDO-ENG-A1-Q-FINAL'
             );
-            $practicehistory = $DB->count_records('quiz_attempts', ['quiz' => $practicequiz->id]) > 0
-                || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$practicecm->id])
-                || $DB->record_exists('course_completions', ['course' => (int)$course->id]);
+            $practicehistory = function_exists('udo_english_a1_open_course_has_historical_evidence')
+                ? udo_english_a1_open_course_has_historical_evidence($course)
+                : ($DB->count_records('quiz_attempts', ['quiz' => $practicequiz->id]) > 0
+                    || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$practicecm->id])
+                    || $DB->record_exists('course_modules_viewed', ['coursemoduleid' => (int)$practicecm->id])
+                    || $DB->record_exists('course_completions', ['course' => (int)$course->id]));
             if (!$practicehistory) {
                 $practicequiz->attempts = 0;
                 $DB->update_record('quiz', $practicequiz);
@@ -951,12 +958,19 @@ function umi_english_apply_quality_gates(): void {
         }
         umi_english_quality_ensure_criterion($course, $approvalcm);
 
-        $coursecompletionhistory = $DB->record_exists('course_completions', ['course' => $course->id])
-            || $DB->record_exists_select(
-                'course_modules_completion',
-                'coursemoduleid IN (SELECT id FROM {course_modules} WHERE course = :courseid)',
-                ['courseid' => $course->id]
-            );
+        $coursecompletionhistory = function_exists('udo_english_a1_open_course_has_historical_evidence')
+            ? udo_english_a1_open_course_has_historical_evidence($course)
+            : ($DB->record_exists('course_completions', ['course' => $course->id])
+                || $DB->record_exists_select(
+                    'course_modules_completion',
+                    'coursemoduleid IN (SELECT id FROM {course_modules} WHERE course = :courseid)',
+                    ['courseid' => $course->id]
+                )
+                || $DB->record_exists_select(
+                    'course_modules_viewed',
+                    'coursemoduleid IN (SELECT id FROM {course_modules} WHERE course = :courseid)',
+                    ['courseid' => $course->id]
+                ));
         if (!$coursecompletionhistory) {
             $aggregation = new \completion_aggregation(['course' => $course->id, 'criteriatype' => null]);
             $aggregation->setMethod(COMPLETION_AGGREGATION_ALL);
