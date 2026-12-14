@@ -32,6 +32,14 @@ else
   maint=1
 fi
 
+# A container restart can erase /tmp locks while the persistent restore marker
+# survives. Ensure the site is actually offline before Apache accepts requests.
+if [ -e "$restore_failed" ] || [ -e "$restore_in_progress" ]; then
+  if [ ! -e "$data/climaintenance.html" ]; then
+    install -o www-data -m 644 /usr/local/share/railway/maintenance.html "$data/climaintenance.html"
+  fi
+fi
+
 trap 'kill $(jobs -p) 2>/dev/null; wait; exit 0' TERM INT
 apache2-foreground &
 apache_pid=$!
