@@ -934,6 +934,12 @@ function udo_english_a1_retire_legacy_speaking_assignments(stdClass $course): in
         }
 
         $legacycmids[] = (int)$cm->id;
+        if (udo_english_a1_open_cm_has_historical_evidence($cm)) {
+            // Preserve every part of a used legacy activity, including its visibility,
+            // upload settings, availability, completion criterion and rubric/history.
+            mtrace('udo: HOLD REVIEW — historical legacy Speaking activity preserved without retirement or migration; cmid=' . $cm->id);
+            continue;
+        }
         $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', IGNORE_MISSING);
         if ($assignment) {
             // Close the legacy voice-upload activity without deleting submissions, feedback or rubric records.
@@ -1006,6 +1012,10 @@ function udo_english_a1_retire_legacy_speaking_assignments(stdClass $course): in
     if ($legacycmids) {
         $cms = $DB->get_records('course_modules', ['course' => $course->id], 'id ASC');
         foreach ($cms as $targetcm) {
+            if (udo_english_a1_open_cm_has_historical_evidence($targetcm)) {
+                mtrace('udo: HOLD REVIEW — historic availability preserved while removing retired Speaking prerequisites; cmid=' . $targetcm->id);
+                continue;
+            }
             if (empty($targetcm->availability)) {
                 continue;
             }
@@ -1122,6 +1132,10 @@ function udo_english_a1_add_completion_restrictions(int $cmid, array $requiredcm
     global $DB;
 
     $cm = $DB->get_record('course_modules', ['id' => $cmid], '*', MUST_EXIST);
+    if (udo_english_a1_open_cm_has_historical_evidence($cm)) {
+        mtrace('udo: HOLD REVIEW — existing activity prerequisites preserved because learner evidence exists; cmid=' . $cmid);
+        return;
+    }
     $availability = [];
     if (!empty($cm->availability)) {
         $decoded = json_decode($cm->availability, true);
@@ -1173,18 +1187,25 @@ function udo_english_a1_ensure_open_task_completion_criteria(stdClass $course, a
         if (!$cm || $modname !== 'assign') {
             throw new coding_exception('A1 open task activity missing or not an assignment: ' . $cmid);
         }
-        if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
-            throw new coding_exception('A1 open task does not have automatic completion enabled: ' . $cmid);
-        }
         $assignment = $DB->get_record('assign', ['id' => $cm->instance], 'id,completionsubmit', MUST_EXIST);
-        if ((int)$assignment->completionsubmit !== 1) {
-            throw new coding_exception('A1 open task completion is not based on submission: ' . $cmid);
-        }
-
         $criterion = completion_criteria_activity::fetch([
             'course' => $course->id,
             'moduleinstance' => $cmid,
         ]);
+        if (udo_english_a1_open_cm_has_historical_evidence($cm)) {
+            if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                    || (int)$assignment->completionsubmit !== 1
+                    || !$criterion) {
+                mtrace('udo: HOLD REVIEW — historic Writing completion policy/criterion preserved; cmid=' . $cmid);
+            }
+            continue;
+        }
+        if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
+            throw new coding_exception('New A1 open task does not have automatic completion enabled: ' . $cmid);
+        }
+        if ((int)$assignment->completionsubmit !== 1) {
+            throw new coding_exception('New A1 open task completion is not based on submission: ' . $cmid);
+        }
         if (!$criterion) {
             $criterion = new completion_criteria_activity();
             $criterion->course = $course->id;
@@ -1204,7 +1225,12 @@ function udo_english_a1_refresh_existing_copy(stdClass $course): array {
     $pagesupdated = 0;
     $coursecopy = $DB->get_record('course', ['id' => $course->id], '*', MUST_EXIST);
     $summarynote = '<p><strong>Actividades A1:</strong> seis cuestionarios autocorregibles, seis audios de práctica con voz sintética, seis entregas de Writing con rúbricas de retroalimentación docente y seis páginas de Speaking para autoestudio oral. Las entregas de Writing registran evidencia recibida; no equivalen automáticamente a PASS. Las páginas Speaking no solicitan grabaciones. Este curso piloto no emite certificados ni acreditaciones.</p>';
-    if ($DB->record_exists('course_completions', ['course' => (int)$course->id])) {
+    if ($DB->record_exists('course_completions', ['course' => (int)$course->id])
+            || $DB->record_exists_select(
+                'course_modules_completion',
+                'coursemoduleid IN (SELECT id FROM {course_modules} WHERE course = :courseid)',
+                ['courseid' => (int)$course->id]
+            )) {
         mtrace('udo: HOLD REVIEW — historical A1 course summary preserved; copy migration requires institutional review.');
     } else if (!str_contains((string)$coursecopy->summary, 'Actividades A1:</strong>')) {
         $coursecopy->summary = rtrim((string)$coursecopy->summary) . "\n" . $summarynote;
