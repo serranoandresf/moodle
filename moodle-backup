@@ -1,6 +1,6 @@
 #!/bin/bash
 # Pack the Moodle database and uploaded files, then upload the last 7 weekday copies.
-# A shared lock prevents a backup from racing with a restore.
+# An exclusive lock serializes backups and excludes both restore and cron.
 set -euo pipefail
 
 data=/var/moodledata
