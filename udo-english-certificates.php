@@ -400,15 +400,28 @@ function umi_english_certificate_ensure_academic_approval(
         mtrace('udo: HOLD REVIEW — ' . $idnumber . ' historical approval grade item differs from the current 100/100 hidden marker; no historical values changed.');
     }
 
-    // Existing course/module completion history is also protected. Adding the new
-    // sign-off as a course-completion criterion could recalculate historic completion
-    // statuses even when this approval Assignment itself has never been used.
-    $coursecompletionhistory = $DB->record_exists('course_completions', ['course' => (int)$course->id])
-        || $DB->record_exists_select(
+    // Any activity evidence in the course is relevant: adding the sign-off criterion
+    // could recalculate historic course completion even if the approval Assignment is new.
+    $coursecompletionhistory = $DB->record_exists('course_completions', ['course' => (int)$course->id]);
+    if (!$coursecompletionhistory && function_exists('udo_english_a1_cm_has_historical_evidence')) {
+        foreach ($DB->get_records('course_modules', ['course' => (int)$course->id], 'id ASC') as $coursecm) {
+            if (udo_english_a1_cm_has_historical_evidence($coursecm)) {
+                $coursecompletionhistory = true;
+                break;
+            }
+        }
+    }
+    if (!$coursecompletionhistory) {
+        $coursecompletionhistory = $DB->record_exists_select(
             'course_modules_completion',
             'coursemoduleid IN (SELECT id FROM {course_modules} WHERE course = :courseid)',
             ['courseid' => (int)$course->id]
+        ) || $DB->record_exists_select(
+            'course_modules_viewed',
+            'coursemoduleid IN (SELECT id FROM {course_modules} WHERE course = :courseid)',
+            ['courseid' => (int)$course->id]
         );
+    }
 
     $criterion = \completion_criteria_activity::fetch([
         'course' => $course->id,
