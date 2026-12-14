@@ -84,6 +84,50 @@ restore_moodledata() {
   chown -R www-data: "$data"
 }
 
+# Wait until Apache has no other active workers after Moodle maintenance mode.
+# The status endpoint is restricted to local clients in the Apache vhost.
+# This curl request itself accounts for one BusyWorker, so <=1 means no other
+# request is active. Fail closed if telemetry is unavailable or the drain times out.
+wait_for_http_drain() {
+  local timeout="${MOODLE_RESTORE_HTTP_DRAIN_TIMEOUT:-180}"
+  local started=$SECONDS
+  local stable=0
+  local status busy
+
+  if ! [[ "$timeout" =~ ^[0-9]+$ ]] || [ "$timeout" -lt 10 ]; then
+    echo "moodle-restore: invalid HTTP drain timeout; use at least 10 seconds." >&2
+    return 1
+  fi
+
+  while (( SECONDS - started < timeout )); do
+    if ! status=$(curl --noproxy '*' --silent --show-error --fail --max-time 5 \
+        "http://127.0.0.1:${PORT:-8080}/server-status?auto" 2>/dev/null); then
+      echo "moodle-restore: local Apache status endpoint is unavailable; refusing to replace live data." >&2
+      return 1
+    fi
+
+    busy=$(awk -F': ' '$1 == "BusyWorkers" { print $2; exit }' <<< "$status")
+    if ! [[ "$busy" =~ ^[0-9]+$ ]]; then
+      echo "moodle-restore: Apache status response has no valid BusyWorkers count; refusing to replace live data." >&2
+      return 1
+    fi
+
+    if [ "$busy" -le 1 ]; then
+      stable=$((stable + 1))
+      if [ "$stable" -ge 3 ]; then
+        echo "moodle-restore: Apache HTTP drain confirmed; no other active workers detected."
+        return 0
+      fi
+    else
+      stable=0
+    fi
+    sleep 2
+  done
+
+  echo "moodle-restore: active HTTP workers did not drain within ${timeout}s; maintenance remains enabled and no live data was replaced." >&2
+  return 1
+}
+
 # Do not extract symlinks, hard links, devices or FIFOs from a backup archive.
 # These can redirect writes outside moodledata even when member names look safe.
 validate_moodledata_tar_types() {
@@ -191,15 +235,12 @@ if [ ! -s "$tmp/restore-list.txt" ]; then
   exit 1
 fi
 
-# Pause new Moodle requests using the standard dataroot maintenance marker.
-# The lock drains cron/backups, not already-running PHP requests. The configured sleep
-# below is only a grace window, not proof of HTTP worker quiescence; a real restore drill
-# must validate an active-request drain mechanism before production use.
+# Pause new Moodle requests, then verify Apache has drained in-flight workers.
 if [ ! -e "$data/climaintenance.html" ]; then
   install -o www-data -m 644 /usr/local/share/railway/maintenance.html "$data/climaintenance.html"
   added_maintenance=1
 fi
-sleep "${MOODLE_RESTORE_DRAIN_SECONDS:-5}"
+wait_for_http_drain
 
 # A rollback snapshot is mandatory. Check free ephemeral space conservatively before
 # creating it; if space is insufficient, abort before replacing any production data.
