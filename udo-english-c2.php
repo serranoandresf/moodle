@@ -258,7 +258,9 @@ function udo_english_c2_ensure_page(stdClass $course, int $section, array $page)
         udo_english_a1_ensure_lesson_view_completion($course, $cm);
         if ($page['idnumber'] === 'UDO-ENG-C2-GUIDE') {
             $existingpage = $DB->get_record('page', ['id' => $cm->instance], '*', IGNORE_MISSING);
-            if ($existingpage) {
+            if ($existingpage && udo_english_a1_page_has_historical_evidence($course, $cm)) {
+                mtrace('udo: HOLD REVIEW — historical C2 guide page content preserved; copy migration requires a versioned page; page=' . $page['idnumber'] . '.');
+            } else if ($existingpage) {
                 $newguidecopy = 'El documento curricular define EX-C2-1 en 45 minutos: Listening (8), Reading (10), Language/data (8), Writing (14) y Speaking (5). En esta instalación, el cuestionario objetivo disponible es solo una práctica provisional: su banco de 15 preguntas no coincide aún con el GIFT fuente, que contiene Q05–Q15. Q01–Q04 requieren los audios AU01/AU02; el paquete no los incluye como archivos de audio y deben grabarse, aprobarse e importarse. Los audios que hoy se adjuntan en Moodle son diálogos sintéticos sobre un tren y un panel de revisión; no reproducen AU01 (planificación de una presentación sobre lenguaje claro en documentos legales) ni AU02 (clase sobre el efecto placebo). El reproductor permite repetición y no existe aprobación editorial. Hasta completar banco, audios y aceptación académica, esta práctica no es un examen estandarizado y no acredita Listening ni una decisión formal de nivel. Las consignas finales de Writing y Speaking siguen la fuente: resiliencia de los jóvenes y adaptación a un cambio importante. EX-C2-2 es un simulacro separado. El curso puede emitir un certificado institucional de finalización solo tras todos los requisitos y la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.';
                 $updatedcontent = preg_replace(
                     '/<p>El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking\\..*?<\\/p>/s',
