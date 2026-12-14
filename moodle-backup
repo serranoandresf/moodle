@@ -13,8 +13,8 @@ if [ -e "$restore_request" ] || [ -e "$progress_marker" ] || [ -e "$data/.moodle
 fi
 
 exec 9>"$lockfile"
-if ! flock -n -s 9; then
-  echo "moodle-backup: skipped because another exclusive Moodle operation is active."
+if ! flock -n -x 9; then
+  echo "moodle-backup: skipped because another Moodle operation is active."
   exit 0
 fi
 if [ -e "$restore_request" ] || [ -e "$progress_marker" ] || [ -e "$data/.moodle-restore-failed" ]; then
