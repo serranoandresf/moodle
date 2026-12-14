@@ -403,7 +403,7 @@ function udo_english_a1_ensure_final_skill_assignment(
  * @return bool
  */
 function udo_english_a1_cm_has_historical_evidence(stdClass $cm): bool {
-    global $DB;
+    global $CFG, $DB;
 
     $modulename = $DB->get_field('modules', 'name', ['id' => (int)$cm->module], IGNORE_MISSING);
     $activityevidence = false;
@@ -412,6 +412,12 @@ function udo_english_a1_cm_has_historical_evidence(stdClass $cm): bool {
     } else if ($modulename === 'assign') {
         $activityevidence = $DB->record_exists('assign_submission', ['assignment' => (int)$cm->instance])
             || $DB->record_exists('assign_grades', ['assignment' => (int)$cm->instance]);
+        if (!$activityevidence) {
+            require_once($CFG->dirroot . '/grade/grading/lib.php');
+            $manager = get_grading_manager(context_module::instance((int)$cm->id), 'mod_assign', 'submissions');
+            $controller = $manager->get_controller('rubric');
+            $activityevidence = $controller && $controller->has_active_instances();
+        }
     }
     return $activityevidence
         || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id]);
