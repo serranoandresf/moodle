@@ -860,7 +860,10 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
             'course' => $course->id,
             'moduleinstance' => $cmid,
         ]);
-        $assert('A2 activity has a course completion criterion (' . $cmid . ')', (bool)$criterion);
+        $activitycm = $DB->get_record('course_modules', ['id' => $cmid], '*', MUST_EXIST);
+        $historicalactivity = udo_english_a1_cm_has_historical_evidence($activitycm);
+        $assert('A2 activity has a completion criterion or is held with historical evidence (' . $cmid . ')',
+            (bool)$criterion || $historicalactivity);
     }
 
     return [
