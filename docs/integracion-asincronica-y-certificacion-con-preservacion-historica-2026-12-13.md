@@ -3,7 +3,7 @@
 **Fecha:** 13 de diciembre de 2026  
 **Rama:** `integration/assessment-async-safe-2026-12-13`  
 **Base:** PR #43, rama `fix/english-assessment-release-gates-clean-2026-12-13`  
-**Estado:** propuesta de integración en revisión; no desplegada.
+**Estado:** PR #47 abierta, en borrador y sin desplegar: https://github.com/serranoandresf/moodle/pull/47
 
 ## 1. Objetivo
 
