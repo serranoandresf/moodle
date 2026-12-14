@@ -52,7 +52,8 @@ function umi_english_quality_set_grade_completion(
             && ($DB->record_exists('assign_submission', ['assignment' => $instanceid])
                 || $DB->record_exists('assign_grades', ['assignment' => $instanceid])));
     $historicalevidence = $historicalevidence
-        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id]);
+        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+        || $DB->record_exists('course_completions', ['course' => (int)$course->id]);
     $historicalgrade = (object)[
         'grademax' => $gradeitem->grademax,
         'gradepass' => $gradeitem->gradepass,
@@ -188,6 +189,7 @@ function umi_english_quality_writing(stdClass $course, string $level, int $unit,
     $assignmenthistory = $DB->record_exists('assign_submission', ['assignment' => $assignment->id])
         || $DB->record_exists('assign_grades', ['assignment' => $assignment->id])
         || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+        || $DB->record_exists('course_completions', ['course' => (int)$course->id])
         || $controller->has_active_instances();
     $historicalgrade = (float)$assignment->grade;
     $historicalsubmitcompletion = (int)$assignment->completionsubmit;
@@ -340,6 +342,7 @@ function umi_english_quality_final_skill(stdClass $course, string $level, string
     $assignmenthistory = $DB->record_exists('assign_submission', ['assignment' => $assignment->id])
         || $DB->record_exists('assign_grades', ['assignment' => $assignment->id])
         || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+        || $DB->record_exists('course_completions', ['course' => (int)$course->id])
         || $controller->has_active_instances();
     $historicalsettings = (object)[
         'grade' => (float)$assignment->grade,
@@ -569,7 +572,8 @@ function umi_english_apply_quality_gates(): void {
                 $course, $practicecm, 'quiz', (int)$practicequiz->id, 100.0, 75.0, 'UDO-ENG-A1-Q-FINAL'
             );
             $practicehistory = $DB->count_records('quiz_attempts', ['quiz' => $practicequiz->id]) > 0
-                || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$practicecm->id]);
+                || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$practicecm->id])
+                || $DB->record_exists('course_completions', ['course' => (int)$course->id]);
             if (!$practicehistory) {
                 $practicequiz->attempts = 0;
                 $DB->update_record('quiz', $practicequiz);
@@ -595,7 +599,8 @@ function umi_english_apply_quality_gates(): void {
         $approval = $DB->get_record('assign', ['id' => $approvalcm->instance], '*', MUST_EXIST);
         $approvalhistory = $DB->record_exists('assign_submission', ['assignment' => $approval->id])
             || $DB->record_exists('assign_grades', ['assignment' => $approval->id])
-            || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$approvalcm->id]);
+            || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$approvalcm->id])
+            || $DB->record_exists('course_completions', ['course' => (int)$course->id]);
         $checklistready = str_contains((string)$approval->intro, 'NO APROBAR:')
             && str_contains((string)$approval->intro, 'grabación fuente validada')
             && str_contains((string)$approval->intro, 'interacción oral real')
