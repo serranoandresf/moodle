@@ -82,7 +82,7 @@ Antes de considerar esta rama lista para producción deben superarse todas estas
 - Las pruebas de restauración completas, Speaking real, QR y emisión automática están **Not run**.
 - Los certificados generados por Moodle son credenciales internas de finalización. Esta integración no demuestra registro ETDH, reconocimiento de institución de educación superior ni certificación oficial MCER/CEFR, IELTS o TOEFL.
 
-## 6. Bloqueo jurídico e institucional de la certificación oficial
+## 5. Bloqueo jurídico e institucional de la certificación oficial
 
 Esta integración es exclusivamente técnica y pedagógica. La credencial Moodle configurada aquí es un certificado interno de finalización; no convierte a UDO en una IES reconocida, IETDH licenciada ni programa ETDH registrado, y no acredita oficialmente un nivel MCER/CEFR.
 
@@ -94,11 +94,11 @@ El expediente documental y las puertas L0–L9/PPNM-1 a PPNM-5 están desarrolla
 
 **Regla de liberación:** ningún pase de Docker, Moodle, rúbricas, audio, cron o QR puede levantar estas condiciones legales. La emisión y la publicidad como programa reconocido deben permanecer bloqueadas hasta contar con pruebas oficiales y aprobación institucional documentada.
 
-## 7. Comprobaciones posteriores a este expediente
+## 6. Comprobaciones posteriores a este expediente
 
 Se añadió una revisión fail-closed del control de liberación: además de las actividades académicas, ahora exige que la compuerta UDO-ENG-{nivel}-CERT-APPROVAL exista, conserve su rúbrica documental de aprobación, criterio de finalización y marca 100/100 oculta y sin ponderación; el interruptor issueautomatically se limita al UDO-ENG-{nivel}-CERT exacto y no afecta otras actividades CustomCert que pudieran existir en el curso. Esta verificación es por inspección de código; requiere PHP lint y pruebas Moodle aisladas antes de aceptarse.
 
-## 5. Referencias de propuestas
+## 7. Referencias de propuestas
 
 - PR #40: audios locales y Speaking asincrónico.
 - PR #43: protección de evaluación y evidencia histórica; base de esta integración.
