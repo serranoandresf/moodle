@@ -628,11 +628,11 @@ function umi_english_build_completion_certificates(): void {
             $approvalhistory = $DB->record_exists('assign_submission', ['assignment' => $approvalassignment->id])
                 || $DB->record_exists('assign_grades', ['assignment' => $approvalassignment->id])
                 || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$approvalcm->id]);
-            $approvalcriterion = \\completion_criteria_activity::fetch([
+            $approvalcriterion = \completion_criteria_activity::fetch([
                 'course' => $course->id,
                 'moduleinstance' => (int)$approvalcm->id,
             ]);
-            $approvalgradeitem = \\grade_item::fetch([
+            $approvalgradeitem = \grade_item::fetch([
                 'itemtype' => 'mod',
                 'itemmodule' => 'assign',
                 'iteminstance' => (int)$approvalassignment->id,
