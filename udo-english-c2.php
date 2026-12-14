@@ -753,9 +753,6 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
         && $pluginvalue((int)$finalspeaking->id,'file')==='0';
     $assert('final Speaking accepts one audio file for new cohorts; historical task modality is preserved',
         $speakinghistory?($asyncspeaking||$legacyspeaking):$asyncspeaking);
-    $speakinghistory=$DB->record_exists('assign_submission',['assignment'=>$finalspeaking->id])
-        || $DB->record_exists('assign_grades',['assignment'=>$finalspeaking->id])
-        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$finalspeakingcm->id]);
     $assert('C2 source Speaking task is applied before first evidence; historic task text is preserved',
         $speakinghistory || (str_contains((string)$finalspeaking->intro,'C2 live oral assessment')
             && str_contains((string)$finalspeaking->intro,'adapt to a big change')
