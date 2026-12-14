@@ -24,9 +24,9 @@ La integración toma como base las protecciones académicas de PR #43 y traslada
 
 Los constructores distinguen entre actividades nuevas y actividades usadas. En términos generales se preservan:
 
-En el constructor A1, la detección de historial también incluye filas de calificación del Gradebook, instancias de rúbrica y vistas registradas. Una Writing ya utilizada conserva `completionsubmit`, finalización, umbral, disponibilidad, visibilidad y rúbrica; las tareas de Speaking finales con evidencia conservan modalidad y rúbrica. El constructor no añade retrospectivamente un criterio de curso ni cambia las condiciones de acceso en esas actividades.
+En el constructor A1, la detección de historial también incluye filas de calificación del Gradebook, instancias de rúbrica y vistas registradas. La detección de evidencia a nivel de curso examina todas las actividades: un intento, una entrega, una nota, una rúbrica activa, una vista o una finalización en cualquier módulo impide añadir retrospectivamente criterios de curso o cambiar la agregación global. Una Writing ya utilizada conserva `completionsubmit`, finalización, umbral, disponibilidad, visibilidad y rúbrica; las tareas de Speaking finales con evidencia conservan modalidad y rúbrica. Las restricciones de acceso de actividades usadas tampoco se reescriben.
 
-Las seis actividades antiguas de Speaking que admitían archivos se archivan automáticamente solo cuando no tienen entregas, notas, rúbricas, vistas ni finalizaciones. Si alguna tiene historial, se conserva íntegra y se registra `HOLD REVIEW`; no se desactivan sus archivos ni se eliminan criterios en el sitio. Mientras una de esas rutas antiguas siga aceptando archivos, la compuerta de calidad mantiene retenido el certificado A1 hasta una migración de cohorte revisada y versionada.
+Las seis actividades antiguas de Speaking que admitían archivos se archivan automáticamente solo cuando el curso completo no tiene evidencia histórica. Si cualquier actividad del curso ya fue usada, se preservan esas rutas heredadas íntegras y se registra `HOLD REVIEW`; no se desactivan sus archivos ni se eliminan criterios en el sitio. Mientras una de esas rutas antiguas siga aceptando archivos, la compuerta de calidad mantiene retenido el certificado A1 hasta una migración de cohorte revisada y versionada.
 - intentos, límites de intentos y configuración de revisión de cuestionarios;
 - entregas, calificaciones, escala, regla de finalización, instrucciones y rúbricas de Assignment;
 - criterios y agregación de finalización del curso cuando ya hay registros históricos;
@@ -38,7 +38,7 @@ Cuando una discrepancia histórica no puede conciliarse sin cambiar una evidenci
 
 Cada nivel tiene seis páginas de lección U01–U06. Para cursos nuevos la vista se registra automáticamente con seguimiento de finalización automática y condición de vista. Las seis páginas se agregan a los criterios del curso y a la disponibilidad del certificado.
 
-Si falta el criterio de vista en una página nueva de un curso sin historial, el constructor de certificados lo crea antes de validar la emisión. Si ya existen intentos, entregas, notas, rúbricas activas, vistas o finalizaciones en cualquier actividad del curso, el constructor no añade retrospectivamente el criterio interno de aprobación ni cambia la agregación global: conserva la configuración y deja el nivel retenido hasta una migración/versionado que coordinación apruebe. Una visita previa no se presume como evidencia registrada.
+Si falta el criterio de vista en una página nueva de un curso sin historial, el constructor de certificados lo crea antes de validar la emisión. Si ya existen intentos, entregas, notas, rúbricas activas, vistas o finalizaciones en cualquier actividad del curso, ningún constructor añade retrospectivamente criterios de actividad o aprobación, ni cambia la agregación global: conserva la configuración y deja el nivel retenido hasta una migración/versionado que coordinación apruebe. Una visita previa no se presume como evidencia registrada.
 
 ### Aprobación académica y separación de funciones
 
