@@ -6,7 +6,8 @@ set -euo pipefail
 data=/var/moodledata
 lockfile=/tmp/moodle-operation.lock
 restore_request=/tmp/moodle-restore-requested
-if [ -e "$restore_request" ] || [ -e "$data/.moodle-restore-failed" ]; then
+progress_marker="$data/.moodle-restore-in-progress"
+if [ -e "$restore_request" ] || [ -e "$progress_marker" ] || [ -e "$data/.moodle-restore-failed" ]; then
   echo "moodle-backup: skipped because a restore is pending or manual recovery is required."
   exit 0
 fi
@@ -16,7 +17,7 @@ if ! flock -n -s 9; then
   echo "moodle-backup: skipped because another exclusive Moodle operation is active."
   exit 0
 fi
-if [ -e "$restore_request" ] || [ -e "$data/.moodle-restore-failed" ]; then
+if [ -e "$restore_request" ] || [ -e "$progress_marker" ] || [ -e "$data/.moodle-restore-failed" ]; then
   echo "moodle-backup: skipped because a restore is pending or manual recovery is required."
   exit 0
 fi
