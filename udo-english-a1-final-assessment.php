@@ -418,7 +418,8 @@ function udo_english_a1_cm_has_historical_evidence(stdClass $cm): bool {
         }
     }
     return $activityevidence
-        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id]);
+        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+        || $DB->record_exists('course_completions', ['course' => (int)$cm->course]);
 }
 
 function udo_english_a1_add_final_completion_criteria(stdClass $course, array $cmids): int {
@@ -426,6 +427,17 @@ function udo_english_a1_add_final_completion_criteria(stdClass $course, array $c
 
     require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
     require_once($CFG->dirroot . '/completion/completion_aggregation.php');
+
+    // Include all six lesson pages in the course's activity completion criteria.
+    $courseprefix = (string)$course->idnumber . '-';
+    for ($unit = 1; $unit <= 6; $unit++) {
+        $pageidnumber = $courseprefix . 'U' . sprintf('%02d', $unit);
+        $pagecm = $DB->get_record('course_modules', [
+            'course' => $course->id,
+            'idnumber' => $pageidnumber,
+        ], 'id', MUST_EXIST);
+        $cmids[] = (int)$pagecm->id;
+    }
 
     $created = 0;
     foreach (array_values(array_unique(array_map('intval', $cmids))) as $cmid) {
