@@ -752,7 +752,10 @@ function umi_english_build_completion_certificates(): void {
             $customcert->notifystudents = 0;
             $customcert->emailteachers = 0;
             $customcert->emailothers = '';
-            $customcert->issueautomatically = $prerequisitehold ? 0 : 1;
+            // A technical pass must never clear a previous institutional release hold.
+            // A human administrator may re-enable automatic issuance only after review.
+            $previousissuance = (int)$customcert->issueautomatically;
+            $customcert->issueautomatically = $prerequisitehold ? 0 : ($previousissuance === 1 ? 1 : 0);
             $customcert->verifyany = 1;
             $customcert->requiredtime = 0;
             $customcert->protection = '';
@@ -767,7 +770,9 @@ function umi_english_build_completion_certificates(): void {
                 . '; template elements created=' . $elementscreated
                 . '; academic sign-off CMID=' . $approvalcmid
                 . '; sign-off pass mark=100/100 (authorised reviewer only)'
-                . '; automatic issuance=' . ($prerequisitehold ? 'held pending historic completion review' : 'enabled')
+                . '; automatic issuance=' . ((int)$customcert->issueautomatically === 1
+                    ? 'enabled'
+                    : 'held; manual institutional release required')
                 . '; public verification=enabled; email=disabled.');
             umi_english_certificate_refresh_course_copy($course, $spec['idnumber'], $spec['title']);
         }
