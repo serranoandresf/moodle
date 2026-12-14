@@ -38,7 +38,7 @@ Cuando una discrepancia histórica no puede conciliarse sin cambiar una evidenci
 
 Cada nivel tiene seis páginas de lección U01–U06. Para cursos nuevos la vista se registra automáticamente con seguimiento de finalización automática y condición de vista. Las seis páginas se agregan a los criterios del curso y a la disponibilidad del certificado.
 
-Si falta el criterio de vista en una página nueva de un curso sin historial, el constructor de certificados lo crea antes de validar la emisión. Si ya existen registros de finalización del curso o de la página, el constructor conserva el ajuste histórico y no recalcula el progreso. En ese caso el nivel queda retenido hasta una migración/versionado que coordinación apruebe. Una visita previa no se presume como evidencia registrada.
+Si falta el criterio de vista en una página nueva de un curso sin historial, el constructor de certificados lo crea antes de validar la emisión. Si ya existen intentos, entregas, notas, rúbricas activas, vistas o finalizaciones en cualquier actividad del curso, el constructor no añade retrospectivamente el criterio interno de aprobación ni cambia la agregación global: conserva la configuración y deja el nivel retenido hasta una migración/versionado que coordinación apruebe. Una visita previa no se presume como evidencia registrada.
 
 ### Aprobación académica y separación de funciones
 
