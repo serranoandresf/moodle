@@ -303,7 +303,8 @@ function umi_english_certificate_ensure_academic_approval(
 
     $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', MUST_EXIST);
     $approvalhistory = $DB->record_exists('assign_submission', ['assignment' => $assignment->id])
-        || $DB->record_exists('assign_grades', ['assignment' => $assignment->id]);
+        || $DB->record_exists('assign_grades', ['assignment' => $assignment->id])
+        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id]);
 
     $intro = '<h3>Control interno del equipo académico</h3>'
         . '<p>Esta actividad no requiere una entrega del estudiante. Se habilita cuando se han completado las actividades de Writing y Speaking y los requisitos objetivos definidos para el nivel.</p>'
