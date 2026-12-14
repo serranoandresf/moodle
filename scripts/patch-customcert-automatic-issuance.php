@@ -51,24 +51,45 @@ public function issue_certificate(int $certificateid, int $userid): int {
 OLD;
 $newmethodstart = <<<'NEW'
 public function issue_certificate(int $certificateid, int $userid): int {
+        global $CFG;
+
         // The UDO release switch is scoped only to UDO language-course certificates.
         // Other CustomCert activities retain Moodle's normal manual-issue behaviour.
         $certificate = $this->db->get_record('customcert', ['id' => $certificateid], 'id,issueautomatically', MUST_EXIST);
         $cm = get_coursemodule_from_instance('customcert', $certificateid, 0, false, MUST_EXIST);
-        if (preg_match('/\AUDO-ENG-(?:A1|A2|B1|B2|C1|C2)-CERT\z/', (string)$cm->idnumber)
-            && empty($certificate->issueautomatically)) {
+        $isudocertificate = preg_match('/\AUDO-ENG-(A1|A2|B1|B2|C1|C2)-CERT\z/', (string)$cm->idnumber, $matches) === 1;
+        if ($isudocertificate && empty($certificate->issueautomatically)) {
             // Do not create a new issue through cron or a direct download request.
             // Existing issue rows remain available for verification/re-download.
             throw new \moodle_exception('notavailable', 'error');
         }
 
         // Enforce activity availability for the learner, not the current actor.
-        // This also prevents a site admin from bypassing the hidden approval gate
-        // by using the direct "download my certificate" endpoint.
+        // This also prevents a site admin from bypassing the learner's restrictions.
         $usermodinfo = get_fast_modinfo($cm->course, $userid);
         $usermod = $usermodinfo->get_cm($cm->id);
         if (!$usermod->uservisible || !$usermod->available) {
             throw new \moodle_exception('notavailable', 'error');
+        }
+
+        // An older CustomCert with issued rows may retain historical availability so
+        // its holders can re-download old PDFs. Independently require the staff-only
+        // academic approval to be complete for every new UDO issue.
+        if ($isudocertificate) {
+            require_once($CFG->libdir . '/completionlib.php');
+            $approvalidnumber = 'UDO-ENG-' . $matches[1] . '-CERT-APPROVAL';
+            $approvalcm = $this->db->get_record('course_modules', [
+                'course' => (int)$cm->course,
+                'idnumber' => $approvalidnumber,
+            ], 'id,course,completion', IGNORE_MISSING);
+            if (!$approvalcm || (int)$approvalcm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
+                throw new \moodle_exception('notavailable', 'error');
+            }
+            $completion = new \completion_info(\get_course((int)$cm->course));
+            $approvaldata = $completion->get_data($approvalcm, false, $userid);
+            if (!$approvaldata || (int)$approvaldata->completionstate !== COMPLETION_COMPLETE) {
+                throw new \moodle_exception('notavailable', 'error');
+            }
         }
 
         $issue = new stdClass();
@@ -79,6 +100,40 @@ $oldcontext = <<<'OLD'
         $context = context_module::instance($cm->id);
 OLD;
 $newcontext = '        $context = context_module::instance($cm->id);';
+
+// The scheduler should skip ineligible UDO learners without aborting the entire run.
+$issuerpath = '/var/www/moodle/public/mod/customcert/classes/service/certificate_issuer_service.php';
+$issuersource = file_get_contents($issuerpath);
+if ($issuersource === false) {
+    throw new RuntimeException('Cannot read the pinned CustomCert certificate_issuer_service.php');
+}
+$oldissuanceblock = <<<'OLD'
+                $issue = $autoissue
+                    ? $this->issue_if_needed((int)$customcert->id, (int)$filtereduser->id)
+                    : $this->find_existing_issue((int)$customcert->id, (int)$filtereduser->id);
+OLD;
+$newissuanceblock = <<<'NEW'
+                try {
+                    $issue = $autoissue
+                        ? $this->issue_if_needed((int)$customcert->id, (int)$filtereduser->id)
+                        : $this->find_existing_issue((int)$customcert->id, (int)$filtereduser->id);
+                } catch (\\moodle_exception $exception) {
+                    if ($exception->errorcode === 'notavailable') {
+                        // A learner may not yet have completed UDO's independent staff sign-off.
+                        continue;
+                    }
+                    throw $exception;
+                }
+NEW;
+$oldissuancecount = substr_count($issuersource, $oldissuanceblock);
+$newissuancecount = substr_count($issuersource, $newissuanceblock);
+if ($oldissuancecount === 1 && $newissuancecount === 0) {
+    $issuersource = str_replace($oldissuanceblock, $newissuanceblock, $issuersource);
+} else if (!($oldissuancecount === 0 && $newissuancecount === 1)) {
+    throw new RuntimeException(
+        'Pinned CustomCert issuer loop did not match the expected unpatched or patched form; refusing an unsafe edit.'
+    );
+}
 
 $oldmethodcount = substr_count($issuesource, $oldmethodstart);
 $newmethodcount = substr_count($issuesource, $newmethodstart);
@@ -101,5 +156,8 @@ if (file_put_contents($repositorypath, $repositorysource) === false) {
 if (file_put_contents($issuepath, $issuesource) === false) {
     throw new RuntimeException('Cannot write patched CustomCert certificate_issue_service.php');
 }
+if (file_put_contents($issuerpath, $issuersource) === false) {
+    throw new RuntimeException('Cannot write patched CustomCert certificate_issuer_service.php');
+}
 
-echo "CustomCert automatic issuance and target-learner availability guards are installed.\n";
+echo "CustomCert automatic issuance, learner approval, and target-learner availability guards are installed.\n";
