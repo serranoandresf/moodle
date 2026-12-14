@@ -331,17 +331,96 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
         );
     }
 
+    // This builder intentionally uses the initial source version only. If a bank
+    // entry already has a later version, require a reviewed migration rather than
+    // silently binding the old version to a new attempt.
+    $newerversioncount = $DB->count_records_sql(
+        "SELECT COUNT(1)
+           FROM {question} q
+           JOIN {question_versions} qv ON qv.questionid = q.id
+           JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
+          WHERE qbe.questioncategoryid = :categoryid
+            AND q.name $namesql
+            AND qv.version > 1",
+        ['categoryid' => $category->id] + $nameparams
+    );
+    if ($newerversioncount > 0) {
+        throw new coding_exception(
+            'Question bank has later versions for ' . $idnumber
+            . '; a controlled version migration is required before rebuilding.'
+        );
+    }
+
+    // Inspect current slot references before making any changes. A quiz with
+    // historical attempts may be reused only when its exact source-name/version
+    // set already matches; new questions are never appended to a used assessment.
+    $slotquery = "SELECT slot.id AS slotid, q.name, qr.version
+                    FROM {quiz_slots} slot
+                    JOIN {question_references} qr ON qr.itemid = slot.id
+                    JOIN {question_bank_entries} qbe ON qbe.id = qr.questionbankentryid
+                    JOIN {question_versions} qv
+                      ON qv.questionbankentryid = qbe.id AND qv.version = qr.version
+                    JOIN {question} q ON q.id = qv.questionid
+                   WHERE slot.quizid = :quizid
+                     AND qr.component = :component
+                     AND qr.questionarea = :questionarea
+                     AND qr.usingcontextid = :contextid
+                ORDER BY slot.slot";
+    $slotparams = [
+        'quizid' => $quiz->id,
+        'component' => 'mod_quiz',
+        'questionarea' => 'slot',
+        'contextid' => $context->id,
+    ];
+    $existingquizslotcount = $DB->count_records('quiz_slots', ['quizid' => $quiz->id]);
+    $existingquizslots = $DB->get_records_sql($slotquery, $slotparams);
+    if (count($existingquizslots) !== $existingquizslotcount) {
+        throw new coding_exception(
+            'Quiz ' . $idnumber . ' contains a slot without a standard question reference; manual review is required.'
+        );
+    }
+
+    $existingnames = [];
+    foreach ($existingquizslots as $slotrecord) {
+        $name = (string)$slotrecord->name;
+        if ((int)$slotrecord->version !== 1 || !in_array($name, $expectednames, true)) {
+            throw new coding_exception(
+                'Quiz ' . $idnumber . ' has a slot outside the expected version-1 source bank; no slots were changed.'
+            );
+        }
+        $existingnames[] = $name;
+    }
+    $sortedexisting = $existingnames;
+    sort($sortedexisting);
+    if (count($sortedexisting) !== count(array_unique($sortedexisting))) {
+        throw new coding_exception('Quiz ' . $idnumber . ' has duplicate source names in its slots.');
+    }
+    $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
+    if ($historicalattempts > 0 && $sortedexisting !== $sortedexpected) {
+        throw new coding_exception(
+            'Quiz ' . $idnumber . ' has attempts with a slot set that differs from the current source blueprint. '
+            . 'A versioned migration is required; no historical slots were changed.'
+        );
+    }
+
     foreach ($questionrecords as $questionrecord) {
         quiz_add_quiz_question($questionrecord->id, $quiz, 0);
     }
 
-    // Refuse any stale or extra persisted slots instead of silently issuing a quiz
-    // whose question count happens to be close to the source blueprint.
-    $persistedslots = $DB->count_records('quiz_slots', ['quizid' => $quiz->id]);
-    if ($persistedslots !== $expectedquestions) {
+    // Verify the exact referenced source set after attaching missing items to an
+    // unused quiz. A used quiz must already have matched above.
+    $persistedquizslots = $DB->get_records_sql($slotquery, $slotparams);
+    $persistednames = array_map(
+        static fn(stdClass $record): string => (string)$record->name,
+        array_values($persistedquizslots)
+    );
+    sort($persistednames);
+    if (count($persistedquizslots) !== $expectedquestions
+            || $persistednames !== $sortedexpected) {
         throw new coding_exception(
-            'Quiz slot mismatch for ' . $idnumber . ': expected ' . $expectedquestions
-            . ', found ' . $persistedslots . '. No historical slots were deleted.'
+            'Quiz slot/source mismatch for ' . $idnumber . ': expected '
+            . $expectedquestions . ' exact question references, found ' . count($persistedquizslots)
+            . '. Historical slots were not deleted.'
         );
     }
 
