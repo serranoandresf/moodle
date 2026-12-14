@@ -734,10 +734,22 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
 
     $finalspeakingcm=$getcm('UDO-ENG-C2-FINAL-SPEAKING');
     $finalspeaking=$DB->get_record('assign',['id'=>$finalspeakingcm->instance],'*',MUST_EXIST);
-    $assert('final Speaking is teacher observed without text or file uploads',
-        (int)$finalspeaking->nosubmissions===1
+    $speakinghistory=$DB->record_exists('assign_submission',['assignment'=>$finalspeaking->id])
+        || $DB->record_exists('assign_grades',['assignment'=>$finalspeaking->id]);
+    $speakingfiles=$pluginvalue((int)$finalspeaking->id,'file','maxfilesubmissions');
+    $speakingtypes=$pluginvalue((int)$finalspeaking->id,'file','filetypeslist');
+    $speakingsize=$pluginvalue((int)$finalspeaking->id,'file','maxsubmissionsizebytes');
+    $asyncspeaking=(int)$finalspeaking->nosubmissions===0
         && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
-        && $pluginvalue((int)$finalspeaking->id,'file')==='0');
+        && $pluginvalue((int)$finalspeaking->id,'file')==='1'
+        && $speakingfiles==='1' && $speakingtypes==='.mp3,.m4a,.ogg'
+        && (int)$speakingsize>0 && (int)$speakingsize<=10*1024*1024;
+    if(!$speakinghistory && $asyncspeaking)$asyncspeaking=$speakingsize===(string)udo_english_a1_speaking_file_limit_bytes($course);
+    $legacyspeaking=(int)$finalspeaking->nosubmissions===1
+        && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
+        && $pluginvalue((int)$finalspeaking->id,'file')==='0';
+    $assert('final Speaking accepts one audio file for new cohorts; historical task modality is preserved',
+        $speakinghistory?($asyncspeaking||$legacyspeaking):$asyncspeaking);
     $speakinghistory=$DB->record_exists('assign_submission',['assignment'=>$finalspeaking->id])
         || $DB->record_exists('assign_grades',['assignment'=>$finalspeaking->id]);
     $assert('C2 source Speaking task is applied before first evidence; historic task text is preserved',
@@ -745,8 +757,9 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
             && str_contains((string)$finalspeaking->intro,'adapt to a big change')
             && str_contains((string)$finalspeaking->intro,'adapt quickly in the modern world')
             && str_contains((string)$finalspeaking->intro,'5 min')));
-    $assert('final Speaking has active C2 rubric and grading completion',
-        $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
+    $assert('final Speaking has an active rubric; historical completion policy is preserved',
+        $rubricready((int)$finalspeakingcm->id)
+        && ($speakinghistory || $finalspeakingcm->completiongradeitemnumber!==null));
     $assert('final Speaking waits for final Writing grading',
         $hasrequirements((int)$finalspeakingcm->id,array_merge($core,[(int)$finalcm->id,(int)$finalwritingcm->id])));
 
@@ -923,8 +936,8 @@ function udo_english_c2_build_course(): void {
         );
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
-            $course,7,'speaking','UDO-ENG-C2-FINAL-SPEAKING','Speaking — Prueba oral C2 (observación docente)',
-            '<h2>Speaking — C2 live oral assessment (5 min)</h2><p>En una sesión oral en directo, realiza la tarea fuente EX-C2-1: <em>“Describe a time when you had to adapt to a big change. You should say what the change was, how you reacted, what you learned, and explain whether you would handle it differently now.”</em> Habla durante aproximadamente dos minutos. Después responde y desarrolla esta pregunta de seguimiento: <em>“Is it important for people to learn to adapt quickly in the modern world?”</em></p><p>El docente observará fluidez y coherencia, vocabulario preciso y matizado, al menos una expresión idiomática natural, hedging, variedad gramatical y respuesta argumentada a la pregunta de seguimiento. Registrará la rúbrica piloto C2 y comentarios en Moodle. La pronunciación se autoevalúa conforme al currículo fuente; no se solicitan ni se aceptan archivos de voz.</p><p>La evaluación es un instrumento piloto y no constituye una certificación oficial de nivel.</p>',
+            $course,7,'speaking','UDO-ENG-C2-FINAL-SPEAKING','Speaking — Prueba oral C2 (audio asincrónico)',
+            '<h2>Speaking — C2 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 5 minutos. Una ciudad dispone de un presupuesto limitado y debe decidir entre ampliar servicios universales de biblioteca, financiar programas focalizados de alfabetización digital o combinar ambas vías. Presenta una recomendación, compara los efectos en distintos grupos, evalúa los costes de oportunidad y responde a la objeción más sólida. Concluye indicando qué evidencia adicional podría hacerte revisar tu postura.</p><p>Utiliza hedging preciso, nominalización, estructuras complejas y vocabulario académico especializado. El docente escuchará el archivo y aplicará la rúbrica C2 en Moodle, valorando fluidez, desarrollo crítico, inteligibilidad, precisión léxica y control gramatical. No se requiere una sesión en directo.</p><p>Sube un único audio MP3, M4A u OGG de máximo 10 MB; Moodle puede mostrar un límite menor según la configuración del sitio. No envíes video, transcripción ni datos sensibles. La entrega no equivale por sí sola a aprobación. La rúbrica es piloto y no constituye una certificación oficial.</p>',
             'C2'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
