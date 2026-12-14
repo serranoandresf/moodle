@@ -304,6 +304,7 @@ function udo_english_a2_ensure_page(stdClass $course, int $section, array $page)
         'idnumber' => $page['idnumber'],
     ], '*', IGNORE_MISSING);
     if ($cm) {
+        udo_english_a1_ensure_lesson_view_completion($course, $cm);
         return false;
     }
 
@@ -325,7 +326,7 @@ function udo_english_a2_ensure_page(stdClass $course, int $section, array $page)
         'legacyfiles' => 0,
         'visible' => 1,
         'visibleoncoursepage' => 1,
-        'completion' => COMPLETION_VIEWED,
+        'completion' => COMPLETION_TRACKING_AUTOMATIC,
         'completionview' => 1,
         'completionexpected' => 0,
         'cmidnumber' => $page['idnumber'],
