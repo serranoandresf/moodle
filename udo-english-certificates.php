@@ -115,23 +115,27 @@ function umi_english_certificate_refresh_course_copy(
             'se emite un certificado institucional de finalización; no acredita una puntuación ni un resultado de un examen externo.',
     ];
 
-    $course->summary = (string)$course->summary;
-    foreach ($replacements as $old => $new) {
-        $course->summary = str_ireplace($old, $new, $course->summary);
-    }
-    if (!str_contains($course->summary, $marker)) {
-        $course->summary .= "\n\n" . $notice;
-        $course->timemodified = time();
-        $DB->update_record('course', $course);
+    if ($DB->record_exists('course_completions', ['course' => (int)$course->id])) {
+        mtrace('udo: HOLD REVIEW — historical course summary preserved; certificate notice copy migration requires review: ' . $courseidnumber . '.');
     } else {
-        // Keep the notice current if the source wording changes in a later version.
-        $course->summary = preg_replace(
-            '/<!-- UMI_COMPLETION_CERTIFICATE_V1 -->.*?<\/section>/s',
-            $notice,
-            $course->summary
-        );
-        $course->timemodified = time();
-        $DB->update_record('course', $course);
+        $course->summary = (string)$course->summary;
+        foreach ($replacements as $old => $new) {
+            $course->summary = str_ireplace($old, $new, $course->summary);
+        }
+        if (!str_contains($course->summary, $marker)) {
+            $course->summary .= "\n\n" . $notice;
+            $course->timemodified = time();
+            $DB->update_record('course', $course);
+        } else {
+            // Keep the notice current if the source wording changes in a later version.
+            $course->summary = preg_replace(
+                '/<!-- UMI_COMPLETION_CERTIFICATE_V1 -->.*?<\/section>/s',
+                $notice,
+                $course->summary
+            );
+            $course->timemodified = time();
+            $DB->update_record('course', $course);
+        }
     }
 
     $guidecm = $DB->get_record('course_modules', [
@@ -140,7 +144,9 @@ function umi_english_certificate_refresh_course_copy(
     ], 'id,instance', IGNORE_MISSING);
     if ($guidecm) {
         $page = $DB->get_record('page', ['id' => $guidecm->instance], '*', IGNORE_MISSING);
-        if ($page) {
+        if ($page && udo_english_a1_page_has_historical_evidence($course, $guidecm)) {
+            mtrace('udo: HOLD REVIEW — historical guide page content preserved; certificate notice migration requires a versioned page: ' . $courseidnumber . '.');
+        } else if ($page) {
             $changed = false;
             foreach (['intro', 'content'] as $field) {
                 $original = (string)$page->{$field};
