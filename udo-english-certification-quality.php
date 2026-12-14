@@ -166,7 +166,7 @@ function umi_english_quality_unit_quiz(stdClass $course, string $level, int $uni
     if (!$historicalactivity) {
         umi_english_quality_append_intro(
             'quiz', (int)$quiz->id, '<!-- UMI_UNIT_PASS_GATE_V1 -->',
-            '<p><strong>Regla de progreso:</strong> se necesita al menos 70/100 en las preguntas cerradas. La tarea escrita correspondiente se aprueba por separado con calificación docente mínima de 11,2/16 (70%). La mera entrega no equivale a aprobación. Estos umbrales proceden del currículo fuente y requieren adopción formal antes de una oferta con reconocimiento académico.</p>'
+            '<p><strong>Regla de progreso:</strong> se necesita al menos 70/100 en las preguntas cerradas. La tarea escrita correspondiente usa un umbral Moodle configurado en 11,2/16 (70% nominal); con cuatro criterios y niveles enteros 0–4, la primera suma alcanzable que lo supera es 12/16 (75%). La mera entrega no equivale a aprobación. Estos umbrales proceden del currículo fuente y requieren adopción formal antes de una oferta con reconocimiento académico.</p>'
         );
     } else {
         mtrace('udo: HOLD REVIEW — unit quiz intro preserved because learner attempts already exist: ' . $idnumber);
@@ -175,7 +175,10 @@ function umi_english_quality_unit_quiz(stdClass $course, string $level, int $uni
     $criteria[] = (int)$cm->id;
 }
 
-/** A unit Writing task completes only after teacher grading at 70% or above. */
+/** A unit Writing task completes only after the teacher records the configured threshold.
+ * Four rubric criteria each use integer levels 0–4: gradepass 11.2/16 therefore first
+ * becomes attainable at 12/16 (75%), not exactly 70%. Academic ratification is pending.
+ */
 function umi_english_quality_writing(stdClass $course, string $level, int $unit, array &$criteria): void {
     global $CFG, $DB;
     require_once($CFG->libdir . '/gradelib.php');
@@ -222,7 +225,7 @@ function umi_english_quality_writing(stdClass $course, string $level, int $unit,
     if (!$assignmenthistory) {
         umi_english_quality_append_intro(
             'assign', (int)$assignment->id, '<!-- UMI_WRITING_PASS_GATE_V1 -->',
-            '<h3>Condición de aprobación</h3><p>La tarea se considera aprobada únicamente cuando un docente aplica la rúbrica analítica activa y registra al menos <strong>11,2/16 (70%)</strong>. Enviar el texto no completa el requisito. La rúbrica y el umbral requieren ratificación formal de la autoridad académica; no son una validación externa del MCER.</p>'
+            '<h3>Condición de aprobación</h3><p>La tarea se considera aprobada únicamente cuando un docente aplica la rúbrica analítica activa y registra al menos <strong>11,2/16 (70% nominal)</strong>; dada la escala discreta actual, la primera suma alcanzable aprobatoria es 12/16 (75%). Enviar el texto no completa el requisito. La rúbrica y el umbral requieren ratificación formal de la autoridad académica; no son una validación externa del MCER.</p>'
         );
     } else {
         mtrace('udo: HOLD REVIEW — existing Writing intro preserved for historical learner evidence: ' . $idnumber);
@@ -428,7 +431,7 @@ function umi_english_quality_final_skill(stdClass $course, string $level, string
             : '<p><strong>Evidencia escrita:</strong> el estudiante entrega una producción original; el docente aplica la rúbrica activa, registra la calificación y proporciona retroalimentación. Una entrega sin calificación aprobatoria no completa el requisito.</p>';
         umi_english_quality_append_intro(
             'assign', (int)$assignment->id, '<!-- UMI_FINAL_SKILL_GATE_V1 -->',
-            '<h3>Condición de aprobación</h3><p>Se exige una calificación docente mínima de <strong>11,2/16 (70%)</strong> en la rúbrica activa. El docente debe registrar la decisión y retroalimentación. Este umbral procede del currículo fuente y requiere ratificación académica institucional.</p>' . $extra
+            '<h3>Condición de aprobación</h3><p>Se exige una calificación docente mínima de <strong>11,2/16 (70% nominal)</strong> en la rúbrica activa; con niveles enteros, la primera suma aprobatoria alcanzable es 12/16 (75%). El docente debe registrar la decisión y retroalimentación. Este umbral procede del currículo fuente y requiere ratificación académica institucional.</p>' . $extra
         );
     } else {
         umi_english_quality_append_intro(
@@ -930,7 +933,7 @@ function umi_english_apply_quality_gates(): void {
         mtrace('umi: assessment quality gates enforced; level=' . $level
             . '; grade-based components=' . count($requiredcmids)
             . '; hidden academic sign-off=' . $approvalcm->id
-            . '; unit quiz pass=70%; level objective pass=75%; open-task pass=11.2/16 (70%); final attempts='
+            . '; unit quiz pass=70%; level objective pass=75%; open-task configured threshold=11.2/16 (70% nominal; first attainable pass=12/16, 75%); final attempts='
             . ($approvalhistory ? 'historic course activity policy preserved' : 'new-cohort one-attempt default')
             . '; ' . $completionstatus
             . '; certificate release=' . ($releasegate['held'] ? 'BLOCKED' : 'technical gates passed; institutional release still required') . '.');
