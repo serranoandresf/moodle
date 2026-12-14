@@ -1,8 +1,9 @@
 <?php
 /**
  * Patch the pinned Moodle 5.2 CustomCert implementation so:
- * 1. issueautomatically certificates enter the scheduler even when email is off; and
- * 2. direct/manual issuance checks the target learner's availability conditions,
+ * 1. issueautomatically certificates enter the scheduler even when email is off;
+ * 2. issueautomatically=0 blocks creation of new issues on all routes; and
+ * 3. direct/manual issuance checks the target learner's availability conditions,
  *    including when the actor is a site administrator who bypasses require_login checks.
  *
  * Both patches fail closed if the pinned upstream source changes.
@@ -50,6 +51,14 @@ public function issue_certificate(int $certificateid, int $userid): int {
 OLD;
 $newmethodstart = <<<'NEW'
 public function issue_certificate(int $certificateid, int $userid): int {
+        // UDO uses issueautomatically as a release switch. When false, do not create
+        // a new issue through cron or a direct download request; existing issue rows
+        // remain available for verification/re-download.
+        $certificate = $this->db->get_record('customcert', ['id' => $certificateid], 'id,issueautomatically', MUST_EXIST);
+        if (empty($certificate->issueautomatically)) {
+            throw new \\moodle_exception('notavailable', 'error');
+        }
+
         // Enforce activity availability for the learner, not the current actor.
         // This also prevents a site admin from bypassing the hidden approval gate
         // by using the direct "download my certificate" endpoint.
