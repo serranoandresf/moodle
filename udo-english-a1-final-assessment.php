@@ -280,7 +280,8 @@ function udo_english_a1_ensure_final_skill_assignment(
 
     $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', MUST_EXIST);
     $historicalevidence = $DB->record_exists('assign_submission', ['assignment' => $assignment->id])
-        || $DB->record_exists('assign_grades', ['assignment' => $assignment->id]);
+        || $DB->record_exists('assign_grades', ['assignment' => $assignment->id])
+        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id]);
     if ($voiceupload && !$historicalevidence && $speakingfilesize === 0) {
         $speakingfilesize = udo_english_a1_speaking_file_limit_bytes($course);
     }
@@ -405,14 +406,15 @@ function udo_english_a1_cm_has_historical_evidence(stdClass $cm): bool {
     global $DB;
 
     $modulename = $DB->get_field('modules', 'name', ['id' => (int)$cm->module], IGNORE_MISSING);
+    $activityevidence = false;
     if ($modulename === 'quiz') {
-        return $DB->record_exists('quiz_attempts', ['quiz' => (int)$cm->instance]);
-    }
-    if ($modulename === 'assign') {
-        return $DB->record_exists('assign_submission', ['assignment' => (int)$cm->instance])
+        $activityevidence = $DB->record_exists('quiz_attempts', ['quiz' => (int)$cm->instance]);
+    } else if ($modulename === 'assign') {
+        $activityevidence = $DB->record_exists('assign_submission', ['assignment' => (int)$cm->instance])
             || $DB->record_exists('assign_grades', ['assignment' => (int)$cm->instance]);
     }
-    return $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id]);
+    return $activityevidence
+        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id]);
 }
 
 function udo_english_a1_add_final_completion_criteria(stdClass $course, array $cmids): int {
