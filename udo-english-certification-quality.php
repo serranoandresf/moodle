@@ -648,10 +648,15 @@ function umi_english_apply_quality_gates(): void {
         }
 
         rebuild_course_cache($course->id, true);
+        $completionstatus = $coursecompletionhistory
+            ? 'historic course completion aggregation preserved'
+            : 'course completion=ALL';
         mtrace('umi: assessment quality gates enforced; level=' . $level
             . '; grade-based components=' . count($requiredcmids)
             . '; hidden academic sign-off=' . $approvalcm->id
-            . '; unit quiz pass=70%; level objective pass=75%; open-task pass=11.2/16 (70%); final attempts=1; course completion=ALL.');
+            . '; unit quiz pass=70%; level objective pass=75%; open-task pass=11.2/16 (70%); final attempts='
+            . ($approvalhistory ? 'historic course activity policy preserved' : 'new-cohort one-attempt default')
+            . '; ' . $completionstatus . '.');
     }
 
     $b2result = umi_english_quality_fix_b2_ambiguous_item();
