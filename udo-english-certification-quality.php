@@ -112,14 +112,24 @@ function umi_english_quality_ensure_criterion(stdClass $course, stdClass $cm): v
         'course' => $course->id,
         'moduleinstance' => (int)$cm->id,
     ]);
-    if (!$criterion) {
-        $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
-        $criterion = new \completion_criteria_activity();
-        $criterion->course = (int)$course->id;
-        $criterion->module = (string)$modulename;
-        $criterion->moduleinstance = (int)$cm->id;
-        $criterion->insert();
+    if ($criterion) {
+        return;
     }
+
+    $historicalevidence = function_exists('udo_english_a1_cm_has_historical_evidence')
+        ? udo_english_a1_cm_has_historical_evidence($cm)
+        : $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id]);
+    if ($historicalevidence) {
+        mtrace('udo: HOLD REVIEW — course-completion criterion not added to historic activity without an existing criterion; cmid=' . $cm->id);
+        return;
+    }
+
+    $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
+    $criterion = new \completion_criteria_activity();
+    $criterion->course = (int)$course->id;
+    $criterion->module = (string)$modulename;
+    $criterion->moduleinstance = (int)$cm->id;
+    $criterion->insert();
 }
 
 /** Harden formative unit quizzes while retaining unlimited practice attempts. */
