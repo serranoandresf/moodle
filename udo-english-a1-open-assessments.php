@@ -856,12 +856,16 @@ function udo_english_a1_ensure_open_assignment(
         mtrace('udo: HOLD REVIEW — historical Writing completion settings preserved; CMID=' . $cm->id);
     }
 
-    try {
-        if (udo_english_a1_ensure_rubric((int)$cm->id, 'writing', $unit, $level)) {
-            $rubricscreated++;
+    if (!$historicalevidence) {
+        try {
+            if (udo_english_a1_ensure_rubric((int)$cm->id, 'writing', $unit, $level)) {
+                $rubricscreated++;
+            }
+        } catch (Throwable $e) {
+            mtrace('udo: ' . $level . ' writing rubric could not be configured for ' . $task['idnumber'] . ': ' . $e->getMessage());
         }
-    } catch (Throwable $e) {
-        mtrace('udo: ' . $level . ' writing rubric could not be configured for ' . $task['idnumber'] . ': ' . $e->getMessage());
+    } else {
+        mtrace('udo: HOLD REVIEW — historical Writing rubric definition/IDs/grades preserved; no rubric migration applied; CMID=' . $cm->id);
     }
 
     return (int)$cm->id;
