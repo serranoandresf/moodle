@@ -1,0 +1,91 @@
+# Integración A1–C2: Speaking asincrónico, preservación histórica y liberación de certificados
+
+**Fecha:** 13 de diciembre de 2026  
+**Rama:** `integration/assessment-async-safe-2026-12-13`  
+**Base:** PR #43, rama `fix/english-assessment-release-gates-clean-2026-12-13`  
+**Estado:** propuesta de integración en revisión; no desplegada.
+
+## 1. Objetivo
+
+Integrar las mejoras de audios locales, Speaking final asincrónico, control independiente de aprobación académica y emisión segura de certificados sin sobrescribir intentos, entregas, calificaciones, criterios ni finalizaciones históricas.
+
+La integración toma como base las protecciones académicas de PR #43 y traslada de PR #40 los componentes compatibles. PR #45 no se integra como cambio paralelo porque se solapa con la protección de evaluación de #43. El cambio de restauración de PR #46 se incorpora de forma separada dentro de esta rama.
+
+## 2. Cambios incluidos
+
+### Speaking y rúbricas
+
+- Los cursos nuevos A1–C2 pueden entregar un único audio final MP3, M4A u OGG, con un límite de Moodle no superior a 10 MiB.
+- La entrega no completa ni aprueba Speaking por sí misma: el docente autorizado debe escuchar el archivo, evaluar la rúbrica y registrar al menos 11,2/16 (70%), umbral técnico curricular pendiente de ratificación institucional.
+- Las rúbricas adaptadas valoran evidencia observable en una grabación. El control detecta términos de interacción en directo; C2 ya no puntúa espontaneidad conversacional en un monólogo.
+- Si una actividad ya tiene entregas, notas, finalizaciones o instancias activas de rúbrica, se conserva su modalidad, instrucciones, escala, calificaciones y rúbrica. No se convierte retroactivamente la evidencia oral en un archivo grabado. La conciliación o versión nueva de esa cohorte queda como decisión académica separada.
+
+### Preservación del historial académico
+
+Los constructores distinguen entre actividades nuevas y actividades usadas. En términos generales se preservan:
+- intentos, límites de intentos y configuración de revisión de cuestionarios;
+- entregas, calificaciones, escala, regla de finalización, instrucciones y rúbricas de Assignment;
+- criterios y agregación de finalización del curso cuando ya hay registros históricos;
+- aprobaciones académicas existentes y sus notas.
+
+Cuando una discrepancia histórica no puede conciliarse sin cambiar una evidencia, se registra un **HOLD REVIEW** y se bloquea la emisión automática. Un hold no se resuelve recalculando notas ni borrando intentos.
+
+### Lecciones obligatorias
+
+Cada nivel tiene seis páginas de lección U01–U06. Para cursos nuevos la vista se registra automáticamente con seguimiento de finalización automática y condición de vista. Las seis páginas se agregan a los criterios del curso y a la disponibilidad del certificado.
+
+Si ya existen registros de finalización del curso o de la página, el constructor conserva el ajuste histórico y no recalcula el progreso. En ese caso el nivel queda retenido hasta una migración/versionado que coordinación apruebe. Una visita previa no se presume como evidencia registrada.
+
+### Aprobación académica y separación de funciones
+
+- La actividad `UDO-ENG-{nivel}-CERT-APPROVAL` permanece oculta al estudiante y visible en la página del curso para el personal institucional.
+- La marca de aprobación debe ser 100/100, no se suma a la nota del estudiante y solo autoriza el cierre institucional.
+- El plugin local `local_udogradeguard` rechaza la autoaprobación, exige `local/udogradeguard:approve` y revoca calificaciones no autorizadas tanto desde Assignment como desde cambios del libro de calificaciones.
+- Por defecto, la capability se concede al arquetipo **Manager**. Editing teacher no la recibe automáticamente. La concesión a otra persona requiere autorización institucional explícita y registro.
+- Las recalificaciones de sistema solo mantienen la nota si la entrega identifica a un revisor independiente y autorizado.
+
+### Emisión y verificación de certificados
+
+- Se fija Custom Certificate 5.2.14 en un commit concreto. El patcher añade `issueautomatically` a la consulta del scheduler aun con todos los canales de correo apagados.
+- La emisión directa verifica disponibilidad para el estudiante destinatario, no para el administrador que opera la sesión.
+- El mecanismo de liberación por nivel comprueba criterios, lecciones, notas mínimas, intentos, rúbricas y requisitos de Speaking.
+- Si cualquier control falla, los certificados UDO del nivel pasan a `issueautomatically=0`. El endpoint directo también bloquea la creación de una nueva expedición. Los registros emitidos previamente permanecen consultables.
+- Un pase técnico no reactiva un hold manual. El constructor conserva `issueautomatically=0` entre redeploys; solo una liberación institucional explícita puede volverlo a `1`.
+- La verificación QR pública expone datos del titular y del curso. La publicación real requiere aprobar privacidad, minimización de datos, revocación y base jurídica aplicable.
+
+### Audios y restauración
+
+- Los 24 nombres de audio suplementario solicitados por Moodle tienen su correspondiente generador local. Son pistas sintéticas de práctica, no grabaciones humanas ni material de examen estandarizado.
+- Se integra el restaurador de PR #46: confirmación explícita `MOODLE_RESTORE_CONFIRM=YES`, validación de archivo tar completo, rutas permitidas, `moodledata/filedir` y lista de contenido PostgreSQL antes de la operación destructiva.
+- El Dockerfile ejecuta `bash -n` sobre `moodle-restore`. Esto no sustituye una restauración de ensayo completa.
+
+## 3. Compuertas de salida
+
+Antes de considerar esta rama lista para producción deben superarse todas estas pruebas, con copias y cuentas de prueba:
+
+1. PHP lint de todos los constructores, plugins y patcher, y construcción completa de la imagen Docker.
+2. Instalación/upgrade de `local_udogradeguard` y pruebas de autoaprobación, permiso ausente, Manager autorizado, override de Gradebook, recálculo `USER_OTHER`, grade lock y no regresión en tareas ordinarias.
+3. Prueba estudiante–docente de Speaking asincrónico A1–C2: un archivo, formatos autorizados, reproducción escritorio/móvil, rúbrica y finalización solo tras calificación aprobatoria.
+4. Prueba de vistas U01–U06 y finalización automática en cada nivel nuevo. En cursos históricos, comprobar que el constructor no altera estados/criterios existentes y que la emisión queda retenida cuando corresponde.
+5. Prueba de CustomCert con correo apagado: no emitir antes de aprobación, no crear duplicados, verificar PDF/QR anónimo con código válido, inválido y alterado, y comprobar que la retención `issueautomatically=0` persiste tras un redeploy.
+6. Aprobar la divulgación de datos personales del QR y la política de conservación/eliminación de audios.
+7. Restauración completa de un backup en un entorno aislado: PostgreSQL, `moodledata/filedir`, cursos, intentos, entregas, notas, usuarios y recursos.
+8. Validación curricular por especialistas: bancos fuente, audios reales aprobados, ponderación/blueprints por nivel, calibración interevaluador y decisión formal sobre rúbricas/umbrales.
+
+## 4. Límites y estado de ejecución
+
+- **No se hizo merge a `main`.**
+- **No hubo despliegue, reinicio ni cambio en la base de datos de producción.**
+- No se emitieron certificados.
+- No se habilitó correo ni proveedor externo, suscripción o recurso de pago.
+- La comparación 24/24 de nombres de audio y los análisis de código son verificaciones estáticas. No se ha ejecutado una nueva imagen Docker ni el flujo de usuario final.
+- Las pruebas de restauración completas, Speaking real, QR y emisión automática están **Not run**.
+- Los certificados generados por Moodle son credenciales internas de finalización. Esta integración no demuestra registro ETDH, reconocimiento de institución de educación superior ni certificación oficial MCER/CEFR, IELTS o TOEFL.
+
+## 5. Referencias de propuestas
+
+- PR #40: audios locales y Speaking asincrónico.
+- PR #43: protección de evaluación y evidencia histórica; base de esta integración.
+- PR #46: restauración con confirmación y prevalidación.
+- PR #44: expediente jurídico y auditoría técnica.
+- PR #45: cambio de umbral final A2–C2; solapado por las protecciones de #43 y no incorporado por separado.
