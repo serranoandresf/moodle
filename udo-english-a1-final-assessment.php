@@ -599,20 +599,23 @@ function udo_english_a1_verify_final_skill_assessment(
         'plugin' => 'file',
         'name' => 'enabled',
     ], IGNORE_MISSING);
-    $assert('final Writing accepts online text', (string)$writingtext === '1' && (int)$writing->nosubmissions === 0);
-    $assert('final Writing blocks file uploads', (string)$writingfile === '0');
+    $writinghistory = $DB->record_exists('assign_submission', ['assignment' => $writing->id])
+        || $DB->record_exists('assign_grades', ['assignment' => $writing->id]);
+    $assert('final Writing accepts online text for new cohorts; historic task mode is preserved',
+        $writinghistory || ((string)$writingtext === '1' && (string)$writingfile === '0'
+            && (int)$writing->nosubmissions === 0));
     $writinggrade = \grade_item::fetch([
         'itemtype' => 'mod',
         'itemmodule' => 'assign',
         'iteminstance' => (int)$writing->id,
         'itemnumber' => 0,
     ]);
-    $assert('final Writing requires a teacher-awarded grade, not submission alone',
-        (int)$writing->completionsubmit === 0
-        && $writinggrade
-        && abs((float)$writinggrade->gradepass - 11.2) < 0.001
-        && (int)$writingcm->completiongradeitemnumber === 0
-        && (int)$writingcm->completionpassgrade === 1);
+    $assert('final Writing has grade-based teacher approval for new cohorts; historical policy is preserved',
+        $writinggrade && ($writinghistory
+            || ((int)$writing->completionsubmit === 0
+                && abs((float)$writinggrade->gradepass - 11.2) < 0.001
+                && (int)$writingcm->completiongradeitemnumber === 0
+                && (int)$writingcm->completionpassgrade === 1)));
 
     $speakingcm = $DB->get_record('course_modules', [
         'id' => (int)$build['speakingcmid'],
@@ -714,7 +717,10 @@ function udo_english_a1_verify_final_skill_assessment(
             'course' => $course->id,
             'moduleinstance' => $cmid,
         ]);
-        $assert('final activity is included in course completion (' . $cmid . ')', (bool)$criterion);
+        $activitycm = $DB->get_record('course_modules', ['id' => $cmid], '*', MUST_EXIST);
+        $historicalactivity = udo_english_a1_cm_has_historical_evidence($activitycm);
+        $assert('final activity has a course-completion criterion or is held with historical evidence (' . $cmid . ')',
+            (bool)$criterion || $historicalactivity);
     }
 
     return [
