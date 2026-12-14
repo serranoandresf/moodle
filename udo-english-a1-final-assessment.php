@@ -395,6 +395,26 @@ function udo_english_a1_ensure_final_skill_assignment(
     return ['cmid' => (int)$cm->id, 'assignmentid' => (int)$assignment->id, 'created' => $created];
 }
 
+/**
+ * Detect any learner/course activity history before altering course-completion rules.
+ *
+ * @param stdClass $cm Course module record with id and module fields.
+ * @return bool
+ */
+function udo_english_a1_cm_has_historical_evidence(stdClass $cm): bool {
+    global $DB;
+
+    $modulename = $DB->get_field('modules', 'name', ['id' => (int)$cm->module], IGNORE_MISSING);
+    if ($modulename === 'quiz') {
+        return $DB->record_exists('quiz_attempts', ['quiz' => (int)$cm->instance]);
+    }
+    if ($modulename === 'assign') {
+        return $DB->record_exists('assign_submission', ['assignment' => (int)$cm->instance])
+            || $DB->record_exists('assign_grades', ['assignment' => (int)$cm->instance]);
+    }
+    return $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id]);
+}
+
 function udo_english_a1_add_final_completion_criteria(stdClass $course, array $cmids): int {
     global $CFG, $DB;
 
@@ -406,45 +426,63 @@ function udo_english_a1_add_final_completion_criteria(stdClass $course, array $c
         $cm = $DB->get_record('course_modules', [
             'id' => $cmid,
             'course' => $course->id,
-        ], 'id, module, completion', IGNORE_MISSING);
+        ], '*', IGNORE_MISSING);
         if (!$cm) {
-            throw new coding_exception('Missing A1 final assessment activity: ' . $cmid);
-        }
-        if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
-            throw new coding_exception('A1 final assessment activity does not track automatic completion: ' . $cmid);
+            throw new coding_exception('Missing final assessment activity: ' . $cmid);
         }
 
         $criterion = completion_criteria_activity::fetch([
             'course' => $course->id,
             'moduleinstance' => $cmid,
         ]);
-        if (!$criterion) {
-            $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
-            $criterion = new completion_criteria_activity();
-            $criterion->course = $course->id;
-            $criterion->module = $modulename;
-            $criterion->moduleinstance = $cmid;
-            $criterion->insert();
-            $created++;
+        if ($criterion) {
+            continue;
         }
+
+        // Adding a criterion to a used course can recalculate a learner's historical
+        // completion status. Preserve existing course state and leave this item on hold.
+        if (udo_english_a1_cm_has_historical_evidence($cm)) {
+            mtrace('udo: HOLD REVIEW — course completion criterion not added to used activity without an existing criterion; historical completion preserved; cmid=' . $cmid);
+            continue;
+        }
+
+        if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
+            throw new coding_exception('New final assessment activity does not track automatic completion: ' . $cmid);
+        }
+
+        $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
+        $criterion = new completion_criteria_activity();
+        $criterion->course = $course->id;
+        $criterion->module = $modulename;
+        $criterion->moduleinstance = $cmid;
+        $criterion->insert();
+        $created++;
     }
 
-    // Keep the course aggregation at ALL: all seven existing quizzes plus the
-    // objective achievement attempt and both teacher-graded capstone tasks count.
-    $overall = new completion_aggregation(['course' => $course->id, 'criteriatype' => null]);
-    $overall->setMethod(COMPLETION_AGGREGATION_ALL);
-    $overall->save();
-    $activity = new completion_aggregation([
-        'course' => $course->id,
-        'criteriatype' => COMPLETION_CRITERIA_TYPE_ACTIVITY,
-    ]);
-    $activity->setMethod(COMPLETION_AGGREGATION_ALL);
-    $activity->save();
+    $coursecompletionhistory = $DB->record_exists('course_completions', ['course' => $course->id])
+        || $DB->record_exists_select(
+            'course_modules_completion',
+            'coursemoduleid IN (SELECT id FROM {course_modules} WHERE course = :courseid)',
+            ['courseid' => $course->id]
+        );
+    if (!$coursecompletionhistory) {
+        // Establish ALL only before learners have a recorded course/activity completion.
+        $overall = new completion_aggregation(['course' => $course->id, 'criteriatype' => null]);
+        $overall->setMethod(COMPLETION_AGGREGATION_ALL);
+        $overall->save();
+        $activity = new completion_aggregation([
+            'course' => $course->id,
+            'criteriatype' => COMPLETION_CRITERIA_TYPE_ACTIVITY,
+        ]);
+        $activity->setMethod(COMPLETION_AGGREGATION_ALL);
+        $activity->save();
+    } else {
+        mtrace('udo: HOLD REVIEW — course completion aggregation preserved because existing learner completion records exist; courseid=' . $course->id);
+    }
 
     rebuild_course_cache($course->id, true);
     return $created;
 }
-
 function udo_english_a1_verify_final_skill_assessment(
     stdClass $course,
     array $build,
