@@ -6,15 +6,15 @@
 
 El script `moodle-restore` reemplaza la base PostgreSQL y el directorio `moodledata` a partir de un archivo producido por `moodle-backup`. Es una operación destructiva. La confirmación `MOODLE_RESTORE_CONFIRM=YES` es obligatoria.
 
-El bloqueo con `flock` es local al contenedor Moodle. La implementación actual asume una sola réplica Moodle, como la que está configurada en producción durante esta revisión. No es un bloqueo distribuido y no debe considerarse suficiente si se escala el servicio a varias réplicas.
+El bloqueo con `flock` es local al contenedor Moodle. La implementación actual asume una sola réplica Moodle, como la que está configurada en producción durante esta revisión. No es un bloqueo distribuido y no debe considerarse suficiente si se escala el servicio a varias réplicas. El nombre de solicitud se reclama con `mkdir`, que evita que dos procesos restauradores pasen a la vez de la comprobación inicial.
 
 ## Secuencia prevista
 
 1. Rechazar la operación si ya existe una marca de recuperación incompleta o una solicitud concurrente.
-2. Crear una solicitud de restauración y adquirir el bloqueo exclusivo `/tmp/moodle-operation.lock`. Cron y copias usan el mismo bloqueo en modo compartido; las nuevas ejecuciones se omiten mientras exista la solicitud.
+2. Reclamar la solicitud de forma atómica creando el directorio `/tmp/moodle-restore-requested`; una segunda solicitud concurrente se rechaza. Adquirir después el bloqueo exclusivo `/tmp/moodle-operation.lock`. Cron usa el bloqueo compartido y las copias el exclusivo; las nuevas ejecuciones se omiten mientras exista la solicitud.
 3. Escribir la marca persistente `moodledata/.moodle-restore-in-progress`. El punto de entrada la comprueba antes de ejecutar actualizaciones, cron o copias.
 4. Validar el archivo completo, sus rutas, la presencia de `database.dump` y `moodledata/filedir`, y el índice del dump PostgreSQL.
-5. Activar el archivo estándar de mantenimiento de Moodle y esperar el intervalo de drenaje configurado.
+5. Activar el modo fuera de línea de Moodle mediante `moodledata/climaintenance.html` y esperar el intervalo de drenaje configurado. Moodle 5.2 presenta ese archivo en lugar de la interfaz web; los scripts CLI siguen disponibles salvo el cron.
 6. Comprobar espacio temporal disponible y crear una copia local previa de la base de datos y de `moodledata`. Se verifica el índice PostgreSQL y el manifiesto de archivos de la copia.
 7. Restaurar el esquema PostgreSQL y cargar el dump en una transacción; reemplazar `moodledata`, ejecutar la actualización pendiente si corresponde y purgar cachés.
 8. Retirar la marca persistente y el mantenimiento añadido por la operación solo después de completar correctamente los pasos anteriores.
@@ -27,6 +27,10 @@ El bloqueo con `flock` es local al contenedor Moodle. La implementación actual 
 - Si el contenedor se reinicia durante la operación, la marca persistente `.moodle-restore-in-progress` evita que el punto de entrada trate el sitio como una instalación normal. Requiere revisión manual.
 
 **Importante:** las copias de reversión están en `/tmp`, por lo que no son persistentes ante todos los tipos de recreación o despliegue del contenedor. La marca persistente evita un arranque automático inseguro, pero no garantiza que la copia temporal siga disponible. Ante un reinicio durante la restauración, debe asumirse que puede ser necesaria una recuperación manual desde una copia externa válida.
+
+## Límites del respaldo
+
+El bloqueo exclusivo de copias evita dos copias simultáneas y evita que cron corra durante la captura, pero no detiene las solicitudes web. Por tanto, una escritura o carga de archivo de un estudiante durante el respaldo puede coincidir con el `pg_dump` o con el empaquetado de `moodledata`; la consistencia conjunta de base de datos y archivos debe comprobarse mediante un simulacro. Para exigir una captura totalmente quiescente haría falta activar temporalmente el modo fuera de línea durante el respaldo, aceptando la interrupción de acceso que eso supone.
 
 ## Condiciones previas a una restauración real
 
