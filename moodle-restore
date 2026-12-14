@@ -124,7 +124,7 @@ wait_for_http_drain() {
     sleep 2
   done
 
-  echo "moodle-restore: active HTTP workers did not drain within ${timeout}s; maintenance remains enabled and no live data was replaced." >&2
+  echo "moodle-restore: active HTTP workers did not drain within ${timeout}s; aborting before any destructive change to the database or moodledata." >&2
   return 1
 }
 
