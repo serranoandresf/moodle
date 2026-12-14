@@ -9,7 +9,7 @@ if [ "${MOODLE_RESTORE_CONFIRM:-}" != "YES" ]; then
 fi
 
 : "${PGDATABASE:?PGDATABASE is not set}"
-for command in flock pg_dump pg_restore psql tar curl df du stat cp; do
+for command in flock pg_dump pg_restore tar curl df du stat cp; do
   command -v "$command" >/dev/null 2>&1 || {
     echo "moodle-restore: required command is missing: $command" >&2
     exit 2
@@ -73,8 +73,9 @@ cleanup() {
 
 restore_database() {
   local dumpfile="$1"
-  psql -q -v ON_ERROR_STOP=1 -c 'BEGIN; DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public; COMMIT;'
-  pg_restore --no-owner --exit-on-error --single-transaction -d "$PGDATABASE" "$dumpfile"
+  # Drop and recreate archived objects inside the same transaction. A separate
+  # DROP SCHEMA transaction would destroy the live DB if pg_restore later failed.
+  pg_restore --clean --if-exists --no-owner --exit-on-error --single-transaction -d "$PGDATABASE" "$dumpfile"
 }
 
 restore_moodledata() {
