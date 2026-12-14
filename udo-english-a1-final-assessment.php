@@ -397,11 +397,15 @@ function udo_english_a1_ensure_final_skill_assignment(
         throw new coding_exception('Historical final skill grading/completion settings changed during redeployment: ' . $idnumber);
     }
 
-    try {
-        udo_english_a1_ensure_rubric((int)$cm->id, $type, 0, $level);
-    } catch (Throwable $e) {
-        mtrace('udo: A1 final ' . $type . ' rubric configuration failed: ' . $e->getMessage());
-        throw $e;
+    if (!$historicalevidence) {
+        try {
+            udo_english_a1_ensure_rubric((int)$cm->id, $type, 0, $level);
+        } catch (Throwable $e) {
+            mtrace('udo: A1 final ' . $type . ' rubric configuration failed: ' . $e->getMessage());
+            throw $e;
+        }
+    } else {
+        mtrace('udo: HOLD REVIEW — historical final ' . $type . ' rubric definition/IDs/grades preserved; no rubric migration applied; CMID=' . $cm->id);
     }
 
     rebuild_course_cache($course->id, true);
