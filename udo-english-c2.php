@@ -491,6 +491,9 @@ function udo_english_c2_attach_question_audio(
 ): void {
     global $CFG, $DB;
     require_once($CFG->dirroot . '/lib/filelib.php');
+    if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'C2 Listening audio')) {
+        return;
+    }
     $source = '/usr/local/share/udo-audio/' . $filename;
     if (!is_readable($source) || filesize($source) < 1000) {
         throw new moodle_exception('C2 listening audio is missing or invalid: ' . $filename);
@@ -516,11 +519,14 @@ function udo_english_c2_attach_question_audio(
         $DB->update_record('question', $question);
     }
 }
-function udo_english_c2_attach_final_reading(int $questionid): void {
+function udo_english_c2_attach_final_reading(int $cmid, int $questionid): void {
     global $DB;
     $question=$DB->get_record('question',['id'=>$questionid],'*',MUST_EXIST);
     $marker='<!-- UDO_C2_ACHIEVEMENT_READING -->';
     if(!str_contains((string)$question->questiontext,$marker)) {
+        if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'C2 Reading passage')) {
+            return;
+        }
         $html=$marker
             . '<section><h3>Reading — Reconsidering access to museum collections</h3>'
             . '<p><strong>Paragraph A.</strong> Museums have traditionally treated conservation and public access as competing aims. Fragile objects require stable conditions, restricted light and careful handling, while visitors understandably expect to see the collections for which institutions are responsible.</p>'
@@ -538,12 +544,15 @@ function udo_english_c2_attach_final_reading(int $questionid): void {
         $DB->update_record('question',$question);
     }
 }
-function udo_english_c2_attach_final_language_heading(int $questionid): void {
+function udo_english_c2_attach_final_language_heading(int $cmid, int $questionid): void {
     global $DB;
 
     $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
     $marker = '<!-- UDO_C2_ACHIEVEMENT_LANGUAGE -->';
     if (!str_contains((string)$question->questiontext, $marker)) {
+        if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'C2 Language heading')) {
+            return;
+        }
         $html = $marker
             . '<section class="udo-c2-achievement-language">'
             . '<h3>Language use — Grammar and everyday English</h3>'
@@ -919,13 +928,13 @@ function udo_english_c2_build_course(): void {
              JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
              WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
             ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-C2-Q-ACHIEVEMENT_Q06'],MUST_EXIST);
-        udo_english_c2_attach_final_reading((int)$readingquestion->id);
+        udo_english_c2_attach_final_reading((int)$final['cmid'], (int)$readingquestion->id);
         $languagequestion=$DB->get_record_sql(
             "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
              JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
              WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
             ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-C2-Q-ACHIEVEMENT_Q09'],MUST_EXIST);
-        udo_english_c2_attach_final_language_heading((int)$languagequestion->id);
+        udo_english_c2_attach_final_language_heading((int)$final['cmid'], (int)$languagequestion->id);
 
         $core=array_merge(array_values($quizcmids),array_values($writingcmids));
         udo_english_a1_apply_completion_restriction((int)$final['cmid'],$core);
