@@ -840,16 +840,20 @@ function udo_english_a1_ensure_open_assignment(
         $created++;
     }
 
-    if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
-        $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
-    }
-
-    // Assignment submission completion is stored on {assign}; it records receipt,
-    // not automatic grading or a formal academic PASS.
+    // Submission completion records receipt, not a formal academic PASS. Apply
+    // builder defaults only before any attempt, grade, rubric, view or completion exists.
     $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', MUST_EXIST);
-    if ((int)$assignment->completionsubmit !== 1) {
-        $assignment->completionsubmit = 1;
-        $DB->update_record('assign', $assignment);
+    $historicalevidence = udo_english_a1_open_cm_has_historical_evidence($cm);
+    if (!$historicalevidence) {
+        if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
+            $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
+        }
+        if ((int)$assignment->completionsubmit !== 1) {
+            $assignment->completionsubmit = 1;
+            $DB->update_record('assign', $assignment);
+        }
+    } else if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC || (int)$assignment->completionsubmit !== 1) {
+        mtrace('udo: HOLD REVIEW — historical Writing completion settings preserved; CMID=' . $cm->id);
     }
 
     try {
@@ -861,6 +865,48 @@ function udo_english_a1_ensure_open_assignment(
     }
 
     return (int)$cm->id;
+}
+
+/**
+ * Detect submissions, grades, views and course completion before changing open-task rules.
+ * This helper runs before the final-assessment file is loaded, so it is self-contained.
+ */
+function udo_english_a1_open_cm_has_historical_evidence(stdClass $cm): bool {
+    global $CFG, $DB;
+
+    $modulename = $DB->get_field('modules', 'name', ['id' => (int)$cm->module], IGNORE_MISSING);
+    $activityevidence = false;
+    if ($modulename === 'quiz') {
+        $activityevidence = $DB->record_exists('quiz_attempts', ['quiz' => (int)$cm->instance]);
+    } else if ($modulename === 'assign') {
+        $activityevidence = $DB->record_exists('assign_submission', ['assignment' => (int)$cm->instance])
+            || $DB->record_exists('assign_grades', ['assignment' => (int)$cm->instance]);
+        if (!$activityevidence) {
+            require_once($CFG->dirroot . '/grade/grading/lib.php');
+            $manager = get_grading_manager(context_module::instance((int)$cm->id), 'mod_assign', 'submissions');
+            $controller = $manager->get_controller('rubric');
+            $activityevidence = $controller && $controller->has_active_instances();
+        }
+    }
+
+    $gradeitem = $DB->get_record('grade_items', [
+        'itemtype' => 'mod',
+        'itemmodule' => $modulename,
+        'iteminstance' => (int)$cm->instance,
+        'itemnumber' => 0,
+    ], 'id', IGNORE_MISSING);
+    if ($gradeitem) {
+        $activityevidence = $activityevidence || $DB->record_exists_select(
+            'grade_grades',
+            'itemid = :itemid AND (rawgrade IS NOT NULL OR finalgrade IS NOT NULL)',
+            ['itemid' => (int)$gradeitem->id]
+        );
+    }
+
+    return $activityevidence
+        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+        || $DB->record_exists('course_modules_viewed', ['coursemoduleid' => (int)$cm->id])
+        || $DB->record_exists('course_completions', ['course' => (int)$cm->course]);
 }
 
 function udo_english_a1_retire_legacy_speaking_assignments(stdClass $course): int {
