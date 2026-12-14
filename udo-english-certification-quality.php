@@ -698,26 +698,84 @@ function umi_english_quality_apply_certificate_release_hold(stdClass $course, st
         }
     }
 
-    $certificates = $DB->get_records('customcert', ['course' => (int)$course->id]);
-    if (!$certificates) {
-        $reasons[] = 'No Custom Certificate activity is configured for this level.';
+    // Validate the internal academic sign-off independently of learner-facing prerequisites.
+    $approvalidnumber = 'UDO-ENG-' . $level . '-CERT-APPROVAL';
+    $approvalcm = $DB->get_record('course_modules', [
+        'course' => (int)$course->id,
+        'idnumber' => $approvalidnumber,
+    ], '*', IGNORE_MISSING);
+    if (!$approvalcm) {
+        $reasons[] = 'Missing academic sign-off activity ' . $approvalidnumber;
+    } else {
+        $approval = $DB->get_record('assign', ['id' => (int)$approvalcm->instance], '*', IGNORE_MISSING);
+        $approvalcriterion = \\completion_criteria_activity::fetch([
+            'course' => (int)$course->id,
+            'moduleinstance' => (int)$approvalcm->id,
+        ]);
+        $approvalgradeitem = $approval
+            ? \\grade_item::fetch([
+                'itemtype' => 'mod',
+                'itemmodule' => 'assign',
+                'iteminstance' => (int)$approval->id,
+                'itemnumber' => 0,
+            ])
+            : null;
+        $approvalchecklistready = $approval
+            && str_contains((string)$approval->intro, 'NO APROBAR:')
+            && str_contains((string)$approval->intro, 'grabación fuente validada')
+            && str_contains((string)$approval->intro, 'interacción oral real')
+            && str_contains((string)$approval->intro, 'banco fuente')
+            && str_contains((string)$approval->intro, 'ponderación y el umbral global')
+            && str_contains((string)$approval->intro, 'configuración histórica del libro de calificaciones')
+            && str_contains((string)$approval->intro, 'sigue sin conciliarse')
+            && str_contains((string)$approval->intro, '17 puntos');
+        if (!$approval
+            || !$approvalcriterion
+            || (int)$approvalcm->completion !== COMPLETION_TRACKING_AUTOMATIC
+            || (int)$approvalcm->completiongradeitemnumber !== 0
+            || (int)$approvalcm->completionpassgrade !== 1
+            || (int)$approvalcm->visible !== 0
+            || (int)$approvalcm->visibleoncoursepage !== 1
+            || !$approvalgradeitem
+            || abs((float)$approvalgradeitem->grademax - 100.0) > 0.001
+            || abs((float)$approvalgradeitem->gradepass - 100.0) > 0.001
+            || (float)$approvalgradeitem->aggregationcoef !== 0.0
+            || (float)$approvalgradeitem->aggregationcoef2 !== 0.0
+            || (int)$approvalgradeitem->weightoverride !== 1
+            || (int)$approvalgradeitem->hidden === 0
+            || !$approvalchecklistready) {
+            $reasons[] = 'Academic sign-off gate is missing or not protected for ' . $approvalidnumber;
+        }
+    }
+
+    // Scope this release switch to the exact UDO certificate activity. Do not hold
+    // unrelated CustomCert activities that may also exist in the same course.
+    $certificateidnumber = 'UDO-ENG-' . $level . '-CERT';
+    $certcm = $DB->get_record('course_modules', [
+        'course' => (int)$course->id,
+        'idnumber' => $certificateidnumber,
+    ], 'id,course,module,instance', IGNORE_MISSING);
+    $customcertmoduleid = $DB->get_field('modules', 'id', ['name' => 'customcert'], IGNORE_MISSING);
+    $certificate = null;
+    if ($certcm && $customcertmoduleid && (int)$certcm->module === (int)$customcertmoduleid) {
+        $certificate = $DB->get_record('customcert', [
+            'id' => (int)$certcm->instance,
+            'course' => (int)$course->id,
+        ], '*', IGNORE_MISSING);
+    }
+    if (!$certificate) {
+        $reasons[] = 'Missing UDO Custom Certificate activity ' . $certificateidnumber;
     }
 
     $held = !empty($reasons);
     if ($held) {
-        foreach ($certificates as $certificate) {
-            if ((int)$certificate->issueautomatically !== 0) {
-                $certificate->issueautomatically = 0;
-                $DB->update_record('customcert', $certificate);
-            }
+        if ($certificate && (int)$certificate->issueautomatically !== 0) {
+            $certificate->issueautomatically = 0;
+            $DB->update_record('customcert', $certificate);
         }
         mtrace('udo: CERTIFICATE RELEASE HOLD — ' . $level . ': ' . implode(' | ', $reasons));
-    } else {
-        foreach ($certificates as $certificate) {
-            if ((int)$certificate->issueautomatically === 0) {
-                mtrace('udo: CERTIFICATE RELEASE HOLD REMAINS — ' . $level . ': automatic issuance is disabled pending an explicit institutional release.');
-            }
-        }
+    } else if ((int)$certificate->issueautomatically === 0) {
+        mtrace('udo: CERTIFICATE RELEASE HOLD REMAINS — ' . $level . ': automatic issuance is disabled pending an explicit institutional release.');
     }
 
     return ['held' => $held, 'reasons' => $reasons];
