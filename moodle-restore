@@ -79,8 +79,8 @@ restore_database() {
 
 restore_moodledata() {
   local archive="$1"
-  find "$data" -mindepth 1 -maxdepth 1 ! -name climaintenance.html -exec rm -rf -- {} +
-  tar -xzf "$archive" -C /var --no-same-owner --no-same-permissions --exclude=database.dump moodledata
+  find "$data" -mindepth 1 -maxdepth 1 ! -name climaintenance.html ! -name .moodle-restore-in-progress ! -name .moodle-restore-failed -exec rm -rf -- {} +
+  tar -xzf "$archive" -C /var --no-same-owner --no-same-permissions --exclude=database.dump --exclude=moodledata/.moodle-restore-in-progress --exclude=moodledata/.moodle-restore-failed moodledata
   chown -R www-data: "$data"
 }
 
@@ -173,7 +173,7 @@ validate_moodledata_tar_types "$src" "$tmp/archive.verbose" "backup archive"
 # Stage the target data tree outside the live volume. This validates extraction
 # before maintenance/destructive work and lets us calculate its real unpacked size.
 mkdir -p "$tmp/target"
-tar -xzf "$src" -C "$tmp/target" --exclude=database.dump moodledata
+tar -xzf "$src" -C "$tmp/target" --exclude=database.dump --exclude=moodledata/.moodle-restore-in-progress --exclude=moodledata/.moodle-restore-failed moodledata
 if [ ! -d "$tmp/target/moodledata/filedir" ]; then
   echo "moodle-restore: extracted target does not contain a real moodledata/filedir directory." >&2
   exit 1
@@ -232,7 +232,7 @@ fi
 tar -czf "$tmp/pre-restore-moodledata.tar.gz" -C /var \
   --exclude=moodledata/cache --exclude=moodledata/localcache --exclude=moodledata/sessions \
   --exclude=moodledata/temp --exclude=moodledata/trashdir --exclude=moodledata/lock \
-  --exclude=moodledata/climaintenance.html --exclude=moodledata/.moodle-restore-failed \
+  --exclude=moodledata/climaintenance.html --exclude=moodledata/.moodle-restore-in-progress --exclude=moodledata/.moodle-restore-failed \
   moodledata
 tar -tzf "$tmp/pre-restore-moodledata.tar.gz" > "$tmp/pre-restore-moodledata.list"
 validate_moodledata_tar_types "$tmp/pre-restore-moodledata.tar.gz" "$tmp/pre-restore-moodledata.verbose" "pre-restore snapshot"
@@ -240,8 +240,8 @@ validate_moodledata_tar_types "$tmp/pre-restore-moodledata.tar.gz" "$tmp/pre-res
 # Destructive work starts only after the target archive and rollback copies validate.
 restore_started=1
 restore_database "$tmp/database.dump"
-find "$data" -mindepth 1 -maxdepth 1 ! -name climaintenance.html -exec rm -rf -- {} +
-tar -xzf "$src" -C /var --no-same-owner --no-same-permissions --exclude=database.dump moodledata
+find "$data" -mindepth 1 -maxdepth 1 ! -name climaintenance.html ! -name .moodle-restore-in-progress ! -name .moodle-restore-failed -exec rm -rf -- {} +
+tar -xzf "$src" -C /var --no-same-owner --no-same-permissions --exclude=database.dump --exclude=moodledata/.moodle-restore-in-progress --exclude=moodledata/.moodle-restore-failed moodledata
 chown -R www-data: "$data"
 
 # A backup from an older release must be upgraded. Never hide a CLI failure.
