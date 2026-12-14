@@ -777,35 +777,55 @@ function umi_english_build_completion_certificates(): void {
                     'course' => $course->id,
                     'idnumber' => $activityidnumber,
                 ], '*', MUST_EXIST);
-            } else {
-                $DB->set_field('course_modules', 'availability', $availabilityjson, ['id' => $cm->id]);
-                $DB->set_field('course_modules', 'visible', 1, ['id' => $cm->id]);
-                $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_NONE, ['id' => $cm->id]);
             }
 
             $customcert = $DB->get_record('customcert', ['id' => $cm->instance], '*', MUST_EXIST);
-            if ((string)$customcert->intro !== $certificateintro) {
-                $customcert->intro = $certificateintro;
-                $customcert->introformat = FORMAT_HTML;
-            }
-            $customcert->deliveryoption = 'D';
-            $customcert->usecustomfilename = 0;
-            $customcert->emailstudents = 0;
-            $customcert->notifystudents = 0;
-            $customcert->emailteachers = 0;
-            $customcert->emailothers = '';
-            // A technical pass must never clear a previous institutional release hold.
-            // A human administrator may re-enable automatic issuance only after review.
-            $previousissuance = (int)$customcert->issueautomatically;
-            $customcert->issueautomatically = $prerequisitehold ? 0 : ($previousissuance === 1 ? 1 : 0);
-            $customcert->verifyany = 1;
-            $customcert->requiredtime = 0;
-            $customcert->protection = '';
-            $customcert->language = 'es';
-            $customcert->timemodified = time();
-            $DB->update_record('customcert', $customcert);
+            $certificatehistory = $DB->record_exists('customcert_issues', ['customcertid' => (int)$customcert->id]);
+            if ($certificatehistory) {
+                // Preserve the activity's existing availability and PDF template so
+                // issued learners can still reach and re-download historical certificates.
+                // Do not create more issues through this legacy activity; a versioned
+                // certificate activity is required for future cohorts.
+                $customcert->issueautomatically = 0;
+                $customcert->emailstudents = 0;
+                $customcert->notifystudents = 0;
+                $customcert->emailteachers = 0;
+                $customcert->emailothers = '';
+                $customcert->timemodified = time();
+                $DB->update_record('customcert', $customcert);
+                $elementscreated = 0;
+                mtrace('udo: HOLD REVIEW — ' . $activityidnumber
+                    . ' has issued certificates; activity availability and PDF template preserved, new issuance disabled pending a versioned certificate activity.');
+            } else {
+                // An unused certificate activity can safely adopt the current cohort
+                // prerequisites and UDO PDF template.
+                $DB->set_field('course_modules', 'availability', $availabilityjson, ['id' => $cm->id]);
+                $DB->set_field('course_modules', 'visible', 1, ['id' => $cm->id]);
+                $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_NONE, ['id' => $cm->id]);
 
-            $elementscreated = umi_english_certificate_ensure_template($customcert, $spec['title']);
+                if ((string)$customcert->intro !== $certificateintro) {
+                    $customcert->intro = $certificateintro;
+                    $customcert->introformat = FORMAT_HTML;
+                }
+                $customcert->deliveryoption = 'D';
+                $customcert->usecustomfilename = 0;
+                $customcert->emailstudents = 0;
+                $customcert->notifystudents = 0;
+                $customcert->emailteachers = 0;
+                $customcert->emailothers = '';
+                // A technical pass must never clear a previous institutional release hold.
+                // A human administrator may re-enable automatic issuance only after review.
+                $previousissuance = (int)$customcert->issueautomatically;
+                $customcert->issueautomatically = $prerequisitehold ? 0 : ($previousissuance === 1 ? 1 : 0);
+                $customcert->verifyany = 1;
+                $customcert->requiredtime = 0;
+                $customcert->protection = '';
+                $customcert->language = 'es';
+                $customcert->timemodified = time();
+                $DB->update_record('customcert', $customcert);
+
+                $elementscreated = umi_english_certificate_ensure_template($customcert, $spec['title']);
+            }
             rebuild_course_cache($course->id, true);
             mtrace('udo: certificate activity ensured; level=' . $spec['level']
                 . '; prerequisite activities=' . count($requiredcmids)
