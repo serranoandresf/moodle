@@ -450,6 +450,7 @@ function udo_english_a1_cm_has_historical_evidence(stdClass $cm): bool {
     }
     return $activityevidence
         || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+        || $DB->record_exists('course_modules_viewed', ['coursemoduleid' => (int)$cm->id])
         || $DB->record_exists('course_completions', ['course' => (int)$cm->course]);
 }
 
