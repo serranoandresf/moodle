@@ -230,11 +230,27 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
     }
 
     $quiz = $DB->get_record('quiz', ['id' => $cm->instance], '*', MUST_EXIST);
-    // Module-specific completion rules are stored on {quiz}, not {course_modules}.
-    // Existing attempts make pagination and completion policy historical evidence:
-    // establish builder defaults only before the first attempt, never during redeployment.
+    // Module settings, grade thresholds and completion state are historical
+    // evidence too: do not rewrite them merely because a quiz has no attempt row.
     $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
-    if ($historicalattempts === 0) {
+    $gradeitem = grade_item::fetch([
+        'itemtype' => 'mod',
+        'itemmodule' => 'quiz',
+        'iteminstance' => (int)$quiz->id,
+        'itemnumber' => 0,
+    ]);
+    if (!$gradeitem) {
+        throw new coding_exception('Missing grade item for assessment ' . $idnumber . '.');
+    }
+    $historicalevidence = $historicalattempts > 0
+        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+        || $DB->record_exists('course_completions', ['course' => (int)$course->id])
+        || $DB->record_exists_select(
+            'grade_grades',
+            'itemid = :itemid AND (finalgrade IS NOT NULL OR rawgrade IS NOT NULL)',
+            ['itemid' => (int)$gradeitem->id]
+        );
+    if (!$historicalevidence) {
         $minimumattempts = $passmark === null ? 1 : 0;
         if ((int)$quiz->completionminattempts !== $minimumattempts) {
             $quiz->completionminattempts = $minimumattempts;
@@ -244,6 +260,8 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
             $quiz->questionsperpage = $questionsperpage;
         }
         $DB->update_record('quiz', $quiz);
+    } else {
+        mtrace('udo: HOLD REVIEW — quiz attempt/pagination/completion/grade policy preserved because historical evidence exists: ' . $idnumber);
     }
     $quiz->cmid = (int)$cm->id;
     $context = context_module::instance($cm->id);
@@ -262,6 +280,12 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
     $expectedquestions = count($questions);
 
     if ($existingquestions === 0) {
+        if ($historicalevidence) {
+            throw new coding_exception(
+                'Assessment ' . $idnumber . ' has historical evidence but its source category is empty. '
+                . 'No questions were imported; a versioned recovery is required.'
+            );
+        }
         $giftpath = $CFG->tempdir . '/udo-a1-' . $quiz->id . '-' . $idnumber . '.gift';
         $giftcontent = udo_english_a1_to_gift($questions, $idnumber);
         if (file_put_contents($giftpath, $giftcontent, LOCK_EX) === false) {
@@ -438,24 +462,38 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
         );
     }
 
-    // Set the quiz total and pass grade after attaching the bank questions.
-    \mod_quiz\quiz_settings::create($quiz->id)->get_grade_calculator()->recompute_quiz_sumgrades();
-    $gradeitem = grade_item::fetch([
-        'itemtype' => 'mod',
-        'itemmodule' => 'quiz',
-        'iteminstance' => $quiz->id,
-        'itemnumber' => 0,
-    ]);
-    if ($gradeitem) {
+    if (!$historicalevidence) {
+        // Recalculate quiz sumgrades and pass/completion only for unused activities.
+        \mod_quiz\quiz_settings::create($quiz->id)->get_grade_calculator()->recompute_quiz_sumgrades();
+        $gradeitem = grade_item::fetch([
+            'itemtype' => 'mod',
+            'itemmodule' => 'quiz',
+            'iteminstance' => $quiz->id,
+            'itemnumber' => 0,
+        ]);
+        if (!$gradeitem) {
+            throw new coding_exception('Missing grade item after quiz question setup for ' . $idnumber . '.');
+        }
         $gradeitem->gradepass = $passmark ?? 0;
         $gradeitem->update($passmark === null ? 'UDO A1 attempt-based completion' : 'UDO A1 unit pass mark');
-    }
 
-    // Moodle activity completion now requires the defined pass grade.
-    $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
-    
-    $DB->set_field('course_modules', 'completiongradeitemnumber', $passmark === null ? null : 0, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'completionpassgrade', $passmark === null ? 0 : 1, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'completiongradeitemnumber', $passmark === null ? null : 0, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'completionpassgrade', $passmark === null ? 0 : 1, ['id' => $cm->id]);
+    } else {
+        $actualcompletion = $DB->get_record('course_modules', ['id' => (int)$cm->id],
+            'completion,completiongradeitemnumber,completionpassgrade', MUST_EXIST);
+        $expectedcompletionitem = $passmark === null ? null : 0;
+        $expectedcompletionpass = $passmark === null ? 0 : 1;
+        if (abs((float)$gradeitem->gradepass - (float)($passmark ?? 0)) > 0.001
+                || (int)$actualcompletion->completion !== COMPLETION_TRACKING_AUTOMATIC
+                || (string)$actualcompletion->completiongradeitemnumber !== (string)$expectedcompletionitem
+                || (int)$actualcompletion->completionpassgrade !== $expectedcompletionpass
+                || (int)$quiz->completionminattempts !== ($passmark === null ? 1 : 0)
+                || (int)$quiz->questionsperpage !== $questionsperpage) {
+            mtrace('udo: HOLD REVIEW — existing quiz grade/pass/completion policy differs from the current curriculum source and was preserved: ' . $idnumber);
+        }
+    }
     rebuild_course_cache($course->id, true);
 
     return [
