@@ -365,6 +365,12 @@ También se registró una discrepancia grande entre las horas guiadas calculadas
 
 Cuando `customcert_issues` ya contiene expediciones, el constructor conserva disponibilidad y plantilla del CustomCert heredado para permitir su re-descarga/verificación. Conserva también el interruptor de emisión anterior si el nivel ya había recibido liberación institucional; los bloqueos técnicos nuevos o un hold manual prevalecen y lo dejan en 0. Dado que la disponibilidad de una actividad antigua podría no incluir el nuevo requisito de sign-off, el servicio central de emisión comprueba `UDO-ENG-{nivel}-CERT-APPROVAL` y exige `completionstate=COMPLETE` antes de crear cada nueva expedición. La tarea programada omite usuarios aún no aprobados y continúa con el resto del lote. En actividades sin expediciones, se pueden aplicar los nuevos prerrequisitos y la plantilla UDO. El requisito de aprobación académica de la actividad CustomCert se aplica con `showc=false`: sigue siendo obligatorio, pero no revela el nombre ni los detalles del control interno en el texto de disponibilidad visible al estudiante. Los accesos de descarga normal y móvil deben demostrar que una expedición ya existente se puede regenerar/descargar sin llamar al servicio de creación; el control de aprobación se aplica solo cuando se necesita crear una nueva fila `customcert_issues`.
 
+### Actividades A1 históricas y rutas antiguas de Speaking
+
+El helper compartido de A1 considera intentos, entregas, notas de Gradebook, instancias activas de rúbrica, vistas registradas, finalizaciones de actividad y finalización del curso. En Writing/Speaking existentes, los constructores preservan configuración `completionsubmit`, regla de finalización, escala y umbral, visibilidad, disponibilidad, rúbrica e instrucciones cuando existe evidencia. No añaden criterios de curso ni nuevos prerrequisitos a una actividad usada.
+
+Las antiguas actividades `UDO-ENG-A1-U01..U06-SPEAKING` solo se archivan si no hay evidencia. Si hay entregas/notas/rúbricas/vistas/finalización, se conservan sin modificar y quedan en `HOLD REVIEW`. La nueva compuerta de calidad retiene el certificado A1 si alguna ruta heredada sigue permitiendo subidas de archivo. La liberación requiere migración/versionado de cohorte aprobados, no desactivar o eliminar evidencia antigua automáticamente.
+
 ## 8. Continuidad, seguridad y restauración
 
 - La auditoría del proceso de backup observó que `pg_dump` y `moodledata` se copian en momentos distintos mientras Moodle está activo; no demuestra consistencia temporal conjunta.
