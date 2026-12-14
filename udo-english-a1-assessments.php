@@ -354,12 +354,19 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
     // Inspect current slot references before making any changes. A quiz with
     // historical attempts may be reused only when its exact source-name/version
     // set already matches; new questions are never appended to a used assessment.
-    $slotquery = "SELECT slot.id AS slotid, q.name, qr.version
+    $slotquery = "SELECT slot.id AS slotid, q.name, qv.version
                     FROM {quiz_slots} slot
                     JOIN {question_references} qr ON qr.itemid = slot.id
                     JOIN {question_bank_entries} qbe ON qbe.id = qr.questionbankentryid
+                    JOIN (
+                        SELECT questionbankentryid, MAX(version) AS latestusableversion
+                          FROM {question_versions}
+                         WHERE status <> :draftstatus
+                      GROUP BY questionbankentryid
+                    ) latestversions ON latestversions.questionbankentryid = qbe.id
                     JOIN {question_versions} qv
-                      ON qv.questionbankentryid = qbe.id AND qv.version = qr.version
+                      ON qv.questionbankentryid = qbe.id
+                     AND (qv.version = qr.version OR (qr.version IS NULL AND qv.version = latestversions.latestusableversion))
                     JOIN {question} q ON q.id = qv.questionid
                    WHERE slot.quizid = :quizid
                      AND qr.component = :component
@@ -367,6 +374,7 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
                      AND qr.usingcontextid = :contextid
                 ORDER BY slot.slot";
     $slotparams = [
+        'draftstatus' => 'draft',
         'quizid' => $quiz->id,
         'component' => 'mod_quiz',
         'questionarea' => 'slot',
