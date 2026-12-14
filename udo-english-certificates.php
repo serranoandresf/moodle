@@ -623,6 +623,49 @@ function umi_english_build_completion_certificates(): void {
                 $spec['level'],
                 $requiredcmids
             );
+            $approvalcm = $DB->get_record('course_modules', ['id' => $approvalcmid], '*', MUST_EXIST);
+            $approvalassignment = $DB->get_record('assign', ['id' => $approvalcm->instance], '*', MUST_EXIST);
+            $approvalhistory = $DB->record_exists('assign_submission', ['assignment' => $approvalassignment->id])
+                || $DB->record_exists('assign_grades', ['assignment' => $approvalassignment->id])
+                || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$approvalcm->id]);
+            $approvalcriterion = \\completion_criteria_activity::fetch([
+                'course' => $course->id,
+                'moduleinstance' => (int)$approvalcm->id,
+            ]);
+            $approvalgradeitem = \\grade_item::fetch([
+                'itemtype' => 'mod',
+                'itemmodule' => 'assign',
+                'iteminstance' => (int)$approvalassignment->id,
+                'itemnumber' => 0,
+            ]);
+            $approvalgatevalid = (int)$approvalcm->completion === COMPLETION_TRACKING_AUTOMATIC
+                && (bool)$approvalcriterion
+                && (int)$approvalcm->visible === 0
+                && (int)$approvalcm->visibleoncoursepage === 1
+                && $approvalgradeitem
+                && abs((float)$approvalgradeitem->grademax - 100.0) < 0.001
+                && abs((float)$approvalgradeitem->gradepass - 100.0) < 0.001
+                && (float)$approvalgradeitem->aggregationcoef === 0.0
+                && (float)$approvalgradeitem->aggregationcoef2 === 0.0
+                && (int)$approvalgradeitem->weightoverride === 1
+                && (int)$approvalgradeitem->hidden !== 0;
+            $approvalchecklistready = str_contains((string)$approvalassignment->intro, 'NO APROBAR:')
+                && str_contains((string)$approvalassignment->intro, 'grabación fuente validada')
+                && str_contains((string)$approvalassignment->intro, 'interacción oral real')
+                && str_contains((string)$approvalassignment->intro, 'banco fuente')
+                && str_contains((string)$approvalassignment->intro, 'ponderación y el umbral global')
+                && str_contains((string)$approvalassignment->intro, 'configuración histórica del libro de calificaciones')
+                && str_contains((string)$approvalassignment->intro, 'sigue sin conciliarse')
+                && str_contains((string)$approvalassignment->intro, '17 puntos');
+            if (!$approvalgatevalid || !$approvalchecklistready) {
+                if ($approvalhistory) {
+                    $prerequisitehold = true;
+                    mtrace('udo: HOLD REVIEW — automatic certificate issuance disabled for ' . $spec['level']
+                        . '; historic academic approval criterion, mark or checklist requires reconciliation.');
+                } else {
+                    throw new coding_exception('New academic approval gate is incomplete or incorrectly weighted in ' . $spec['level'] . '.');
+                }
+            }
             $requiredcmids[] = $approvalcmid;
 
             $availability = [
