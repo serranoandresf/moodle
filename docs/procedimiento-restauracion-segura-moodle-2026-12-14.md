@@ -38,6 +38,12 @@ El script `moodle-backup` valida la copia antes de iniciar `curl`: exige un `dat
 
 Estas verificaciones son un preflight estático del archivo local: no prueban que la descarga remota sea idéntica, ni la capacidad de restauración, ni la coherencia temporal entre PostgreSQL y `moodledata`. El bloqueo sigue excluyendo cron y copias concurrentes, pero no las escrituras HTTP de estudiantes. No declarar una copia recuperable hasta completar una restauración aislada y comparar el contenido restaurado.
 
+## Sustitución transaccional de PostgreSQL
+
+La rutina `restore_database()` usa `pg_restore --clean --if-exists --no-owner --exit-on-error --single-transaction`. Los objetos contenidos en el archivo se eliminan y se recrean dentro de una única transacción; una falla debe revertir también los `DROP`. Se eliminó la etapa previa `DROP SCHEMA public` que estaba en una transacción separada y podía dejar la base vacía si la restauración posterior fallaba. La misma función se usa para la restauración solicitada y para la reversión a `pre-restore.dump`.
+
+`--clean` y `--if-exists` permiten reemplazar los objetos existentes que aparecen en el archivo; `--single-transaction` agrupa las operaciones de eliminación y creación para que una falla no deje una restauración parcial. No se ha ejecutado el procedimiento en un Postgres aislado; validar además permisos reales del usuario de Railway, extensiones, roles, objetos no incluidos en el archivo y rollback inducido.
+
 ## Promoción de la copia validada
 
 La carpeta `moodledata` de destino se descomprime antes del modo de mantenimiento con `--no-same-owner` y `--no-same-permissions`. Después del preflight, el proceso copia esa carpeta temporal validada al volumen activo; no vuelve a abrir el archivo TAR una vez que ha vaciado el árbol `moodledata`. Así se evita perder un archivo de origen que estuviera dentro del propio volumen. `cp` se comprueba como dependencia obligatoria antes de comenzar.
