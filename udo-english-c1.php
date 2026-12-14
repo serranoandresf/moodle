@@ -265,7 +265,9 @@ function udo_english_c1_ensure_page(stdClass $course, int $section, array $page)
         udo_english_a1_ensure_lesson_view_completion($course, $cm);
         if ($page['idnumber'] === 'UDO-ENG-C1-GUIDE') {
             $existingpage = $DB->get_record('page', ['id' => $cm->instance], '*', IGNORE_MISSING);
-            if ($existingpage) {
+            if ($existingpage && udo_english_a1_page_has_historical_evidence($course, $cm)) {
+                mtrace('udo: HOLD REVIEW — historical C1 guide page content preserved; copy migration requires a versioned page; page=' . $page['idnumber'] . '.');
+            } else if ($existingpage) {
                 $newguidecopy = 'Las seis pruebas de unidad tienen una referencia formativa del 70%. La evaluación integradora C1 dura 45 minutos: cuestionario objetivo (28 min: Listening 10, Reading 10 y Language 8), Writing con revisión docente (12 min) y Speaking observado en directo (5 min). La evaluación sigue las tareas fuente EX-C1-1: ensayo sobre bibliotecas públicas y defensa oral de un servicio público relevante. La parte objetiva mantiene los 15 reactivos fuente, pero Listening sigue siendo práctica provisional: los audios sintéticos en-GB no cumplen AU01 de acento mixto ni AU02 en-US, permiten repetición y no tienen aprobación editorial/acústica. Las rúbricas y umbrales son piloto y requieren aprobación y calibración académica antes de decisiones formales. El curso puede emitir un certificado institucional de finalización sujeto a todos los requisitos y a la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.';
                 $updatedcontent = preg_replace(
                     '/<p>Las pruebas de unidad usan una referencia formativa del 70%\\..*?<\\/p>/s',
