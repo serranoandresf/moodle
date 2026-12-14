@@ -8,6 +8,8 @@ function umi_english_certificate_required_activity_ids(string $level): array {
 
     for ($unit = 1; $unit <= 6; $unit++) {
         $unitid = sprintf('%02d', $unit);
+        // A learner must open each lesson page, not merely pass its quiz or submit Writing.
+        $required[] = $prefix . 'U' . $unitid;
         $required[] = $prefix . 'Q-U' . $unitid;
         $required[] = $prefix . 'U' . $unitid . '-WRITING';
     }
