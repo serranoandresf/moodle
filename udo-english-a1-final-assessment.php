@@ -279,9 +279,7 @@ function udo_english_a1_ensure_final_skill_assignment(
     }
 
     $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', MUST_EXIST);
-    $historicalevidence = $DB->record_exists('assign_submission', ['assignment' => $assignment->id])
-        || $DB->record_exists('assign_grades', ['assignment' => $assignment->id])
-        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id]);
+    $historicalevidence = udo_english_a1_cm_has_historical_evidence($cm);
     if ($voiceupload && !$historicalevidence && $speakingfilesize === 0) {
         $speakingfilesize = udo_english_a1_speaking_file_limit_bytes($course);
     }
@@ -607,9 +605,7 @@ function udo_english_a1_verify_final_skill_assessment(
         'plugin' => 'file',
         'name' => 'enabled',
     ], IGNORE_MISSING);
-    $writinghistory = $DB->record_exists('assign_submission', ['assignment' => $writing->id])
-        || $DB->record_exists('assign_grades', ['assignment' => $writing->id])
-        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$writingcm->id]);
+    $writinghistory = udo_english_a1_cm_has_historical_evidence($writingcm);
     $assert('final Writing accepts online text for new cohorts; historic task mode is preserved',
         $writinghistory || ((string)$writingtext === '1' && (string)$writingfile === '0'
             && (int)$writing->nosubmissions === 0));
@@ -643,9 +639,7 @@ function udo_english_a1_verify_final_skill_assessment(
         'plugin' => 'file',
         'name' => 'enabled',
     ], IGNORE_MISSING);
-    $speakinghistory = $DB->record_exists('assign_submission', ['assignment' => $speaking->id])
-        || $DB->record_exists('assign_grades', ['assignment' => $speaking->id])
-        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$speakingcm->id]);
+    $speakinghistory = udo_english_a1_cm_has_historical_evidence($speakingcm);
     $speakingfilecount = $DB->get_field('assign_plugin_config', 'value', [
         'assignment' => $speaking->id, 'subtype' => 'assignsubmission',
         'plugin' => 'file', 'name' => 'maxfilesubmissions',
