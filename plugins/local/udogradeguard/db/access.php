@@ -9,7 +9,6 @@ $capabilities = [
         'riskbitmask' => RISK_PERSONAL,
         'archetypes' => [
             'manager' => CAP_ALLOW,
-            'editingteacher' => CAP_ALLOW,
         ],
     ],
 ];
