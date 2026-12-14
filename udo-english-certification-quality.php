@@ -53,7 +53,12 @@ function umi_english_quality_set_grade_completion(
                 || $DB->record_exists('assign_grades', ['assignment' => $instanceid])));
     $historicalevidence = $historicalevidence
         || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
-        || $DB->record_exists('course_completions', ['course' => (int)$course->id]);
+        || $DB->record_exists('course_completions', ['course' => (int)$course->id])
+        || $DB->record_exists_select(
+            'grade_grades',
+            'itemid = :itemid AND (rawgrade IS NOT NULL OR finalgrade IS NOT NULL)',
+            ['itemid' => (int)$gradeitem->id]
+        );
     $historicalgrade = (object)[
         'grademax' => $gradeitem->grademax,
         'gradepass' => $gradeitem->gradepass,
