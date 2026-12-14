@@ -1,7 +1,7 @@
 # Anexo de bloqueo de aceptación — Inglés A1–C2
 
 **Corte:** 13 de diciembre de 2026  
-**Rama revisada:** `qa/combined-audio-async-speaking` (PR #40)  
+**Rama incorporada:** `integration/assessment-async-safe-2026-12-13` (PR #47), con aportes compatibles de PR #40.  
 **Estado:** revisión documental/estática. Los casos E2E citados no se consideran aprobados por lectura de código; deben repetirse en una instancia Moodle aislada, con cuentas ficticias y evidencia conservada.
 
 ## 1. Dictamen
@@ -292,6 +292,20 @@ Estas son correcciones de los arrays de construcción y del contenido de página
 **Aprobado cuando:** ningún estudiante sin aprobación válida e independiente recibe un registro de emisión; tras la aprobación legítima y la liberación institucional explícita se emite un solo certificado interno; las ejecuciones posteriores son idempotentes y no borran los holds manuales.
 
 **Estado:** Not run. El builder asigna disponibilidad AND con todos los prerrequisitos y la aprobación oculta. El parche de la versión CustomCert fijada incluye issueautomatically en la consulta programada, bloquea la creación nueva en el endpoint directo cuando una actividad UDO está retenida y comprueba la disponibilidad del estudiante incluso en llamadas iniciadas por site admins. El parche y el plugin local siguen pendientes de lint/build real e instalación en staging. No se ha ejecutado la tarea programada ni emisión real.
+
+### E2E-73 — Aislamiento del interruptor de liberación y validación del gate de aprobación
+
+1. En staging, crear en un curso de prueba la actividad oficial UDO CustomCert con ID `UDO-ENG-{nivel}-CERT` y una actividad CustomCert adicional independiente con `issueautomatically=1`.
+2. Ejecutar la liberación con una actividad obligatoria faltante. Confirmar que solo la actividad UDO del nivel cambia a `issueautomatically=0`; la actividad CustomCert ajena debe conservar exactamente su valor anterior.
+3. Repetir con la actividad UDO de aprobación ausente, con ID de módulo distinto de Assignment, criterio de finalización ausente, finalización que no sea automática/por nota, actividad visible al estudiante, nota máxima/umbral distinto de 100/100, peso distinto de cero, ítem no oculto o checklist documental incompleto. Cada caso debe dejar en HOLD el certificado UDO correspondiente.
+4. Confirmar que el control de aprobación pertenece al mismo curso y tiene el ID exacto `UDO-ENG-{nivel}-CERT-APPROVAL`; un módulo con igual ID de otra tipología no debe satisfacer la compuerta.
+5. Restaurar una compuerta válida y ejecutar de nuevo. El helper debe informar que el hold manual persiste; no debe cambiar `issueautomatically=0` a `1` solo porque los checks técnicos pasaron.
+6. Comprobar que el endpoint directo y el cron no crean una nueva expedición para el certificado UDO retenido, mientras una actividad CustomCert no relacionada conserva su funcionamiento original.
+7. Repetir en A1, A2, B1, B2, C1 y C2; conservar estado antes/después, logs, ID del módulo y consulta de `customcert.issueautomatically`.
+
+**Aprobado cuando:** los controles de aprobación fallidos bloquean el certificado UDO exacto, no modifican actividades CustomCert ajenas, y ninguna comprobación técnica levanta un hold manual.
+
+**Estado:** Not run. La comprobación se añadió al código y al plan de aceptación; falta ejecutarla en Moodle aislado.
 
 ## 4. Validez de evaluación y diferenciación A1–C2
 
