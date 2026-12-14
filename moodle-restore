@@ -9,7 +9,7 @@ if [ "${MOODLE_RESTORE_CONFIRM:-}" != "YES" ]; then
 fi
 
 : "${PGDATABASE:?PGDATABASE is not set}"
-for command in flock pg_dump pg_restore psql tar curl df du stat; do
+for command in flock pg_dump pg_restore psql tar curl df du stat cp; do
   command -v "$command" >/dev/null 2>&1 || {
     echo "moodle-restore: required command is missing: $command" >&2
     exit 2
