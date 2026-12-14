@@ -32,6 +32,12 @@ El bloqueo con `flock` es local al contenedor Moodle. La implementación actual 
 
 El bloqueo exclusivo de copias evita dos copias simultáneas y evita que cron corra durante la captura, pero no detiene las solicitudes web. Por tanto, una escritura o carga de archivo de un estudiante durante el respaldo puede coincidir con el `pg_dump` o con el empaquetado de `moodledata`; la consistencia conjunta de base de datos y archivos debe comprobarse mediante un simulacro. Para exigir una captura totalmente quiescente haría falta activar temporalmente el modo fuera de línea durante el respaldo, aceptando la interrupción de acceso que eso supone.
 
+## Validación del respaldo antes de subirlo
+
+El script `moodle-backup` valida la copia antes de iniciar `curl`: exige un `database.dump` no vacío y un listado `pg_restore --list` no vacío; inspecciona el TAR final que se va a enviar, exige exactamente un `database.dump` en raíz y una carpeta real `moodledata/filedir`, rechaza rutas absolutas, rutas con `..`, miembros fuera de `moodledata`/`database.dump`, enlaces simbólicos, enlaces duros y entradas especiales. Calcula SHA-256 del archivo local y registra esa huella junto con el nombre y tamaño tras una subida satisfactoria.
+
+Estas verificaciones son un preflight estático del archivo local: no prueban que la descarga remota sea idéntica, ni la capacidad de restauración, ni la coherencia temporal entre PostgreSQL y `moodledata`. El bloqueo sigue excluyendo cron y copias concurrentes, pero no las escrituras HTTP de estudiantes. No declarar una copia recuperable hasta completar una restauración aislada y comparar el contenido restaurado.
+
 ## Promoción de la copia validada
 
 La carpeta `moodledata` de destino se descomprime antes del modo de mantenimiento con `--no-same-owner` y `--no-same-permissions`. Después del preflight, el proceso copia esa carpeta temporal validada al volumen activo; no vuelve a abrir el archivo TAR una vez que ha vaciado el árbol `moodledata`. Así se evita perder un archivo de origen que estuviera dentro del propio volumen. `cp` se comprueba como dependencia obligatoria antes de comenzar.
