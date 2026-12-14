@@ -41,6 +41,10 @@ function udo_english_a1_attach_final_quiz_audio(int $cmid, int $questionid): voi
     }
 
     $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
+    if (udo_english_a1_question_source_change_blocked(
+        $cmid, $questionid, '<!-- UDO_A1_ACHIEVEMENT_LISTENING_AUDIO -->', 'A1 Listening audio')) {
+        return;
+    }
     $fs = get_file_storage();
     $stored = $fs->get_file($context->id, 'question', 'questiontext', $questionid, '/', $filename);
     if (!$stored) {
@@ -72,12 +76,15 @@ function udo_english_a1_attach_final_quiz_audio(int $cmid, int $questionid): voi
         $DB->update_record('question', $question);
     }
 }
-function udo_english_a1_attach_final_reading_passage(int $questionid): void {
+function udo_english_a1_attach_final_reading_passage(int $cmid, int $questionid): void {
     global $DB;
 
     $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
     $marker = '<!-- UDO_A1_ACHIEVEMENT_READING_PASSAGE -->';
     if (!str_contains((string)$question->questiontext, $marker)) {
+        if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'A1 Reading passage')) {
+            return;
+        }
         $readinghtml = $marker
             . '<section class="udo-a1-achievement-reading">'
             . '<h3>Reading — A message from Tom</h3>'
@@ -90,12 +97,15 @@ function udo_english_a1_attach_final_reading_passage(int $questionid): void {
     }
 }
 
-function udo_english_a1_attach_final_language_heading(int $questionid): void {
+function udo_english_a1_attach_final_language_heading(int $cmid, int $questionid): void {
     global $DB;
 
     $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
     $marker = '<!-- UDO_A1_ACHIEVEMENT_LANGUAGE_SECTION -->';
     if (!str_contains((string)$question->questiontext, $marker)) {
+        if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'A1 Language heading')) {
+            return;
+        }
         $heading = $marker
             . '<section class="udo-a1-achievement-language">'
             . '<h3>Language use — Grammar and everyday expressions</h3>'
@@ -420,6 +430,31 @@ function udo_english_a1_cm_has_historical_evidence(stdClass $cm): bool {
     return $activityevidence
         || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
         || $DB->record_exists('course_completions', ['course' => (int)$cm->course]);
+}
+
+/**
+ * Prevent in-place question edits when an activity/course has learner history.
+ * A reviewed question-bank version migration is required for historical quizzes.
+ */
+function udo_english_a1_question_source_change_blocked(
+    int $cmid,
+    int $questionid,
+    string $marker,
+    string $label
+): bool {
+    global $DB;
+
+    $cm = get_coursemodule_from_id('quiz', $cmid, 0, false, MUST_EXIST);
+    if (!udo_english_a1_cm_has_historical_evidence($cm)) {
+        return false;
+    }
+
+    $questiontext = (string)$DB->get_field('question', 'questiontext', ['id' => $questionid], MUST_EXIST);
+    if (!str_contains($questiontext, $marker)) {
+        mtrace('udo: HOLD REVIEW — historical question version retained; ' . $label
+            . ' cannot be added in place; questionid=' . $questionid . '.');
+    }
+    return true;
 }
 
 function udo_english_a1_add_final_completion_criteria(stdClass $course, array $cmids): int {
@@ -846,7 +881,7 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
         ],
         MUST_EXIST
     );
-    udo_english_a1_attach_final_reading_passage((int)$readingquestion->id);
+    udo_english_a1_attach_final_reading_passage((int)$quizinfo['cmid'], (int)$readingquestion->id);
     $languagequestion = $DB->get_record_sql(
         "SELECT q.*
            FROM {question} q
@@ -861,7 +896,7 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
         ],
         MUST_EXIST
     );
-    udo_english_a1_attach_final_language_heading((int)$languagequestion->id);
+    udo_english_a1_attach_final_language_heading((int)$quizinfo['cmid'], (int)$languagequestion->id);
     $quiz = $DB->get_record('quiz', ['id' => $quizinfo['quizid']], '*', MUST_EXIST);
     $quiz->name = 'Práctica objetiva A1 provisional — pendiente del examen fuente integrado';
     $quiz->intro = '<p><strong>PRÁCTICA OBJETIVA A1 PROVISIONAL — NO ES EL EXAMEN INTEGRADO FUENTE.</strong> Este cuestionario contiene 15 preguntas objetivas. El paquete curricular define una prueba integrada de 40 preguntas y dos tareas de escritura; las actividades fuente de Listening/Speaking también tienen condiciones de evidencia separadas. Por ello este bloque no sustituye ni acredita por sí solo el examen integrado A1. El audio sintético de práctica no equivale a una grabación fuente validada.</p><p>La nota automática es una referencia de práctica. La finalización del curso sigue dependiendo de las tareas calificadas por el docente y de la aprobación académica final.</p>';
