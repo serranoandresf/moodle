@@ -85,6 +85,7 @@ COPY maintenance.html /usr/local/share/railway/
 RUN printf '%s\n' 'RemoteIPHeader X-Real-IP' 'RemoteIPInternalProxy 100.64.0.0/10' > /etc/apache2/conf-available/remoteip.conf; \
 	a2enmod remoteip status >/dev/null; a2enconf remoteip >/dev/null; \
 	grep -q 'Require local' /etc/apache2/mods-enabled/status.conf; \
+	grep -Eq '^[[:space:]]*ExtendedStatus On' /etc/apache2/mods-enabled/status.conf; \
 	apache2ctl -M | grep -q status_module; \
 	apache2ctl -t
 
