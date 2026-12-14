@@ -51,18 +51,20 @@ public function issue_certificate(int $certificateid, int $userid): int {
 OLD;
 $newmethodstart = <<<'NEW'
 public function issue_certificate(int $certificateid, int $userid): int {
-        // UDO uses issueautomatically as a release switch. When false, do not create
-        // a new issue through cron or a direct download request; existing issue rows
-        // remain available for verification/re-download.
+        // The UDO release switch is scoped only to UDO language-course certificates.
+        // Other CustomCert activities retain Moodle's normal manual-issue behaviour.
         $certificate = $this->db->get_record('customcert', ['id' => $certificateid], 'id,issueautomatically', MUST_EXIST);
-        if (empty($certificate->issueautomatically)) {
-            throw new \moodle_exception('notavailable', 'error');
+        $cm = get_coursemodule_from_instance('customcert', $certificateid, 0, false, MUST_EXIST);
+        if (preg_match('/\\AUDO-ENG-(?:A1|A2|B1|B2|C1|C2)-CERTIFICATE\\z/', (string)$cm->idnumber)
+            && empty($certificate->issueautomatically)) {
+            // Do not create a new issue through cron or a direct download request.
+            // Existing issue rows remain available for verification/re-download.
+            throw new \\moodle_exception('notavailable', 'error');
         }
 
         // Enforce activity availability for the learner, not the current actor.
         // This also prevents a site admin from bypassing the hidden approval gate
         // by using the direct "download my certificate" endpoint.
-        $cm = get_coursemodule_from_instance('customcert', $certificateid, 0, false, MUST_EXIST);
         $usermodinfo = get_fast_modinfo($cm->course, $userid);
         $usermod = $usermodinfo->get_cm($cm->id);
         if (!$usermod->uservisible || !$usermod->available) {
