@@ -549,6 +549,31 @@ foreach ($unitpages as $sectionnumber => $unitpage) {
     }
 }
 
+/**
+ * Require automatic completion on view for new/unused lesson pages only.
+ * Existing module or course completion records are retained and sent for review.
+ */
+function udo_english_a1_ensure_lesson_view_completion(stdClass $course, stdClass $cm): bool {
+    global $DB;
+
+    $current = $DB->get_record('course_modules', ['id' => (int)$cm->id], '*', MUST_EXIST);
+    if ((int)$current->completion === COMPLETION_TRACKING_AUTOMATIC
+        && (int)$current->completionview === 1) {
+        return true;
+    }
+
+    $historiccourse = $DB->record_exists('course_completions', ['course' => (int)$course->id]);
+    $historicalmodule = $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id]);
+    if ($historiccourse || $historicalmodule) {
+        mtrace('udo: HOLD REVIEW — lesson page view-completion policy preserved because historic course/module completion exists; idnumber=' . $current->idnumber);
+        return false;
+    }
+
+    $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => (int)$cm->id]);
+    $DB->set_field('course_modules', 'completionview', 1, ['id' => (int)$cm->id]);
+    return true;
+}
+
 $englishcourse = get_course($englishcourse->id);
 $PAGE->set_context(context_course::instance($englishcourse->id));
 $englishpagemodule = $DB->get_record('modules', ['name' => 'page'], 'id', MUST_EXIST);
@@ -556,10 +581,12 @@ $englishpagescreated = 0;
 $englishpageerrors = 0;
 
 foreach ($unitpages as $sectionnumber => $unitpage) {
-    if ($DB->record_exists('course_modules', [
+    $existingpagecm = $DB->get_record('course_modules', [
         'course' => $englishcourse->id,
         'idnumber' => $unitpage['idnumber'],
-    ])) {
+    ], '*', IGNORE_MISSING);
+    if ($existingpagecm) {
+        udo_english_a1_ensure_lesson_view_completion($englishcourse, $existingpagecm);
         continue;
     }
 
@@ -580,7 +607,7 @@ foreach ($unitpages as $sectionnumber => $unitpage) {
         'legacyfiles' => 0,
         'visible' => 1,
         'visibleoncoursepage' => 1,
-        'completion' => COMPLETION_VIEWED,
+        'completion' => COMPLETION_TRACKING_AUTOMATIC,
         'completionview' => 1,
         'completionexpected' => 0,
         'cmidnumber' => $unitpage['idnumber'],
