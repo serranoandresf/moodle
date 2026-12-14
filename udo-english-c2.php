@@ -715,20 +715,21 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
 
     $finalwritingcm=$getcm('UDO-ENG-C2-FINAL-WRITING');
     $finalwriting=$DB->get_record('assign',['id'=>$finalwritingcm->instance],'*',MUST_EXIST);
-    $assert('final Writing accepts online text only',
-        $pluginvalue((int)$finalwriting->id,'onlinetext')==='1'
-        && $pluginvalue((int)$finalwriting->id,'file')==='0'
-        && (int)$finalwriting->nosubmissions===0);
     $writinghistory=$DB->record_exists('assign_submission',['assignment'=>$finalwriting->id])
         || $DB->record_exists('assign_grades',['assignment'=>$finalwriting->id]);
+    $assert('final Writing accepts online text for new cohorts; historical task mode is preserved',
+        $writinghistory || ($pluginvalue((int)$finalwriting->id,'onlinetext')==='1'
+            && $pluginvalue((int)$finalwriting->id,'file')==='0'
+            && (int)$finalwriting->nosubmissions===0));
     $assert('C2 source Writing task is applied before first evidence; historic task text is preserved',
         $writinghistory || (str_contains((string)$finalwriting->intro,'C2 achievement task')
             && str_contains((string)$finalwriting->intro,'al menos 200 palabras')
             && str_contains((string)$finalwriting->intro,'less resilient than earlier generations')
             && str_contains((string)$finalwriting->intro,'14 min')
             && !str_contains((string)$finalwriting->intro,'public libraries are no longer necessary')));
-    $assert('final Writing has active C2 rubric and grading completion',
-        $rubricready((int)$finalwritingcm->id) && $finalwritingcm->completiongradeitemnumber!==null);
+    $assert('final Writing has an active rubric; historical completion policy is preserved',
+        $rubricready((int)$finalwritingcm->id)
+        && ($writinghistory || $finalwritingcm->completiongradeitemnumber!==null));
     $assert('final Writing waits for all unit evidence and objective quiz',
         $hasrequirements((int)$finalwritingcm->id,array_merge($core,[(int)$finalcm->id])));
 
