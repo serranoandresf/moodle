@@ -17,7 +17,7 @@ RUN set -eux; \
 		| awk '/=>/ { so = $(NF-1); if (index(so, "/usr/local/") == 1) { next }; gsub("^/(usr/)?", "", so); printf "*%s\n", so }' \
 		| sort -u | xargs -r dpkg-query --search | cut -d: -f1 | sort -u | xargs -rt apt-mark manual; \
 	apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false; \
-	apt-get install -y --no-install-recommends ghostscript postgresql-client espeak-ng ffmpeg; \
+	apt-get install -y --no-install-recommends ghostscript postgresql-client espeak-ng ffmpeg util-linux; \
 	rm -rf /var/lib/apt/lists/*; \
 	php -m | grep -qx sodium; php -m | grep -qx intl
 
@@ -103,7 +103,6 @@ COPY udo-english-certification-quality.php /var/www/moodle/admin/cli/udo-english
 COPY udo-english-additional-audio.php /var/www/moodle/admin/cli/udo-english-additional-audio.php
 RUN php -l /var/www/moodle/admin/cli/udo-configure.php && php -l /var/www/moodle/admin/cli/udo-english-certificates.php && php -l /var/www/moodle/admin/cli/udo-english-a1.php && php -l /var/www/moodle/admin/cli/udo-english-a1-audio.php && php -l /var/www/moodle/admin/cli/udo-english-a1-open-assessments.php && php -l /var/www/moodle/admin/cli/udo-english-a1-assessments.php && php -l /var/www/moodle/admin/cli/udo-english-a1-final-assessment.php && php -l /var/www/moodle/admin/cli/udo-english-a2.php && php -l /var/www/moodle/admin/cli/udo-english-b1.php && php -l /var/www/moodle/admin/cli/udo-english-b2.php && php -l /var/www/moodle/admin/cli/udo-english-c1.php && php -l /var/www/moodle/admin/cli/udo-english-certification-quality.php && php -l /var/www/moodle/admin/cli/udo-english-c2.php && php -l /var/www/moodle/admin/cli/udo-english-additional-audio.php && php -l /var/www/moodle/public/local/udogradeguard/version.php && php -l /var/www/moodle/public/local/udogradeguard/db/events.php && php -l /var/www/moodle/public/local/udogradeguard/db/access.php && php -l /var/www/moodle/public/local/udogradeguard/classes/observer.php && php -l /var/www/moodle/public/local/udogradeguard/lang/en/local_udogradeguard.php && php -l /var/www/moodle/public/local/udogradeguard/lang/es/local_udogradeguard.php
 COPY --chmod=0755 railway-entrypoint.sh /railway-entrypoint.sh
-RUN bash -n /railway-entrypoint.sh
 RUN bash -n /railway-entrypoint.sh
 COPY audio-scripts/generate-a1-audio.sh /usr/local/share/udo-audio/generate-a1-audio.sh
 COPY audio-scripts/generate-a2-audio.sh /usr/local/share/udo-audio/generate-a2-audio.sh
