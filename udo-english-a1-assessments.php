@@ -293,6 +293,16 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
         }
     }
 
+    // Select only the exact source names for this quiz. A non-empty category is
+    // not proof that it contains this version of the source bank.
+    $expectednames = [];
+    foreach (array_keys($questions) as $index) {
+        $expectednames[] = $idnumber . '_Q' . sprintf('%02d', $index + 1);
+    }
+    if (!$expectednames) {
+        throw new coding_exception('Assessment question source is empty for ' . $idnumber . '.');
+    }
+    [$namesql, $nameparams] = $DB->get_in_or_equal($expectednames, SQL_PARAMS_NAMED, 'questionname');
     $questionrecords = $DB->get_records_sql(
         "SELECT q.*
            FROM {question} q
@@ -301,12 +311,38 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
           WHERE qbe.questioncategoryid = :categoryid
             AND qv.version = 1
             AND q.qtype IN ('multichoice', 'shortanswer', 'truefalse')
+            AND q.name $namesql
        ORDER BY q.name ASC",
-        ['categoryid' => $category->id]
+        ['categoryid' => $category->id] + $nameparams
     );
+
+    $foundnames = array_map(
+        static fn(stdClass $record): string => (string)$record->name,
+        array_values($questionrecords)
+    );
+    $sortedexpected = $expectednames;
+    sort($sortedexpected);
+    sort($foundnames);
+    if ($foundnames !== $sortedexpected) {
+        throw new coding_exception(
+            'Question bank source mismatch for ' . $idnumber . ': expected '
+            . count($expectednames) . ' exact version-1 question names, found '
+            . count($foundnames) . '. Existing banks are preserved; a versioned migration is required.'
+        );
+    }
 
     foreach ($questionrecords as $questionrecord) {
         quiz_add_quiz_question($questionrecord->id, $quiz, 0);
+    }
+
+    // Refuse any stale or extra persisted slots instead of silently issuing a quiz
+    // whose question count happens to be close to the source blueprint.
+    $persistedslots = $DB->count_records('quiz_slots', ['quizid' => $quiz->id]);
+    if ($persistedslots !== $expectedquestions) {
+        throw new coding_exception(
+            'Quiz slot mismatch for ' . $idnumber . ': expected ' . $expectedquestions
+            . ', found ' . $persistedslots . '. No historical slots were deleted.'
+        );
     }
 
     // Set the quiz total and pass grade after attaching the bank questions.
