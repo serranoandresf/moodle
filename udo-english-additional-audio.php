@@ -78,10 +78,22 @@ function umi_english_attach_supplemental_audio(): array {
 
         $context = context_module::instance((int)$cm->id);
         $marker = '<!-- UDO_SUPPLEMENTAL_AUDIO_' . preg_replace('/[^A-Z0-9-]/', '', strtoupper($audioid)) . ' -->';
+        $safeFilename = s($filename);
+        $safeTitle = s($title);
+        $safeInstruction = s($instruction);
         $storedfile = $fs->get_file($context->id, 'mod_page', 'content', 0, '/', $filename);
+        $markerposition = strpos((string)$page->content, $marker);
+        $sectionend = ($markerposition === false) ? false : strpos((string)$page->content, '</section>', $markerposition);
+        $existingfragment = ($markerposition === false || $sectionend === false)
+            ? ''
+            : substr((string)$page->content, $markerposition, $sectionend - $markerposition + strlen('</section>'));
+        $hasvalidplayer = str_contains($existingfragment, '<audio controls')
+            && str_contains($existingfragment, '<source src="@@PLUGINFILE@@/' . $safeFilename . '"')
+            && str_contains($existingfragment, '<a href="@@PLUGINFILE@@/' . $safeFilename . '">')
+            && str_contains($existingfragment, $safeTitle);
         if (udo_english_a1_page_has_historical_evidence($course, $cm)) {
-            if (!str_contains((string)$page->content, $marker) || !$storedfile || $storedfile->is_directory()) {
-                mtrace('udo: HOLD REVIEW — historical supplemental-audio page preserved; missing track requires a versioned page migration: ' . $audioid . '.');
+            if (!$hasvalidplayer || !$storedfile || $storedfile->is_directory()) {
+                mtrace('udo: HOLD REVIEW — historical supplemental-audio page preserved; missing or inconsistent track requires a versioned page migration: ' . $audioid . '.');
                 $held++;
             } else {
                 $alreadyattached++;
@@ -114,19 +126,7 @@ function umi_english_attach_supplemental_audio(): array {
             continue;
         }
 
-        $safeFilename = s($filename);
-        $safeTitle = s($title);
-        $safeInstruction = s($instruction);
-        $markerposition = strpos((string)$page->content, $marker);
         if ($markerposition !== false) {
-            $sectionend = strpos((string)$page->content, '</section>', $markerposition);
-            $existingfragment = ($sectionend === false)
-                ? ''
-                : substr((string)$page->content, $markerposition, $sectionend - $markerposition + strlen('</section>'));
-            $hasvalidplayer = str_contains($existingfragment, '<audio controls')
-                && str_contains($existingfragment, '<source src="@@PLUGINFILE@@/' . $safeFilename . '"')
-                && str_contains($existingfragment, '<a href="@@PLUGINFILE@@/' . $safeFilename . '">')
-                && str_contains($existingfragment, $safeTitle);
             if (!$hasvalidplayer) {
                 mtrace('udo: supplemental audio skipped; existing marker has missing or inconsistent player markup. Repair with a versioned page revision: ' . $audioid);
                 $skipped++;
