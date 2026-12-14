@@ -75,15 +75,26 @@ function umi_english_attach_supplemental_audio(): array {
             continue;
         }
 
+        $context = context_module::instance((int)$cm->id);
+        $marker = '<!-- UDO_SUPPLEMENTAL_AUDIO_' . preg_replace('/[^A-Z0-9-]/', '', strtoupper($audioid)) . ' -->';
+        $storedfile = $fs->get_file($context->id, 'mod_page', 'content', 0, '/', $filename);
+        if (udo_english_a1_page_has_historical_evidence($course, $cm)) {
+            if (!str_contains((string)$page->content, $marker) || !$storedfile || $storedfile->is_directory()) {
+                mtrace('udo: HOLD REVIEW — historical supplemental-audio page preserved; missing track requires a versioned page migration: ' . $audioid . '.');
+                $skipped++;
+            } else {
+                $alreadyattached++;
+                $touchedcourses[(int)$course->id] = $course;
+            }
+            continue;
+        }
+
         $sourcehash = sha1_file($sourcepath);
         if ($sourcehash === false) {
             mtrace('udo: supplemental audio skipped; could not hash source: ' . $filename);
             $skipped++;
             continue;
         }
-
-        $context = context_module::instance((int)$cm->id);
-        $storedfile = $fs->get_file($context->id, 'mod_page', 'content', 0, '/', $filename);
         if (!$storedfile || $storedfile->is_directory()) {
             $fs->create_file_from_pathname([
                 'contextid' => $context->id,
@@ -102,7 +113,6 @@ function umi_english_attach_supplemental_audio(): array {
             continue;
         }
 
-        $marker = '<!-- UDO_SUPPLEMENTAL_AUDIO_' . preg_replace('/[^A-Z0-9-]/', '', strtoupper($audioid)) . ' -->';
         $safeFilename = s($filename);
         $safeTitle = s($title);
         $safeInstruction = s($instruction);
