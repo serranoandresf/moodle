@@ -32,6 +32,10 @@ El bloqueo con `flock` es local al contenedor Moodle. La implementación actual 
 
 El bloqueo exclusivo de copias evita dos copias simultáneas y evita que cron corra durante la captura, pero no detiene las solicitudes web. Por tanto, una escritura o carga de archivo de un estudiante durante el respaldo puede coincidir con el `pg_dump` o con el empaquetado de `moodledata`; la consistencia conjunta de base de datos y archivos debe comprobarse mediante un simulacro. Para exigir una captura totalmente quiescente haría falta activar temporalmente el modo fuera de línea durante el respaldo, aceptando la interrupción de acceso que eso supone.
 
+## Promoción de la copia validada
+
+La carpeta `moodledata` de destino se descomprime antes del modo de mantenimiento con `--no-same-owner` y `--no-same-permissions`. Después del preflight, el proceso copia esa carpeta temporal validada al volumen activo; no vuelve a abrir el archivo TAR una vez que ha vaciado el árbol `moodledata`. Así se evita perder un archivo de origen que estuviera dentro del propio volumen. `cp` se comprueba como dependencia obligatoria antes de comenzar.
+
 ## Condiciones previas a una restauración real
 
 - Ejecutar primero un simulacro completo en un entorno aislado con una copia de la base y del volumen; no usar la base de producción para la primera prueba.
