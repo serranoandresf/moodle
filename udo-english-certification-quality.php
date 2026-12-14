@@ -704,8 +704,9 @@ function umi_english_quality_apply_certificate_release_hold(stdClass $course, st
         'course' => (int)$course->id,
         'idnumber' => $approvalidnumber,
     ], '*', IGNORE_MISSING);
-    if (!$approvalcm) {
-        $reasons[] = 'Missing academic sign-off activity ' . $approvalidnumber;
+    $assignmoduleid = $DB->get_field('modules', 'id', ['name' => 'assign'], IGNORE_MISSING);
+    if (!$approvalcm || !$assignmoduleid || (int)$approvalcm->module !== (int)$assignmoduleid) {
+        $reasons[] = 'Missing or invalid academic sign-off activity ' . $approvalidnumber;
     } else {
         $approval = $DB->get_record('assign', ['id' => (int)$approvalcm->instance], '*', IGNORE_MISSING);
         $approvalcriterion = \completion_criteria_activity::fetch([
@@ -732,6 +733,7 @@ function umi_english_quality_apply_certificate_release_hold(stdClass $course, st
         if (!$approval
             || !$approvalcriterion
             || (int)$approvalcm->completion !== COMPLETION_TRACKING_AUTOMATIC
+            || $approvalcm->completiongradeitemnumber === null
             || (int)$approvalcm->completiongradeitemnumber !== 0
             || (int)$approvalcm->completionpassgrade !== 1
             || (int)$approvalcm->visible !== 0
