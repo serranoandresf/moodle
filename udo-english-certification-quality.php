@@ -187,7 +187,8 @@ function umi_english_quality_writing(stdClass $course, string $level, int $unit,
 
     $assignmenthistory = $DB->record_exists('assign_submission', ['assignment' => $assignment->id])
         || $DB->record_exists('assign_grades', ['assignment' => $assignment->id])
-        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id]);
+        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+        || $controller->has_active_instances();
     $historicalgrade = (float)$assignment->grade;
     $historicalsubmitcompletion = (int)$assignment->completionsubmit;
     if (!$assignmenthistory) {
@@ -338,7 +339,8 @@ function umi_english_quality_final_skill(stdClass $course, string $level, string
     $voiceupload = ($type === 'speaking');
     $assignmenthistory = $DB->record_exists('assign_submission', ['assignment' => $assignment->id])
         || $DB->record_exists('assign_grades', ['assignment' => $assignment->id])
-        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id]);
+        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+        || $controller->has_active_instances();
     $historicalsettings = (object)[
         'grade' => (float)$assignment->grade,
         'completionsubmit' => (int)$assignment->completionsubmit,
