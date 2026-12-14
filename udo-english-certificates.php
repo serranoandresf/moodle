@@ -711,14 +711,19 @@ function umi_english_build_completion_certificates(): void {
             }
             $requiredcmids[] = $approvalcmid;
 
+            $availabilityconditions = array_map(static fn(int $cmid): array => [
+                'type' => 'completion',
+                'cm' => $cmid,
+                'e' => 1,
+            ], $requiredcmids);
+            $availabilityvisibility = array_fill(0, count($requiredcmids), true);
+            // The final condition is the staff-only approval activity. Keep it
+            // enforced but do not reveal its name/details in learner availability text.
+            $availabilityvisibility[count($availabilityvisibility) - 1] = false;
             $availability = [
                 'op' => '&',
-                'c' => array_map(static fn(int $cmid): array => [
-                    'type' => 'completion',
-                    'cm' => $cmid,
-                    'e' => 1,
-                ], $requiredcmids),
-                'showc' => array_fill(0, count($requiredcmids), true),
+                'c' => $availabilityconditions,
+                'showc' => $availabilityvisibility,
             ];
             $availabilityjson = json_encode($availability);
 
