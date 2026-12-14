@@ -124,9 +124,13 @@ function umi_english_quality_ensure_criterion(stdClass $course, stdClass $cm): v
         return;
     }
 
-    $historicalevidence = function_exists('udo_english_a1_cm_has_historical_evidence')
-        ? udo_english_a1_cm_has_historical_evidence($cm)
-        : $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id]);
+    $historicalevidence = function_exists('udo_english_a1_open_course_has_historical_evidence')
+        ? udo_english_a1_open_course_has_historical_evidence($course)
+        : (function_exists('udo_english_a1_cm_has_historical_evidence')
+            ? udo_english_a1_cm_has_historical_evidence($cm)
+            : ($DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+                || $DB->record_exists('course_modules_viewed', ['coursemoduleid' => (int)$cm->id])
+                || $DB->record_exists('course_completions', ['course' => (int)$course->id])));
     if ($historicalevidence) {
         mtrace('udo: HOLD REVIEW — course-completion criterion not added to historic activity without an existing criterion; cmid=' . $cm->id);
         return;
