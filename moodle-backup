@@ -27,12 +27,53 @@ tmp=$(mktemp -d /tmp/moodle-backup.XXXXXX)
 trap 'rm -rf "$f" "$tmp"' EXIT
 
 pg_dump -Fc -f "$tmp/database.dump"
+if [ ! -s "$tmp/database.dump" ]; then
+  echo "moodle-backup: PostgreSQL dump is empty; refusing to upload." >&2
+  exit 1
+fi
+pg_restore --list "$tmp/database.dump" > "$tmp/database.list"
+if [ ! -s "$tmp/database.list" ]; then
+  echo "moodle-backup: PostgreSQL dump validation returned no entries; refusing to upload." >&2
+  exit 1
+fi
+
 tar -czf "$f" -C "$tmp" database.dump -C /var \
   --exclude=moodledata/cache --exclude=moodledata/localcache --exclude=moodledata/sessions \
   --exclude=moodledata/temp --exclude=moodledata/trashdir --exclude=moodledata/lock \
   --exclude=moodledata/climaintenance.html --exclude=moodledata/.moodle-restore-in-progress \
   --exclude=moodledata/.moodle-restore-failed moodledata
+
+# Validate the exact archive that will be uploaded, not just the commands that created it.
+tar -tzf "$f" > "$tmp/archive.list"
+rootdbcount=$(awk '$0 == "database.dump" { count++ } END { print count + 0 }' "$tmp/archive.list")
+if [ "$rootdbcount" -ne 1 ] || ! grep -Eq '^moodledata/filedir(/|$)' "$tmp/archive.list"; then
+  echo "moodle-backup: archive is missing its unique database.dump or moodledata/filedir; refusing to upload." >&2
+  exit 1
+fi
+if grep -Eq '(^/|(^|/)\.\.(/|$))' "$tmp/archive.list"; then
+  echo "moodle-backup: archive contains an absolute or parent-traversal path; refusing to upload." >&2
+  exit 1
+fi
+if ! awk '
+  $0 == "database.dump" || $0 == "moodledata" || $0 == "moodledata/" || index($0, "moodledata/") == 1 { next }
+  { invalid = 1 }
+  END { exit invalid }
+' "$tmp/archive.list"; then
+  echo "moodle-backup: archive contains unexpected top-level paths; refusing to upload." >&2
+  exit 1
+fi
+tar -tvzf "$f" > "$tmp/archive.verbose"
+if ! awk 'substr($1, 1, 1) != "d" && substr($1, 1, 1) != "-" { invalid = 1 } END { exit invalid }' "$tmp/archive.verbose"; then
+  echo "moodle-backup: archive contains a symlink, hard link or special filesystem entry; refusing to upload." >&2
+  exit 1
+fi
+if ! awk '$1 ~ /^d/ && $NF ~ /^moodledata\/filedir\/?$/ { found = 1 } END { exit !found }' "$tmp/archive.verbose"; then
+  echo "moodle-backup: archive does not contain moodledata/filedir as a real directory; refusing to upload." >&2
+  exit 1
+fi
+
+checksum=$(sha256sum "$f" | awk '{print $1}')
 curl -fsS --aws-sigv4 "aws:amz:${S3_REGION:-auto}:s3" \
   -u "$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY" \
   -T "$f" "https://$S3_BUCKET.${S3_ENDPOINT#https://}/${f##*/}"
-echo "moodle-backup: uploaded ${f##*/} ($(du -h "$f" | cut -f1))"
+echo "moodle-backup: uploaded ${f##*/} ($(du -h "$f" | cut -f1)); sha256=${checksum}"
