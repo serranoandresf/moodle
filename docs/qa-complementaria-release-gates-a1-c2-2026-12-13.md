@@ -388,13 +388,14 @@ El estado de cada control comienza como **Not run** salvo evidencia verificable 
 
 1. Preparar un Moodle descartable con base y `moodledata` de prueba; crear un respaldo válido, y registrar tamaño del dump, del árbol origen y del volumen.
 2. Ejecutar el preflight de restauración con el volumen de destino deliberadamente insuficiente. Confirmar que aborta antes de `DROP SCHEMA`, limpieza de `moodledata` o modificación de cursos.
-3. Abrir una petición HTTP de prueba de larga duración. Activar mantenimiento y demostrar que el restaurador espera hasta que la petición en curso termine antes de reemplazar la base; un `sleep` fijo de cinco segundos no es evidencia de drenaje. **La rama todavía no implementa un contador verificable de trabajadores HTTP, por lo que este paso es un bloqueo pendiente.**
-4. Ejecutar restauración válida y detener abruptamente el contenedor después de iniciar la sustitución de archivos, antes de terminar la extracción. No ejecutar el manejador `EXIT`.
-5. Reiniciar el contenedor. Confirmar que `.moodle-restore-in-progress` permanece en el volumen, que `climaintenance.html` se recrea antes de Apache, que el navegador recibe mantenimiento y que el arranque no ejecuta upgrade, cron ni backup.
-6. Inspeccionar ambas opciones de recuperación: terminar la restauración manualmente desde un backup válido o ejecutar una recuperación aprobada. No retirar marcadores hasta confirmar DB, `moodledata/filedir`, login, cursos y recursos.
-7. Inducir un fallo de rollback. Confirmar que `.moodle-restore-failed` y la marca de proceso se conservan, y que un reinicio no quita mantenimiento ni reanuda tareas.
-8. Repetir con una restauración fallida que sí pueda revertirse íntegramente. Confirmar que la reversión recupera DB y archivos originales y que solo entonces se retiran las marcas/maintenance.
+3. En el contenedor de staging, confirmar que `mod_status` está activo, que `/server-status` incluye `BusyWorkers`, y que su acceso está limitado a localhost. Desde la URL pública, una solicitud a `/server-status?auto` debe recibir denegación/404 y no revelar IPs, rutas ni contadores.
+4. Abrir una petición HTTP de prueba de larga duración. Activar mantenimiento y ejecutar `moodle-restore`: debe seguir esperando mientras `BusyWorkers > 1` (la consulta local del status endpoint cuenta como un trabajador); al terminar la petición larga, debe observar `BusyWorkers <= 1` en tres lecturas consecutivas antes de tocar la base.
+5. Ejecutar restauración válida y detener abruptamente el contenedor después de iniciar la sustitución de archivos, antes de terminar la extracción. No ejecutar el manejador `EXIT`.
+6. Reiniciar el contenedor. Confirmar que `.moodle-restore-in-progress` permanece en el volumen, que `climaintenance.html` se recrea antes de Apache, que el navegador recibe mantenimiento y que el arranque no ejecuta upgrade, cron ni backup.
+7. Inspeccionar ambas opciones de recuperación: terminar la restauración manualmente desde un backup válido o ejecutar una recuperación aprobada. No retirar marcadores hasta confirmar DB, `moodledata/filedir`, login, cursos y recursos.
+8. Inducir un fallo de rollback. Confirmar que `.moodle-restore-failed` y la marca de proceso se conservan, y que un reinicio no quita mantenimiento ni reanuda tareas.
+9. Repetir con una restauración fallida que sí pueda revertirse íntegramente. Confirmar que la reversión recupera DB y archivos originales y que solo entonces se retiran las marcas/maintenance.
 
-**Aprobado cuando:** el mecanismo observado drena peticiones web activas; la falta de espacio aborta sin cambios destructivos; un reinicio en mitad de la operación deja el sitio fuera de línea y no borra su marca persistente; la reversión integral recupera datos y archivos; la revisión manual puede completar la recuperación de forma auditable.
+**Aprobado cuando:** `/server-status` es local-only y no filtra datos por el dominio público; el contador drena peticiones web activas antes de la primera operación destructiva; la falta de espacio aborta sin cambios; un reinicio conserva marcadores; la reversión integral recupera datos y archivos; la revisión manual puede completar la recuperación de forma auditable.
 
 **Estado:** Not run. La lógica de preflight y persistencia se revisó estáticamente; no se ha ejecutado contenedor Moodle ni restauración aislada.
