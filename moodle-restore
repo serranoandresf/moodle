@@ -217,7 +217,7 @@ validate_moodledata_tar_types "$src" "$tmp/archive.verbose" "backup archive"
 # Stage the target data tree outside the live volume. This validates extraction
 # before maintenance/destructive work and lets us calculate its real unpacked size.
 mkdir -p "$tmp/target"
-tar -xzf "$src" -C "$tmp/target" --exclude=database.dump --exclude=moodledata/.moodle-restore-in-progress --exclude=moodledata/.moodle-restore-failed moodledata
+tar -xzf "$src" -C "$tmp/target" --no-same-owner --no-same-permissions --exclude=database.dump --exclude=moodledata/.moodle-restore-in-progress --exclude=moodledata/.moodle-restore-failed moodledata
 if [ ! -d "$tmp/target/moodledata/filedir" ]; then
   echo "moodle-restore: extracted target does not contain a real moodledata/filedir directory." >&2
   exit 1
@@ -284,7 +284,9 @@ validate_moodledata_tar_types "$tmp/pre-restore-moodledata.tar.gz" "$tmp/pre-res
 restore_started=1
 restore_database "$tmp/database.dump"
 find "$data" -mindepth 1 -maxdepth 1 ! -name climaintenance.html ! -name .moodle-restore-in-progress ! -name .moodle-restore-failed -exec rm -rf -- {} +
-tar -xzf "$src" -C /var --no-same-owner --no-same-permissions --exclude=database.dump --exclude=moodledata/.moodle-restore-in-progress --exclude=moodledata/.moodle-restore-failed moodledata
+# Promote the already-validated, safely-extracted staging tree. The source archive
+# may itself have been supplied from inside moodledata, so never read it after clear.
+cp -a "$tmp/target/moodledata/." "$data/"
 chown -R www-data: "$data"
 
 # A backup from an older release must be upgraded. Never hide a CLI failure.
