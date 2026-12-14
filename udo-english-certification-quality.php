@@ -741,6 +741,27 @@ function umi_english_apply_quality_gates(): void {
 
         $requiredcmids = [];
         for ($unit = 1; $unit <= 6; $unit++) {
+            $pageidnumber = 'UDO-ENG-' . $level . '-U' . sprintf('%02d', $unit);
+            $lessoncm = $DB->get_record('course_modules', [
+                'course' => $course->id,
+                'idnumber' => $pageidnumber,
+            ], '*', MUST_EXIST);
+            $lessonhistory = $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$lessoncm->id])
+                || $DB->record_exists('course_completions', ['course' => (int)$course->id]);
+            if ((int)$lessoncm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                || (int)$lessoncm->completionview !== 1) {
+                if ($lessonhistory) {
+                    mtrace('udo: HOLD REVIEW — lesson view tracking policy preserved because learner completion history exists: ' . $pageidnumber);
+                } else {
+                    $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => (int)$lessoncm->id]);
+                    $DB->set_field('course_modules', 'completionview', 1, ['id' => (int)$lessoncm->id]);
+                    $lessoncm->completion = COMPLETION_TRACKING_AUTOMATIC;
+                    $lessoncm->completionview = 1;
+                }
+            }
+            umi_english_quality_ensure_criterion($course, $lessoncm);
+            $requiredcmids[] = (int)$lessoncm->id;
+
             umi_english_quality_unit_quiz($course, $level, $unit, $requiredcmids);
             umi_english_quality_writing($course, $level, $unit, $requiredcmids);
         }
