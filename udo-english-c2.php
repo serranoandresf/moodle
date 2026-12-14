@@ -716,7 +716,8 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
     $finalwritingcm=$getcm('UDO-ENG-C2-FINAL-WRITING');
     $finalwriting=$DB->get_record('assign',['id'=>$finalwritingcm->instance],'*',MUST_EXIST);
     $writinghistory=$DB->record_exists('assign_submission',['assignment'=>$finalwriting->id])
-        || $DB->record_exists('assign_grades',['assignment'=>$finalwriting->id]);
+        || $DB->record_exists('assign_grades',['assignment'=>$finalwriting->id])
+        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$finalwritingcm->id]);
     $assert('final Writing accepts online text for new cohorts; historical task mode is preserved',
         $writinghistory || ($pluginvalue((int)$finalwriting->id,'onlinetext')==='1'
             && $pluginvalue((int)$finalwriting->id,'file')==='0'
@@ -736,7 +737,8 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
     $finalspeakingcm=$getcm('UDO-ENG-C2-FINAL-SPEAKING');
     $finalspeaking=$DB->get_record('assign',['id'=>$finalspeakingcm->instance],'*',MUST_EXIST);
     $speakinghistory=$DB->record_exists('assign_submission',['assignment'=>$finalspeaking->id])
-        || $DB->record_exists('assign_grades',['assignment'=>$finalspeaking->id]);
+        || $DB->record_exists('assign_grades',['assignment'=>$finalspeaking->id])
+        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$finalspeakingcm->id]);
     $speakingfiles=$pluginvalue((int)$finalspeaking->id,'file','maxfilesubmissions');
     $speakingtypes=$pluginvalue((int)$finalspeaking->id,'file','filetypeslist');
     $speakingsize=$pluginvalue((int)$finalspeaking->id,'file','maxsubmissionsizebytes');
@@ -752,7 +754,8 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
     $assert('final Speaking accepts one audio file for new cohorts; historical task modality is preserved',
         $speakinghistory?($asyncspeaking||$legacyspeaking):$asyncspeaking);
     $speakinghistory=$DB->record_exists('assign_submission',['assignment'=>$finalspeaking->id])
-        || $DB->record_exists('assign_grades',['assignment'=>$finalspeaking->id]);
+        || $DB->record_exists('assign_grades',['assignment'=>$finalspeaking->id])
+        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$finalspeakingcm->id]);
     $assert('C2 source Speaking task is applied before first evidence; historic task text is preserved',
         $speakinghistory || (str_contains((string)$finalspeaking->intro,'C2 live oral assessment')
             && str_contains((string)$finalspeaking->intro,'adapt to a big change')
