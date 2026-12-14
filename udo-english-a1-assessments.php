@@ -435,9 +435,9 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
             . 'A versioned migration is required; no historical slots were changed.'
         );
     }
-    if ($historicalattempts > 0 && $existingnames !== $expectednames) {
+    if ($historicalevidence && $existingnames !== $expectednames) {
         throw new coding_exception(
-            'Quiz ' . $idnumber . ' has attempts with a slot sequence that differs from the current source blueprint. '
+            'Quiz ' . $idnumber . ' has historical activity with a slot sequence that differs from the current source blueprint. '
             . 'A versioned migration is required; no historical slots were changed.'
         );
     }
