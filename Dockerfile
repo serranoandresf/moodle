@@ -83,7 +83,10 @@ COPY maintenance.html /usr/local/share/railway/
 # to the client (overwriting what the client sent). X-Forwarded-For ends in an edge
 # hop, so trusting it would log the proxy for everyone.
 RUN printf '%s\n' 'RemoteIPHeader X-Real-IP' 'RemoteIPInternalProxy 100.64.0.0/10' > /etc/apache2/conf-available/remoteip.conf; \
-	a2enmod remoteip >/dev/null; a2enconf remoteip >/dev/null
+	a2enmod remoteip status >/dev/null; a2enconf remoteip >/dev/null; \
+	grep -q 'Require local' /etc/apache2/mods-enabled/status.conf; \
+	apache2ctl -M | grep -q status_module; \
+	apache2ctl -t
 
 COPY --chmod=0755 moodle moodle-backup moodle-restore /usr/local/bin/
 RUN command -v flock && bash -n /usr/local/bin/moodle-restore && bash -n /usr/local/bin/moodle-backup
