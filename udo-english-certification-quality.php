@@ -148,14 +148,17 @@ function umi_english_quality_unit_quiz(stdClass $course, string $level, int $uni
 
     umi_english_quality_set_grade_completion($course, $cm, 'quiz', (int)$quiz->id, 100.0, 70.0, $idnumber);
     $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
-    if ($historicalattempts === 0 && (int)$quiz->attempts !== 0) {
+    $historicalactivity = $historicalattempts > 0
+        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+        || $DB->record_exists('course_completions', ['course' => (int)$course->id]);
+    if (!$historicalactivity && (int)$quiz->attempts !== 0) {
         // Unlimited practice attempts are the default for a new unit quiz.
         $quiz->attempts = 0;
         $DB->update_record('quiz', $quiz);
-    } else if ($historicalattempts > 0 && (int)$quiz->attempts !== 0) {
-        mtrace('udo: ' . $idnumber . ' attempt limit preserved because historical attempts exist.');
+    } else if ($historicalactivity && (int)$quiz->attempts !== 0) {
+        mtrace('udo: ' . $idnumber . ' attempt limit preserved because historical learner activity exists.');
     }
-    if ($historicalattempts === 0) {
+    if (!$historicalactivity) {
         umi_english_quality_append_intro(
             'quiz', (int)$quiz->id, '<!-- UMI_UNIT_PASS_GATE_V1 -->',
             '<p><strong>Regla de progreso:</strong> se necesita al menos 70/100 en las preguntas cerradas. La tarea escrita correspondiente se aprueba por separado con calificación docente mínima de 11,2/16 (70%). La mera entrega no equivale a aprobación. Estos umbrales proceden del currículo fuente y requieren adopción formal antes de una oferta con reconocimiento académico.</p>'
@@ -239,6 +242,11 @@ function umi_english_quality_capstone_quiz(stdClass $course, string $level, arra
     // Establish controlled exam defaults only before first use. Never rewrite historical
     // attempt/review settings after a learner has an attempt; reconcile them via a controlled migration.
     $existingattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
+    $historiccompletion = $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+        || $DB->record_exists('course_completions', ['course' => (int)$course->id]);
+    if ($historiccompletion && $existingattempts === 0) {
+        $existingattempts = 1; // Sentinel: retain attempt/review policy after historic completion.
+    }
     $attemptlimitbefore = (int)$quiz->attempts;
     if ($existingattempts === 0) {
         $quiz->attempts = 1;
