@@ -833,6 +833,7 @@ function umi_english_apply_quality_gates(): void {
             mtrace('udo: HOLD REVIEW — course completion aggregation preserved because learner completion records already exist in ' . $level . '.');
         }
 
+        $releasegate = umi_english_quality_apply_certificate_release_hold($course, $level);
         rebuild_course_cache($course->id, true);
         $completionstatus = $coursecompletionhistory
             ? 'historic course completion aggregation preserved'
@@ -842,7 +843,8 @@ function umi_english_apply_quality_gates(): void {
             . '; hidden academic sign-off=' . $approvalcm->id
             . '; unit quiz pass=70%; level objective pass=75%; open-task pass=11.2/16 (70%); final attempts='
             . ($approvalhistory ? 'historic course activity policy preserved' : 'new-cohort one-attempt default')
-            . '; ' . $completionstatus . '.');
+            . '; ' . $completionstatus
+            . '; certificate release=' . ($releasegate['held'] ? 'BLOCKED' : 'technical gates passed; institutional release still required') . '.');
     }
 
     $b2result = umi_english_quality_fix_b2_ambiguous_item();
