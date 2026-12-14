@@ -275,19 +275,6 @@ Estas son correcciones de los arrays de construcción y del contenido de página
 
 **Aprobado cuando:** self-approval y aprobación por actor no autorizado dejan módulo, Gradebook y completion incompletos; un revisor distinto con permiso sí puede aprobar; no hay falsos positivos en otras actividades ni emisión/duplicación indebida de certificados.
 
-### E2E-74 — Protección de actividades Speaking heredadas A1
-
-1. En staging, crear una actividad legado `UDO-ENG-A1-U01-SPEAKING` sin entregas, notas, rúbrica activa, vistas ni finalizaciones. Ejecutar el constructor y confirmar que se archiva, cierra fechas, desactiva file submissions, la oculta y elimina solo su criterio de curso; repetir y comprobar idempotencia.
-2. Crear otra actividad legado con una entrega ficticia, otra con una nota de Gradebook, otra con instancia de rúbrica y otra con solo una finalización/vista. Ejecutar el constructor en cada caso: debe registrar HOLD y conservar nombre, instrucciones, fechas, plugin file, visibilidad, disponibilidad, criterio, rúbrica, grado y evidencia exactamente.
-3. En la actividad con evidencia, confirmar que el archivo sigue siendo accesible solo conforme a sus permisos históricos; no se borra ni se modifica la entrega. Verificar que el constructor no crea una nueva tarea en el lugar ni la convierte a otra modalidad.
-4. Configurar una actividad heredada con `nosubmissions=0` y `assignsubmission_file.enabled=1`, y volver a ejecutar el verificador de calidad A1. Debe poner `issueautomatically=0` solo en `UDO-ENG-A1-CERT`, registrar una razón HOLD y no afectar otros CustomCert.
-5. Desactivar las subidas solo mediante una migración/versionado académica aprobada y probada que preserve el historial; ejecutar de nuevo la compuerta. Aun cuando el gate técnico ya pase, el hold institucional manual debe seguir en 0 hasta su liberación explícita.
-6. Comprobar además que la protección de historial de Writing mantiene `completionsubmit`, finalización por nota, escala/umbral, visibilidad, disponibilidad, rúbrica e instrucciones cuando existen entregas, notas, instancias de rúbrica, vistas o finalizaciones. No añadir criterio de curso retrospectivo.
-
-**Aprobado cuando:** los Speaking heredados sin evidencia pueden archivarse de forma idempotente; los que contienen evidencia no cambian; ninguna ruta de subida antigua activa permite liberar el certificado A1; la migración mantiene todos los registros anteriores íntegros.
-
-**Estado:** Not run. Es una barrera estática y debe probarse en staging antes de cualquier release.
-
 **Estado:** Not run. El plugin y sus observers se han añadido a esta rama y el Dockerfile incorpora PHP lint; no se ha instalado el plugin en staging ni ejecutado la batería E2E.
 
 ### E2E-72 — La emisión automática de CustomCert respeta la aprobación independiente
@@ -336,6 +323,19 @@ Estas son correcciones de los arrays de construcción y del contenido de página
 **Aprobado cuando:** los controles de aprobación fallidos bloquean el certificado UDO exacto, no modifican actividades CustomCert ajenas, y ninguna comprobación técnica levanta un hold manual.
 
 **Estado:** Not run. La comprobación se añadió al código y al plan de aceptación; falta ejecutarla en Moodle aislado.
+
+### E2E-75 — Protección de actividades Speaking heredadas A1
+
+1. En staging, crear una actividad legado `UDO-ENG-A1-U01-SPEAKING` sin entregas, notas, rúbrica activa, vistas ni finalizaciones. Ejecutar el constructor y confirmar que se archiva, cierra fechas, desactiva file submissions, la oculta y elimina solo su criterio de curso; repetir y comprobar idempotencia.
+2. Crear otra actividad legado con una entrega ficticia, otra con una nota de Gradebook, otra con instancia de rúbrica y otra con solo una finalización/vista. Ejecutar el constructor en cada caso: debe registrar HOLD y conservar nombre, instrucciones, fechas, plugin file, visibilidad, disponibilidad, criterio, rúbrica, grado y evidencia exactamente.
+3. En la actividad con evidencia, confirmar que el archivo sigue siendo accesible solo conforme a sus permisos históricos; no se borra ni se modifica la entrega. Verificar que el constructor no crea una nueva tarea en el lugar ni la convierte a otra modalidad.
+4. Configurar una actividad heredada con `nosubmissions=0` y `assignsubmission_file.enabled=1`, y volver a ejecutar el verificador de calidad A1. Debe poner `issueautomatically=0` solo en `UDO-ENG-A1-CERT`, registrar una razón HOLD y no afectar otros CustomCert.
+5. Desactivar las subidas solo mediante una migración/versionado académica aprobada y probada que preserve el historial; ejecutar de nuevo la compuerta. Aun cuando el gate técnico ya pase, el hold institucional manual debe seguir en 0 hasta su liberación explícita.
+6. Comprobar además que la protección de historial de Writing mantiene `completionsubmit`, finalización por nota, escala/umbral, visibilidad, disponibilidad, rúbrica e instrucciones cuando existen entregas, notas, instancias de rúbrica, vistas o finalizaciones. No añadir criterio de curso retrospectivo.
+
+**Aprobado cuando:** los Speaking heredados sin evidencia pueden archivarse de forma idempotente; los que contienen evidencia no cambian; ninguna ruta de subida antigua activa permite liberar el certificado A1; la migración mantiene todos los registros anteriores íntegros.
+
+**Estado:** Not run. Es una barrera estática y debe probarse en staging antes de cualquier release.
 
 ## 4. Validez de evaluación y diferenciación A1–C2
 
