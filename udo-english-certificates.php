@@ -604,6 +604,24 @@ function umi_english_build_completion_certificates(): void {
                     'course' => $course->id,
                     'moduleinstance' => (int)$cm->id,
                 ]);
+                // A2-C2 page builders create the lesson CM before the certification
+                // builder. Add the page-view criterion here for a genuinely new course.
+                // Never retrofit a course/module with completion history.
+                $modulename = $DB->get_field('modules', 'name', ['id' => (int)$cm->module], MUST_EXIST);
+                if (!$criterion && $modulename === 'page'
+                    && (int)$cm->completion === COMPLETION_TRACKING_AUTOMATIC
+                    && (int)$cm->completionview === 1
+                    && !udo_english_a1_cm_has_historical_evidence($cm)) {
+                    $criterion = new \completion_criteria_activity();
+                    $criterion->course = (int)$course->id;
+                    $criterion->module = 'page';
+                    $criterion->moduleinstance = (int)$cm->id;
+                    $criterion->insert();
+                    $criterion = \completion_criteria_activity::fetch([
+                        'course' => $course->id,
+                        'moduleinstance' => (int)$cm->id,
+                    ]);
+                }
                 if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC || !$criterion) {
                     if (udo_english_a1_cm_has_historical_evidence($cm)) {
                         $prerequisitehold = true;
