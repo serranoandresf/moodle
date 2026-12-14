@@ -360,6 +360,15 @@ function udo_english_c1_attach_unit_audio(stdClass $course): array {
             continue;
         }
         $context = context_module::instance((int)$cm->id);
+        $marker = '<!-- UDO_C1_AUDIO_U' . sprintf('%02d', $unit) . ' -->';
+        if (udo_english_a1_page_has_historical_evidence($course, $cm)) {
+            if (!str_contains((string)$page->content, $marker)
+                    || !$fs->get_file($context->id, 'mod_page', 'content', 0, '/', $item['filename'])) {
+                mtrace('udo: HOLD REVIEW — historical C1 lesson page preserved; missing audio/content requires a versioned page migration; unit=' . $unit . '.');
+                $skipped++;
+            }
+            continue;
+        }
         if (!$fs->get_file($context->id, 'mod_page', 'content', 0, '/', $item['filename'])) {
             $fs->create_file_from_pathname([
                 'contextid' => $context->id,
@@ -371,7 +380,6 @@ function udo_english_c1_attach_unit_audio(stdClass $course): array {
             ], $source);
             $created++;
         }
-        $marker = '<!-- UDO_C1_AUDIO_U' . sprintf('%02d', $unit) . ' -->';
         if (!str_contains((string)$page->content, $marker)) {
             $filename = s($item['filename']);
             $audiohtml = $marker
