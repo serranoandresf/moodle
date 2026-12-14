@@ -1158,7 +1158,9 @@ function udo_english_a1_refresh_existing_copy(stdClass $course): array {
     $pagesupdated = 0;
     $coursecopy = $DB->get_record('course', ['id' => $course->id], '*', MUST_EXIST);
     $summarynote = '<p><strong>Actividades A1:</strong> seis cuestionarios autocorregibles, seis audios de práctica con voz sintética, seis entregas de Writing con rúbricas de retroalimentación docente y seis páginas de Speaking para autoestudio oral. Las entregas de Writing registran evidencia recibida; no equivalen automáticamente a PASS. Las páginas Speaking no solicitan grabaciones. Este curso piloto no emite certificados ni acreditaciones.</p>';
-    if (!str_contains((string)$coursecopy->summary, 'Actividades A1:</strong>')) {
+    if ($DB->record_exists('course_completions', ['course' => (int)$course->id])) {
+        mtrace('udo: HOLD REVIEW — historical A1 course summary preserved; copy migration requires institutional review.');
+    } else if (!str_contains((string)$coursecopy->summary, 'Actividades A1:</strong>')) {
         $coursecopy->summary = rtrim((string)$coursecopy->summary) . "\n" . $summarynote;
         $coursecopy->timemodified = time();
         $DB->update_record('course', $coursecopy);
@@ -1190,6 +1192,10 @@ function udo_english_a1_refresh_existing_copy(stdClass $course): array {
         }
         $page = $DB->get_record('page', ['id' => $cm->instance], '*', IGNORE_MISSING);
         if (!$page) {
+            continue;
+        }
+        if (udo_english_a1_page_has_historical_evidence($course, $cm)) {
+            mtrace('udo: HOLD REVIEW — historical A1 page copy preserved; notice migration requires a versioned page; idnumber=' . $idnumber . '.');
             continue;
         }
         $marker = '<!-- UDO_A1_OPEN_TASK_NOTICE -->';
