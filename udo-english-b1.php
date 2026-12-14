@@ -629,12 +629,29 @@ function udo_english_b1_verify_integrity(stdClass $course, array $build): array 
 
     $finalspeakingcm=$getcm('UDO-ENG-B1-FINAL-SPEAKING');
     $finalspeaking=$DB->get_record('assign',['id'=>$finalspeakingcm->instance],'*',MUST_EXIST);
-    $assert('final Speaking is teacher observed without text or file uploads',
-        (int)$finalspeaking->nosubmissions===1
-        && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
-        && $pluginvalue((int)$finalspeaking->id,'file')==='0');
-    $assert('final Speaking has active B1 rubric and grading completion',
-        $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
+    $speakinghistory = $DB->record_exists('assign_submission', ['assignment' => $finalspeaking->id])
+        || $DB->record_exists('assign_grades', ['assignment' => $finalspeaking->id]);
+    $speakingfiles = $pluginvalue((int)$finalspeaking->id, 'file', 'maxfilesubmissions');
+    $speakingtypes = $pluginvalue((int)$finalspeaking->id, 'file', 'filetypeslist');
+    $speakingsize = $pluginvalue((int)$finalspeaking->id, 'file', 'maxsubmissionsizebytes');
+    $asyncspeaking = (int)$finalspeaking->nosubmissions === 0
+        && $pluginvalue((int)$finalspeaking->id, 'onlinetext') === '0'
+        && $pluginvalue((int)$finalspeaking->id, 'file') === '1'
+        && $speakingfiles === '1'
+        && $speakingtypes === '.mp3,.m4a,.ogg'
+        && (int)$speakingsize > 0
+        && (int)$speakingsize <= 10 * 1024 * 1024;
+    if (!$speakinghistory && $asyncspeaking) {
+        $asyncspeaking = $speakingsize === (string)udo_english_a1_speaking_file_limit_bytes($course);
+    }
+    $legacyspeaking = (int)$finalspeaking->nosubmissions === 1
+        && $pluginvalue((int)$finalspeaking->id, 'onlinetext') === '0'
+        && $pluginvalue((int)$finalspeaking->id, 'file') === '0';
+    $assert('final Speaking accepts one audio file for new cohorts; historical task modality is preserved',
+        $speakinghistory ? ($asyncspeaking || $legacyspeaking) : $asyncspeaking);
+    $assert('final Speaking has an active rubric; historical completion policy is preserved',
+        $rubricready((int)$finalspeakingcm->id)
+        && ($speakinghistory || $finalspeakingcm->completiongradeitemnumber !== null));
     $assert('final Speaking waits for final Writing grading',
         $hasrequirements((int)$finalspeakingcm->id,array_merge($core,[(int)$finalcm->id,(int)$finalwritingcm->id])));
 
@@ -811,8 +828,8 @@ function udo_english_b1_build_course(): void {
         );
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
-            $course,7,'speaking','UDO-ENG-B1-FINAL-SPEAKING','Speaking — Prueba oral B1 (observación docente)',
-            '<h2>Speaking — B1 live oral assessment</h2><p><strong>Tiempo de referencia:</strong> 5–7 minutos. En una sesión en directo con un docente, habla durante 1–2 minutos sobre una persona que te ayudó cuando eras más joven. Explica quién era, qué solía hacer, un recuerdo concreto y por qué lo recuerdas. Después responde preguntas sobre voluntariado y comunidad.</p><p>El docente observará fluidez, organización, inteligibilidad, vocabulario y control de estructuras B1 y registrará la rúbrica y sus comentarios en Moodle. No se solicitan ni se aceptan archivos de voz. Puedes usar nombres y detalles ficticios.</p><p>La rúbrica es un instrumento piloto y no constituye una certificación oficial.</p>',
+            $course,7,'speaking','UDO-ENG-B1-FINAL-SPEAKING','Speaking — Prueba oral B1 (audio asincrónico)',
+            '<h2>Speaking — B1 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 3 minutos. Graba una sola respuesta de audio en inglés sobre una persona que te ayudó cuando eras más joven. Explica quién era, qué solía hacer, un recuerdo concreto y por qué lo recuerdas. Después responde en la misma grabación: Why is volunteering useful for a community? What could a young person do to help?</p><p>Organiza tus ideas con claridad y usa estructuras B1, conectores y vocabulario específico. Puedes usar nombres y detalles ficticios. El docente escuchará el audio después de la entrega y aplicará la rúbrica B1 en Moodle; no se requiere sesión en directo.</p><p>Sube solo un archivo MP3, M4A u OGG de máximo 10 MB; Moodle puede mostrar un límite menor según la configuración del sitio. No envíes video, transcripciones ni datos personales sensibles. La entrega no equivale por sí sola a aprobación: se necesita la calificación mínima de la rúbrica. La rúbrica es piloto y no constituye una certificación oficial.</p>',
             'B1'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
