@@ -537,6 +537,9 @@ function udo_english_a2_final_questions(): array {
 function udo_english_a2_attach_final_audio(int $cmid, int $questionid): void {
     global $CFG, $DB;
     require_once($CFG->dirroot . '/lib/filelib.php');
+    if (udo_english_a1_question_source_change_blocked($cmid, $questionid, '<!-- UDO_A2_ACHIEVEMENT_LISTENING -->', 'A2 Listening audio')) {
+        return;
+    }
     $source = '/usr/local/share/udo-audio/udo_a2_achievement_travel_booking.mp3';
     if (!is_readable($source) || filesize($source) < 1000) {
         throw new moodle_exception('A2 achievement listening audio is missing or invalid.');
@@ -568,11 +571,14 @@ function udo_english_a2_attach_final_audio(int $cmid, int $questionid): void {
     }
 }
 
-function udo_english_a2_attach_final_reading(int $questionid): void {
+function udo_english_a2_attach_final_reading(int $cmid, int $questionid): void {
     global $DB;
     $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
     $marker = '<!-- UDO_A2_ACHIEVEMENT_READING -->';
     if (!str_contains((string)$question->questiontext, $marker)) {
+        if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'A2 Reading passage')) {
+            return;
+        }
         $html = $marker . '<section><h3>Reading — Emma\'s travel message</h3>'
             . '<blockquote><p>Hi! I am in London for a short holiday. I am staying at a hotel near the station. I have already booked a room for three nights. Yesterday I visited two museums and tried a new restaurant. I have never travelled alone before, but I am enjoying the trip. Tomorrow I am going to visit my cousin. I plan to check out before eleven on Friday.</p></blockquote>'
             . '<p>Read the message and answer questions 6–10.</p></section><hr>';
@@ -582,12 +588,15 @@ function udo_english_a2_attach_final_reading(int $questionid): void {
     }
 }
 
-function udo_english_a2_attach_final_language_heading(int $questionid): void {
+function udo_english_a2_attach_final_language_heading(int $cmid, int $questionid): void {
     global $DB;
 
     $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
     $marker = '<!-- UDO_A2_ACHIEVEMENT_LANGUAGE -->';
     if (!str_contains((string)$question->questiontext, $marker)) {
+        if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'A2 Language heading')) {
+            return;
+        }
         $html = $marker
             . '<section class="udo-a2-achievement-language">'
             . '<h3>Language use — Grammar and everyday English</h3>'
@@ -1129,7 +1138,7 @@ function udo_english_a2_build_course(): void {
             MUST_EXIST
         );
         udo_english_a2_attach_final_audio((int)$finalquizinfo['cmid'], (int)$firstquestion->id);
-        udo_english_a2_attach_final_reading((int)$sixthquestion->id);
+        udo_english_a2_attach_final_reading((int)$finalquizinfo['cmid'], (int)$sixthquestion->id);
         $eleventhquestion = $DB->get_record_sql(
             "SELECT q.* FROM {question} q
               JOIN {question_versions} qv ON qv.questionid = q.id
@@ -1138,7 +1147,7 @@ function udo_english_a2_build_course(): void {
             ['categoryid' => $finalquizinfo['categoryid'], 'questionname' => 'UDO-ENG-A2-Q-ACHIEVEMENT_Q11'],
             MUST_EXIST
         );
-        udo_english_a2_attach_final_language_heading((int)$eleventhquestion->id);
+        udo_english_a2_attach_final_language_heading((int)$finalquizinfo['cmid'], (int)$eleventhquestion->id);
 
         $coreprerequisites = array_merge(array_values($quizcmids), array_values($writingcmids));
         udo_english_a1_apply_completion_restriction((int)$finalquizinfo['cmid'], $coreprerequisites);
