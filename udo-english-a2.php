@@ -811,13 +811,15 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
 
     $finalwritingcm = $getcm('UDO-ENG-A2-FINAL-WRITING');
     $finalwriting = $DB->get_record('assign', ['id' => $finalwritingcm->instance], '*', MUST_EXIST);
-    $assert('final Writing accepts online text only',
-        $pluginvalue((int)$finalwriting->id, 'onlinetext') === '1'
-        && $pluginvalue((int)$finalwriting->id, 'file') === '0'
-        && (int)$finalwriting->nosubmissions === 0);
-    $assert('final Writing has active A2 rubric and teacher grading completion',
+    $writinghistory = $DB->record_exists('assign_submission', ['assignment' => $finalwriting->id])
+        || $DB->record_exists('assign_grades', ['assignment' => $finalwriting->id]);
+    $assert('final Writing accepts online text for new cohorts; historical task mode is preserved',
+        $writinghistory || ($pluginvalue((int)$finalwriting->id, 'onlinetext') === '1'
+            && $pluginvalue((int)$finalwriting->id, 'file') === '0'
+            && (int)$finalwriting->nosubmissions === 0));
+    $assert('final Writing has an active rubric; historic completion policy is preserved',
         $rubricready((int)$finalwritingcm->id)
-        && $finalwritingcm->completiongradeitemnumber !== null);
+        && ($writinghistory || $finalwritingcm->completiongradeitemnumber !== null));
     $assert('final Writing waits for all unit evidence and the objective capstone',
         $hasrequirements((int)$finalwritingcm->id, array_merge($core, [(int)$finalquizcm->id])));
 
