@@ -328,7 +328,7 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
     }
     [$namesql, $nameparams] = $DB->get_in_or_equal($expectednames, SQL_PARAMS_NAMED, 'questionname');
     $questionrecords = $DB->get_records_sql(
-        "SELECT q.*
+        "SELECT q.*, qbe.id AS bankentryid
            FROM {question} q
            JOIN {question_versions} qv ON qv.questionid = q.id
            JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
@@ -355,18 +355,20 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
         );
     }
 
-    // This builder intentionally uses the initial source version only. If a bank
-    // entry already has a later version, require a reviewed migration rather than
-    // silently binding the old version to a new attempt.
+    // This builder intentionally uses the initial source version only. Detect
+    // later versions through the stable bank-entry IDs, even if a later version
+    // has been renamed since the original source was imported.
+    $bankentryids = array_values(array_unique(array_map(
+        static fn(stdClass $record): int => (int)$record->bankentryid,
+        array_values($questionrecords)
+    )));
+    [$entrysql, $entryparams] = $DB->get_in_or_equal($bankentryids, SQL_PARAMS_NAMED, 'bankentry');
     $newerversioncount = $DB->count_records_sql(
         "SELECT COUNT(1)
-           FROM {question} q
-           JOIN {question_versions} qv ON qv.questionid = q.id
-           JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
-          WHERE qbe.questioncategoryid = :categoryid
-            AND q.name $namesql
+           FROM {question_versions} qv
+          WHERE qv.questionbankentryid $entrysql
             AND qv.version > 1",
-        ['categoryid' => $category->id] + $nameparams
+        $entryparams
     );
     if ($newerversioncount > 0) {
         throw new coding_exception(
