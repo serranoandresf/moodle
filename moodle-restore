@@ -229,6 +229,11 @@ if [ ! -s "$tmp/database.dump" ]; then
   echo "moodle-restore: database.dump is empty or missing." >&2
   exit 1
 fi
+target_database_dump_bytes=$(stat -c %s "$tmp/database.dump")
+if ! [[ "$target_database_dump_bytes" =~ ^[0-9]+$ ]]; then
+  echo "moodle-restore: could not determine the target database dump size." >&2
+  exit 1
+fi
 pg_restore --list "$tmp/database.dump" > "$tmp/restore-list.txt"
 if [ ! -s "$tmp/restore-list.txt" ]; then
   echo "moodle-restore: database dump validation returned no archive entries." >&2
@@ -248,13 +253,13 @@ database_bytes=$(psql -XAtq -v ON_ERROR_STOP=1 -c 'SELECT pg_database_size(curre
 data_bytes=$(du -sb "$data" | awk '{print $1}')
 available_bytes=$(df -PB1 "$tmp" | awk 'NR == 2 {print $4}')
 volume_free_bytes=$(df -PB1 "$data" | awk 'NR == 2 {print $4}')
-for value in "$database_bytes" "$data_bytes" "$target_data_bytes" "$available_bytes" "$volume_free_bytes"; do
+for value in "$database_bytes" "$data_bytes" "$target_data_bytes" "$target_database_dump_bytes" "$available_bytes" "$volume_free_bytes"; do
   [[ "$value" =~ ^[0-9]+$ ]] || {
     echo "moodle-restore: could not calculate safe local rollback space." >&2
     exit 1
   }
 done
-required_bytes=$((database_bytes + data_bytes + target_data_bytes + 67108864))
+required_bytes=$((database_bytes + data_bytes + target_data_bytes + target_database_dump_bytes + 67108864))
 if [ "$available_bytes" -lt "$required_bytes" ]; then
   echo "moodle-restore: insufficient ephemeral disk for staged target and rollback snapshots; required at least $required_bytes bytes, available $available_bytes. No live data was replaced." >&2
   exit 1
