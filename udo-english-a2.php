@@ -823,13 +823,29 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
 
     $finalspeakingcm = $getcm('UDO-ENG-A2-FINAL-SPEAKING');
     $finalspeaking = $DB->get_record('assign', ['id' => $finalspeakingcm->instance], '*', MUST_EXIST);
-    $assert('final Speaking is teacher-graded and accepts no text or file uploads',
-        (int)$finalspeaking->nosubmissions === 1
+    $speakinghistory = $DB->record_exists('assign_submission', ['assignment' => $finalspeaking->id])
+        || $DB->record_exists('assign_grades', ['assignment' => $finalspeaking->id]);
+    $speakingfiles = $pluginvalue((int)$finalspeaking->id, 'file', 'maxfilesubmissions');
+    $speakingtypes = $pluginvalue((int)$finalspeaking->id, 'file', 'filetypeslist');
+    $speakingsize = $pluginvalue((int)$finalspeaking->id, 'file', 'maxsubmissionsizebytes');
+    $asyncspeaking = (int)$finalspeaking->nosubmissions === 0
         && $pluginvalue((int)$finalspeaking->id, 'onlinetext') === '0'
-        && $pluginvalue((int)$finalspeaking->id, 'file') === '0');
-    $assert('final Speaking has active A2 rubric and teacher grading completion',
+        && $pluginvalue((int)$finalspeaking->id, 'file') === '1'
+        && $speakingfiles === '1'
+        && $speakingtypes === '.mp3,.m4a,.ogg'
+        && (int)$speakingsize > 0
+        && (int)$speakingsize <= 10 * 1024 * 1024;
+    if (!$speakinghistory && $asyncspeaking) {
+        $asyncspeaking = $speakingsize === (string)udo_english_a1_speaking_file_limit_bytes($course);
+    }
+    $legacyspeaking = (int)$finalspeaking->nosubmissions === 1
+        && $pluginvalue((int)$finalspeaking->id, 'onlinetext') === '0'
+        && $pluginvalue((int)$finalspeaking->id, 'file') === '0';
+    $assert('final Speaking accepts one audio file for new cohorts; historical task modality is preserved',
+        $speakinghistory ? ($asyncspeaking || $legacyspeaking) : $asyncspeaking);
+    $assert('final Speaking has an active rubric; historical completion policy is preserved',
         $rubricready((int)$finalspeakingcm->id)
-        && $finalspeakingcm->completiongradeitemnumber !== null);
+        && ($speakinghistory || $finalspeakingcm->completiongradeitemnumber !== null));
     $assert('final Speaking waits for final Writing to be graded',
         $hasrequirements((int)$finalspeakingcm->id,
             array_merge($core, [(int)$finalquizcm->id, (int)$finalwritingcm->id])));
@@ -1142,8 +1158,8 @@ function udo_english_a2_build_course(): void {
             7,
             'speaking',
             'UDO-ENG-A2-FINAL-SPEAKING',
-            'Speaking — Prueba oral A2 (observación docente)',
-            '<h2>Speaking — A2 live oral assessment</h2><p><strong>Tiempo de referencia:</strong> 5–7 minutos. En una sesión en directo con un docente, habla durante 60–90 segundos de un viaje o experiencia que hayas tenido. Explica cuándo ocurrió, dónde fuiste, qué hiciste, con quién estabas y cómo te sentiste. Después responde dos o tres preguntas de seguimiento, incluyendo una sobre una experiencia que nunca has tenido o una cosa que planeas hacer.</p><p>El docente observará el uso de pasado simple, present perfect, comparativos y conectores básicos, y registrará la rúbrica y sus comentarios en esta actividad.</p><p>No se solicitan ni se aceptan archivos de voz. Puedes inventar los detalles. La rúbrica es un instrumento piloto, no un certificado.</p>',
+            'Speaking — Prueba oral A2 (audio asincrónico)',
+            '<h2>Speaking — A2 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 2 minutos. Graba un solo archivo de audio en inglés: cuenta un viaje o una experiencia que hayas tenido. Explica cuándo ocurrió, dónde fuiste, qué hiciste, con quién estabas y cómo te sentiste. Después responde en la misma grabación: Have you ever had a similar experience? What would you like to do differently next time?</p><p>Usa pasado simple, present perfect, comparativos y conectores básicos. Puedes usar nombres y detalles ficticios. El docente escuchará el archivo después de la entrega y aplicará la rúbrica A2 en Moodle; no necesitas conectarte en directo.</p><p>Entrega solo audio en formato MP3, M4A u OGG de máximo 10 MB; Moodle puede mostrar un límite menor según la configuración del sitio. No envíes video, transcripciones ni datos personales sensibles. Subir el archivo no concede aprobación automática. La rúbrica es un instrumento piloto y no constituye un certificado oficial.</p>',
             'A2'
         );
         udo_english_a1_apply_completion_restriction(
