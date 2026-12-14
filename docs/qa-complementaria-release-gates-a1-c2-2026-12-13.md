@@ -295,6 +295,19 @@ Estas son correcciones de los arrays de construcción y del contenido de página
 
 **Estado:** Not run. El builder asigna disponibilidad AND con todos los prerrequisitos y la aprobación oculta. El parche de la versión CustomCert fijada incluye issueautomatically en la consulta programada, bloquea la creación nueva en el endpoint directo cuando una actividad UDO está retenida y comprueba la disponibilidad del estudiante incluso en llamadas iniciadas por site admins. El parche y el plugin local siguen pendientes de lint/build real e instalación en staging. No se ha ejecutado la tarea programada ni emisión real.
 
+### E2E-74 — Inmutabilidad de páginas y audios de lección con historial
+
+1. En Moodle 5.2 de staging, crear cursos nuevos A1–C2 sin completaciones. Ejecutar cada constructor dos veces y comprobar que se adjuntan una sola vez los seis MP3 por nivel, los marcadores de contenido y los archivos `mod_page` correctos.
+2. Crear una segunda copia con `course_modules_completion` en una página ya vista, y una tercera con `course_completions` del curso. Ejecutar los constructores. En ambos casos el contenido, revisión, `timemodified` y file area de la página deben permanecer idénticos al snapshot previo.
+3. Repetir con una página cuyo marcador de audio no exista. El constructor debe registrar HOLD REVIEW y omitir la carga; no debe completar el material en sitio ni reemplazar archivos.
+4. En A1, crear una página existente con contenido legado y una completación registrada; ejecutar la migración de copy. El contenido y sus bloques manuales deben permanecer intactos.
+5. En C1 y C2, hacer que la guía contenga el párrafo legado que el builder normalmente reemplaza; con historial de curso/módulo, confirmar que el builder no cambia el texto, formato, revisión ni fecha.
+6. Repetir en un curso limpio: las guías y audios sí deben incorporarse, la página debe conservar texto original y la operación debe ser idempotente en la segunda ejecución.
+7. Comparar antes/después el contenido normalizado, hash de archivos y registros de finalización. Confirmar que el builder registra cada omisión histórica para que coordinación pueda decidir una migración versionada.
+
+**Aprobado cuando:** ninguna página vista/completada ni su file area cambia por una reconstrucción automática; las páginas nuevas reciben el material una sola vez; todo faltante en páginas históricas queda en HOLD sin sobrescritura.
+
+**Estado:** Not run. La rama contiene una barrera estática basada en finalización del módulo o del curso para A1–C2; no se ha ejecutado el caso en staging ni comparado snapshots reales.
 ### E2E-73 — Aislamiento del interruptor de liberación y validación del gate de aprobación
 
 1. En staging, crear en un curso de prueba la actividad oficial UDO CustomCert con ID `UDO-ENG-{nivel}-CERT` y una actividad CustomCert adicional independiente con `issueautomatically=1`.
