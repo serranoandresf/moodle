@@ -66,7 +66,7 @@ cleanup() {
 
   rm -rf "$tmp"
   if [ "$owns_restore_request" -eq 1 ]; then
-    rm -f "$restore_request"
+    rm -rf "$restore_request"
   fi
   exit "$status"
 }
@@ -94,12 +94,12 @@ if [ -e "$progress_marker" ]; then
   echo "moodle-restore: a previous restore was interrupted; inspect the database and moodledata before removing $progress_marker." >&2
   exit 2
 fi
-if [ -e "$restore_request" ]; then
+if ! mkdir "$restore_request" 2>/dev/null; then
   echo "moodle-restore: another restore request is already active." >&2
   exit 2
 fi
-printf 'requested %s\n' "$(date -u +%FT%TZ)" > "$restore_request"
 owns_restore_request=1
+printf 'requested %s\n' "$(date -u +%FT%TZ)" > "$restore_request/requested-at"
 
 exec 9>"$lockfile"
 if ! flock -x -w "${MOODLE_RESTORE_LOCK_TIMEOUT:-180}" 9; then
