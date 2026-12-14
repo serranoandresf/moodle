@@ -170,6 +170,16 @@ if ! awk '
 fi
 validate_moodledata_tar_types "$src" "$tmp/archive.verbose" "backup archive"
 
+# Stage the target data tree outside the live volume. This validates extraction
+# before maintenance/destructive work and lets us calculate its real unpacked size.
+mkdir -p "$tmp/target"
+tar -xzf "$src" -C "$tmp/target" --exclude=database.dump moodledata
+if [ ! -d "$tmp/target/moodledata/filedir" ]; then
+  echo "moodle-restore: extracted target does not contain a real moodledata/filedir directory." >&2
+  exit 1
+fi
+target_data_bytes=$(du -sb "$tmp/target/moodledata" | awk '{print $1}')
+
 tar -xzf "$src" -C "$tmp" database.dump
 if [ ! -s "$tmp/database.dump" ]; then
   echo "moodle-restore: database.dump is empty or missing." >&2
@@ -194,15 +204,22 @@ sleep "${MOODLE_RESTORE_DRAIN_SECONDS:-5}"
 database_bytes=$(psql -XAtq -v ON_ERROR_STOP=1 -c 'SELECT pg_database_size(current_database())')
 data_bytes=$(du -sb "$data" | awk '{print $1}')
 available_bytes=$(df -PB1 "$tmp" | awk 'NR == 2 {print $4}')
-for value in "$database_bytes" "$data_bytes" "$available_bytes"; do
+volume_free_bytes=$(df -PB1 "$data" | awk 'NR == 2 {print $4}')
+for value in "$database_bytes" "$data_bytes" "$target_data_bytes" "$available_bytes" "$volume_free_bytes"; do
   [[ "$value" =~ ^[0-9]+$ ]] || {
     echo "moodle-restore: could not calculate safe local rollback space." >&2
     exit 1
   }
 done
-required_bytes=$((database_bytes + data_bytes + 67108864))
+required_bytes=$((database_bytes + data_bytes + target_data_bytes + 67108864))
 if [ "$available_bytes" -lt "$required_bytes" ]; then
-  echo "moodle-restore: insufficient ephemeral disk for a rollback snapshot; required at least $required_bytes bytes, available $available_bytes. No live data was replaced." >&2
+  echo "moodle-restore: insufficient ephemeral disk for staged target and rollback snapshots; required at least $required_bytes bytes, available $available_bytes. No live data was replaced." >&2
+  exit 1
+fi
+volume_available_after_clear=$((volume_free_bytes + data_bytes))
+required_volume_bytes=$((target_data_bytes + 33554432))
+if [ "$volume_available_after_clear" -lt "$required_volume_bytes" ]; then
+  echo "moodle-restore: target moodledata needs $target_data_bytes bytes plus safety margin, but the mounted volume would have only $volume_available_after_clear bytes after clearing the current tree. No live data was replaced." >&2
   exit 1
 fi
 
