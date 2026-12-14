@@ -566,7 +566,8 @@ function umi_english_apply_quality_gates(): void {
             umi_english_quality_set_grade_completion(
                 $course, $practicecm, 'quiz', (int)$practicequiz->id, 100.0, 75.0, 'UDO-ENG-A1-Q-FINAL'
             );
-            $practicehistory = $DB->count_records('quiz_attempts', ['quiz' => $practicequiz->id]) > 0;
+            $practicehistory = $DB->count_records('quiz_attempts', ['quiz' => $practicequiz->id]) > 0
+                || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$practicecm->id]);
             if (!$practicehistory) {
                 $practicequiz->attempts = 0;
                 $DB->update_record('quiz', $practicequiz);
@@ -590,37 +591,61 @@ function umi_english_apply_quality_gates(): void {
             'course' => $course->id, 'idnumber' => $approvalid,
         ], '*', MUST_EXIST);
         $approval = $DB->get_record('assign', ['id' => $approvalcm->instance], '*', MUST_EXIST);
-        if (!str_contains((string)$approval->intro, 'NO APROBAR:')
-                || !str_contains((string)$approval->intro, 'grabación fuente validada')
-                || !str_contains((string)$approval->intro, 'interacción oral real')
-                || !str_contains((string)$approval->intro, 'banco fuente')
-                || !str_contains((string)$approval->intro, 'ponderación y el umbral global')
-                || !str_contains((string)$approval->intro, 'configuración histórica del libro de calificaciones')
-                || !str_contains((string)$approval->intro, 'sigue sin conciliarse')
-                || !str_contains((string)$approval->intro, '17 puntos')) {
-            throw new coding_exception('Institutional certificate sign-off is missing the assessment-evidence checklist in ' . $level . '.');
+        $approvalhistory = $DB->record_exists('assign_submission', ['assignment' => $approval->id])
+            || $DB->record_exists('assign_grades', ['assignment' => $approval->id])
+            || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$approvalcm->id]);
+        $checklistready = str_contains((string)$approval->intro, 'NO APROBAR:')
+            && str_contains((string)$approval->intro, 'grabación fuente validada')
+            && str_contains((string)$approval->intro, 'interacción oral real')
+            && str_contains((string)$approval->intro, 'banco fuente')
+            && str_contains((string)$approval->intro, 'ponderación y el umbral global')
+            && str_contains((string)$approval->intro, 'configuración histórica del libro de calificaciones')
+            && str_contains((string)$approval->intro, 'sigue sin conciliarse')
+            && str_contains((string)$approval->intro, '17 puntos');
+        if (!$checklistready) {
+            if ($approvalhistory) {
+                mtrace('udo: HOLD REVIEW — historic academic approval checklist preserved; manual reconciliation required before sign-off in ' . $level . '.');
+            } else {
+                throw new coding_exception('Institutional certificate sign-off is missing the assessment-evidence checklist in ' . $level . '.');
+            }
         }
         $approvalgrade = \grade_item::fetch([
             'itemtype' => 'mod', 'itemmodule' => 'assign',
             'iteminstance' => $approval->id, 'itemnumber' => 0,
         ]);
-        if (!$approvalgrade
-            || abs((float)$approvalgrade->gradepass - 100.0) > 0.001
-            || (float)$approvalgrade->aggregationcoef !== 0.0
-            || (int)$approvalgrade->weightoverride !== 1
-            || (int)$approvalgrade->hidden === 0) {
-            throw new coding_exception('Manual academic sign-off is not protected from student totals in ' . $level . '.');
+        $approvalgradevalid = $approvalgrade
+            && abs((float)$approvalgrade->gradepass - 100.0) <= 0.001
+            && (float)$approvalgrade->aggregationcoef === 0.0
+            && (int)$approvalgrade->weightoverride === 1
+            && (int)$approvalgrade->hidden !== 0;
+        if (!$approvalgradevalid) {
+            if ($approvalhistory) {
+                mtrace('udo: HOLD REVIEW — historical academic approval grade/aggregation settings preserved; review before certificate issuance in ' . $level . '.');
+            } else {
+                throw new coding_exception('Manual academic sign-off is not protected from student totals in ' . $level . '.');
+            }
         }
         umi_english_quality_ensure_criterion($course, $approvalcm);
 
-        $aggregation = new \completion_aggregation(['course' => $course->id, 'criteriatype' => null]);
-        $aggregation->setMethod(COMPLETION_AGGREGATION_ALL);
-        $aggregation->save();
-        $activityaggregation = new \completion_aggregation([
-            'course' => $course->id, 'criteriatype' => COMPLETION_CRITERIA_TYPE_ACTIVITY,
-        ]);
-        $activityaggregation->setMethod(COMPLETION_AGGREGATION_ALL);
-        $activityaggregation->save();
+        $coursecompletionhistory = $DB->record_exists('course_completions', ['course' => $course->id])
+            || $DB->record_exists_select(
+                'course_modules_completion',
+                'coursemoduleid IN (SELECT id FROM {course_modules} WHERE course = :courseid)',
+                ['courseid' => $course->id]
+            );
+        if (!$coursecompletionhistory) {
+            $aggregation = new \completion_aggregation(['course' => $course->id, 'criteriatype' => null]);
+            $aggregation->setMethod(COMPLETION_AGGREGATION_ALL);
+            $aggregation->save();
+            $activityaggregation = new \completion_aggregation([
+                'course' => $course->id,
+                'criteriatype' => COMPLETION_CRITERIA_TYPE_ACTIVITY,
+            ]);
+            $activityaggregation->setMethod(COMPLETION_AGGREGATION_ALL);
+            $activityaggregation->save();
+        } else {
+            mtrace('udo: HOLD REVIEW — course completion aggregation preserved because learner completion records already exist in ' . $level . '.');
+        }
 
         rebuild_course_cache($course->id, true);
         mtrace('umi: assessment quality gates enforced; level=' . $level
