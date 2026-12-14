@@ -81,7 +81,7 @@ public function issue_certificate(int $certificateid, int $userid): int {
             $approvalcm = $this->db->get_record('course_modules', [
                 'course' => (int)$cm->course,
                 'idnumber' => $approvalidnumber,
-            ], 'id,course,completion', IGNORE_MISSING);
+            ], '*', IGNORE_MISSING);
             if (!$approvalcm || (int)$approvalcm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
                 throw new \moodle_exception('notavailable', 'error');
             }
