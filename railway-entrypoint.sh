@@ -8,11 +8,11 @@ rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker
 mem=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)
 [ "$mem" = max ] && mem=$((8 << 30))
 workers=$(( (mem / 1048576 - 384) / 96 ))
-workers=\${MOODLE_APACHE_WORKERS:-$(( workers < 1 ? 1 : workers > 64 ? 64 : workers ))}
+workers=${MOODLE_APACHE_WORKERS:-$(( workers < 1 ? 1 : workers > 64 ? 64 : workers ))}
 printf '<IfModule mpm_prefork_module>\n\tMaxRequestWorkers %s\n</IfModule>\n' "$workers" \
   > /etc/apache2/conf-enabled/zz-workers.conf
 
-: "\${MOODLE_URL:?MOODLE_URL is not set: the site address, https://<your domain>}"
+: "${MOODLE_URL:?MOODLE_URL is not set: the site address, https://<your domain>}"
 data=/var/moodledata
 operation_lock=/tmp/moodle-operation.lock
 restore_request=/tmp/moodle-restore-requested
@@ -59,8 +59,8 @@ fi
 if [ "$(q "select to_regclass('mdl_config') is not null")" != t ]; then
   echo "railway: first boot, installing Moodle $MOODLE_VERSION"
   moodle install_database --agree-license --lang=es --adminuser=admin \
-    --adminpass="\${MOODLE_ADMIN_PASSWORD:?MOODLE_ADMIN_PASSWORD is not set}" \
-    --adminemail="\${MOODLE_ADMIN_EMAIL:-admin@example.com}" \
+    --adminpass="${MOODLE_ADMIN_PASSWORD:?MOODLE_ADMIN_PASSWORD is not set}" \
+    --adminemail="${MOODLE_ADMIN_EMAIL:-admin@example.com}" \
     --fullname="Universidad del Oriente" --shortname=UDO
 fi
 
@@ -93,7 +93,7 @@ while :; do
   sleep 60
 done &
 
-if [ -n "\${S3_BUCKET:-}" ]; then
+if [ -n "${S3_BUCKET:-}" ]; then
   while sleep $(( (97200 - $(date +%s) % 86400) % 86400 )); do moodle-backup || true; done &
 fi
 
