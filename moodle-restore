@@ -20,11 +20,13 @@ data=/var/moodledata
 lockfile=/tmp/moodle-operation.lock
 restore_request=/tmp/moodle-restore-requested
 failed_marker="$data/.moodle-restore-failed"
+progress_marker="$data/.moodle-restore-in-progress"
 tmp=$(mktemp -d /tmp/moodle-restore.XXXXXX)
 added_maintenance=0
 restore_started=0
 restore_finished=0
 owns_restore_request=0
+owns_restore_progress=0
 
 cleanup() {
   local status=$?
@@ -41,7 +43,7 @@ cleanup() {
       restore_moodledata "$tmp/pre-restore-moodledata.tar.gz" && data_ok=1
     fi
     if [ "$db_ok" -eq 1 ] && [ "$data_ok" -eq 1 ]; then
-      rm -f "$failed_marker"
+      rm -f "$failed_marker" "$progress_marker"
       if [ "$added_maintenance" -eq 1 ]; then
         rm -f "$data/climaintenance.html"
       fi
@@ -53,8 +55,13 @@ cleanup() {
       fi
       echo "moodle-restore: FATAL — automatic rollback was incomplete. Maintenance is retained and Moodle cron/backups will remain paused until manual recovery." >&2
     fi
-  elif [ "$restore_started" -eq 0 ] && [ "$added_maintenance" -eq 1 ]; then
-    rm -f "$data/climaintenance.html"
+  elif [ "$restore_started" -eq 0 ]; then
+    if [ "$owns_restore_progress" -eq 1 ]; then
+      rm -f "$progress_marker"
+    fi
+    if [ "$added_maintenance" -eq 1 ]; then
+      rm -f "$data/climaintenance.html"
+    fi
   fi
 
   rm -rf "$tmp"
@@ -83,6 +90,10 @@ if [ -e "$failed_marker" ]; then
   echo "moodle-restore: a previous rollback failed; inspect and clear $failed_marker only after manual recovery." >&2
   exit 2
 fi
+if [ -e "$progress_marker" ]; then
+  echo "moodle-restore: a previous restore was interrupted; inspect the database and moodledata before removing $progress_marker." >&2
+  exit 2
+fi
 if [ -e "$restore_request" ]; then
   echo "moodle-restore: another restore request is already active." >&2
   exit 2
@@ -95,6 +106,8 @@ if ! flock -x -w "${MOODLE_RESTORE_LOCK_TIMEOUT:-180}" 9; then
   echo "moodle-restore: could not obtain the exclusive operation lock; cron or a backup may still be running." >&2
   exit 2
 fi
+touch "$progress_marker"
+owns_restore_progress=1
 
 src=${1:?usage: MOODLE_RESTORE_CONFIRM=YES moodle-restore <Mon|Tue|...|Sun|/path/to/moodle-Day.tar.gz>}
 if [ ! -f "$src" ]; then
@@ -185,7 +198,8 @@ tar -czf "$tmp/pre-restore-moodledata.tar.gz" -C /var \
   --exclude=moodledata/temp --exclude=moodledata/trashdir --exclude=moodledata/lock \
   --exclude=moodledata/climaintenance.html --exclude=moodledata/.moodle-restore-failed \
   moodledata
-if ! tar -tzf "$tmp/pre-restore-moodledata.tar.gz" | grep -Eq '^moodledata/filedir(/|$)'; then
+tar -tzf "$tmp/pre-restore-moodledata.tar.gz" > "$tmp/pre-restore-moodledata.list"
+if ! grep -Eq '^moodledata/filedir(/|$)' "$tmp/pre-restore-moodledata.list"; then
   echo "moodle-restore: pre-restore moodledata snapshot is incomplete." >&2
   exit 1
 fi
@@ -215,6 +229,7 @@ case "$rc" in
 esac
 moodle purge_caches
 
+rm -f "$progress_marker"
 if [ "$added_maintenance" -eq 1 ]; then
   rm -f "$data/climaintenance.html"
 fi
