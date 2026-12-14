@@ -427,6 +427,19 @@ function udo_english_a1_cm_has_historical_evidence(stdClass $cm): bool {
             $activityevidence = $controller && $controller->has_active_instances();
         }
     }
+    $gradeitem = $DB->get_record('grade_items', [
+        'itemtype' => 'mod',
+        'itemmodule' => $modulename,
+        'iteminstance' => (int)$cm->instance,
+        'itemnumber' => 0,
+    ], 'id', IGNORE_MISSING);
+    if ($gradeitem) {
+        $activityevidence = $activityevidence || $DB->record_exists_select(
+            'grade_grades',
+            'itemid = :itemid AND (rawgrade IS NOT NULL OR finalgrade IS NOT NULL)',
+            ['itemid' => (int)$gradeitem->id]
+        );
+    }
     return $activityevidence
         || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
         || $DB->record_exists('course_completions', ['course' => (int)$cm->course]);
