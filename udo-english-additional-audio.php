@@ -40,6 +40,7 @@ function umi_english_attach_supplemental_audio(): array {
     $alreadyattached = 0;
     $pagesupdated = 0;
     $skipped = 0;
+    $held = 0;
     $touchedcourses = [];
 
     foreach ($tracks as [$level, $unit, $audioid, $filename, $title, $instruction]) {
@@ -81,7 +82,7 @@ function umi_english_attach_supplemental_audio(): array {
         if (udo_english_a1_page_has_historical_evidence($course, $cm)) {
             if (!str_contains((string)$page->content, $marker) || !$storedfile || $storedfile->is_directory()) {
                 mtrace('udo: HOLD REVIEW — historical supplemental-audio page preserved; missing track requires a versioned page migration: ' . $audioid . '.');
-                $skipped++;
+                $held++;
             } else {
                 $alreadyattached++;
                 $touchedcourses[(int)$course->id] = $course;
@@ -166,6 +167,7 @@ function umi_english_attach_supplemental_audio(): array {
         'tracksattached' => $tracksattached,
         'alreadyattached' => $alreadyattached,
         'pagesupdated' => $pagesupdated,
+        'held' => $held,
         'skipped' => $skipped,
     ];
 }
