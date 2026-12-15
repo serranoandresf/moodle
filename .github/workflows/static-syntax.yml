@@ -280,10 +280,10 @@ jobs:
             require "/var/www/moodle/config.php";
             echo "CHECKPOINT: dirroot=" . $CFG->dirroot . "\\n";
             echo "CHECKPOINT: user library exists=" . (int)is_file($CFG->dirroot . "/user/lib.php") . "\\n";
-            echo "CHECKPOINT: enrol library exists=" . (int)is_file($CFG->dirroot . "/enrol/lib.php") . "\\n";
+            echo "CHECKPOINT: enrol library exists=" . (int)is_file($CFG->dirroot . "/lib/enrollib.php") . "\\n";
             require_once($CFG->dirroot . "/user/lib.php");
             echo "CHECKPOINT: user library loaded; user_create_user=" . (int)function_exists("user_create_user") . "\\n";
-            require_once($CFG->dirroot . "/enrol/lib.php");
+            require_once($CFG->dirroot . "/lib/enrollib.php");
             echo "CHECKPOINT: enrol library loaded; enrol_get_plugin=" . (int)function_exists("enrol_get_plugin") . "\\n";
           ' > "$MOODLE_LIBRARY_LOG" 2>&1
           MOODLE_LIBRARY_STATUS=$?
@@ -301,7 +301,7 @@ jobs:
             define("CLI_SCRIPT", true);
             require "/var/www/moodle/config.php";
             require_once($CFG->dirroot . "/user/lib.php");
-            require_once($CFG->dirroot . "/enrol/lib.php");
+            require_once($CFG->dirroot . "/lib/enrollib.php");
             global $DB, $USER;
             echo "CHECKPOINT: Moodle config and libraries loaded\\n";
             echo "CHECKPOINT: local MNet host = " . (int)$CFG->mnet_localhost_id . "\\n";
