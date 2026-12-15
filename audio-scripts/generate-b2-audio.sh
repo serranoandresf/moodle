@@ -2,7 +2,7 @@
 set -euo pipefail
 
 OUT=/usr/local/share/udo-audio
-BASE_VOICE=en-gb
+BASE_VOICE=en
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$OUT"
