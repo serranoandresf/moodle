@@ -157,7 +157,14 @@ define(['core/ajax'], function(Ajax) {
                     pendingUpdatedAt = Date.now();
                     pendingBaseRevision = serverRevision;
                     persistPending();
-                    status.textContent = 'Otro dispositivo guardó un avance más reciente. Se conserva el registro del servidor para evitar sobrescribirlo.';
+
+                    // Move this player to the server-authoritative point so a still-open
+                    // older session cannot immediately submit an earlier position.
+                    if (Number.isFinite(pendingPosition) && pendingPosition >= 0 &&
+                            pendingPosition <= audio.duration) {
+                        audio.currentTime = Math.min(pendingPosition, audio.duration);
+                    }
+                    status.textContent = 'Otro dispositivo guardó un avance más reciente. Se ha recuperado ese punto para evitar retroceder.';
                 } else {
                     if (pendingUpdatedAt === sentAt && unsentSeconds < 1) {
                         unsentSeconds = 0;
