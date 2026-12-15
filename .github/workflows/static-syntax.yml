@@ -255,8 +255,9 @@ jobs:
             } finally {
                 $USER = $previoususer;
             }
-            echo $studentid;
+            echo "STUDENT_ID=$studentid";
           ')
+          STUDENT_ID=$(printf '%s\n' "$STUDENT_ID" | sed -n 's/^STUDENT_ID=//p' | tail -n 1)
           if ! [[ "$STUDENT_ID" =~ ^[0-9]+$ ]]; then
             echo "Moodle did not return a valid temporary student ID." >&2
             exit 1
@@ -268,6 +269,13 @@ jobs:
             echo "Could not resolve A1 course, first lesson page or first quiz." >&2
             exit 1
           fi
+
+          assert_sql "Temporary account created as a normal student" \
+            "SELECT COUNT(*) FROM mdl_user WHERE id = $STUDENT_ID AND username = 'smokestudent' AND auth = 'manual' AND deleted = 0" "1"
+          assert_sql "Temporary student enrolled in A1" \
+            "SELECT COUNT(*) FROM mdl_user_enrolments ue JOIN mdl_enrol e ON e.id = ue.enrolid WHERE ue.userid = $STUDENT_ID AND e.courseid = $COURSE_ID AND e.enrol = 'manual' AND ue.status = 0" "1"
+          assert_sql "Temporary student has student role, not admin role" \
+            "SELECT COUNT(*) FROM mdl_role_assignments ra JOIN mdl_context ctx ON ctx.id = ra.contextid JOIN mdl_role r ON r.id = ra.roleid WHERE ra.userid = $STUDENT_ID AND ctx.contextlevel = 50 AND ctx.instanceid = $COURSE_ID AND r.shortname = 'student'" "1"
           assert_sql "A1 first lesson uses automatic view completion" \
             "SELECT completionview FROM mdl_course_modules WHERE id = $PAGE_CM" "1"
           assert_sql "A1 first lesson uses automatic completion tracking" \
@@ -275,6 +283,7 @@ jobs:
 
           login_student() {
             local cookie="$1" login_page="$2" token dashboard_url
+            : > "$cookie"
             curl --fail --silent --show-error --cookie "$cookie" --cookie-jar "$cookie" \
               "$MOODLE_BASE/login/index.php" --output "$login_page"
             token=$(python3 - "$login_page" <<'PY'
