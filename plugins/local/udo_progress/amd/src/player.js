@@ -37,7 +37,8 @@ define(['core/ajax'], function(Ajax) {
                 position: Math.max(0, Number(data.position)),
                 duration: Math.max(0, Number(data.duration)),
                 playedseconds: Math.max(0, Math.min(86400, Number(data.playedseconds) || 0)),
-                updatedAt: Number(data.updatedAt)
+                updatedAt: Number(data.updatedAt),
+                filehash: String(data.filehash || '')
             };
         } catch (error) {
             return null;
@@ -62,6 +63,7 @@ define(['core/ajax'], function(Ajax) {
         let pendingPosition = localPending ? localPending.position : 0;
         let pendingDuration = localPending ? localPending.duration : 0;
         let pendingUpdatedAt = localPending ? localPending.updatedAt : 0;
+        let pendingFilehash = localPending ? localPending.filehash : '';
         let unsentSeconds = localPending ? localPending.playedseconds : 0;
         let dirty = Boolean(localPending);
         let inFlight = false;
@@ -85,7 +87,8 @@ define(['core/ajax'], function(Ajax) {
                         position: pendingPosition,
                         duration: pendingDuration,
                         playedseconds: unsentSeconds,
-                        updatedAt: pendingUpdatedAt
+                        updatedAt: pendingUpdatedAt,
+                        filehash: pendingFilehash
                     }));
                 } else {
                     window.localStorage.removeItem(storageKey);
@@ -109,14 +112,23 @@ define(['core/ajax'], function(Ajax) {
                 duration: pendingDuration,
                 playedseconds: secondsToSend
             };
+            const sentAt = pendingUpdatedAt;
 
+            // Keep the retry item until the server confirms the write.
             unsentSeconds = Math.max(0, unsentSeconds - secondsToSend);
-            dirty = unsentSeconds >= 1;
+            dirty = true;
             persistPending();
             inFlight = true;
 
             try {
                 await request('local_udo_progress_save_progress', payload);
+
+                if (pendingUpdatedAt === sentAt && unsentSeconds < 1) {
+                    unsentSeconds = 0;
+                    dirty = false;
+                }
+                persistPending();
+
                 if (!dirty) {
                     status.textContent = 'Posición sincronizada con tu cuenta. Puedes continuar desde ' +
                         formatTime(payload.position) + '.';
@@ -129,7 +141,7 @@ define(['core/ajax'], function(Ajax) {
             } finally {
                 inFlight = false;
                 if (dirty && navigator.onLine) {
-                    window.setTimeout(flush, 300);
+                    window.setTimeout(flush, 500);
                 }
             }
         };
@@ -156,18 +168,38 @@ define(['core/ajax'], function(Ajax) {
             request('local_udo_progress_get_progress', {cmid: Number(cmid), filename})
                 .then((saved) => {
                     const serverTime = Number(saved.timemodified || 0) * 1000;
-                    const localIsNewer = localPending && localPending.updatedAt > serverTime;
+                    const serverFilehash = String(saved.filehash || '');
+                    const localMatchesFile = localPending &&
+                        (!localPending.filehash || localPending.filehash === serverFilehash);
+
+                    if (localPending && !localMatchesFile) {
+                        // The media changed: discard pending position from the previous file version.
+                        dirty = false;
+                        unsentSeconds = 0;
+                        pendingPosition = 0;
+                        pendingDuration = 0;
+                        persistPending();
+                    }
+
+                    const localIsNewer = localMatchesFile && localPending.updatedAt > serverTime;
                     let resumePosition = Number(saved.position || 0);
 
                     if (localIsNewer) {
                         resumePosition = localPending.position;
+                        pendingFilehash = serverFilehash;
                         status.textContent = 'Se encontró avance pendiente de sincronizar desde este dispositivo.';
                         dirty = true;
+                        persistPending();
                         flush();
-                    } else if (localPending) {
+                    } else if (localPending && localMatchesFile) {
                         // The server has a newer confirmed record; discard the stale local retry buffer.
                         dirty = false;
                         unsentSeconds = 0;
+                        persistPending();
+                    }
+
+                    pendingFilehash = serverFilehash;
+                    if (dirty) {
                         persistPending();
                     }
 
@@ -232,6 +264,12 @@ define(['core/ajax'], function(Ajax) {
 
         document.addEventListener('visibilitychange', () => {
             if (document.hidden && !audio.paused) {
+                queuePosition(0);
+            }
+        });
+
+        window.addEventListener('pagehide', () => {
+            if (!audio.paused) {
                 queuePosition(0);
             }
         });
