@@ -90,6 +90,58 @@ public function issue_certificate(int $certificateid, int $userid): int {
             if (!$approvaldata || (int)$approvaldata->completionstate !== COMPLETION_COMPLETE) {
                 throw new \moodle_exception('notavailable', 'error');
             }
+
+            // Defence in depth: a completion row alone is not proof of a valid
+            // institutional sign-off. Require the canonical Assignment mark,
+            // its Gradebook result, and a distinct reviewer with the approval capability.
+            $approvalmodulename = $this->db->get_field('modules', 'name', [
+                'id' => (int)$approvalcm->module,
+            ]);
+            if ($approvalmodulename !== 'assign') {
+                throw new \moodle_exception('notavailable', 'error');
+            }
+            require_once($CFG->libdir . '/gradelib.php');
+            $approvalassignment = $this->db->get_record('assign', [
+                'id' => (int)$approvalcm->instance,
+                'course' => (int)$cm->course,
+            ], 'id,grade', IGNORE_MISSING);
+            $approvalgradeitem = \grade_item::fetch([
+                'itemtype' => 'mod',
+                'itemmodule' => 'assign',
+                'iteminstance' => (int)$approvalcm->instance,
+                'itemnumber' => 0,
+            ]);
+            $assignmentgrades = $this->db->get_records('assign_grades', [
+                'assignment' => (int)$approvalcm->instance,
+                'userid' => $userid,
+            ], 'id ASC');
+            $assignmentgrade = count($assignmentgrades) === 1 ? reset($assignmentgrades) : false;
+            $gradebookgrade = $approvalgradeitem ? \grade_grade::fetch([
+                'itemid' => (int)$approvalgradeitem->id,
+                'userid' => $userid,
+            ]) : false;
+            $approverid = $assignmentgrade ? (int)$assignmentgrade->grader : 0;
+            $approvalevidencevalid = $approvalassignment
+                && abs((float)$approvalassignment->grade - 100.0) < 0.001
+                && $assignmentgrade
+                && $assignmentgrade->grade !== null
+                && abs((float)$assignmentgrade->grade - 100.0) < 0.001
+                && $approverid > 0
+                && $approverid !== $userid
+                && $approvalgradeitem
+                && abs((float)$approvalgradeitem->grademax - 100.0) < 0.001
+                && abs((float)$approvalgradeitem->gradepass - 100.0) < 0.001
+                && $gradebookgrade
+                && $gradebookgrade->finalgrade !== null
+                && abs((float)$gradebookgrade->finalgrade - 100.0) < 0.001
+                && has_capability(
+                    'local/udogradeguard:approve',
+                    \context_module::instance((int)$approvalcm->id),
+                    $approverid
+                );
+            if (!$approvalevidencevalid) {
+                throw new \moodle_exception('notavailable', 'error');
+            }
         }
 
         $issue = new stdClass();
