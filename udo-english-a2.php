@@ -305,6 +305,14 @@ function udo_english_a2_ensure_page(stdClass $course, int $section, array $page)
     ], '*', IGNORE_MISSING);
     if ($cm) {
         udo_english_a1_ensure_lesson_view_completion($course, $cm);
+        if ($page['idnumber'] === 'UDO-ENG-A2-GUIDE') {
+            udo_english_a1_open_update_page_copy($course, $cm, [
+                'content' => [
+                    'La prueba de logro final combina comprensión objetiva con Writing y una observación oral docente. Las rúbricas y los umbrales siguen siendo provisionales.'
+                    => 'La prueba de logro final combina comprensión objetiva y Writing con una entrega de Speaking en un único archivo de audio, revisada asincrónicamente por un docente mediante rúbrica. Subir el audio no equivale a aprobación; las rúbricas y los umbrales siguen siendo provisionales.',
+                ],
+            ]);
+        }
         return false;
     }
 
@@ -929,7 +937,7 @@ function udo_english_a2_build_course(): void {
             'shortname' => 'UDO-ENG-A2',
             'idnumber' => 'UDO-ENG-A2',
             'summary' => '<p>Curso piloto de autoestudio para desarrollar recursos de inglés A2. Incluye seis unidades de 35–40 minutos, audios de práctica sintéticos, seis cuestionarios, seis entregas Writing con rúbricas y seis páginas de Speaking autónomo sin subir grabaciones.</p>'
-                . '<p>La prueba de logro combina un cuestionario objetivo, una producción escrita y una observación oral docente. Las rúbricas y umbrales son provisionales; la recepción de los paquetes fuente oficiales A2 y su aprobación académica siguen pendientes. No se emiten certificados ni se declara acreditación MCER, IELTS o TOEFL.</p>',
+                . '<p>La evaluación oral final se entrega como un único archivo de audio y recibe revisión docente asincrónica mediante rúbrica; la carga por sí sola no aprueba. Las rúbricas y umbrales son provisionales; la recepción de los paquetes fuente oficiales A2 y su aprobación académica siguen pendientes. No se emiten certificados ni se declara acreditación MCER, IELTS o TOEFL.</p>',
             'summaryformat' => FORMAT_HTML,
             'format' => 'topics',
             'numsections' => 7,
@@ -952,6 +960,10 @@ function udo_english_a2_build_course(): void {
         }
     }
     $course = get_course($course->id);
+    udo_english_a1_open_update_course_summary_copy($course, [
+        'La prueba de logro combina un cuestionario objetivo, una producción escrita y una observación oral docente.'
+            => 'La evaluación oral final se entrega como un único archivo de audio y recibe revisión docente asincrónica mediante rúbrica; la carga por sí sola no aprueba.',
+    ]);
     course_create_sections_if_missing($course->id, [1, 2, 3, 4, 5, 6, 7]);
 
     // Enrol the site administrator in this private pilot as a student for a
@@ -1112,7 +1124,7 @@ function udo_english_a2_build_course(): void {
             7,
             'UDO-ENG-A2-Q-ACHIEVEMENT',
             'Prueba de logro A2 — Listening, Reading y Language',
-            '<p>Prueba de logro piloto: 5 preguntas de Listening, 5 de Reading y 5 de uso del idioma. Tiempo de referencia: 20 minutos. El audio está en la pregunta 1 y la lectura en la pregunta 6. La parte escrita y la entrevista oral docente se completan en las dos actividades siguientes.</p><p>El cuestionario permite intentos de práctica. Su finalización registra que se realizó la prueba, no una aprobación automática del nivel A2.</p>',
+            '<p>Prueba de logro piloto: 5 preguntas de Listening, 5 de Reading y 5 de uso del idioma. Tiempo de referencia: 20 minutos. El audio está en la pregunta 1 y la lectura en la pregunta 6. La actividad de Writing y la evaluación oral final se completan en actividades separadas; Speaking se entrega como audio y recibe revisión docente asincrónica.</p><p>El cuestionario permite intentos de práctica. Su finalización registra que se realizó la prueba, no una aprobación automática del nivel A2.</p>',
             $finalquestions,
             null,
             0
