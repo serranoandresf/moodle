@@ -598,6 +598,13 @@ function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit, string
     $definition->rubric['options']['lockzeropoints'] = 0;
 
     if ($existingdefinition && $type === 'speaking') {
+        // Any active rubric instance is historical evidence. Do not change even text-only
+        // descriptors in place: the wording shown beside an existing grade is part of its record.
+        if ($controller->has_active_instances()) {
+            mtrace('udo: HOLD REVIEW — final Speaking rubric in ' . $level . ' has active graded instances; preserving its complete historic definition.');
+            return false;
+        }
+
         // Preserve the A1 historic rubric IDs and scores while clarifying the old
         // zero-band wording. This is a text-only edit (Moodle change level 1).
         if ($level === 'A1') {
