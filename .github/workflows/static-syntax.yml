@@ -447,7 +447,9 @@ jobs:
             --output "$RUNNER_TEMP/student-unit-1.html"
           grep -qi "Hello! Nice to meet you" "$RUNNER_TEMP/student-unit-1.html"
           assert_sql "Student first lesson completion persisted in PostgreSQL" \
-            "SELECT COUNT(*) FROM mdl_course_modules_completion WHERE userid = $STUDENT_ID AND coursemoduleid = $PAGE_CM AND completionstate = 1 AND viewed = 1" "1"
+            "SELECT COUNT(*) FROM mdl_course_modules_completion WHERE userid = $STUDENT_ID AND coursemoduleid = $PAGE_CM AND completionstate = 1" "1"
+          assert_sql "Student first lesson view event persisted in Moodle's viewed table" \
+            "SELECT COUNT(*) FROM mdl_course_modules_viewed WHERE userid = $STUDENT_ID AND coursemoduleid = $PAGE_CM" "1"
           assert_sql "Student has no quiz attempt after one lesson visit" \
             "SELECT COUNT(*) FROM mdl_quiz_attempts WHERE userid = $STUDENT_ID AND quiz = (SELECT instance FROM mdl_course_modules WHERE id = $QUIZ_CM)" "0"
           assert_sql "One lesson view does not complete the whole A1 course" \
@@ -461,7 +463,9 @@ jobs:
             "$MOODLE_BASE/course/view.php?id=$COURSE_ID" \
             --output "$RUNNER_TEMP/student-course-second-session.html"
           assert_sql "Completed lesson remains complete after independent second login" \
-            "SELECT COUNT(*) FROM mdl_course_modules_completion WHERE userid = $STUDENT_ID AND coursemoduleid = $PAGE_CM AND completionstate = 1 AND viewed = 1" "1"
+            "SELECT COUNT(*) FROM mdl_course_modules_completion WHERE userid = $STUDENT_ID AND coursemoduleid = $PAGE_CM AND completionstate = 1" "1"
+          assert_sql "Lesson view evidence remains after independent second login" \
+            "SELECT COUNT(*) FROM mdl_course_modules_viewed WHERE userid = $STUDENT_ID AND coursemoduleid = $PAGE_CM" "1"
           assert_sql "Course remains incomplete after independent second login" \
             "SELECT COALESCE((SELECT timecompleted FROM mdl_course_completions WHERE course = $COURSE_ID AND userid = $STUDENT_ID), 0)" "0"
           assert_sql "No certificate is issued after only one lesson is visited" \
