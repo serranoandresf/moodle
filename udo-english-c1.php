@@ -695,7 +695,7 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
     $assert('C1 objective quiz discloses synthetic replayable audio and provisional status',
         str_contains((string)$finalquiz->name,'provisional')
         && str_contains((string)$finalquiz->intro,'NO ES UNA ADMINISTRACIÓN ESTANDARIZADA DE EX-C1-1')
-        && str_contains((string)$finalquiz->intro,'permiten repetición'));
+        && str_contains((string)$finalquiz->intro,'El reproductor permite repetición'));
     $historicalattempts=$DB->count_records('quiz_attempts',['quiz'=>$finalquiz->id]);
     $assert('C1 objective defaults apply before first use; historical settings are preserved',
         $historicalattempts>0 || ((int)$finalquiz->timelimit===1680 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts<=1));
