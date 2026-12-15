@@ -7,7 +7,6 @@ use core_privacy\local\metadata\collection;
 use core_privacy\local\metadata\provider as metadata_provider;
 use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\approved_userlist;
-use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\contextlist;
 use core_privacy\local\request\core_userlist_provider;
 use core_privacy\local\request\userlist;
@@ -172,7 +171,7 @@ final class provider implements metadata_provider, plugin_provider, core_userlis
     public static function delete_data_for_user(approved_contextlist $contextlist): void {
         global $DB;
 
-        $userid = $contextlist->get_userid();
+        $userid = $contextlist->get_user()->id;
         foreach ($contextlist->get_contexts() as $context) {
             if ($context->contextlevel !== CONTEXT_MODULE) {
                 continue;
