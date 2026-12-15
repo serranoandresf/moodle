@@ -271,9 +271,33 @@ jobs:
             exit "$MOODLE_BOOTSTRAP_STATUS"
           fi
 
+          # Identify library paths and load each Moodle API separately. Keep memory
+          # unlimited for this disposable CLI verification, just like Moodle admin CLI.
+          MOODLE_LIBRARY_LOG="$RUNNER_TEMP/moodle-library-probe.log"
+          set +e
+          docker exec -u www-data "$APP" php -d memory_limit=-1 -d display_errors=1 -r '
+            define("CLI_SCRIPT", true);
+            require "/var/www/moodle/config.php";
+            echo "CHECKPOINT: dirroot=" . $CFG->dirroot . "\\n";
+            echo "CHECKPOINT: user library exists=" . (int)is_file($CFG->dirroot . "/user/lib.php") . "\\n";
+            echo "CHECKPOINT: enrol library exists=" . (int)is_file($CFG->dirroot . "/enrol/lib.php") . "\\n";
+            require_once($CFG->dirroot . "/user/lib.php");
+            echo "CHECKPOINT: user library loaded; user_create_user=" . (int)function_exists("user_create_user") . "\\n";
+            require_once($CFG->dirroot . "/enrol/lib.php");
+            echo "CHECKPOINT: enrol library loaded; enrol_get_plugin=" . (int)function_exists("enrol_get_plugin") . "\\n";
+          ' > "$MOODLE_LIBRARY_LOG" 2>&1
+          MOODLE_LIBRARY_STATUS=$?
+          set -e
+          echo "Moodle library probe exit=$MOODLE_LIBRARY_STATUS:"
+          cat "$MOODLE_LIBRARY_LOG"
+          if [ "$MOODLE_LIBRARY_STATUS" -ne 0 ]; then
+            echo "A Moodle API library could not be loaded in the CLI process." >&2
+            exit "$MOODLE_LIBRARY_STATUS"
+          fi
+
           STUDENT_CREATE_LOG="$RUNNER_TEMP/create-smoke-student.log"
           set +e
-          docker exec -u www-data "$APP" php -d display_errors=1 -d error_reporting=-1 -r '
+          docker exec -u www-data "$APP" php -d memory_limit=-1 -d display_errors=1 -d error_reporting=-1 -r '
             define("CLI_SCRIPT", true);
             require "/var/www/moodle/config.php";
             require_once($CFG->dirroot . "/user/lib.php");
