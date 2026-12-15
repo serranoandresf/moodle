@@ -559,7 +559,7 @@ El estado de cada control comienza como **Not run** salvo evidencia verificable 
 
 **Aprobado cuando:** el mismo estudiante vuelve a iniciar sesión desde una sesión independiente y Moodle recupera desde PostgreSQL la actividad ya completada; no solicita repetirla ni marca como aprobado el curso completo por una única visita; no se emite certificado.
 
-**Estado:** criterio de aceptación documentado; implementación y ejecución HTTP/DB en el smoke test pendientes.
+**Estado:** implementación HTTP/DB incorporada en el smoke test. Ejecución `49443493238`: los seis constructores completaron integridad (A1 24/24, A2 92/92, B1 92/92, B2 94/94, C1/C2 96/96); las comprobaciones de cursos, bancos provisionales, configuración Speaking y cero certificados pasaron. La prueba se detuvo al crear el usuario temporal (`docker exec php -r` exit code 255), antes del login/visita de unidad; por tanto, no hay resultado todavía sobre persistencia entre sesiones. El siguiente run `49444614331` añade captura visible del error PHP, estado/OOM del contenedor y aumenta workers efímeros a cuatro para diagnóstico.
 
 
 ### E2E-82 — Ensayo aislado de backup/restauración y recuperación del progreso
