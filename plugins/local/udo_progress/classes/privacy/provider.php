@@ -7,13 +7,15 @@ use core_privacy\local\metadata\collection;
 use core_privacy\local\metadata\provider as metadata_provider;
 use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\contextlist;
+use core_privacy\local\request\core_userlist_provider;
+use core_privacy\local\request\userlist;
 use core_privacy\local\request\plugin\provider as plugin_provider;
 use core_privacy\local\request\writer;
 
 /**
  * Privacy API implementation for UDO audio resume data.
  */
-final class provider implements metadata_provider, plugin_provider {
+final class provider implements metadata_provider, plugin_provider, core_userlist_provider {
     /**
      * Describe the user data stored by this plugin.
      *
@@ -60,6 +62,29 @@ final class provider implements metadata_provider, plugin_provider {
         ]);
 
         return $contextlist;
+    }
+
+    /**
+     * Find all users who have resume data in one activity context.
+     *
+     * @param userlist $userlist User list supplied by Moodle.
+     */
+    public static function get_users_in_context(userlist $userlist): void {
+        $context = $userlist->get_context();
+        if ($context->contextlevel !== CONTEXT_MODULE) {
+            return;
+        }
+
+        $sql = "SELECT p.userid
+                  FROM {local_udo_media_progress} p
+                  JOIN {course_modules} cm ON cm.id = p.cmid
+                  JOIN {modules} m ON m.id = cm.module
+                 WHERE p.cmid = :cmid
+                   AND m.name = :modname";
+        $userlist->add_from_sql('userid', $sql, [
+            'cmid' => $context->instanceid,
+            'modname' => 'page',
+        ]);
     }
 
     /**
