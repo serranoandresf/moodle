@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="local/udo_progress/db" VERSION="20261214" COMMENT="XMLDB file for local_udo_progress">
+<XMLDB PATH="local/udo_progress/db" VERSION="20261215" COMMENT="XMLDB file for local_udo_progress">
   <TABLES>
     <TABLE NAME="local_udo_media_progress" COMMENT="Per-user resume position for UDO English lesson audio.">
       <FIELDS>
