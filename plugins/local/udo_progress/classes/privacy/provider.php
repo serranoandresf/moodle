@@ -6,6 +6,7 @@ defined('MOODLE_INTERNAL') || die();
 use core_privacy\local\metadata\collection;
 use core_privacy\local\metadata\provider as metadata_provider;
 use core_privacy\local\request\approved_contextlist;
+use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\contextlist;
 use core_privacy\local\request\core_userlist_provider;
 use core_privacy\local\request\userlist;
@@ -136,6 +137,29 @@ final class provider implements metadata_provider, plugin_provider, core_userlis
         }
 
         $DB->delete_records('local_udo_media_progress', ['cmid' => $context->instanceid]);
+    }
+
+    /**
+     * Delete multiple users' progress records within one module context.
+     *
+     * @param approved_userlist $userlist Approved context and user list.
+     */
+    public static function delete_data_for_users(approved_userlist $userlist): void {
+        global $DB;
+
+        $context = $userlist->get_context();
+        $userids = $userlist->get_userids();
+        if ($context->contextlevel !== CONTEXT_MODULE || !$userids) {
+            return;
+        }
+
+        [$usersql, $params] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 'userid');
+        $params['cmid'] = $context->instanceid;
+        $DB->delete_records_select(
+            'local_udo_media_progress',
+            "cmid = :cmid AND userid {$usersql}",
+            $params
+        );
     }
 
     /**
