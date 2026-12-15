@@ -472,3 +472,16 @@ Se añadió `.github/workflows/static-syntax.yml` a la rama de integración. El 
 La primera ejecución detectó un error real de sintaxis en `udo-english-c2.php`: una condición `str_contains()` quedó fuera de su llamada a `$assert()`, con paréntesis desbalanceados. Se corrigió en el commit `ade8c7bd48316a824940cc9977632919debe596e`; la segunda ejecución pasó ambos trabajos.
 
 **Límite:** esta validación acredita sintaxis de los archivos fuente, no la instalación de Moodle 5.2, ejecución de configuradores, integridad de bancos persistidos, generación/reproducción de audios, emisión de CustomCert, construcción Docker completa ni restauración PostgreSQL + `moodledata`. Esos controles conservan su estado pendiente y no deben marcarse como Pass.
+
+### Ejecución adicional — 14 de diciembre de 2026 (hora Colombia)
+
+**Evidencia:** https://github.com/serranoandresf/moodle/actions/runs/49433968129
+
+| Control | Resultado | Alcance |
+|---|---|---|
+| PHP 8.4 lint | Pass | 22 archivos PHP, incluido `scripts/patch-customcert-automatic-issuance.php` con la segunda validación de evidencia del revisor |
+| Bash syntax | Pass | 10 scripts del repositorio |
+
+Esta ejecución se disparó por el cambio de la ruta central de emisión. Ambos trabajos terminaron correctamente. La advertencia no bloqueante de GitHub sobre la transición del runtime de Node.js de `actions/checkout` no altera el resultado del lint; se conserva como tarea de mantenimiento del workflow.
+
+**Alcance:** vuelve a acreditar sintaxis PHP y shell. No acredita que Moodle complete el recorrido, que el plugin pueda instalarse, que las tablas reales tengan los estados esperados ni que el servicio CustomCert funcione en runtime. E2E-71, E2E-72 y E2E-77 continúan **Not run** hasta ejecutar Moodle 5.2 en un entorno aislado.
