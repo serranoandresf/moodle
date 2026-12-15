@@ -592,6 +592,20 @@ El estado de cada control comienza como **Not run** salvo evidencia verificable 
 
 **Estado:** corrección implementada: en A2, B1, B2, C1 y C2, el helper `$pluginvalue` acepta ahora `name` como tercer argumento opcional (por defecto `enabled`) y filtra el parámetro solicitado. La comprobación B2 también se alineó con el texto real del aviso provisional (`no incluyen archivos de audio MP3/WAV`). Pendiente de repetir el smoke test; el nuevo workflow verifica los seis registros de Speaking desde SQL y exige éxito explícito de los seis constructores.
 
+
+### E2E-84 — Coherencia de consignas Speaking asincrónicas C1/C2
+
+1. En un curso nuevo C1, comprobar que la actividad final conserva el prompt asincrónico sobre un servicio público de la ciudad, impacto/evidencia y la pregunta fuente sobre el gasto público aunque aumenten los impuestos.
+2. En C1, comprobar que la instrucción exige un único audio, que el docente escucha y califica después de la entrega, que no se requiere conexión en directo y que la entrega por sí sola no concede aprobación.
+3. En C2, comprobar que la actividad final conserva el prompt de decisión presupuestaria de una ciudad, los costes de oportunidad, los efectos en distintos grupos y la evidencia que podría modificar la recomendación.
+4. En C2, comprobar que se exige un único audio y revisión docente posterior; no se acepta como prueba la antigua consigna de observación oral en vivo que fue reemplazada en nuevos cohortes.
+5. Confirmar que las rúbricas y la calificación docente siguen siendo necesarias para finalizar Speaking y que `completionstate` no se marca completo por el simple envío.
+6. Ejecutar de nuevo la integridad completa C1/C2. Los constructores deben comparar el texto que realmente publican, no consignas retiradas de una versión anterior.
+
+**Aprobado cuando:** la consigna vigente, el modo de entrega asincrónico, la revisión humana y el bloqueo de aprobación automática concuerdan en el curso visible y en las reglas de finalización. Las evidencias históricas no se reescriben.
+
+**Estado:** verificadores de C1/C2 actualizados para contrastar las consignas de Speaking asincrónico actuales y no las antiguas referencias en vivo. Pendiente repetir el smoke test completo.
+
 ## 10. Validación automatizada de sintaxis — 14 de diciembre de 2026
 
 Se añadió `.github/workflows/static-syntax.yml` a la rama de integración. El flujo se ejecuta en GitHub Actions para las solicitudes de integración dirigidas a `main` y no realiza despliegues ni modifica Railway.
