@@ -11,7 +11,7 @@ Local Moodle plugin that saves and restores the current user's playback position
 - Restores the server-saved position after the same learner signs in on another device.
 - Saves during playback (about every five seconds), on pause, on seeking, and when the page becomes hidden.
 - Uses browser local storage only as a temporary retry queue when a server request fails or the connection is interrupted. It is namespaced by Moodle user, course-module and filename. It is not the source of truth; pending data is sent to Moodle when connectivity returns or that page is opened again.
-- Uses Moodle's AJAX external API, activity context validation, and the `mod/page:view` capability.
+- Uses Moodle's AJAX external API, requires a logged-in non-guest account, validates the activity context, and checks the `mod/page:view` capability.
 - Includes Moodle Privacy API metadata, context and user enumeration, export, single-user deletion and multi-user deletion support.
 - Removes stored rows when the corresponding Moodle course-module activity or Moodle user account is deleted.
 - Includes an upgrade script for installations that used an earlier draft schema without the revision field.
@@ -36,7 +36,7 @@ This branch is a proposal and is not installed on the live campus. Do not merge 
 
 1. Build against Moodle 5.2.6 (plugin minimum is Moodle 5.2.0) and run PHP lint on every PHP file in this plugin.
 2. Validate `db/install.xml` with Moodle's XMLDB tooling and verify the table's unique `(userid, cmid)` index and `cmid` cleanup index are created. There are intentionally no database foreign-key constraints: the module-deletion observer and Moodle Privacy API perform cleanup without blocking deletion.
-3. Run Moodle's plugin validation and confirm that the external AJAX services are registered and callable only by an authenticated user with access to the Page activity. Verify the expected file hash is passed from the page hook and rejected if the stored audio has changed. Confirm that a stale `baserevision` returns a conflict without changing the server row.
+3. Run Moodle's plugin validation and confirm that the external AJAX services are registered and callable only by an authenticated non-guest user with access to the Page activity. Verify the expected file hash is passed from the page hook and rejected if the stored audio has changed. Confirm that a stale `baserevision` returns a conflict without changing the server row.
 4. As Student A, play an audio for at least 20 seconds, pause, sign out, sign in from a second browser/device, and verify the player resumes near the saved position.
 5. Seek backwards and forwards; verify position saves while reported playback time does not count seeking as listening.
 6. Disconnect the browser, continue briefly, close and reopen the browser, reconnect, and verify the local retry queue is sent to Moodle and a second device then sees the server-saved point.
