@@ -6,7 +6,7 @@ Local Moodle plugin that saves and restores the current user's playback position
 
 - Tracks only audio files embedded in UDO English unit Page activities, using the existing `udo-<level>_uNN_dialogue.mp3` naming convention.
 - Stores one record per Moodle user and Page activity in the Moodle database.
-- Keys the saved position to the actual Moodle file content hash. When the audio file changes, an old position is not restored into the new file.
+- The page hook supplies the exact Moodle file content hash rendered for that lesson. Both restore and save verify the current hash; a stale page or retry buffer cannot write a position into a replacement audio file.
 - Restores the server-saved position after the same learner signs in on another device.
 - Saves during playback (about every five seconds), on pause, on seeking, and when the page becomes hidden.
 - Uses browser local storage only as a temporary retry queue when a server request fails or the connection is interrupted. It is namespaced by Moodle user, course-module and filename. It is not the source of truth; pending data is sent to Moodle when connectivity returns or that page is opened again.
@@ -33,7 +33,7 @@ This branch is a proposal and is not installed on the live campus. Do not merge 
 
 1. Build the Moodle 5.2.6 image and run PHP lint on every PHP file in this plugin.
 2. Validate `db/install.xml` with Moodle's XMLDB tooling and verify the table/index/foreign keys are created.
-3. Run Moodle's plugin validation and confirm that the external AJAX services are registered and callable only by an authenticated user with access to the Page activity.
+3. Run Moodle's plugin validation and confirm that the external AJAX services are registered and callable only by an authenticated user with access to the Page activity. Verify the expected file hash is passed from the page hook and rejected if the stored audio has changed.
 4. As Student A, play an audio for at least 20 seconds, pause, sign out, sign in from a second browser/device, and verify the player resumes near the saved position.
 5. Seek backwards and forwards; verify position saves while reported playback time does not count seeking as listening.
 6. Disconnect the browser, continue briefly, close and reopen the browser, reconnect, and verify the local retry queue is sent to Moodle and a second device then sees the server-saved point.
