@@ -1,0 +1,253 @@
+define(['core/ajax'], function(Ajax) {
+    'use strict';
+
+    const SELECTOR = [
+        '.udo-a1-listening-practice audio',
+        '.udo-a2-listening-practice audio',
+        '.udo-b1-listening-practice audio',
+        '.udo-b2-listening-practice audio',
+        '.udo-c1-listening-practice audio',
+        '.udo-c2-listening-practice audio'
+    ].join(', ');
+
+    const FILENAME_PATTERN = /(?:^|\/)(udo_(?:a1|a2|b1|b2|c1|c2)_u[0-9]{2}_dialogue\.mp3)(?:[?#]|$)/i;
+
+    const request = (methodname, args) => Ajax.call([{methodname, args}])[0];
+
+    const formatTime = (seconds) => {
+        const value = Math.max(0, Math.floor(Number(seconds) || 0));
+        const minutes = Math.floor(value / 60);
+        const remainder = value % 60;
+        return minutes + ':' + String(remainder).padStart(2, '0');
+    };
+
+    const readPending = (key) => {
+        try {
+            const raw = window.localStorage.getItem(key);
+            if (!raw) {
+                return null;
+            }
+            const data = JSON.parse(raw);
+            if (!data || !Number.isFinite(Number(data.position)) ||
+                    !Number.isFinite(Number(data.duration)) ||
+                    !Number.isFinite(Number(data.updatedAt))) {
+                return null;
+            }
+            return {
+                position: Math.max(0, Number(data.position)),
+                duration: Math.max(0, Number(data.duration)),
+                playedseconds: Math.max(0, Math.min(86400, Number(data.playedseconds) || 0)),
+                updatedAt: Number(data.updatedAt)
+            };
+        } catch (error) {
+            return null;
+        }
+    };
+
+    const initPlayer = (audio, cmid, userid) => {
+        if (audio.dataset.udoProgressAttached === '1') {
+            return;
+        }
+
+        const source = audio.querySelector('source[src]');
+        const sourceUrl = source ? source.getAttribute('src') : (audio.currentSrc || '');
+        const match = String(sourceUrl).match(FILENAME_PATTERN);
+        if (!match) {
+            return;
+        }
+
+        const filename = match[1];
+        const storageKey = 'udo:audio-progress:v1:' + userid + ':' + cmid + ':' + filename;
+        const localPending = readPending(storageKey);
+        let pendingPosition = localPending ? localPending.position : 0;
+        let pendingDuration = localPending ? localPending.duration : 0;
+        let pendingUpdatedAt = localPending ? localPending.updatedAt : 0;
+        let unsentSeconds = localPending ? localPending.playedseconds : 0;
+        let dirty = Boolean(localPending);
+        let inFlight = false;
+        let previousMediaTime = null;
+        let lastQueueTime = 0;
+        let userHasStarted = false;
+
+        audio.dataset.udoProgressAttached = '1';
+
+        const status = document.createElement('p');
+        status.className = 'udo-audio-progress-status';
+        status.setAttribute('role', 'status');
+        status.setAttribute('aria-live', 'polite');
+        status.textContent = 'El punto de reproducción se sincroniza con tu cuenta. Esto no marca la actividad como aprobada.';
+        audio.insertAdjacentElement('afterend', status);
+
+        const persistPending = () => {
+            try {
+                if (dirty) {
+                    window.localStorage.setItem(storageKey, JSON.stringify({
+                        position: pendingPosition,
+                        duration: pendingDuration,
+                        playedseconds: unsentSeconds,
+                        updatedAt: pendingUpdatedAt
+                    }));
+                } else {
+                    window.localStorage.removeItem(storageKey);
+                }
+            } catch (error) {
+                // Browser storage is only an offline retry buffer. Moodle remains authoritative.
+            }
+        };
+
+        const flush = async() => {
+            if (inFlight || !dirty || !Number.isFinite(pendingDuration) ||
+                    pendingDuration < 0.1 || pendingDuration > 7200) {
+                return;
+            }
+
+            const secondsToSend = Math.min(10, Math.floor(unsentSeconds));
+            const payload = {
+                cmid: Number(cmid),
+                filename,
+                position: Math.max(0, Math.min(pendingDuration, pendingPosition)),
+                duration: pendingDuration,
+                playedseconds: secondsToSend
+            };
+
+            unsentSeconds = Math.max(0, unsentSeconds - secondsToSend);
+            dirty = unsentSeconds >= 1;
+            persistPending();
+            inFlight = true;
+
+            try {
+                await request('local_udo_progress_save_progress', payload);
+                if (!dirty) {
+                    status.textContent = 'Posición sincronizada con tu cuenta. Puedes continuar desde ' +
+                        formatTime(payload.position) + '.';
+                }
+            } catch (error) {
+                unsentSeconds = Math.min(86400, unsentSeconds + secondsToSend);
+                dirty = true;
+                persistPending();
+                status.textContent = 'No se pudo sincronizar ahora. El avance pendiente se conservará en este navegador y se enviará cuando vuelva la conexión.';
+            } finally {
+                inFlight = false;
+                if (dirty && navigator.onLine) {
+                    window.setTimeout(flush, 300);
+                }
+            }
+        };
+
+        const queuePosition = (playbackDelta = 0) => {
+            if (!Number.isFinite(audio.currentTime) || !Number.isFinite(audio.duration) ||
+                    audio.duration < 0.1 || audio.duration > 7200) {
+                return;
+            }
+
+            if (playbackDelta > 0 && playbackDelta <= 1.5) {
+                unsentSeconds = Math.min(86400, unsentSeconds + playbackDelta);
+            }
+
+            pendingPosition = audio.currentTime;
+            pendingDuration = audio.duration;
+            pendingUpdatedAt = Date.now();
+            dirty = true;
+            persistPending();
+            flush();
+        };
+
+        audio.addEventListener('loadedmetadata', () => {
+            request('local_udo_progress_get_progress', {cmid: Number(cmid), filename})
+                .then((saved) => {
+                    const serverTime = Number(saved.timemodified || 0) * 1000;
+                    const localIsNewer = localPending && localPending.updatedAt > serverTime;
+                    let resumePosition = Number(saved.position || 0);
+
+                    if (localIsNewer) {
+                        resumePosition = localPending.position;
+                        status.textContent = 'Se encontró avance pendiente de sincronizar desde este dispositivo.';
+                        dirty = true;
+                        flush();
+                    } else if (localPending) {
+                        // The server has a newer confirmed record; discard the stale local retry buffer.
+                        dirty = false;
+                        unsentSeconds = 0;
+                        persistPending();
+                    }
+
+                    if (!userHasStarted && audio.currentTime < 0.5 &&
+                            resumePosition > 1 && resumePosition < audio.duration - 2) {
+                        audio.currentTime = Math.min(resumePosition, audio.duration - 1);
+                        status.textContent = 'Puedes continuar desde ' + formatTime(resumePosition) +
+                            '. El punto de reproducción se guarda en tu cuenta.';
+                    }
+                })
+                .catch(() => {
+                    if (localPending && !userHasStarted && audio.currentTime < 0.5 &&
+                            localPending.position > 1 && localPending.position < audio.duration - 2) {
+                        audio.currentTime = Math.min(localPending.position, audio.duration - 1);
+                    }
+                    status.textContent = 'No se pudo consultar el servidor. Se conservará el avance pendiente de este dispositivo hasta recuperar la conexión.';
+                });
+        }, {once: true});
+
+        audio.addEventListener('play', () => {
+            userHasStarted = true;
+            previousMediaTime = audio.currentTime;
+        });
+
+        audio.addEventListener('timeupdate', () => {
+            let delta = 0;
+            if (!audio.paused && !audio.seeking && previousMediaTime !== null) {
+                const candidate = audio.currentTime - previousMediaTime;
+                if (candidate > 0 && candidate <= 1.5) {
+                    delta = candidate;
+                }
+            }
+            previousMediaTime = audio.currentTime;
+
+            const now = Date.now();
+            if (now - lastQueueTime >= 5000) {
+                lastQueueTime = now;
+                queuePosition(delta);
+            } else if (delta > 0) {
+                unsentSeconds = Math.min(86400, unsentSeconds + delta);
+            }
+        });
+
+        audio.addEventListener('seeking', () => {
+            previousMediaTime = null;
+        });
+
+        audio.addEventListener('seeked', () => {
+            previousMediaTime = audio.currentTime;
+            queuePosition(0);
+        });
+
+        audio.addEventListener('pause', () => {
+            previousMediaTime = audio.currentTime;
+            queuePosition(0);
+        });
+
+        audio.addEventListener('ended', () => {
+            previousMediaTime = audio.currentTime;
+            queuePosition(0);
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && !audio.paused) {
+                queuePosition(0);
+            }
+        });
+
+        window.addEventListener('online', () => {
+            if (dirty) {
+                flush();
+            }
+        });
+    };
+
+    return {
+        init: function(cmid, userid) {
+            document.querySelectorAll(SELECTOR).forEach((audio) => {
+                initPlayer(audio, cmid, userid);
+            });
+        }
+    };
+});
