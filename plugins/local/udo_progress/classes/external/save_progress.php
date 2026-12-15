@@ -152,6 +152,8 @@ final class save_progress extends external_api {
 
                 $record->filename = $params['filename'];
                 $record->filehash = $currentfilehash;
+                // The new audio version starts a fresh progress history.
+                $record->timecreated = $now;
                 $record->position = $position;
                 $record->furthestposition = $position;
                 $record->duration = $duration;
