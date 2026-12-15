@@ -594,14 +594,13 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
     };
     $guidecm=$getcm('UDO-ENG-C2-GUIDE');
     $guidepage=$DB->get_record('page',['id'=>$guidecm->instance],'*',MUST_EXIST);
-    $assert('C2 guide discloses provisional objective bank and missing source audio',
+    $assert('C2 guide discloses provisional objective bank, missing source audio and final task alignment',
         str_contains((string)$guidepage->content,'práctica provisional')
         && str_contains((string)$guidepage->content,'GIFT fuente')
         && str_contains((string)$guidepage->content,'AU01/AU02')
         && str_contains((string)$guidepage->content,'resiliencia de los jóvenes')
-        && str_contains((string)$guidepage->content,'adaptación a un cambio importante'));
-        str_contains((string)$guidepage->content,'cuestionario objetivo de 26 minutos (Listening 8, Reading 10 y Language 8)')
-        && str_contains((string)$guidepage->content,'resiliencia de los jóvenes')
+        && str_contains((string)$guidepage->content,'adaptación a un cambio importante')
+        && str_contains((string)$guidepage->content,'cuestionario objetivo de 26 minutos (Listening 8, Reading 10 y Language 8)')
         && str_contains((string)$guidepage->content,'experiencia de adaptación')
         && str_contains((string)$guidepage->content,'Writing de al menos 200 palabras (14)'));
     $rubricready = static function(int $cmid): bool {
