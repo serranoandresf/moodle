@@ -1,14 +1,14 @@
 <?php
-namespace local_udo_progress\\external;
+namespace local_udo_progress\external;
 
 defined('MOODLE_INTERNAL') || die();
 
 use context_module;
-use core_external\\external_api;
-use core_external\\external_function_parameters;
-use core_external\\external_single_structure;
-use core_external\\external_value;
-use local_udo_progress\\local\\progress_helper;
+use core_external\external_api;
+use core_external\external_function_parameters;
+use core_external\external_single_structure;
+use core_external\external_value;
+use local_udo_progress\local\progress_helper;
 
 /**
  * Return the authenticated user's saved position for one UDO lesson audio.
