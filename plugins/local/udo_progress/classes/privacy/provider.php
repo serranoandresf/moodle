@@ -1,14 +1,14 @@
 <?php
-namespace local_udo_progress\\privacy;
+namespace local_udo_progress\privacy;
 
 defined('MOODLE_INTERNAL') || die();
 
-use core_privacy\\local\\metadata\\collection;
-use core_privacy\\local\\metadata\\provider as metadata_provider;
-use core_privacy\\local\\request\\approved_contextlist;
-use core_privacy\\local\\request\\contextlist;
-use core_privacy\\local\\request\\plugin\\provider as plugin_provider;
-use core_privacy\\local\\request\\writer;
+use core_privacy\local\metadata\collection;
+use core_privacy\local\metadata\provider as metadata_provider;
+use core_privacy\local\request\approved_contextlist;
+use core_privacy\local\request\contextlist;
+use core_privacy\local\request\plugin\provider as plugin_provider;
+use core_privacy\local\request\writer;
 
 /**
  * Privacy API implementation for UDO audio resume data.
@@ -101,9 +101,9 @@ final class provider implements metadata_provider, plugin_provider {
     /**
      * Delete all users' progress from one module context.
      *
-     * @param \\context $context Moodle context.
+     * @param \context $context Moodle context.
      */
-    public static function delete_data_for_all_users_in_context(\\context $context): void {
+    public static function delete_data_for_all_users_in_context(\context $context): void {
         global $DB;
 
         if ($context->contextlevel !== CONTEXT_MODULE) {
