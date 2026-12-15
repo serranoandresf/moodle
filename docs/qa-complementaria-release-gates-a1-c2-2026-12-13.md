@@ -470,7 +470,7 @@ El estado de cada control comienza como **Not run** salvo evidencia verificable 
 
 **Aprobado cuando:** los tres perfiles de cada acento tienen salidas distintas y válidas en la versión exacta del contenedor, la revisión humana confirma inteligibilidad y contraste, y B2/C1/C2 mantienen el acento británico esperado.
 
-**Estado:** Not run con eSpeak-NG 1.52.0 de Debian Trixie. Una prueba preliminar con eSpeak 1.48.15 del contenedor de análisis reprodujo el defecto: `en-gb+f2`, `en-gb+m3` y `en-gb+f4` generaron el mismo WAV; `en+f2`, `en+m3` y `en+f4` sí generaron WAV distintos, mientras `en` y `en-gb` produjeron la misma muestra base. Los tres generadores de B2/C1/C2 cambiaron a `BASE_VOICE=en`; el build completo debe confirmar el comportamiento en la versión exacta de Trixie y la audición humana sigue pendiente.
+**Estado:** Not run con eSpeak-NG 1.52.0 de Debian Trixie. Una prueba preliminar con eSpeak 1.48.15 del contenedor de análisis reprodujo el defecto: `en-gb+f2`, `en-gb+m3` y `en-gb+f4` generaron el mismo WAV; `en+f2`, `en+m3` y `en+f4` sí generaron WAV distintos, mientras `en` y `en-gb` produjeron la misma muestra base. Se probaron localmente seis combinaciones de base/velocidad (`en-us` para A1–B1 y `en` para B2–C2) y las seis ternas f2/m3/f4 produjeron salidas distintas. Los tres generadores de B2/C1/C2 cambiaron a `BASE_VOICE=en`. Además, la lista oficial del paquete Trixie `espeak-ng-data` contiene el identificador moderno `en-GB-x-rp` y no el antiguo `en-uk-rp`; se actualizaron sus 24 usos en el generador de audios ampliados. El build completo debe confirmar ambos cambios con la versión exacta de Trixie y la audición humana sigue pendiente.
 
 ### Construcción integral de la imagen — 14 de diciembre de 2026 (hora Colombia; registros GitHub en UTC)
 
@@ -482,7 +482,7 @@ El estado de cada control comienza como **Not run** salvo evidencia verificable 
 | Bash syntax | Pass | 10 scripts |
 | Docker image build (no push) | Fail | `generate-b2-audio.sh` detectó que `en-gb+f2`, `en-gb+m3` y `en-gb+f4` generaban el mismo WAV; el build se detuvo en Dockerfile, línea 119. |
 
-**Corrección aplicada en la rama:** B2, C1 y C2 usan ahora `BASE_VOICE=en` al aplicar variantes `+f2/+m3/+f4`. La prueba preliminar del motor eSpeak 1.48.15 confirma que el selector genérico `en` aplica las variantes y produce tres salidas distintas, mientras el selector `en-gb` las ignoraba en esa versión. No se marca el problema como resuelto hasta que el build vuelva a pasar con el paquete real eSpeak-NG de Debian Trixie; la comprobación humana de acento/calidad sigue pendiente. La imagen no se publicó y no hubo despliegue.
+**Corrección aplicada en la rama:** B2, C1 y C2 usan ahora `BASE_VOICE=en` al aplicar variantes `+f2/+m3/+f4`. También se sustituyeron 24 referencias heredadas `en-uk-rp` por el nombre BCP 47 de eSpeak-NG `en-gb-x-rp`, que sí figura en el paquete Trixie. La prueba preliminar del motor eSpeak 1.48.15 confirma que el selector genérico `en` aplica las variantes y produce tres salidas distintas, mientras el selector `en-gb` las ignoraba en esa versión. No se marca el problema como resuelto hasta que el build vuelva a pasar con el paquete real eSpeak-NG de Debian Trixie; la comprobación humana de acento/calidad sigue pendiente. La imagen no se publicó y no hubo despliegue.
 
 ## 10. Validación automatizada de sintaxis — 14 de diciembre de 2026
 
