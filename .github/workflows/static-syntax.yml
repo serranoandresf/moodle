@@ -172,8 +172,12 @@ jobs:
             echo "PASS: $label"
           }
 
-          # A Moodle login page alone is insufficient: both advanced builders must
-          # have completed their full integrity validators, not just create partial courses.
+          # A Moodle login page alone is insufficient: every level builder must
+          # complete its full integrity validator, not merely create partial course objects.
+          assert_log "A1 four-skills assessment integrity completed" "udo: A1 four-skills integrity checks passed=24/24"
+          assert_log "A2 constructor integrity validation completed" "udo: A2 integrity checks passed="
+          assert_log "B1 constructor integrity validation completed" "udo: B1 integrity checks passed="
+          assert_log "B2 constructor integrity validation completed" "udo: B2 integrity checks passed="
           assert_log "C1 constructor integrity validation completed" "udo: C1 integrity checks passed="
           assert_log "C2 constructor integrity validation completed" "udo: C2 integrity checks passed="
 
@@ -280,6 +284,18 @@ jobs:
             "SELECT completionview FROM mdl_course_modules WHERE id = $PAGE_CM" "1"
           assert_sql "A1 first lesson uses automatic completion tracking" \
             "SELECT completion FROM mdl_course_modules WHERE id = $PAGE_CM" "2"
+
+          assert_sql "A2 course created after constructor checks" \
+            "SELECT COUNT(*) FROM mdl_course WHERE shortname = 'UDO-ENG-A2' AND idnumber = 'UDO-ENG-A2'" "1"
+          assert_sql "B1 course created after constructor checks" \
+            "SELECT COUNT(*) FROM mdl_course WHERE shortname = 'UDO-ENG-B1' AND idnumber = 'UDO-ENG-B1'" "1"
+          assert_sql "B2 course created after constructor checks" \
+            "SELECT COUNT(*) FROM mdl_course WHERE shortname = 'UDO-ENG-B2' AND idnumber = 'UDO-ENG-B2'" "1"
+
+          for level in A1 A2 B1 B2 C1 C2; do
+            assert_sql "$level final Speaking accepts exactly one audio file with approved formats and size" \
+              "SELECT COUNT(*) FROM mdl_course c JOIN mdl_course_modules cm ON cm.course = c.id JOIN mdl_modules m ON m.id = cm.module AND m.name = 'assign' JOIN mdl_assign a ON a.id = cm.instance JOIN mdl_assign_plugin_config ontext ON ontext.assignment = a.id AND ontext.subtype = 'assignsubmission' AND ontext.plugin = 'onlinetext' AND ontext.name = 'enabled' AND ontext.value = '0' JOIN mdl_assign_plugin_config enabled ON enabled.assignment = a.id AND enabled.subtype = 'assignsubmission' AND enabled.plugin = 'file' AND enabled.name = 'enabled' AND enabled.value = '1' JOIN mdl_assign_plugin_config maxfiles ON maxfiles.assignment = a.id AND maxfiles.subtype = 'assignsubmission' AND maxfiles.plugin = 'file' AND maxfiles.name = 'maxfilesubmissions' AND maxfiles.value = '1' JOIN mdl_assign_plugin_config filetypes ON filetypes.assignment = a.id AND filetypes.subtype = 'assignsubmission' AND filetypes.plugin = 'file' AND filetypes.name = 'filetypeslist' AND filetypes.value = '.mp3,.m4a,.ogg' JOIN mdl_assign_plugin_config maxsize ON maxsize.assignment = a.id AND maxsize.subtype = 'assignsubmission' AND maxsize.plugin = 'file' AND maxsize.name = 'maxsubmissionsizebytes' AND maxsize.value::bigint BETWEEN 1 AND 10485760 WHERE c.idnumber = 'UDO-ENG-' || '$level' AND cm.idnumber = 'UDO-ENG-' || '$level' || '-FINAL-SPEAKING' AND a.nosubmissions = 0" "1"
+          done
 
           login_student() {
             local cookie="$1" login_page="$2" token dashboard_url
