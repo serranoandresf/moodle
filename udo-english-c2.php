@@ -600,9 +600,13 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
         && str_contains((string)$guidepage->content,'AU01/AU02')
         && str_contains((string)$guidepage->content,'resiliencia de los jóvenes')
         && str_contains((string)$guidepage->content,'adaptación a un cambio importante')
-        && str_contains((string)$guidepage->content,'cuestionario objetivo de 26 minutos (Listening 8, Reading 10 y Language 8)')
-        && str_contains((string)$guidepage->content,'experiencia de adaptación')
-        && str_contains((string)$guidepage->content,'Writing de al menos 200 palabras (14)'));
+        && str_contains((string)$guidepage->content,'EX-C2-1 en 45 minutos')
+        && str_contains((string)$guidepage->content,'Reading (10)')
+        && str_contains((string)$guidepage->content,'Language/data (8)')
+        && str_contains((string)$guidepage->content,'Writing (14)')
+        && str_contains((string)$guidepage->content,'Speaking (5)')
+        && str_contains((string)$guidepage->content,'no acredita Listening')
+        && str_contains((string)$guidepage->content,'no es una certificación oficial MCER/CEFR, IELTS ni TOEFL'));
     $rubricready = static function(int $cmid): bool {
         $manager = get_grading_manager(context_module::instance($cmid),'mod_assign','submissions');
         return (bool)$manager->get_controller('rubric')->get_definition(true);
