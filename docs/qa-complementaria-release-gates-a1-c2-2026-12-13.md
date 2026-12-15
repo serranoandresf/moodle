@@ -531,6 +531,20 @@ El estado de cada control comienza como **Not run** salvo evidencia verificable 
 
 **Alcance:** este resultado prueba instalación limpia, configuración inicial y respuesta web básica en una base efímera. No prueba login como estudiante, roles/revisor, progreso persistente entre sesiones/dispositivos, finalización/evaluación, recuperación de backups ni emisión/descarga de PDF/QR. Esas compuertas E2E requieren sus propios escenarios con cuentas separadas.
 
+
+### E2E-80 — Integridad de C1/C2: avisos reales y verificadores sincronizados
+
+1. Ejecutar la instalación limpia de E2E-79 en PostgreSQL desechable y observar la salida completa de los constructores C1 y C2.
+2. En C1, comprobar que la guía conserva el blueprint EX-C1-1 de 45 minutos, los dos requisitos de audio AU01/AU02 no satisfechos por los MP3 sintéticos, el requisito de Speaking docente y la aclaración de que una eventual credencial interna no es certificación oficial. Comprobar que el cuestionario objetivo se llama provisional, incluye el marcador `NO ES UNA ADMINISTRACIÓN ESTANDARIZADA DE EX-C1-1` y advierte que el reproductor permite repetición.
+3. En C2, comprobar que la guía declara el examen fuente de 45 minutos (Listening 8, Reading 10, Language/data 8, Writing 14 y Speaking 5), identifica el banco GIFT incompleto, los audios AU01/AU02 ausentes, el material sintético no equivalente y que no acredita Listening ni nivel formal/oficial.
+4. Comprobar por separado los ítems de C2: seis tareas Writing deben conservar al menos 200 palabras y la tarea fuente sobre resiliencia de jóvenes; Speaking final debe conservar la tarea fuente sobre adaptación a un cambio importante. La guía general no debe ser usada como sustituto de estas evidencias de actividad.
+5. Mantener bloqueado C1/C2 para decisiones formales hasta reconciliar íntegramente el GIFT fuente, importar/grabar y aprobar los audios requeridos, obtener aceptación editorial/acústica y aprobación académica. Corregir una aserción de software no convierte el contenido provisional en evaluación válida.
+6. Registrar para cada aserción verificada el valor real en Moodle y su estado. No aceptar comprobaciones que solo busquen una cadena antigua, ni relajar la detección de provisionalidad, el aviso de audio faltante o la separación entre práctica y examen.
+
+**Aprobado cuando:** los constructores pasan sus validaciones estructurales porque los verificadores concuerdan con la información realmente visible; las advertencias sobre material provisional siguen intactas; las evaluaciones siguen bloqueadas para uso de alto impacto; ninguna política de intento, nota, finalización o certificado se flexibiliza.
+
+**Estado:** dos falsos negativos de texto detectados y corregidos en los verificadores: C1 ahora comprueba la frase real `El reproductor permite repetición`; C2 ahora comprueba el esquema fuente real de 45 minutos y las advertencias actuales, no frases antiguas de 26 minutos o redacciones que ya no están en la guía. Pendiente repetir E2E-79 en Moodle 5.2 para demostrar que C1/C2 completan el constructor sin perder bloqueos.
+
 ## 10. Validación automatizada de sintaxis — 14 de diciembre de 2026
 
 Se añadió `.github/workflows/static-syntax.yml` a la rama de integración. El flujo se ejecuta en GitHub Actions para las solicitudes de integración dirigidas a `main` y no realiza despliegues ni modifica Railway.
