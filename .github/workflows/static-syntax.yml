@@ -7,6 +7,13 @@ on:
     paths:
       - '**.php'
       - 'Dockerfile'
+      - 'config.php'
+      - 'plugins/**'
+      - 'scripts/**'
+      - 'moodle'
+      - 'moodle.conf'
+      - 'maintenance.html'
+      - 'udo-*.php'
       - 'moodle-backup'
       - 'moodle-restore'
       - 'railway-entrypoint.sh'
@@ -43,3 +50,17 @@ jobs:
           for file in railway-entrypoint.sh moodle-backup moodle-restore audio-scripts/*.sh; do
             bash -n "$file"
           done
+
+  docker-build:
+    name: Docker image build (no push)
+    runs-on: ubuntu-latest
+    needs:
+      - php-lint
+      - shell-lint
+    timeout-minutes: 35
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Build the complete image without publishing or deploying
+        run: docker build --pull --progress=plain --tag "moodle-ci:${GITHUB_SHA}" .
+
