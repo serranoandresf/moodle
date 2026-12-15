@@ -7,6 +7,7 @@ $string['privacy:metadata:local_udo_media_progress:userid'] = 'Cuenta de Moodle 
 $string['privacy:metadata:local_udo_media_progress:cmid'] = 'Actividad Página de Moodle que contiene el audio.';
 $string['privacy:metadata:local_udo_media_progress:filename'] = 'Nombre del archivo de audio de diálogo de la unidad.';
 $string['privacy:metadata:local_udo_media_progress:filehash'] = 'Identificador de la versión del archivo para evitar reanudar sobre un audio que haya cambiado.';
+$string['privacy:metadata:local_udo_media_progress:revision'] = 'Número interno de revisión que evita que una sesión antigua sobrescriba un progreso más reciente.';
 $string['privacy:metadata:local_udo_media_progress:position'] = 'Última posición de reproducción guardada, en segundos.';
 $string['privacy:metadata:local_udo_media_progress:furthestposition'] = 'Posición más avanzada comunicada por el reproductor.';
 $string['privacy:metadata:local_udo_media_progress:duration'] = 'Duración del audio, en segundos.';
