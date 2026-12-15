@@ -484,6 +484,24 @@ El estado de cada control comienza como **Not run** salvo evidencia verificable 
 
 **Corrección aplicada en la rama:** B2, C1 y C2 usan ahora `BASE_VOICE=en` al aplicar variantes `+f2/+m3/+f4`. También se sustituyeron 24 referencias heredadas `en-uk-rp` por el nombre BCP 47 de eSpeak-NG `en-gb-x-rp`, que sí figura en el paquete Trixie. La prueba preliminar del motor eSpeak 1.48.15 confirma que el selector genérico `en` aplica las variantes y produce tres salidas distintas, mientras el selector `en-gb` las ignoraba en esa versión. No se marca el problema como resuelto hasta que el build vuelva a pasar con el paquete real eSpeak-NG de Debian Trixie; la comprobación humana de acento/calidad sigue pendiente. La imagen no se publicó y no hubo despliegue.
 
+
+### Construcción integral aprobada — 14 de diciembre de 2026 (hora Colombia)
+
+**Evidencia:** https://github.com/serranoandresf/moodle/actions/runs/49434815771
+
+| Control | Resultado | Evidencia |
+|---|---|---|
+| PHP 8.4 lint | Pass | 22 archivos PHP, incluidos los complementos y scripts CLI copiados a la imagen |
+| Bash syntax | Pass | 10 scripts |
+| Perfiles eSpeak-NG 1.52.0 | Pass | Las seis etapas de generación A1–C2 superaron las comparaciones f2/m3/f4; el fallo anterior de B2 desapareció al usar `BASE_VOICE=en` en B2/C1/C2 |
+| Audio por nivel | Pass | A1–A2: seis diálogos y un audio de logro; B1–C2: seis diálogos y dos audios de logro por nivel |
+| Audios complementarios | Pass | 24 pistas adicionales de práctica y capstone A1–C2; todos los archivos requeridos por el Dockerfile estaban presentes y no vacíos |
+| Docker image build (no push) | Pass | 44/44 etapas, incluida exportación de la imagen al runner temporal |
+
+**Alcance:** el build confirma que Docker puede descargar Moodle 5.2.6 y dependencias, instalar Composer, aplicar el parche de CustomCert, validar sintaxis de Moodle/plugins/scripts, sintetizar los MP3 y ensamblar la imagen. No demuestra que Moodle arranque y se instale contra Postgres, que los plugins funcionen en runtime, que un estudiante curse o que se emita/descargue un certificado. La imagen no se publicó y se eliminó con el runner efímero.
+
+**Pendiente:** volver a construir la revisión más reciente, que actualizó el nombre de la voz Received Pronunciation y el workflow. La revisión auditiva humana de muestras sigue siendo una compuerta separada; los perfiles distintos y archivos generados no sustituyen evaluación de naturalidad, inteligibilidad ni validación pedagógica.
+
 ## 10. Validación automatizada de sintaxis — 14 de diciembre de 2026
 
 Se añadió `.github/workflows/static-syntax.yml` a la rama de integración. El flujo se ejecuta en GitHub Actions para las solicitudes de integración dirigidas a `main` y no realiza despliegues ni modifica Railway.
