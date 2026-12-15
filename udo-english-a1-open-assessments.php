@@ -952,6 +952,99 @@ function udo_english_a1_open_course_has_historical_evidence(stdClass $course): b
     return false;
 }
 
+/**
+ * Apply exact, known course-summary copy changes only before any learner evidence exists.
+ * Administrator edits and all summaries in a cohort with history are preserved.
+ *
+ * @param stdClass $course
+ * @param array $replacements Exact old-string => new-string map.
+ * @return bool
+ */
+function udo_english_a1_open_update_course_summary_copy(stdClass $course, array $replacements): bool {
+    global $DB;
+
+    if (udo_english_a1_open_course_has_historical_evidence($course)) {
+        mtrace('udo: HOLD REVIEW — historic course evidence detected; course summary preserved; courseid=' . (int)$course->id . '.');
+        return false;
+    }
+
+    $record = $DB->get_record('course', ['id' => (int)$course->id], 'id,summary,summaryformat,timemodified', MUST_EXIST);
+    $original = (string)$record->summary;
+    $updated = $original;
+    foreach ($replacements as $old => $new) {
+        if (!is_string($old) || $old === '' || !is_string($new)) {
+            throw new coding_exception('Course summary copy migrations require non-empty exact strings.');
+        }
+        $updated = str_replace($old, $new, $updated);
+    }
+    if ($updated === $original) {
+        return false;
+    }
+
+    $record->summary = $updated;
+    $record->summaryformat = FORMAT_HTML;
+    $record->timemodified = time();
+    $DB->update_record('course', $record);
+    rebuild_course_cache((int)$course->id, true);
+    mtrace('udo: course summary copy synchronised with asynchronous final Speaking; courseid=' . (int)$course->id . '.');
+    return true;
+}
+
+/**
+ * Apply exact, known page-copy changes only before any learner evidence exists in the course.
+ * No page content or file area is rewritten once any module has been viewed/completed,
+ * graded, attempted or submitted.
+ *
+ * @param stdClass $course
+ * @param stdClass $cm
+ * @param array $fieldreplacements Field name => exact old-string => new-string map.
+ * @return bool
+ */
+function udo_english_a1_open_update_page_copy(stdClass $course, stdClass $cm, array $fieldreplacements): bool {
+    global $DB;
+
+    if (udo_english_a1_open_course_has_historical_evidence($course)) {
+        mtrace('udo: HOLD REVIEW — historic course evidence detected; page copy preserved; cmid=' . (int)$cm->id . '.');
+        return false;
+    }
+
+    $page = $DB->get_record('page', ['id' => (int)$cm->instance], '*', IGNORE_MISSING);
+    if (!$page) {
+        return false;
+    }
+
+    $changed = false;
+    foreach (['intro', 'content'] as $field) {
+        if (empty($fieldreplacements[$field]) || !is_array($fieldreplacements[$field])) {
+            continue;
+        }
+        $original = (string)$page->{$field};
+        $updated = $original;
+        foreach ($fieldreplacements[$field] as $old => $new) {
+            if (!is_string($old) || $old === '' || !is_string($new)) {
+                throw new coding_exception('Page copy migrations require non-empty exact strings.');
+            }
+            $updated = str_replace($old, $new, $updated);
+        }
+        if ($updated !== $original) {
+            $page->{$field} = $updated;
+            $changed = true;
+        }
+    }
+
+    if (!$changed) {
+        return false;
+    }
+
+    $page->contentformat = FORMAT_HTML;
+    $page->revision = (int)$page->revision + 1;
+    $page->timemodified = time();
+    $DB->update_record('page', $page);
+    rebuild_course_cache((int)$course->id, true);
+    mtrace('udo: guide page copy synchronised with asynchronous final Speaking; cmid=' . (int)$cm->id . '.');
+    return true;
+}
+
 function udo_english_a1_retire_legacy_speaking_assignments(stdClass $course): int {
     global $CFG, $DB;
 
