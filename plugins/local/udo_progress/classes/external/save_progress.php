@@ -26,6 +26,7 @@ final class save_progress extends external_api {
         return new external_function_parameters([
             'cmid' => new external_value(PARAM_INT, 'Moodle Page course-module ID'),
             'filename' => new external_value(PARAM_RAW_TRIMMED, 'UDO unit dialogue MP3 filename'),
+            'filehash' => new external_value(PARAM_ALPHANUMEXT, 'Expected Moodle file content hash'),
             'position' => new external_value(PARAM_FLOAT, 'Current playback position in seconds'),
             'duration' => new external_value(PARAM_FLOAT, 'Audio duration in seconds'),
             'playedseconds' => new external_value(PARAM_INT, 'Small client-reported playback delta, 0 to 10 seconds'),
@@ -37,6 +38,7 @@ final class save_progress extends external_api {
      *
      * @param int $cmid Course-module ID.
      * @param string $filename Audio filename.
+     * @param string $filehash Expected file content hash.
      * @param float $position Current playback position.
      * @param float $duration Audio duration.
      * @param int $playedseconds Reported playback delta.
@@ -45,6 +47,7 @@ final class save_progress extends external_api {
     public static function execute(
         int $cmid,
         string $filename,
+        string $filehash,
         float $position,
         float $duration,
         int $playedseconds
@@ -54,6 +57,7 @@ final class save_progress extends external_api {
         $params = self::validate_parameters(self::execute_parameters(), [
             'cmid' => $cmid,
             'filename' => $filename,
+            'filehash' => $filehash,
             'position' => $position,
             'duration' => $duration,
             'playedseconds' => $playedseconds,
@@ -66,7 +70,12 @@ final class save_progress extends external_api {
 
         progress_helper::validate_course_audio((int)$cm->course, $params['filename']);
         $file = progress_helper::get_audio_file($context, $params['filename']);
-        $filehash = $file->get_contenthash();
+        $currentfilehash = $file->get_contenthash();
+
+        // Reject writes from a stale page rendered against an older media version.
+        if (!hash_equals((string)$currentfilehash, (string)$params['filehash'])) {
+            throw new \invalid_parameter_exception('The audio has changed. Reload the lesson before saving progress.');
+        }
 
         $duration = (float)$params['duration'];
         $position = (float)$params['position'];
@@ -99,9 +108,9 @@ final class save_progress extends external_api {
             ], '*', IGNORE_MISSING);
 
             if ($record) {
-                $samecontent = hash_equals((string)$record->filehash, (string)$filehash);
+                $samecontent = hash_equals((string)$record->filehash, (string)$currentfilehash);
                 $record->filename = $params['filename'];
-                $record->filehash = $filehash;
+                $record->filehash = $currentfilehash;
                 $record->position = $position;
                 $record->furthestposition = $samecontent
                     ? max((float)$record->furthestposition, $position)
@@ -116,7 +125,7 @@ final class save_progress extends external_api {
                     'userid' => $USER->id,
                     'cmid' => $cm->id,
                     'filename' => $params['filename'],
-                    'filehash' => $filehash,
+                    'filehash' => $currentfilehash,
                     'position' => $position,
                     'furthestposition' => $position,
                     'duration' => $duration,
