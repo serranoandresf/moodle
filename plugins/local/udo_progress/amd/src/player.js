@@ -60,7 +60,7 @@ define(['core/ajax'], function(Ajax) {
         }
 
         const filename = match[1];
-        const storageKey = 'udo:audio-progress:v1:' + userid + ':' + cmid + ':' + filename + ':' + expectedFilehash;
+        const storageKey = 'udo:audio-progress:v2:' + userid + ':' + cmid + ':' + filename;
         const localPending = readPending(storageKey);
 
         if (localPending && localPending.filehash && localPending.filehash !== expectedFilehash) {
