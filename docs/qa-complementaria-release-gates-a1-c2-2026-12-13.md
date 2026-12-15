@@ -472,7 +472,7 @@ El estado de cada control comienza como **Not run** salvo evidencia verificable 
 
 **Estado:** Not run con eSpeak-NG 1.52.0 de Debian Trixie. Una prueba preliminar con eSpeak 1.48.15 del contenedor de análisis reprodujo el defecto: `en-gb+f2`, `en-gb+m3` y `en-gb+f4` generaron el mismo WAV; `en+f2`, `en+m3` y `en+f4` sí generaron WAV distintos, mientras `en` y `en-gb` produjeron la misma muestra base. Los tres generadores de B2/C1/C2 cambiaron a `BASE_VOICE=en`; el build completo debe confirmar el comportamiento en la versión exacta de Trixie y la audición humana sigue pendiente.
 
-### Construcción integral de la imagen — 15 de diciembre de 2026
+### Construcción integral de la imagen — 14 de diciembre de 2026 (hora Colombia; registros GitHub en UTC)
 
 **Evidencia del primer intento:** https://github.com/serranoandresf/moodle/actions/runs/49434312473
 
