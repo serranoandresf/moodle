@@ -12,6 +12,7 @@ Local Moodle plugin that saves and restores the current user's playback position
 - Uses browser local storage only as a temporary retry queue when a server request fails or the connection is interrupted. It is namespaced by Moodle user, course-module and filename. It is not the source of truth; pending data is sent to Moodle when connectivity returns or that page is opened again.
 - Uses Moodle's AJAX external API, activity context validation, and the `mod/page:view` capability.
 - Includes Moodle Privacy API metadata, context and user enumeration, export and deletion support.
+- Removes stored rows when the corresponding Moodle course-module activity is deleted.
 
 ## Academic integrity
 
@@ -31,8 +32,8 @@ This branch is a proposal and is not installed on the live campus. Do not merge 
 
 ## Validation checklist before production
 
-1. Build the Moodle 5.2.6 image and run PHP lint on every PHP file in this plugin.
-2. Validate `db/install.xml` with Moodle's XMLDB tooling and verify the table/index/foreign keys are created.
+1. Build against Moodle 5.2.6 (plugin minimum is Moodle 5.2.0) and run PHP lint on every PHP file in this plugin.
+2. Validate `db/install.xml` with Moodle's XMLDB tooling and verify the table's unique `(userid, cmid)` index and `cmid` cleanup index are created. There are intentionally no database foreign-key constraints: the module-deletion observer and Moodle Privacy API perform cleanup without blocking deletion.
 3. Run Moodle's plugin validation and confirm that the external AJAX services are registered and callable only by an authenticated user with access to the Page activity. Verify the expected file hash is passed from the page hook and rejected if the stored audio has changed.
 4. As Student A, play an audio for at least 20 seconds, pause, sign out, sign in from a second browser/device, and verify the player resumes near the saved position.
 5. Seek backwards and forwards; verify position saves while reported playback time does not count seeking as listening.
@@ -44,6 +45,8 @@ This branch is a proposal and is not installed on the live campus. Do not merge 
 11. Test on desktop and mobile browsers, including Safari/iOS behaviour with HTML5 audio.
 
 ## Known limits
+
+- `amd/build/player.min.js` is currently a readable distribution copy of the AMD source, not a minified Grunt build. Regenerate it using Moodle's AMD Grunt tooling as part of pre-production validation.
 
 - A network outage prevents immediate server writes. The retry queue can bridge ordinary interruptions on the same browser profile, but clearing browser storage, using private browsing, or losing the device before synchronization can lose unsent seconds. The server copy remains authoritative for all successfully synchronized progress.
 - Browser and device audio policies affect autoplay and playback controls; this plugin never autoplays audio.
