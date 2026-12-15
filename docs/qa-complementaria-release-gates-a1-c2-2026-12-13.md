@@ -502,6 +502,22 @@ El estado de cada control comienza como **Not run** salvo evidencia verificable 
 
 **Pendiente:** volver a construir la revisión más reciente, que actualizó el nombre de la voz Received Pronunciation y el workflow. La revisión auditiva humana de muestras sigue siendo una compuerta separada; los perfiles distintos y archivos generados no sustituyen evaluación de naturalidad, inteligibilidad ni validación pedagógica.
 
+
+### E2E-79 — Instalación limpia y arranque real en entorno efímero
+
+1. Construir la imagen Moodle con el Dockerfile de la revisión exacta; no publicarla en ningún registry.
+2. Arrancar PostgreSQL dentro de una red Docker efímera, sin volumen, bucket, servicio administrado ni credenciales reales. Esperar `pg_isready` antes de arrancar Moodle.
+3. Arrancar la imagen de Moodle con credenciales de prueba de un solo uso, `MOODLE_URL` local, un número reducido de workers y sin `S3_BUCKET`. Esperar el mensaje del entrypoint que confirma que terminó instalación, actualización y `udo-configure`; una respuesta estática `/healthz` no cuenta como readiness.
+4. Consultar `login/index.php` desde el host del runner y confirmar HTTP satisfactorio y HTML servido por Moodle.
+5. Consultar directamente la base efímera y verificar `rolesactive=1`, `shortname=UDO` en el curso de sitio, curso `UDO-ENG-A1`, curso `UDO-INDUCCION`, siete categorías académicas previstas y registro de módulo `customcert`.
+6. Comprobar que `mdl_customcert_issues` está vacía después del primer arranque. La configuración inicial jamás debe expedir certificados por sí sola.
+7. Al terminar, eliminar contenedores y red aunque la prueba falle. Los logs solo se conservan como salida de ejecución; no se conservan datos, volúmenes ni imágenes publicadas.
+8. Si cualquier comprobación falla, bloquear la validación y conservar el error exacto para corregir la causa; no omitir la prueba ni marcar como correcto solo porque Apache responde.
+
+**Aprobado cuando:** la base de datos se inicializa, Moodle finaliza el primer arranque, la página de inicio de sesión responde, el curso A1 y la inducción existen, las siete categorías están completas, CustomCert está instalado y no se ha emitido ningún certificado.
+
+**Estado:** implementación de smoke test añadida al workflow; ejecución pendiente. Esta prueba solo valida instalación/arranque básico en base limpia. No prueba login como estudiante, permisos de revisor, persistencia de progreso entre sesiones/dispositivos, evaluaciones completas, recuperación de backups ni emisión/descarga de PDF/QR. Esas compuertas E2E requieren sus propios escenarios.
+
 ## 10. Validación automatizada de sintaxis — 14 de diciembre de 2026
 
 Se añadió `.github/workflows/static-syntax.yml` a la rama de integración. El flujo se ejecuta en GitHub Actions para las solicitudes de integración dirigidas a `main` y no realiza despliegues ni modifica Railway.
