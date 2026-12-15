@@ -67,6 +67,7 @@ final class get_progress extends external_api {
             'duration' => $record ? (float)$record->duration : 0.0,
             'reportedplaybackseconds' => $record ? (int)$record->reportedplaybackseconds : 0,
             'timemodified' => $record ? (int)$record->timemodified : 0,
+            'filehash' => (string)$filehash,
         ];
     }
 
@@ -82,6 +83,7 @@ final class get_progress extends external_api {
             'duration' => new external_value(PARAM_FLOAT, 'Audio duration in seconds'),
             'reportedplaybackseconds' => new external_value(PARAM_INT, 'Client-reported playback seconds; not an assessment'),
             'timemodified' => new external_value(PARAM_INT, 'Unix timestamp of the last server save'),
+            'filehash' => new external_value(PARAM_ALPHANUMEXT, 'Current Moodle file content hash'),
         ]);
     }
 }
