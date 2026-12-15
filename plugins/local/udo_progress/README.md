@@ -11,7 +11,7 @@ Local Moodle plugin that saves and restores the current user's playback position
 - Saves during playback (about every five seconds), on pause, on seeking, and when the page becomes hidden.
 - Uses browser local storage only as a temporary retry queue when a server request fails or the connection is interrupted. It is namespaced by Moodle user, course-module and filename. It is not the source of truth; pending data is sent to Moodle when connectivity returns or that page is opened again.
 - Uses Moodle's AJAX external API, activity context validation, and the `mod/page:view` capability.
-- Includes Moodle Privacy API metadata, export and deletion support.
+- Includes Moodle Privacy API metadata, context and user enumeration, export and deletion support.
 
 ## Academic integrity
 
@@ -40,7 +40,7 @@ This branch is a proposal and is not installed on the live campus. Do not merge 
 7. Repeat with Student B and confirm Student A's progress is never returned to Student B.
 8. Replace an audio file with a different content hash and confirm the old position is not restored.
 9. Verify quiz, assignment, course-completion, grade and certificate states are unchanged by audio playback and seeking.
-10. Test privacy export and deletion for one student.
+10. Test Moodle privacy context lookup, user enumeration, export and deletion for one student.
 11. Test on desktop and mobile browsers, including Safari/iOS behaviour with HTML5 audio.
 
 ## Known limits
