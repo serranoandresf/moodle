@@ -516,7 +516,20 @@ El estado de cada control comienza como **Not run** salvo evidencia verificable 
 
 **Aprobado cuando:** la base de datos se inicializa, Moodle finaliza el primer arranque, la página de inicio de sesión responde, el curso A1 y la inducción existen, las siete categorías están completas, CustomCert está instalado y no se ha emitido ningún certificado.
 
-**Estado:** implementación de smoke test añadida al workflow; ejecución pendiente. Esta prueba solo valida instalación/arranque básico en base limpia. No prueba login como estudiante, permisos de revisor, persistencia de progreso entre sesiones/dispositivos, evaluaciones completas, recuperación de backups ni emisión/descarga de PDF/QR. Esas compuertas E2E requieren sus propios escenarios.
+**Estado:** **Pass** en la ejecución `49436077747` sobre el HEAD `2977a7e7bb5944144290564960f0a101afeb0e8f` (14 de diciembre de 2026, hora Colombia). Evidencia: https://github.com/serranoandresf/moodle/actions/runs/49436077747.
+
+**Resultados observados:**
+- Imagen Docker completa construida; PHP 8.4 lint, Bash syntax y Docker build terminaron correctamente.
+- PostgreSQL 17 efímero estuvo listo y Moodle completó `install_database`, `upgrade` y `udo-configure`.
+- `GET /login/index.php` respondió HTTP 200 (24.615 bytes HTML); el entrypoint registró `Moodle is up`.
+- Las siete aserciones SQL pasaron: `rolesactive=1`, nombre corto del sitio `UDO`, curso A1 (`UDO-ENG-A1`), inducción (`UDO-INDUCCION-001`), siete categorías, módulo CustomCert instalado y `mdl_customcert_issues=0`.
+- El paquete español quedó instalado, zona horaria `America/Bogota`, autorregistro público desactivado y acceso invitado oculto.
+- Se crearon 24 pistas complementarias y se adjuntaron a 24 páginas; el registro de arranque indicó cero errores al adjuntarlas y ninguna alteración de políticas de notas.
+- Los seis niveles conservaron el bloqueo inicial: emisión automática desactivada, liberación manual institucional requerida y cero certificados expedidos.
+
+**Bloqueos detectados y conservados:** al ejecutar la configuración, los constructores C1 y C2 se negaron a publicar esos pilotos por fallos explícitos de integridad: C1, cuestionario objetivo que revela audio sintético reproducible y estado provisional; C2, guía que revela banco objetivo provisional, ausencia de audio fuente y falta de alineación de la tarea final. Los errores quedaron registrados como fallos seguros; el primer arranque de Moodle continuó y no eliminó los bloqueos. C1/C2 no se consideran cursos aprobados ni certificables por este smoke test.
+
+**Alcance:** este resultado prueba instalación limpia, configuración inicial y respuesta web básica en una base efímera. No prueba login como estudiante, roles/revisor, progreso persistente entre sesiones/dispositivos, finalización/evaluación, recuperación de backups ni emisión/descarga de PDF/QR. Esas compuertas E2E requieren sus propios escenarios con cuentas separadas.
 
 ## 10. Validación automatizada de sintaxis — 14 de diciembre de 2026
 
