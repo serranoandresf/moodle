@@ -664,12 +664,12 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
         }
         return true;
     };
-    $pluginvalue = static function(int $assignmentid, string $plugin) use ($DB): string {
+    $pluginvalue = static function(int $assignmentid, string $plugin, string $name = 'enabled') use ($DB): string {
         return (string)$DB->get_field('assign_plugin_config', 'value', [
             'assignment' => $assignmentid,
             'subtype' => 'assignsubmission',
             'plugin' => $plugin,
-            'name' => 'enabled',
+            'name' => $name,
         ], IGNORE_MISSING);
     };
 
