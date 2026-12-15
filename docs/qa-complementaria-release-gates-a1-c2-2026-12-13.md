@@ -577,6 +577,21 @@ El estado de cada control comienza como **Not run** salvo evidencia verificable 
 
 **Estado:** mecanismo documentado; implementación de restore drill dentro del workflow pendiente. El script actual exige `MOODLE_RESTORE_CONFIRM=YES` y dispone de snapshots y rollback, pero no se considera probado hasta ejecutar este ensayo en contenedores desechables.
 
+
+### E2E-83 — Lectura exacta de configuración de entrega Speaking en Moodle
+
+1. Ejecutar Moodle 5.2.6 en PostgreSQL efímero y dejar que cada constructor A1–C2 cree su actividad final Speaking.
+2. Para cada nivel, consultar `assign_plugin_config` por `assignment`, `subtype='assignsubmission'`, `plugin='onlinetext'|'file'` y el `name` específico. Verificar que el helper de lectura acepta el nombre del parámetro; no debe reutilizar siempre `name='enabled'` para `maxfilesubmissions`, `filetypeslist` o `maxsubmissionsizebytes`.
+3. Confirmar, tanto en la API de Moodle como en la base, `nosubmissions=0`, `onlinetext.enabled=0`, `file.enabled=1`, `file.maxfilesubmissions=1`, `file.filetypeslist='.mp3,.m4a,.ogg'` y `file.maxsubmissionsizebytes` positivo y no superior a 10 MiB.
+4. Abrir una sesión estudiante y confirmar que el formulario de entrega de Speaking permite adjuntar un único archivo de audio con los tres formatos definidos y respeta el límite almacenado. No aceptar solo que existan filas de configuración: comprobar el formulario real.
+5. Comprobar que una entrega recibida queda pendiente de revisión docente y no obtiene PASS por el mero hecho de subir el archivo. Sin calificación humana, la finalización por nota de Speaking sigue incompleta.
+6. Ejecutar el validador de cada curso y comprobar que informa el nombre y el valor real del parámetro discrepante; evitar cierres que ignoren argumentos extra o que sustituyan un parámetro por otro.
+7. En cursos con evidencias históricas, verificar que la modalidad de entrega, configuraciones, rúbricas y calificaciones anteriores permanecen sin cambios.
+
+**Aprobado cuando:** los seis constructores leen y confirman la configuración real de subida; un estudiante puede enviar un audio permitido; la entrega no aprueba automáticamente Speaking; y la evidencia histórica no se reescribe.
+
+**Estado:** corrección implementada: en A2, B1, B2, C1 y C2, el helper `$pluginvalue` acepta ahora `name` como tercer argumento opcional (por defecto `enabled`) y filtra el parámetro solicitado. La comprobación B2 también se alineó con el texto real del aviso provisional (`no incluyen archivos de audio MP3/WAV`). Pendiente de repetir el smoke test; el nuevo workflow verifica los seis registros de Speaking desde SQL y exige éxito explícito de los seis constructores.
+
 ## 10. Validación automatizada de sintaxis — 14 de diciembre de 2026
 
 Se añadió `.github/workflows/static-syntax.yml` a la rama de integración. El flujo se ejecuta en GitHub Actions para las solicitudes de integración dirigidas a `main` y no realiza despliegues ni modifica Railway.
