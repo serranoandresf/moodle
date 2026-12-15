@@ -27,6 +27,7 @@ final class save_progress extends external_api {
             'cmid' => new external_value(PARAM_INT, 'Moodle Page course-module ID'),
             'filename' => new external_value(PARAM_RAW_TRIMMED, 'UDO unit dialogue MP3 filename'),
             'filehash' => new external_value(PARAM_ALPHANUMEXT, 'Expected Moodle file content hash'),
+            'baserevision' => new external_value(PARAM_INT, 'Last server revision observed by this player'),
             'position' => new external_value(PARAM_FLOAT, 'Current playback position in seconds'),
             'duration' => new external_value(PARAM_FLOAT, 'Audio duration in seconds'),
             'playedseconds' => new external_value(PARAM_INT, 'Small client-reported playback delta, 0 to 10 seconds'),
@@ -39,6 +40,7 @@ final class save_progress extends external_api {
      * @param int $cmid Course-module ID.
      * @param string $filename Audio filename.
      * @param string $filehash Expected file content hash.
+     * @param int $baserevision Last server revision observed by the player.
      * @param float $position Current playback position.
      * @param float $duration Audio duration.
      * @param int $playedseconds Reported playback delta.
@@ -48,6 +50,7 @@ final class save_progress extends external_api {
         int $cmid,
         string $filename,
         string $filehash,
+        int $baserevision,
         float $position,
         float $duration,
         int $playedseconds
@@ -58,6 +61,7 @@ final class save_progress extends external_api {
             'cmid' => $cmid,
             'filename' => $filename,
             'filehash' => $filehash,
+            'baserevision' => $baserevision,
             'position' => $position,
             'duration' => $duration,
             'playedseconds' => $playedseconds,
@@ -80,6 +84,7 @@ final class save_progress extends external_api {
         $duration = (float)$params['duration'];
         $position = (float)$params['position'];
         $playedseconds = (int)$params['playedseconds'];
+        $baserevision = (int)$params['baserevision'];
 
         if (!is_finite($duration) || $duration < 0.1 || $duration > 7200) {
             throw new \invalid_parameter_exception('The audio duration is outside the permitted range.');
@@ -87,8 +92,8 @@ final class save_progress extends external_api {
         if (!is_finite($position) || $position < 0 || $position > $duration + 2) {
             throw new \invalid_parameter_exception('The playback position is outside the audio duration.');
         }
-        if ($playedseconds < 0 || $playedseconds > 10) {
-            throw new \invalid_parameter_exception('The playback interval is outside the permitted range.');
+        if ($playedseconds < 0 || $playedseconds > 10 || $baserevision < 0) {
+            throw new \invalid_parameter_exception('The progress revision or playback interval is invalid.');
         }
 
         $position = min($position, $duration);
@@ -107,20 +112,64 @@ final class save_progress extends external_api {
                 'cmid' => $cm->id,
             ], '*', IGNORE_MISSING);
 
-            if ($record) {
-                $samecontent = hash_equals((string)$record->filehash, (string)$currentfilehash);
+            if ($record && hash_equals((string)$record->filehash, (string)$currentfilehash)) {
+                // Compare-and-swap: a second device cannot overwrite a position
+                // saved after this page last read the server.
+                if ((int)$record->revision !== $baserevision) {
+                    return [
+                        'saved' => false,
+                        'conflict' => true,
+                        'position' => (float)$record->position,
+                        'revision' => (int)$record->revision,
+                        'timemodified' => (int)$record->timemodified,
+                    ];
+                }
+
+                $record->filename = $params['filename'];
+                $record->position = $position;
+                $record->furthestposition = max((float)$record->furthestposition, $position);
+                $record->duration = $duration;
+                $record->reportedplaybackseconds += $playedseconds;
+                $record->revision = (int)$record->revision + 1;
+                $record->timemodified = $now;
+                $DB->update_record('local_udo_media_progress', $record);
+                $newrevision = (int)$record->revision;
+
+            } else if ($record) {
+                // The Moodle file was replaced. Start a new progress history for
+                // this content version; the old position is not reused.
+                if ($baserevision !== 0) {
+                    return [
+                        'saved' => false,
+                        'conflict' => true,
+                        'position' => 0.0,
+                        'revision' => 0,
+                        'timemodified' => 0,
+                    ];
+                }
+
                 $record->filename = $params['filename'];
                 $record->filehash = $currentfilehash;
                 $record->position = $position;
-                $record->furthestposition = $samecontent
-                    ? max((float)$record->furthestposition, $position)
-                    : $position;
+                $record->furthestposition = $position;
                 $record->duration = $duration;
-                $record->reportedplaybackseconds = ($samecontent
-                    ? (int)$record->reportedplaybackseconds : 0) + $playedseconds;
+                $record->reportedplaybackseconds = $playedseconds;
+                $record->revision = (int)$record->revision + 1;
                 $record->timemodified = $now;
                 $DB->update_record('local_udo_media_progress', $record);
+                $newrevision = (int)$record->revision;
+
             } else {
+                if ($baserevision !== 0) {
+                    return [
+                        'saved' => false,
+                        'conflict' => true,
+                        'position' => 0.0,
+                        'revision' => 0,
+                        'timemodified' => 0,
+                    ];
+                }
+
                 $record = (object)[
                     'userid' => $USER->id,
                     'cmid' => $cm->id,
@@ -130,10 +179,12 @@ final class save_progress extends external_api {
                     'furthestposition' => $position,
                     'duration' => $duration,
                     'reportedplaybackseconds' => $playedseconds,
+                    'revision' => 1,
                     'timecreated' => $now,
                     'timemodified' => $now,
                 ];
-                $record->id = $DB->insert_record('local_udo_media_progress', $record);
+                $DB->insert_record('local_udo_media_progress', $record);
+                $newrevision = 1;
             }
         } finally {
             $lock->release();
@@ -141,21 +192,25 @@ final class save_progress extends external_api {
 
         return [
             'saved' => true,
+            'conflict' => false,
             'position' => $position,
+            'revision' => $newrevision,
             'timemodified' => $now,
         ];
     }
 
     /**
-     * Describe returned save confirmation.
+     * Describe returned save confirmation or conflict.
      *
      * @return external_single_structure
      */
     public static function execute_returns(): external_single_structure {
         return new external_single_structure([
             'saved' => new external_value(PARAM_BOOL, 'Whether the server stored the progress'),
-            'position' => new external_value(PARAM_FLOAT, 'Stored playback position in seconds'),
-            'timemodified' => new external_value(PARAM_INT, 'Unix timestamp of the server save'),
+            'conflict' => new external_value(PARAM_BOOL, 'Whether a newer server revision already exists'),
+            'position' => new external_value(PARAM_FLOAT, 'Stored or currently authoritative playback position'),
+            'revision' => new external_value(PARAM_INT, 'Current monotonic record revision'),
+            'timemodified' => new external_value(PARAM_INT, 'Unix timestamp of the current server record'),
         ]);
     }
 }
