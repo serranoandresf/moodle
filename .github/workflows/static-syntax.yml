@@ -217,6 +217,136 @@ jobs:
           assert_sql "No certificate issued during first boot" \
             "SELECT COUNT(*) FROM mdl_customcert_issues" "0"
 
+          # Create a real, non-admin student through Moodle's user/enrolment APIs.
+          # The account and database exist only in this disposable test environment.
+          STUDENT_ID=$(docker exec -u www-data "$APP" php -r '
+            define("CLI_SCRIPT", true);
+            require "/var/www/moodle/config.php";
+            require_once($CFG->dirroot . "/user/lib.php");
+            require_once($CFG->dirroot . "/enrol/lib.php");
+            global $DB, $USER;
+            $student = (object)[
+                "auth" => "manual",
+                "confirmed" => 1,
+                "mnethostid" => $CFG->mnet_localhost_id,
+                "username" => "smokestudent",
+                "password" => "Sm0ke-Temp-2026!Aa",
+                "firstname" => "Smoke",
+                "lastname" => "Student",
+                "email" => "smoke.student@example.test",
+                "suspended" => 0,
+            ];
+            $studentid = user_create_user($student, true, true);
+            $course = $DB->get_record("course", ["shortname" => "UDO-ENG-A1"], "*", MUST_EXIST);
+            $instance = $DB->get_record("enrol", [
+                "courseid" => $course->id,
+                "enrol" => "manual",
+                "status" => ENROL_INSTANCE_ENABLED,
+            ], "*", MUST_EXIST);
+            $plugin = enrol_get_plugin("manual");
+            if (!$plugin) {
+                throw new coding_exception("Manual enrolment plugin is not available.");
+            }
+            $roleid = $DB->get_field("role", "id", ["shortname" => "student"], MUST_EXIST);
+            $previoususer = $USER;
+            $USER = get_admin();
+            try {
+                $plugin->enrol_user($instance, $studentid, $roleid, 0, 0, ENROL_USER_ACTIVE);
+            } finally {
+                $USER = $previoususer;
+            }
+            echo $studentid;
+          ')
+          if ! [[ "$STUDENT_ID" =~ ^[0-9]+$ ]]; then
+            echo "Moodle did not return a valid temporary student ID." >&2
+            exit 1
+          fi
+          COURSE_ID=$(sql "SELECT id FROM mdl_course WHERE shortname = 'UDO-ENG-A1'")
+          PAGE_CM=$(sql "SELECT cm.id FROM mdl_course_modules cm JOIN mdl_course c ON c.id = cm.course JOIN mdl_modules m ON m.id = cm.module WHERE c.id = $COURSE_ID AND m.name = 'page' AND cm.idnumber = 'UDO-ENG-A1-U01'")
+          QUIZ_CM=$(sql "SELECT cm.id FROM mdl_course_modules cm JOIN mdl_course c ON c.id = cm.course JOIN mdl_modules m ON m.id = cm.module WHERE c.id = $COURSE_ID AND m.name = 'quiz' AND cm.idnumber = 'UDO-ENG-A1-Q-U01'")
+          if ! [[ "$COURSE_ID" =~ ^[0-9]+$ && "$PAGE_CM" =~ ^[0-9]+$ && "$QUIZ_CM" =~ ^[0-9]+$ ]]; then
+            echo "Could not resolve A1 course, first lesson page or first quiz." >&2
+            exit 1
+          fi
+          assert_sql "A1 first lesson uses automatic view completion" \
+            "SELECT completionview FROM mdl_course_modules WHERE id = $PAGE_CM" "1"
+          assert_sql "A1 first lesson uses automatic completion tracking" \
+            "SELECT completion FROM mdl_course_modules WHERE id = $PAGE_CM" "2"
+
+          login_student() {
+            local cookie="$1" login_page="$2" token dashboard_url
+            curl --fail --silent --show-error --cookie "$cookie" --cookie-jar "$cookie" \
+              "$MOODLE_BASE/login/index.php" --output "$login_page"
+            token=$(python3 - "$login_page" <<'PY'
+          import sys
+          from html.parser import HTMLParser
+          class TokenParser(HTMLParser):
+              token = ""
+              def handle_starttag(self, tag, attrs):
+                  if tag == "input":
+                      values = dict(attrs)
+                      if values.get("name") == "logintoken":
+                          self.token = values.get("value", "")
+          parser = TokenParser()
+          with open(sys.argv[1], encoding="utf-8") as stream:
+              parser.feed(stream.read())
+          print(parser.token)
+          PY
+            )
+            if [ -z "$token" ]; then
+              echo "Moodle login form did not provide a logintoken." >&2
+              exit 1
+            fi
+            curl --fail --silent --show-error --location \
+              --cookie "$cookie" --cookie-jar "$cookie" \
+              --data-urlencode "username=smokestudent" \
+              --data-urlencode "password=Sm0ke-Temp-2026!Aa" \
+              --data-urlencode "logintoken=$token" \
+              "$MOODLE_BASE/login/index.php" --output "$RUNNER_TEMP/login-response.html"
+            dashboard_url=$(curl --fail --silent --show-error --location \
+              --cookie "$cookie" --cookie-jar "$cookie" \
+              --output "$RUNNER_TEMP/student-dashboard.html" \
+              --write-out '%{url_effective}' "$MOODLE_BASE/my/")
+            case "$dashboard_url" in
+              *"/login/index.php"*)
+                echo "Temporary student did not authenticate; dashboard redirected to login." >&2
+                exit 1
+                ;;
+            esac
+            grep -qi "Smoke Student" "$RUNNER_TEMP/student-dashboard.html"
+          }
+
+          MOODLE_BASE=http://127.0.0.1:18080
+          COOKIE1="$RUNNER_TEMP/student-session-1.cookies"
+          COOKIE2="$RUNNER_TEMP/student-session-2.cookies"
+          login_student "$COOKIE1" "$RUNNER_TEMP/student-login-1.html"
+          curl --fail --silent --show-error --cookie "$COOKIE1" --cookie-jar "$COOKIE1" \
+            "$MOODLE_BASE/mod/page/view.php?id=$PAGE_CM" \
+            --output "$RUNNER_TEMP/student-unit-1.html"
+          grep -qi "Hello! Nice to meet you" "$RUNNER_TEMP/student-unit-1.html"
+          assert_sql "Student first lesson completion persisted in PostgreSQL" \
+            "SELECT COUNT(*) FROM mdl_course_modules_completion WHERE userid = $STUDENT_ID AND coursemoduleid = $PAGE_CM AND completionstate = 1 AND viewed = 1" "1"
+          assert_sql "Student has no quiz attempt after one lesson visit" \
+            "SELECT COUNT(*) FROM mdl_quiz_attempts WHERE userid = $STUDENT_ID AND quiz = (SELECT instance FROM mdl_course_modules WHERE id = $QUIZ_CM)" "0"
+          assert_sql "One lesson view does not complete the whole A1 course" \
+            "SELECT COALESCE((SELECT timecompleted FROM mdl_course_completions WHERE course = $COURSE_ID AND userid = $STUDENT_ID), 0)" "0"
+          assert_sql "One lesson view does not issue a certificate" \
+            "SELECT COUNT(*) FROM mdl_customcert_issues WHERE userid = $STUDENT_ID" "0"
+
+          # A completely separate cookie jar represents a second browser/device session.
+          login_student "$COOKIE2" "$RUNNER_TEMP/student-login-2.html"
+          curl --fail --silent --show-error --cookie "$COOKIE2" --cookie-jar "$COOKIE2" \
+            "$MOODLE_BASE/course/view.php?id=$COURSE_ID" \
+            --output "$RUNNER_TEMP/student-course-second-session.html"
+          assert_sql "Completed lesson remains complete after independent second login" \
+            "SELECT COUNT(*) FROM mdl_course_modules_completion WHERE userid = $STUDENT_ID AND coursemoduleid = $PAGE_CM AND completionstate = 1 AND viewed = 1" "1"
+          assert_sql "Course remains incomplete after independent second login" \
+            "SELECT COALESCE((SELECT timecompleted FROM mdl_course_completions WHERE course = $COURSE_ID AND userid = $STUDENT_ID), 0)" "0"
+          assert_sql "No certificate is issued after only one lesson is visited" \
+            "SELECT COUNT(*) FROM mdl_customcert_issues WHERE userid = $STUDENT_ID" "0"
+
+          echo "Student cross-session progress smoke test passed: lesson view persisted server-side; course completion and certificate issuance remained blocked."
+
           echo "Moodle first-boot smoke test passed against disposable PostgreSQL; no external database, bucket, persistent volume or Railway resource was used."
           tail -n 60 "$LOGFILE"
 
