@@ -70,7 +70,7 @@ final class provider implements metadata_provider, plugin_provider {
     public static function export_user_data(approved_contextlist $contextlist): void {
         global $DB;
 
-        $userid = $contextlist->get_userid();
+        $userid = $contextlist->get_user()->id;
         foreach ($contextlist->get_contexts() as $context) {
             if ($context->contextlevel !== CONTEXT_MODULE) {
                 continue;
