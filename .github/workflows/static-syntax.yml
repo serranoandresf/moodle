@@ -4,6 +4,14 @@ on:
   pull_request:
     branches:
       - main
+    paths:
+      - '**.php'
+      - 'Dockerfile'
+      - 'moodle-backup'
+      - 'moodle-restore'
+      - 'railway-entrypoint.sh'
+      - 'audio-scripts/**'
+      - '.github/workflows/static-syntax.yml'
   workflow_dispatch:
 
 permissions:
