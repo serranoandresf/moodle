@@ -209,7 +209,12 @@ define(['core/ajax'], function(Ajax) {
             pendingDuration = audio.duration;
             pendingUpdatedAt = Date.now();
             pendingFilehash = expectedFilehash;
-            pendingBaseRevision = serverRevision;
+            // Before the first server read, preserve the baseline attached to an
+            // existing offline retry. A default zero here could discard valid work
+            // or obscure why a stale retry conflicts with the current server row.
+            if (serverChecked) {
+                pendingBaseRevision = serverRevision;
+            }
             dirty = true;
             persistPending();
             flush();
