@@ -426,3 +426,17 @@ El estado de cada control comienza como **Not run** salvo evidencia verificable 
 **Aprobado cuando:** `/server-status` es local-only y no filtra datos por el dominio público; el contador drena peticiones web activas antes de la primera operación destructiva; la falta de espacio aborta sin cambios; un reinicio conserva marcadores; la reversión integral recupera datos y archivos; la revisión manual puede completar la recuperación de forma auditable.
 
 **Estado:** Not run. La lógica de preflight y persistencia se revisó estáticamente; no se ha ejecutado contenedor Moodle ni restauración aislada.
+
+### E2E-76 — Inmutabilidad de rúbricas Speaking con calificaciones históricas
+
+1. En un Moodle 5.2 descartable, crear un curso A1 con la actividad final Speaking y la rúbrica heredada que contiene el descriptor histórico `No recording or no assessable spoken evidence.`.
+2. Crear una entrega ficticia, aplicar la rúbrica, guardar una calificación y conservar un snapshot de la definición completa: nombre, descripción, IDs de criterios, IDs de niveles, descriptores, puntuaciones, orden y datos de la instancia calificada.
+3. Ejecutar el constructor/configurador dos veces. El helper debe detectar `has_active_instances()`, registrar `HOLD REVIEW` y salir antes de cualquier `update_definition()`, incluida la migración textual especial de A1.
+4. Comparar el snapshot con el estado posterior: no deben cambiar definiciones, IDs, descriptores, puntuaciones, orden, instancia de rúbrica, nota, feedback ni modalidad de la actividad. El certificado del nivel debe permanecer retenido.
+5. Crear una segunda copia descartable sin entregas, calificaciones, vistas, completaciones ni instancias activas de rúbrica. Ejecutar el constructor y confirmar que la rúbrica nueva puede adoptar descriptores compatibles con respuestas de audio asincrónicas, conserva la escala 0–4 y no contiene criterios que requieran interacción en directo.
+6. Repetir la segunda ejecución sobre esa copia limpia. Debe ser idempotente: no duplicar criterios/niveles ni volver a modificar marcas de tiempo o definiciones sin necesidad.
+7. Repetir el primer caso con cada nivel que tenga una rúbrica Speaking activa. No usar datos personales ni ejecutar la prueba en producción.
+
+**Aprobado cuando:** cualquier instancia activa conserva íntegramente su definición e historial; las rúbricas sin uso adoptan la modalidad asíncrona; no hay cambios retroactivos de notas ni desbloqueo del certificado por el mero pase técnico.
+
+**Estado:** Not run. La rama incorpora la salida temprana antes de la migración de descriptores; falta ejecutar el caso en Moodle 5.2 aislado y guardar snapshots antes/después.
