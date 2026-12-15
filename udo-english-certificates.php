@@ -8,6 +8,8 @@ function umi_english_certificate_required_activity_ids(string $level): array {
 
     for ($unit = 1; $unit <= 6; $unit++) {
         $unitid = sprintf('%02d', $unit);
+        // A learner must open each lesson page, not merely pass its quiz or submit Writing.
+        $required[] = $prefix . 'U' . $unitid;
         $required[] = $prefix . 'Q-U' . $unitid;
         $required[] = $prefix . 'U' . $unitid . '-WRITING';
     }
@@ -91,6 +93,8 @@ function umi_english_certificate_refresh_course_copy(
             'Al cumplir las condiciones de finalización del curso, Moodle emitirá un certificado institucional verificable. No es una acreditación externa ni una certificación oficial MCER, IELTS o TOEFL.',
         'Este curso piloto no concede por sí mismo un certificado, título ni acreditación.' =>
             'Al completar todos los requisitos del curso, Moodle emitirá un certificado institucional de finalización verificable. No equivale a un título ni a una acreditación externa.',
+        'Este curso piloto no emite certificados ni acreditaciones.' =>
+            'Al completar todos los requisitos del curso, Moodle emitirá un certificado institucional de finalización verificable. No equivale a una acreditación externa ni a una certificación oficial MCER, IELTS o TOEFL.',
         'Esta página no asigna nota final ni emite certificados.' =>
             'El certificado institucional de finalización se emite cuando Moodle confirma el cumplimiento de todas las condiciones del curso.',
         'No se emiten certificados ni se declara acreditación MCER, IELTS o TOEFL.' =>
@@ -111,23 +115,27 @@ function umi_english_certificate_refresh_course_copy(
             'se emite un certificado institucional de finalización; no acredita una puntuación ni un resultado de un examen externo.',
     ];
 
-    $course->summary = (string)$course->summary;
-    foreach ($replacements as $old => $new) {
-        $course->summary = str_ireplace($old, $new, $course->summary);
-    }
-    if (!str_contains($course->summary, $marker)) {
-        $course->summary .= "\n\n" . $notice;
-        $course->timemodified = time();
-        $DB->update_record('course', $course);
+    if ($DB->record_exists('course_completions', ['course' => (int)$course->id])) {
+        mtrace('udo: HOLD REVIEW — historical course summary preserved; certificate notice copy migration requires review: ' . $courseidnumber . '.');
     } else {
-        // Keep the notice current if the source wording changes in a later version.
-        $course->summary = preg_replace(
-            '/<!-- UMI_COMPLETION_CERTIFICATE_V1 -->.*?<\/section>/s',
-            $notice,
-            $course->summary
-        );
-        $course->timemodified = time();
-        $DB->update_record('course', $course);
+        $course->summary = (string)$course->summary;
+        foreach ($replacements as $old => $new) {
+            $course->summary = str_ireplace($old, $new, $course->summary);
+        }
+        if (!str_contains($course->summary, $marker)) {
+            $course->summary .= "\n\n" . $notice;
+            $course->timemodified = time();
+            $DB->update_record('course', $course);
+        } else {
+            // Keep the notice current if the source wording changes in a later version.
+            $course->summary = preg_replace(
+                '/<!-- UMI_COMPLETION_CERTIFICATE_V1 -->.*?<\/section>/s',
+                $notice,
+                $course->summary
+            );
+            $course->timemodified = time();
+            $DB->update_record('course', $course);
+        }
     }
 
     $guidecm = $DB->get_record('course_modules', [
@@ -136,7 +144,9 @@ function umi_english_certificate_refresh_course_copy(
     ], 'id,instance', IGNORE_MISSING);
     if ($guidecm) {
         $page = $DB->get_record('page', ['id' => $guidecm->instance], '*', IGNORE_MISSING);
-        if ($page) {
+        if ($page && udo_english_a1_page_has_historical_evidence($course, $guidecm)) {
+            mtrace('udo: HOLD REVIEW — historical guide page content preserved; certificate notice migration requires a versioned page: ' . $courseidnumber . '.');
+        } else if ($page) {
             $changed = false;
             foreach (['intro', 'content'] as $field) {
                 $original = (string)$page->{$field};
@@ -217,8 +227,18 @@ function umi_english_certificate_ensure_academic_approval(
     if (!$cm) {
         course_create_sections_if_missing($course->id, [7]);
         $intro = '<h3>Control interno del equipo académico</h3>'
-            . '<p>Esta actividad no requiere una entrega del estudiante. Se habilita cuando se han completado los cuestionarios y las tareas obligatorias de Writing y Speaking.</p>'
-            . '<p>La coordinación académica debe revisar las evidencias y las calificaciones finales conforme a la política institucional vigente. Solo debe registrar <strong>100/100 — APROBADO</strong> cuando autorice la finalización del nivel. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión del certificado.</p>'
+            . '<p>Esta actividad no requiere una entrega del estudiante. Se habilita cuando se han completado las actividades de Writing y Speaking y los requisitos objetivos definidos para el nivel.</p>'
+            . '<h4>Lista obligatoria antes de autorizar</h4>'
+            . '<ol><li>Confirmar que el cuestionario y sus reactivos coinciden con la versión aprobada del banco fuente: cantidad, contenido, respuestas, retroalimentación, duración y umbral. Un banco provisional o distinto del blueprint no es evidencia de una prueba de logro estandarizada.</li>'
+            . '<li>Confirmar que todas las tareas de escritura exigidas por el currículo fuente están publicadas, entregadas, calificadas individualmente y moderadas con la rúbrica aprobada. La simple recepción del texto no es aprobación.</li>'
+            . '<li>Solo registrar Listening como evaluado si existe audio accesible, aprobado y sincronizado con el guion y las preguntas del examen. Un texto, una transcripción o una voz sintética provisional no reemplaza una grabación fuente validada. Si el audio está pendiente, mantener bloqueada la aprobación integral.</li>'
+            . '<li>Solo registrar Speaking tras una interacción oral real, observada en directo o mediante grabación auténtica revisada por un docente autorizado. Una página de práctica, un guion escrito o una respuesta mecanografiada no es evidencia oral.</li>'
+            . '<li>Comprobar que las rúbricas y los criterios de aprobación fueron aprobados y calibrados por la autoridad académica, que los evaluadores están autorizados y que se conservan los registros de moderación y retroalimentación.</li>'
+            . '<li>Cuando ya existan intentos, entregas o calificaciones, cotejar la configuración histórica del libro de calificaciones: máximo, nota de aprobación y regla de finalización. No cambiar esos parámetros ni recalcular notas existentes durante un redepliegue; cualquier discrepancia exige conciliación académica controlada y evidencia de preservación.</li>'
+            . '<li>Verificar que la ponderación y el umbral global reproducen el examen fuente y la política aprobada. No asumir que los umbrales técnicos separados de cada actividad equivalen al corte global. Como ejemplo verificable, EX-C2-1 define 17 puntos (Q01–Q15 objetivos, Q16 Writing y Q17 Speaking) con objetivo de aprobación del 75%. Para A1, A2, B1, B2 y C1 debe cotejarse la especificación propia de cada cierre; no trasladar automáticamente el esquema C2. Cualquier alternativa debe estar aprobada, documentada y aplicada de forma coherente al denominador cuando falte audio.</li>'
+            . '<li>Confirmar que las condiciones de accesibilidad, privacidad, conservación de evidencias y publicación de resultados aplicables al curso están resueltas.</li></ol>'
+            . '<p><strong>NO APROBAR:</strong> si el banco fuente, los reactivos, las tareas abiertas, los audios o la observación oral no están alineados y verificados, o si una diferencia de configuración histórica del libro de calificaciones sigue sin conciliarse, dejar esta actividad sin calificación. El certificado debe permanecer bloqueado hasta subsanar y comprobar cada condición crítica.</p>'
+            . '<p>Solo debe registrar <strong>100/100 — APROBADO</strong> cuando haya verificado toda la evidencia y autorice formalmente la finalización del nivel. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión del certificado.</p>'
             . '<p>El valor 100/100 es una marca administrativa de autorización, no una ponderación académica ni una nota global del estudiante.</p>';
 
         $moduleinfo = (object)[
@@ -258,7 +278,8 @@ function umi_english_certificate_ensure_academic_approval(
             'assignfeedback_comments_enabled' => 1,
             'assignfeedback_file_enabled' => 0,
             'assignfeedback_editpdf_enabled' => 0,
-            'visible' => 1,
+            // Internal academic sign-off: teachers can grade it; learners must not see it.
+            'visible' => 0,
             'visibleoncoursepage' => 1,
             'cmidnumber' => $idnumber,
             'groupmode' => 0,
@@ -289,41 +310,64 @@ function umi_english_certificate_ensure_academic_approval(
     }
 
     $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', MUST_EXIST);
-    $assignmentchanges = false;
-    foreach ([
-        'name' => $name,
-        'grade' => 100,
-        'nosubmissions' => 1,
-        'completionsubmit' => 0,
-        'introformat' => FORMAT_HTML,
-    ] as $field => $value) {
-        if ((string)$assignment->{$field} !== (string)$value) {
-            $assignment->{$field} = $value;
+    $approvalhistory = $DB->record_exists('assign_submission', ['assignment' => $assignment->id])
+        || $DB->record_exists('assign_grades', ['assignment' => $assignment->id])
+        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id]);
+
+    $intro = '<h3>Control interno del equipo académico</h3>'
+        . '<p>Esta actividad no requiere una entrega del estudiante. Se habilita cuando se han completado las actividades de Writing y Speaking y los requisitos objetivos definidos para el nivel.</p>'
+        . '<h4>Lista obligatoria antes de autorizar</h4>'
+        . '<ol><li>Confirmar que el cuestionario y sus reactivos coinciden con la versión aprobada del banco fuente: cantidad, contenido, respuestas, retroalimentación, duración y umbral. Un banco provisional o distinto del blueprint no es evidencia de una prueba de logro estandarizada.</li>'
+        . '<li>Confirmar que todas las tareas de escritura exigidas por el currículo fuente están publicadas, entregadas, calificadas individualmente y moderadas con la rúbrica aprobada. La simple recepción del texto no es aprobación.</li>'
+        . '<li>Solo registrar Listening como evaluado si existe audio accesible, aprobado y sincronizado con el guion y las preguntas del examen. Un texto, una transcripción o una voz sintética provisional no reemplaza una grabación fuente validada. Si el audio está pendiente, mantener bloqueada la aprobación integral.</li>'
+        . '<li>Solo registrar Speaking tras una interacción oral real, observada en directo o mediante grabación auténtica revisada por un docente autorizado. Una página de práctica, un guion escrito o una respuesta mecanografiada no es evidencia oral.</li>'
+        . '<li>Comprobar que las rúbricas y los criterios de aprobación fueron aprobados y calibrados por la autoridad académica, que los evaluadores están autorizados y que se conservan los registros de moderación y retroalimentación.</li>'
+        . '<li>Cuando ya existan intentos, entregas o calificaciones, cotejar la configuración histórica del libro de calificaciones: máximo, nota de aprobación y regla de finalización. No cambiar esos parámetros ni recalcular notas existentes durante un redepliegue; cualquier discrepancia exige conciliación académica controlada y evidencia de preservación.</li>'
+        . '<li>Verificar que la ponderación y el umbral global reproducen el examen fuente y la política aprobada. No asumir que los umbrales técnicos separados de cada actividad equivalen al corte global. Como ejemplo verificable, EX-C2-1 define 17 puntos (Q01–Q15 objetivos, Q16 Writing y Q17 Speaking) con objetivo de aprobación del 75%. Para A1, A2, B1, B2 y C1 debe cotejarse la especificación propia de cada cierre; no trasladar automáticamente el esquema C2. Cualquier alternativa debe estar aprobada, documentada y aplicada de forma coherente al denominador cuando falte audio.</li>'
+        . '<li>Confirmar que las condiciones de accesibilidad, privacidad, conservación de evidencias y publicación de resultados aplicables al curso están resueltas.</li></ol>'
+        . '<p><strong>NO APROBAR:</strong> si el banco fuente, los reactivos, las tareas abiertas, los audios o la observación oral no están alineados y verificados, o si una diferencia de configuración histórica del libro de calificaciones sigue sin conciliarse, dejar esta actividad sin calificación. El certificado debe permanecer bloqueado hasta subsanar y comprobar cada condición crítica.</p>'
+        . '<p>Solo debe registrar <strong>100/100 — APROBADO</strong> cuando haya verificado toda la evidencia y autorice formalmente la finalización del nivel. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión del certificado.</p>'
+        . '<p>El valor 100/100 es una marca administrativa de autorización, no una ponderación académica ni una nota global del estudiante.</p>';
+
+    if (!$approvalhistory) {
+        $assignmentchanges = false;
+        foreach ([
+            'name' => $name,
+            'grade' => 100,
+            'nosubmissions' => 1,
+            'completionsubmit' => 0,
+            'introformat' => FORMAT_HTML,
+        ] as $field => $value) {
+            if ((string)$assignment->{$field} !== (string)$value) {
+                $assignment->{$field} = $value;
+                $assignmentchanges = true;
+            }
+        }
+        if ((string)$assignment->intro !== $intro) {
+            $assignment->intro = $intro;
             $assignmentchanges = true;
         }
-    }
-    $intro = '<h3>Control interno del equipo académico</h3>'
-        . '<p>Esta actividad no requiere una entrega del estudiante. Se habilita cuando se han completado los cuestionarios y las tareas obligatorias de Writing y Speaking.</p>'
-        . '<p>La coordinación académica debe revisar las evidencias y las calificaciones finales conforme a la política institucional vigente. Solo debe registrar <strong>100/100 — APROBADO</strong> cuando autorice la finalización del nivel. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión del certificado.</p>'
-        . '<p>El valor 100/100 es una marca administrativa de autorización, no una ponderación académica ni una nota global del estudiante.</p>';
-    if ((string)$assignment->intro !== $intro) {
-        $assignment->intro = $intro;
-        $assignmentchanges = true;
-    }
-    if ($assignmentchanges) {
-        $assignment->timemodified = time();
-        $DB->update_record('assign', $assignment);
-    }
+        if ($assignmentchanges) {
+            $assignment->timemodified = time();
+            $DB->update_record('assign', $assignment);
+        }
 
-    foreach ([
-        'availability' => $availabilityjson,
-        'visible' => 1,
-        'visibleoncoursepage' => 1,
-        'completion' => COMPLETION_TRACKING_AUTOMATIC,
-        'completiongradeitemnumber' => 0,
-        'completionpassgrade' => 1,
-    ] as $field => $value) {
-        $DB->set_field('course_modules', $field, $value, ['id' => $cm->id]);
+        foreach ([
+            'availability' => $availabilityjson,
+            'visible' => 0,
+            'visibleoncoursepage' => 1,
+            'completion' => COMPLETION_TRACKING_AUTOMATIC,
+            'completiongradeitemnumber' => 0,
+            'completionpassgrade' => 1,
+        ] as $field => $value) {
+            $DB->set_field('course_modules', $field, $value, ['id' => $cm->id]);
+        }
+    } else {
+        // Keep an already-used staff approval assignment, its checklist and its grading policy
+        // tied to the historical sign-off. Only the staff-facing course-page visibility is fixed.
+        mtrace('udo: HOLD REVIEW — ' . $idnumber . ' has a historical approval submission/grade; assignment instructions, availability and grading policy are preserved.');
+        $DB->set_field('course_modules', 'visible', 0, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'visibleoncoursepage', 1, ['id' => $cm->id]);
     }
 
     $gradeitem = \grade_item::fetch([
@@ -335,45 +379,73 @@ function umi_english_certificate_ensure_academic_approval(
     if (!$gradeitem) {
         throw new coding_exception('Could not find academic approval grade item for ' . $idnumber);
     }
-    // This is an internal approval flag, not part of the student's course score.
-    // Hide it from learner grade reports and set its aggregation weight to zero.
-    $gradeitem->grademax = 100;
-    $gradeitem->gradepass = 100;
-    $gradeitem->aggregationcoef = 0.0;
-    $gradeitem->aggregationcoef2 = 0.0;
-    $gradeitem->weightoverride = 1;
-    $gradeitem->hidden = 1;
-    $gradeitem->update();
-
-    if ((float)$gradeitem->gradepass !== 100.0
-        || (float)$gradeitem->aggregationcoef !== 0.0
-        || (int)$gradeitem->weightoverride !== 1
-        || (int)$gradeitem->hidden === 0) {
-        throw new coding_exception('Academic sign-off must be pass-marked at 100, hidden from learners and excluded from grade aggregation: ' . $idnumber);
+    if (!$approvalhistory) {
+        // This is an internal approval flag, not part of the student's course score.
+        $gradeitem->grademax = 100;
+        $gradeitem->gradepass = 100;
+        $gradeitem->aggregationcoef = 0.0;
+        $gradeitem->aggregationcoef2 = 0.0;
+        $gradeitem->weightoverride = 1;
+        $gradeitem->hidden = 1;
+        $gradeitem->update();
+        if ((float)$gradeitem->gradepass !== 100.0
+            || (float)$gradeitem->aggregationcoef !== 0.0
+            || (int)$gradeitem->weightoverride !== 1
+            || (int)$gradeitem->hidden === 0) {
+            throw new coding_exception('Academic sign-off must be pass-marked at 100, hidden from learners and excluded from grade aggregation: ' . $idnumber);
+        }
+    } else if ((float)$gradeitem->grademax !== 100.0
+            || (float)$gradeitem->gradepass !== 100.0
+            || (int)$gradeitem->hidden === 0) {
+        mtrace('udo: HOLD REVIEW — ' . $idnumber . ' historical approval grade item differs from the current 100/100 hidden marker; no historical values changed.');
     }
+
+    // Any activity evidence in the course is relevant: adding the sign-off criterion
+    // could recalculate historic course completion even if the approval Assignment is new.
+    $coursecompletionhistory = function_exists('udo_english_a1_open_course_has_historical_evidence')
+        ? udo_english_a1_open_course_has_historical_evidence($course)
+        : ($DB->record_exists('course_completions', ['course' => (int)$course->id])
+            || $DB->record_exists_select(
+                'course_modules_completion',
+                'coursemoduleid IN (SELECT id FROM {course_modules} WHERE course = :courseid)',
+                ['courseid' => (int)$course->id]
+            )
+            || $DB->record_exists_select(
+                'course_modules_viewed',
+                'coursemoduleid IN (SELECT id FROM {course_modules} WHERE course = :courseid)',
+                ['courseid' => (int)$course->id]
+            ));
 
     $criterion = \completion_criteria_activity::fetch([
         'course' => $course->id,
         'moduleinstance' => (int)$cm->id,
     ]);
-    if (!$criterion) {
+    if (!$criterion && !$approvalhistory && !$coursecompletionhistory) {
         $criterion = new \completion_criteria_activity();
         $criterion->course = (int)$course->id;
         $criterion->module = 'assign';
         $criterion->moduleinstance = (int)$cm->id;
         $criterion->insert();
+    } else if (!$criterion && $coursecompletionhistory) {
+        mtrace('udo: HOLD REVIEW — academic approval criterion not added to a course with historic completion records; certificate remains unavailable pending controlled migration: ' . $idnumber);
     }
 
-    // The course as a whole requires every activity criterion, including this sign-off.
-    $overall = new \completion_aggregation(['course' => $course->id, 'criteriatype' => null]);
-    $overall->setMethod(COMPLETION_AGGREGATION_ALL);
-    $overall->save();
-    $activity = new \completion_aggregation([
-        'course' => $course->id,
-        'criteriatype' => COMPLETION_CRITERIA_TYPE_ACTIVITY,
-    ]);
-    $activity->setMethod(COMPLETION_AGGREGATION_ALL);
-    $activity->save();
+    // Course-completion aggregation can recalculate existing learner completion status.
+    // Keep historical course aggregation intact; the certificate activity itself has explicit
+    // availability conditions for every required activity and this staff approval.
+    if (!$approvalhistory && !$coursecompletionhistory) {
+        $overall = new \completion_aggregation(['course' => $course->id, 'criteriatype' => null]);
+        $overall->setMethod(COMPLETION_AGGREGATION_ALL);
+        $overall->save();
+        $activity = new \completion_aggregation([
+            'course' => $course->id,
+            'criteriatype' => COMPLETION_CRITERIA_TYPE_ACTIVITY,
+        ]);
+        $activity->setMethod(COMPLETION_AGGREGATION_ALL);
+        $activity->save();
+    } else {
+        mtrace('udo: HOLD REVIEW — ' . $idnumber . ' course has historical approval/completion state; course completion aggregation is preserved.');
+    }
 
     return (int)$cm->id;
 }
@@ -526,6 +598,9 @@ function umi_english_build_completion_certificates(): void {
     ];
 
     $module = $DB->get_record('modules', ['name' => 'customcert'], 'id', MUST_EXIST);
+    // The first run applies an initial institutional hold to every UDO certificate.
+    // Later runs preserve a deliberate human release made in the CustomCert activity.
+    $initialreleasehold = (string)get_config('local_udogradeguard', 'certificate_initial_hold_applied') !== '1';
     $previoususer = $USER;
     $USER = get_admin();
 
@@ -542,6 +617,10 @@ function umi_english_build_completion_certificates(): void {
 
             $requiredids = umi_english_certificate_required_activity_ids($spec['level']);
             $requiredcmids = [];
+            $prerequisitehold = $initialreleasehold;
+            if ($initialreleasehold) {
+                mtrace('udo: INITIAL INSTITUTIONAL RELEASE HOLD — automatic issuance disabled for ' . $spec['level'] . '.');
+            }
             foreach ($requiredids as $idnumber) {
                 $cm = $DB->get_record('course_modules', [
                     'course' => $course->id,
@@ -550,15 +629,38 @@ function umi_english_build_completion_certificates(): void {
                 if (!$cm) {
                     throw new coding_exception('Certificate prerequisite activity is missing: ' . $idnumber);
                 }
-                if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
-                    throw new coding_exception('Certificate prerequisite does not track completion: ' . $idnumber);
-                }
                 $criterion = \completion_criteria_activity::fetch([
                     'course' => $course->id,
                     'moduleinstance' => (int)$cm->id,
                 ]);
-                if (!$criterion) {
-                    throw new coding_exception('Certificate prerequisite is not part of course completion: ' . $idnumber);
+                // A2-C2 page builders create the lesson CM before the certification
+                // builder. Add the page-view criterion here for a genuinely new course.
+                // Never retrofit a course/module with completion history.
+                $modulename = $DB->get_field('modules', 'name', ['id' => (int)$cm->module], MUST_EXIST);
+                if (!$criterion && $modulename === 'page'
+                    && (int)$cm->completion === COMPLETION_TRACKING_AUTOMATIC
+                    && (int)$cm->completionview === 1
+                    && !udo_english_a1_cm_has_historical_evidence($cm)) {
+                    $criterion = new \completion_criteria_activity();
+                    $criterion->course = (int)$course->id;
+                    $criterion->module = 'page';
+                    $criterion->moduleinstance = (int)$cm->id;
+                    $criterion->insert();
+                    $criterion = \completion_criteria_activity::fetch([
+                        'course' => $course->id,
+                        'moduleinstance' => (int)$cm->id,
+                    ]);
+                }
+                if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC || !$criterion) {
+                    if (udo_english_a1_cm_has_historical_evidence($cm)) {
+                        $prerequisitehold = true;
+                        mtrace('udo: HOLD REVIEW — certificate issuance disabled for ' . $spec['level']
+                            . '; historical activity completion policy/criterion requires reconciliation: ' . $idnumber);
+                    } else {
+                        throw new coding_exception(
+                            'New certificate prerequisite must track automatic completion and be included in course completion: ' . $idnumber
+                        );
+                    }
                 }
                 $requiredcmids[] = (int)$cm->id;
             }
@@ -570,16 +672,64 @@ function umi_english_build_completion_certificates(): void {
                 $spec['level'],
                 $requiredcmids
             );
+            $approvalcm = $DB->get_record('course_modules', ['id' => $approvalcmid], '*', MUST_EXIST);
+            $approvalassignment = $DB->get_record('assign', ['id' => $approvalcm->instance], '*', MUST_EXIST);
+            $approvalhistory = $DB->record_exists('assign_submission', ['assignment' => $approvalassignment->id])
+                || $DB->record_exists('assign_grades', ['assignment' => $approvalassignment->id])
+                || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$approvalcm->id]);
+            $approvalcriterion = \completion_criteria_activity::fetch([
+                'course' => $course->id,
+                'moduleinstance' => (int)$approvalcm->id,
+            ]);
+            $approvalgradeitem = \grade_item::fetch([
+                'itemtype' => 'mod',
+                'itemmodule' => 'assign',
+                'iteminstance' => (int)$approvalassignment->id,
+                'itemnumber' => 0,
+            ]);
+            $approvalgatevalid = (int)$approvalcm->completion === COMPLETION_TRACKING_AUTOMATIC
+                && (bool)$approvalcriterion
+                && (int)$approvalcm->visible === 0
+                && (int)$approvalcm->visibleoncoursepage === 1
+                && $approvalgradeitem
+                && abs((float)$approvalgradeitem->grademax - 100.0) < 0.001
+                && abs((float)$approvalgradeitem->gradepass - 100.0) < 0.001
+                && (float)$approvalgradeitem->aggregationcoef === 0.0
+                && (float)$approvalgradeitem->aggregationcoef2 === 0.0
+                && (int)$approvalgradeitem->weightoverride === 1
+                && (int)$approvalgradeitem->hidden !== 0;
+            $approvalchecklistready = str_contains((string)$approvalassignment->intro, 'NO APROBAR:')
+                && str_contains((string)$approvalassignment->intro, 'grabación fuente validada')
+                && str_contains((string)$approvalassignment->intro, 'interacción oral real')
+                && str_contains((string)$approvalassignment->intro, 'banco fuente')
+                && str_contains((string)$approvalassignment->intro, 'ponderación y el umbral global')
+                && str_contains((string)$approvalassignment->intro, 'configuración histórica del libro de calificaciones')
+                && str_contains((string)$approvalassignment->intro, 'sigue sin conciliarse')
+                && str_contains((string)$approvalassignment->intro, '17 puntos');
+            if (!$approvalgatevalid || !$approvalchecklistready) {
+                if ($approvalhistory) {
+                    $prerequisitehold = true;
+                    mtrace('udo: HOLD REVIEW — automatic certificate issuance disabled for ' . $spec['level']
+                        . '; historic academic approval criterion, mark or checklist requires reconciliation.');
+                } else {
+                    throw new coding_exception('New academic approval gate is incomplete or incorrectly weighted in ' . $spec['level'] . '.');
+                }
+            }
             $requiredcmids[] = $approvalcmid;
 
+            $availabilityconditions = array_map(static fn(int $cmid): array => [
+                'type' => 'completion',
+                'cm' => $cmid,
+                'e' => 1,
+            ], $requiredcmids);
+            $availabilityvisibility = array_fill(0, count($requiredcmids), true);
+            // The final condition is the staff-only approval activity. Keep it
+            // enforced but do not reveal its name/details in learner availability text.
+            $availabilityvisibility[count($availabilityvisibility) - 1] = false;
             $availability = [
                 'op' => '&',
-                'c' => array_map(static fn(int $cmid): array => [
-                    'type' => 'completion',
-                    'cm' => $cmid,
-                    'e' => 1,
-                ], $requiredcmids),
-                'showc' => array_fill(0, count($requiredcmids), true),
+                'c' => $availabilityconditions,
+                'showc' => $availabilityvisibility,
             ];
             $availabilityjson = json_encode($availability);
 
@@ -624,7 +774,8 @@ function umi_english_build_completion_certificates(): void {
                     'notifystudents' => 0,
                     'emailteachers' => 0,
                     'emailothers' => '',
-                    'issueautomatically' => 1,
+                    // Never auto-issue a newly-created certificate. Human release is a separate act.
+                    'issueautomatically' => 0,
                     'verifyany' => 1,
                     'requiredtime' => 0,
                     'protection_print' => 0,
@@ -637,40 +788,72 @@ function umi_english_build_completion_certificates(): void {
                     'course' => $course->id,
                     'idnumber' => $activityidnumber,
                 ], '*', MUST_EXIST);
-            } else {
-                $DB->set_field('course_modules', 'availability', $availabilityjson, ['id' => $cm->id]);
-                $DB->set_field('course_modules', 'visible', 1, ['id' => $cm->id]);
-                $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_NONE, ['id' => $cm->id]);
             }
 
             $customcert = $DB->get_record('customcert', ['id' => $cm->instance], '*', MUST_EXIST);
-            if ((string)$customcert->intro !== $certificateintro) {
-                $customcert->intro = $certificateintro;
-                $customcert->introformat = FORMAT_HTML;
-            }
-            $customcert->deliveryoption = 'D';
-            $customcert->usecustomfilename = 0;
-            $customcert->emailstudents = 0;
-            $customcert->notifystudents = 0;
-            $customcert->emailteachers = 0;
-            $customcert->emailothers = '';
-            $customcert->issueautomatically = 1;
-            $customcert->verifyany = 1;
-            $customcert->requiredtime = 0;
-            $customcert->protection = '';
-            $customcert->language = 'es';
-            $customcert->timemodified = time();
-            $DB->update_record('customcert', $customcert);
+            $certificatehistory = $DB->record_exists('customcert_issues', ['customcertid' => (int)$customcert->id]);
+            if ($certificatehistory) {
+                // Preserve the activity's existing availability and PDF template so
+                // issued learners can still reach and re-download historical certificates.
+                // Also preserve an already-authorised issuance switch: one previous issue
+                // must not block every subsequent eligible learner in the same cohort.
+                // A new technical/institutional hold still takes precedence.
+                $previousissuance = (int)$customcert->issueautomatically;
+                $customcert->issueautomatically = $prerequisitehold ? 0 : $previousissuance;
+                $customcert->emailstudents = 0;
+                $customcert->notifystudents = 0;
+                $customcert->emailteachers = 0;
+                $customcert->emailothers = '';
+                $customcert->timemodified = time();
+                $DB->update_record('customcert', $customcert);
+                $elementscreated = 0;
+                mtrace('udo: HOLD REVIEW — ' . $activityidnumber
+                    . ' has issued certificates; activity availability and PDF template preserved, new issuance disabled pending a versioned certificate activity.');
+            } else {
+                // An unused certificate activity can safely adopt the current cohort
+                // prerequisites and UDO PDF template.
+                $DB->set_field('course_modules', 'availability', $availabilityjson, ['id' => $cm->id]);
+                $DB->set_field('course_modules', 'visible', 1, ['id' => $cm->id]);
+                $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_NONE, ['id' => $cm->id]);
 
-            $elementscreated = umi_english_certificate_ensure_template($customcert, $spec['title']);
+                if ((string)$customcert->intro !== $certificateintro) {
+                    $customcert->intro = $certificateintro;
+                    $customcert->introformat = FORMAT_HTML;
+                }
+                $customcert->deliveryoption = 'D';
+                $customcert->usecustomfilename = 0;
+                $customcert->emailstudents = 0;
+                $customcert->notifystudents = 0;
+                $customcert->emailteachers = 0;
+                $customcert->emailothers = '';
+                // A technical pass must never clear a previous institutional release hold.
+                // A human administrator may re-enable automatic issuance only after review.
+                $previousissuance = (int)$customcert->issueautomatically;
+                $customcert->issueautomatically = $prerequisitehold ? 0 : ($previousissuance === 1 ? 1 : 0);
+                $customcert->verifyany = 1;
+                $customcert->requiredtime = 0;
+                $customcert->protection = '';
+                $customcert->language = 'es';
+                $customcert->timemodified = time();
+                $DB->update_record('customcert', $customcert);
+
+                $elementscreated = umi_english_certificate_ensure_template($customcert, $spec['title']);
+            }
             rebuild_course_cache($course->id, true);
             mtrace('udo: certificate activity ensured; level=' . $spec['level']
                 . '; prerequisite activities=' . count($requiredcmids)
                 . '; template elements created=' . $elementscreated
                 . '; academic sign-off CMID=' . $approvalcmid
                 . '; sign-off pass mark=100/100 (authorised reviewer only)'
-                . '; automatic issuance=enabled; public verification=enabled; email=disabled.');
+                . '; automatic issuance=' . ((int)$customcert->issueautomatically === 1
+                    ? 'enabled'
+                    : 'held; manual institutional release required')
+                . '; public verification=enabled; email=disabled.');
             umi_english_certificate_refresh_course_copy($course, $spec['idnumber'], $spec['title']);
+        }
+        if ($initialreleasehold) {
+            set_config('certificate_initial_hold_applied', 1, 'local_udogradeguard');
+            mtrace('udo: initial institutional certificate hold recorded; each level requires explicit human release.');
         }
     } finally {
         $USER = $previoususer;

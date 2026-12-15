@@ -24,7 +24,7 @@ function udo_english_a2_unit_pages(): array {
 <h3>Cómo estudiar</h3>
 <ol><li>Lee objetivos, vocabulario y gramática antes de empezar.</li><li>Escucha el diálogo sin mirar el texto; luego vuelve a escucharlo y repite.</li><li>Lee el texto modelo y resuelve el cuestionario de la unidad.</li><li>Entrega el texto Writing en Moodle para recibir comentarios del docente.</li><li>Practica Speaking en voz alta. Las páginas de práctica no solicitan archivos de voz.</li></ol>
 <h3>Progresión</h3>
-<p>Completa las seis unidades en orden. Cada cuestionario tiene una referencia formativa de 70%; las tareas escritas reciben retroalimentación docente. La prueba de logro final combina comprensión objetiva con Writing y una observación oral docente. Las rúbricas y los umbrales siguen siendo provisionales.</p>
+<p>Completa las seis unidades en orden. Cada cuestionario tiene una referencia formativa de 70%; las tareas escritas reciben retroalimentación docente. La prueba de logro final combina comprensión objetiva y Writing con una entrega de Speaking en un único archivo de audio, revisada asincrónicamente por un docente mediante rúbrica. Subir el audio no equivale a aprobación; las rúbricas y los umbrales siguen siendo provisionales.</p>
 <p><strong>Estado académico:</strong> este curso está publicado como piloto formativo, basado en el documento curricular maestro disponible. La recepción de paquetes fuente oficiales A2 y su aprobación académica siguen pendientes. No constituye una certificación MCER, IELTS ni TOEFL y no emite certificados.</p>
 HTML,
         ],
@@ -304,6 +304,15 @@ function udo_english_a2_ensure_page(stdClass $course, int $section, array $page)
         'idnumber' => $page['idnumber'],
     ], '*', IGNORE_MISSING);
     if ($cm) {
+        udo_english_a1_ensure_lesson_view_completion($course, $cm);
+        if ($page['idnumber'] === 'UDO-ENG-A2-GUIDE') {
+            udo_english_a1_open_update_page_copy($course, $cm, [
+                'content' => [
+                    'La prueba de logro final combina comprensión objetiva con Writing y una observación oral docente. Las rúbricas y los umbrales siguen siendo provisionales.'
+                    => 'La prueba de logro final combina comprensión objetiva y Writing con una entrega de Speaking en un único archivo de audio, revisada asincrónicamente por un docente mediante rúbrica. Subir el audio no equivale a aprobación; las rúbricas y los umbrales siguen siendo provisionales.',
+                ],
+            ]);
+        }
         return false;
     }
 
@@ -325,7 +334,7 @@ function udo_english_a2_ensure_page(stdClass $course, int $section, array $page)
         'legacyfiles' => 0,
         'visible' => 1,
         'visibleoncoursepage' => 1,
-        'completion' => COMPLETION_VIEWED,
+        'completion' => COMPLETION_TRACKING_AUTOMATIC,
         'completionview' => 1,
         'completionexpected' => 0,
         'cmidnumber' => $page['idnumber'],
@@ -377,6 +386,20 @@ function udo_english_a2_attach_unit_audio(stdClass $course): array {
             continue;
         }
         $context = context_module::instance((int)$cm->id);
+        $marker = '<!-- UDO_A2_AUDIO_U' . sprintf('%02d', $unit) . ' -->';
+        if (udo_english_a1_page_has_historical_evidence($course, $cm)) {
+            $storedhistoricalfile = $fs->get_file($context->id, 'mod_page', 'content', 0, '/', $item['filename']);
+            $expectedfilename = s($item['filename']);
+            if (!str_contains((string)$page->content, $marker)
+                    || !str_contains((string)$page->content, '<source src="@@PLUGINFILE@@/' . $expectedfilename . '"')
+                    || !str_contains((string)$page->content, '<a href="@@PLUGINFILE@@/' . $expectedfilename . '">')
+                    || !$storedhistoricalfile
+                    || $storedhistoricalfile->is_directory()) {
+                mtrace('udo: HOLD REVIEW — historical A2 lesson page preserved; missing audio/content requires a versioned page migration; unit=' . $unit . '.');
+                $skipped++;
+            }
+            continue;
+        }
         if (!$fs->get_file($context->id, 'mod_page', 'content', 0, '/', $item['filename'])) {
             $fs->create_file_from_pathname([
                 'contextid' => $context->id,
@@ -388,7 +411,6 @@ function udo_english_a2_attach_unit_audio(stdClass $course): array {
             ], $source);
             $created++;
         }
-        $marker = '<!-- UDO_A2_AUDIO_U' . sprintf('%02d', $unit) . ' -->';
         if (!str_contains((string)$page->content, $marker)) {
             $filename = s($item['filename']);
             $audiohtml = $marker
@@ -536,6 +558,9 @@ function udo_english_a2_final_questions(): array {
 function udo_english_a2_attach_final_audio(int $cmid, int $questionid): void {
     global $CFG, $DB;
     require_once($CFG->dirroot . '/lib/filelib.php');
+    if (udo_english_a1_question_source_change_blocked($cmid, $questionid, '<!-- UDO_A2_ACHIEVEMENT_LISTENING -->', 'A2 Listening audio')) {
+        return;
+    }
     $source = '/usr/local/share/udo-audio/udo_a2_achievement_travel_booking.mp3';
     if (!is_readable($source) || filesize($source) < 1000) {
         throw new moodle_exception('A2 achievement listening audio is missing or invalid.');
@@ -567,11 +592,14 @@ function udo_english_a2_attach_final_audio(int $cmid, int $questionid): void {
     }
 }
 
-function udo_english_a2_attach_final_reading(int $questionid): void {
+function udo_english_a2_attach_final_reading(int $cmid, int $questionid): void {
     global $DB;
     $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
     $marker = '<!-- UDO_A2_ACHIEVEMENT_READING -->';
     if (!str_contains((string)$question->questiontext, $marker)) {
+        if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'A2 Reading passage')) {
+            return;
+        }
         $html = $marker . '<section><h3>Reading — Emma\'s travel message</h3>'
             . '<blockquote><p>Hi! I am in London for a short holiday. I am staying at a hotel near the station. I have already booked a room for three nights. Yesterday I visited two museums and tried a new restaurant. I have never travelled alone before, but I am enjoying the trip. Tomorrow I am going to visit my cousin. I plan to check out before eleven on Friday.</p></blockquote>'
             . '<p>Read the message and answer questions 6–10.</p></section><hr>';
@@ -581,12 +609,15 @@ function udo_english_a2_attach_final_reading(int $questionid): void {
     }
 }
 
-function udo_english_a2_attach_final_language_heading(int $questionid): void {
+function udo_english_a2_attach_final_language_heading(int $cmid, int $questionid): void {
     global $DB;
 
     $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
     $marker = '<!-- UDO_A2_ACHIEVEMENT_LANGUAGE -->';
     if (!str_contains((string)$question->questiontext, $marker)) {
+        if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'A2 Language heading')) {
+            return;
+        }
         $html = $marker
             . '<section class="udo-a2-achievement-language">'
             . '<h3>Language use — Grammar and everyday English</h3>'
@@ -641,12 +672,12 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
         }
         return true;
     };
-    $pluginvalue = static function(int $assignmentid, string $plugin) use ($DB): string {
+    $pluginvalue = static function(int $assignmentid, string $plugin, string $name = 'enabled') use ($DB): string {
         return (string)$DB->get_field('assign_plugin_config', 'value', [
             'assignment' => $assignmentid,
             'subtype' => 'assignsubmission',
             'plugin' => $plugin,
-            'name' => 'enabled',
+            'name' => $name,
         ], IGNORE_MISSING);
     };
 
@@ -708,11 +739,11 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
         $allcoursecmids[] = (int)$quizcm->id;
 
         $writingcm = $getcm('UDO-ENG-A2-U' . $unitid . '-WRITING');
+        // The post-build quality gate switches completion from receipt to teacher-awarded grade.
         $writing = $DB->get_record('assign', ['id' => $writingcm->instance], '*', MUST_EXIST);
         $assert('unit ' . $unit . ' Writing accepts online text only',
             $pluginvalue((int)$writing->id, 'onlinetext') === '1'
-            && $pluginvalue((int)$writing->id, 'file') === '0'
-            && (int)$writing->completionsubmit === 1);
+            && $pluginvalue((int)$writing->id, 'file') === '0');
         $assert('unit ' . $unit . ' Writing has active A2 rubric', $rubricready((int)$writingcm->id));
         $unitwritingcmids[$unit] = (int)$writingcm->id;
         $allcoursecmids[] = (int)$writingcm->id;
@@ -736,16 +767,21 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
 
     $finalquizcm = $getcm('UDO-ENG-A2-Q-ACHIEVEMENT');
     $finalquiz = $DB->get_record('quiz', ['id' => $finalquizcm->instance], '*', MUST_EXIST);
-    $assert('A2 achievement quiz has 15 objective questions',
+    $assert('A2 provisional objective practice has 15 questions',
         (int)$DB->count_records('quiz_slots', ['quizid' => $finalquiz->id]) === 15);
-    $assert('A2 achievement quiz is 20 minutes, one page, unlimited attempts',
-        (int)$finalquiz->timelimit === 1200
-        && (int)$finalquiz->questionsperpage === 0
-        && (int)$finalquiz->attempts === 0);
-    $assert('A2 achievement quiz completion requires an attempt, not a pass grade',
-        (int)$finalquiz->completionminattempts === 1
-        && $finalquizcm->completiongradeitemnumber === null
-        && (int)$finalquizcm->completionpassgrade === 0);
+    $assert('A2 objective quiz is labelled provisional against the 60-item source cumulative exam',
+        str_contains((string)$finalquiz->name, 'provisional')
+        && str_contains((string)$finalquiz->intro, 'NO ES EL ACUMULATIVO FUENTE')
+        && str_contains((string)$finalquiz->intro, '60 preguntas'));
+    $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $finalquiz->id]);
+    $assert('A2 objective defaults apply before first use; historical settings are preserved',
+        $historicalattempts > 0 || ((int)$finalquiz->timelimit === 1200
+            && (int)$finalquiz->questionsperpage === 0 && (int)$finalquiz->attempts <= 1));
+    $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $finalquiz->id]);
+    $assert('A2 completion defaults apply before first use; existing completion policy is preserved',
+        $historicalattempts > 0 || ((int)$finalquiz->completionminattempts === 1
+            && $finalquizcm->completiongradeitemnumber === null
+            && (int)$finalquizcm->completionpassgrade === 0));
 
     $questionbyname = static function(string $name) use ($DB, $build): stdClass {
         return $DB->get_record_sql(
@@ -806,25 +842,41 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
 
     $finalwritingcm = $getcm('UDO-ENG-A2-FINAL-WRITING');
     $finalwriting = $DB->get_record('assign', ['id' => $finalwritingcm->instance], '*', MUST_EXIST);
-    $assert('final Writing accepts online text only',
-        $pluginvalue((int)$finalwriting->id, 'onlinetext') === '1'
-        && $pluginvalue((int)$finalwriting->id, 'file') === '0'
-        && (int)$finalwriting->nosubmissions === 0);
-    $assert('final Writing has active A2 rubric and teacher grading completion',
+    $writinghistory = udo_english_a1_cm_has_historical_evidence($finalwritingcm);
+    $assert('final Writing accepts online text for new cohorts; historical task mode is preserved',
+        $writinghistory || ($pluginvalue((int)$finalwriting->id, 'onlinetext') === '1'
+            && $pluginvalue((int)$finalwriting->id, 'file') === '0'
+            && (int)$finalwriting->nosubmissions === 0));
+    $assert('final Writing has an active rubric; historic completion policy is preserved',
         $rubricready((int)$finalwritingcm->id)
-        && $finalwritingcm->completiongradeitemnumber !== null);
+        && ($writinghistory || $finalwritingcm->completiongradeitemnumber !== null));
     $assert('final Writing waits for all unit evidence and the objective capstone',
         $hasrequirements((int)$finalwritingcm->id, array_merge($core, [(int)$finalquizcm->id])));
 
     $finalspeakingcm = $getcm('UDO-ENG-A2-FINAL-SPEAKING');
     $finalspeaking = $DB->get_record('assign', ['id' => $finalspeakingcm->instance], '*', MUST_EXIST);
-    $assert('final Speaking is teacher-graded and accepts no text or file uploads',
-        (int)$finalspeaking->nosubmissions === 1
+    $speakinghistory = udo_english_a1_cm_has_historical_evidence($finalspeakingcm);
+    $speakingfiles = $pluginvalue((int)$finalspeaking->id, 'file', 'maxfilesubmissions');
+    $speakingtypes = $pluginvalue((int)$finalspeaking->id, 'file', 'filetypeslist');
+    $speakingsize = $pluginvalue((int)$finalspeaking->id, 'file', 'maxsubmissionsizebytes');
+    $asyncspeaking = (int)$finalspeaking->nosubmissions === 0
         && $pluginvalue((int)$finalspeaking->id, 'onlinetext') === '0'
-        && $pluginvalue((int)$finalspeaking->id, 'file') === '0');
-    $assert('final Speaking has active A2 rubric and teacher grading completion',
+        && $pluginvalue((int)$finalspeaking->id, 'file') === '1'
+        && $speakingfiles === '1'
+        && $speakingtypes === '.mp3,.m4a,.ogg'
+        && (int)$speakingsize > 0
+        && (int)$speakingsize <= 10 * 1024 * 1024;
+    if (!$speakinghistory && $asyncspeaking) {
+        $asyncspeaking = $speakingsize === (string)udo_english_a1_speaking_file_limit_bytes($course);
+    }
+    $legacyspeaking = (int)$finalspeaking->nosubmissions === 1
+        && $pluginvalue((int)$finalspeaking->id, 'onlinetext') === '0'
+        && $pluginvalue((int)$finalspeaking->id, 'file') === '0';
+    $assert('final Speaking accepts one audio file for new cohorts; historical task modality is preserved',
+        $speakinghistory ? ($asyncspeaking || $legacyspeaking) : $asyncspeaking);
+    $assert('final Speaking has an active rubric; historical completion policy is preserved',
         $rubricready((int)$finalspeakingcm->id)
-        && $finalspeakingcm->completiongradeitemnumber !== null);
+        && ($speakinghistory || $finalspeakingcm->completiongradeitemnumber !== null));
     $assert('final Speaking waits for final Writing to be graded',
         $hasrequirements((int)$finalspeakingcm->id,
             array_merge($core, [(int)$finalquizcm->id, (int)$finalwritingcm->id])));
@@ -839,7 +891,10 @@ function udo_english_a2_verify_integrity(stdClass $course, array $build): array 
             'course' => $course->id,
             'moduleinstance' => $cmid,
         ]);
-        $assert('A2 activity has a course completion criterion (' . $cmid . ')', (bool)$criterion);
+        $activitycm = $DB->get_record('course_modules', ['id' => $cmid], '*', MUST_EXIST);
+        $historicalactivity = udo_english_a1_cm_has_historical_evidence($activitycm);
+        $assert('A2 activity has a completion criterion or is held with historical evidence (' . $cmid . ')',
+            (bool)$criterion || $historicalactivity);
     }
 
     return [
@@ -882,7 +937,7 @@ function udo_english_a2_build_course(): void {
             'shortname' => 'UDO-ENG-A2',
             'idnumber' => 'UDO-ENG-A2',
             'summary' => '<p>Curso piloto de autoestudio para desarrollar recursos de inglés A2. Incluye seis unidades de 35–40 minutos, audios de práctica sintéticos, seis cuestionarios, seis entregas Writing con rúbricas y seis páginas de Speaking autónomo sin subir grabaciones.</p>'
-                . '<p>La prueba de logro combina un cuestionario objetivo, una producción escrita y una observación oral docente. Las rúbricas y umbrales son provisionales; la recepción de los paquetes fuente oficiales A2 y su aprobación académica siguen pendientes. No se emiten certificados ni se declara acreditación MCER, IELTS o TOEFL.</p>',
+                . '<p>La evaluación oral final se entrega como un único archivo de audio y recibe revisión docente asincrónica mediante rúbrica; la carga por sí sola no aprueba. Las rúbricas y umbrales son provisionales; la recepción de los paquetes fuente oficiales A2 y su aprobación académica siguen pendientes. No se emiten certificados ni se declara acreditación MCER, IELTS o TOEFL.</p>',
             'summaryformat' => FORMAT_HTML,
             'format' => 'topics',
             'numsections' => 7,
@@ -905,6 +960,10 @@ function udo_english_a2_build_course(): void {
         }
     }
     $course = get_course($course->id);
+    udo_english_a1_open_update_course_summary_copy($course, [
+        'La prueba de logro combina un cuestionario objetivo, una producción escrita y una observación oral docente.'
+            => 'La evaluación oral final se entrega como un único archivo de audio y recibe revisión docente asincrónica mediante rúbrica; la carga por sí sola no aprueba.',
+    ]);
     course_create_sections_if_missing($course->id, [1, 2, 3, 4, 5, 6, 7]);
 
     // Enrol the site administrator in this private pilot as a student for a
@@ -1065,7 +1124,7 @@ function udo_english_a2_build_course(): void {
             7,
             'UDO-ENG-A2-Q-ACHIEVEMENT',
             'Prueba de logro A2 — Listening, Reading y Language',
-            '<p>Prueba de logro piloto: 5 preguntas de Listening, 5 de Reading y 5 de uso del idioma. Tiempo de referencia: 20 minutos. El audio está en la pregunta 1 y la lectura en la pregunta 6. La parte escrita y la entrevista oral docente se completan en las dos actividades siguientes.</p><p>El cuestionario permite intentos de práctica. Su finalización registra que se realizó la prueba, no una aprobación automática del nivel A2.</p>',
+            '<p>Prueba de logro piloto: 5 preguntas de Listening, 5 de Reading y 5 de uso del idioma. Tiempo de referencia: 20 minutos. El audio está en la pregunta 1 y la lectura en la pregunta 6. La actividad de Writing y la evaluación oral final se completan en actividades separadas; Speaking se entrega como audio y recibe revisión docente asincrónica.</p><p>El cuestionario permite intentos de práctica. Su finalización registra que se realizó la prueba, no una aprobación automática del nivel A2.</p>',
             $finalquestions,
             null,
             0
@@ -1074,9 +1133,16 @@ function udo_english_a2_build_course(): void {
             throw new coding_exception('A2 achievement quiz must have 15 questions.');
         }
         $finalquiz = $DB->get_record('quiz', ['id' => $finalquizinfo['quizid']], '*', MUST_EXIST);
-        $finalquiz->timelimit = 20 * 60;
-        $finalquiz->attempts = 0;
-        $finalquiz->questionsperpage = 0;
+        $finalquiz->name = 'Práctica objetiva A2 provisional — pendiente del acumulativo fuente';
+        $finalquiz->intro = '<p><strong>PRÁCTICA OBJETIVA A2 PROVISIONAL — NO ES EL ACUMULATIVO FUENTE.</strong> Este cuestionario contiene 15 preguntas. El paquete curricular define una prueba acumulativa de 60 preguntas y dos tareas de escritura diferenciadas. Listening y Speaking pertenecen a una fase posterior y no pueden darse por demostrados mediante un audio sintético o una página de auto-práctica.</p><p>Este bloque sirve como práctica escrita; no es una prueba estandarizada de dominio integral A2. La calificación docente de las tareas abiertas y la aprobación académica siguen siendo obligatorias.</p>';
+        $finalquiz->introformat = FORMAT_HTML;
+        $objectiveattemptcount = $DB->count_records('quiz_attempts', ['quiz' => $finalquiz->id]);
+        if ($objectiveattemptcount === 0) {
+            $finalquiz->timelimit = 20 * 60;
+            $finalquiz->questionsperpage = 0;
+        } else if ((int)$finalquiz->timelimit !== 20 * 60 || (int)$finalquiz->questionsperpage !== 0) {
+            mtrace('udo: A2 objective quiz timing/pagination preserved because historical attempts exist.');
+        }
         $finalquiz->timemodified = time();
         $DB->update_record('quiz', $finalquiz);
 
@@ -1097,7 +1163,7 @@ function udo_english_a2_build_course(): void {
             MUST_EXIST
         );
         udo_english_a2_attach_final_audio((int)$finalquizinfo['cmid'], (int)$firstquestion->id);
-        udo_english_a2_attach_final_reading((int)$sixthquestion->id);
+        udo_english_a2_attach_final_reading((int)$finalquizinfo['cmid'], (int)$sixthquestion->id);
         $eleventhquestion = $DB->get_record_sql(
             "SELECT q.* FROM {question} q
               JOIN {question_versions} qv ON qv.questionid = q.id
@@ -1106,7 +1172,7 @@ function udo_english_a2_build_course(): void {
             ['categoryid' => $finalquizinfo['categoryid'], 'questionname' => 'UDO-ENG-A2-Q-ACHIEVEMENT_Q11'],
             MUST_EXIST
         );
-        udo_english_a2_attach_final_language_heading((int)$eleventhquestion->id);
+        udo_english_a2_attach_final_language_heading((int)$finalquizinfo['cmid'], (int)$eleventhquestion->id);
 
         $coreprerequisites = array_merge(array_values($quizcmids), array_values($writingcmids));
         udo_english_a1_apply_completion_restriction((int)$finalquizinfo['cmid'], $coreprerequisites);
@@ -1130,8 +1196,8 @@ function udo_english_a2_build_course(): void {
             7,
             'speaking',
             'UDO-ENG-A2-FINAL-SPEAKING',
-            'Speaking — Prueba oral A2 (observación docente)',
-            '<h2>Speaking — A2 live oral assessment</h2><p><strong>Tiempo de referencia:</strong> 5–7 minutos. En una sesión en directo con un docente, habla durante 60–90 segundos de un viaje o experiencia que hayas tenido. Explica cuándo ocurrió, dónde fuiste, qué hiciste, con quién estabas y cómo te sentiste. Después responde dos o tres preguntas de seguimiento, incluyendo una sobre una experiencia que nunca has tenido o una cosa que planeas hacer.</p><p>El docente observará el uso de pasado simple, present perfect, comparativos y conectores básicos, y registrará la rúbrica y sus comentarios en esta actividad.</p><p>No se solicitan ni se aceptan archivos de voz. Puedes inventar los detalles. La rúbrica es un instrumento piloto, no un certificado.</p>',
+            'Speaking — Prueba oral A2 (audio asincrónico)',
+            '<h2>Speaking — A2 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 2 minutos. Graba un solo archivo de audio en inglés: cuenta un viaje o una experiencia que hayas tenido. Explica cuándo ocurrió, dónde fuiste, qué hiciste, con quién estabas y cómo te sentiste. Después responde en la misma grabación: Have you ever had a similar experience? What would you like to do differently next time?</p><p>Usa pasado simple, present perfect, comparativos y conectores básicos. Puedes usar nombres y detalles ficticios. El docente escuchará el archivo después de la entrega y aplicará la rúbrica A2 en Moodle; no necesitas conectarte en directo.</p><p>Entrega solo audio en formato MP3, M4A u OGG de máximo 10 MB; Moodle puede mostrar un límite menor según la configuración del sitio. No envíes video, transcripciones ni datos personales sensibles. Subir el archivo no concede aprobación automática. La rúbrica es un instrumento piloto y no constituye un certificado oficial.</p>',
             'A2'
         );
         udo_english_a1_apply_completion_restriction(

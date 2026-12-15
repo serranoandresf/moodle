@@ -14,7 +14,7 @@ function udo_english_b1_unit_pages(): array {
 <ol><li><strong>Unit 13 — Studying and learning:</strong> present perfect y past simple; for, since, just, yet y still.</li><li><strong>Unit 14 — Memories and childhood:</strong> past continuous, used to, when y while.</li><li><strong>Unit 15 — Technology and trends:</strong> first conditional, unless, may/might y descripción de tendencias.</li><li><strong>Unit 16 — Problems and opinions:</strong> second conditional, opiniones justificadas y ensayos.</li><li><strong>Unit 17 — How things are made:</strong> voz pasiva y descripción de procesos.</li><li><strong>Unit 18 — News and society:</strong> reported speech, say/tell y relative clauses.</li></ol>
 <h3>Cómo estudiar</h3><ol><li>Repasa la unidad anterior y estudia los objetivos, vocabulario y gramática.</li><li>Escucha el diálogo, identifica datos y repite frases para trabajar ritmo e inteligibilidad.</li><li>Lee el texto modelo y resuelve los ejercicios antes de revisar las explicaciones.</li><li>Completa el cuestionario y vuelve a estudiar los puntos débiles.</li><li>Entrega el Writing y practica Speaking con las consignas de cada unidad.</li></ol>
 <h3>Resultados esperados</h3><p>Al terminar podrás sostener conversaciones breves sobre temas conocidos, justificar una opinión, narrar recuerdos, describir tendencias y procesos, resumir información y escribir mensajes y ensayos cortos con estructura clara. Las últimas unidades introducen tareas de IELTS y TOEFL.</p>
-<h3>Evaluación y alcance</h3><p>Las seis pruebas de unidad tienen una referencia formativa del 70%. La prueba de logro combina Listening, Reading, uso del idioma, Writing y Speaking en directo con docente. Las rúbricas son instrumentos piloto y deben ser aprobadas y calibradas por coordinación académica antes de usarse como decisión formal de nivel. Este curso no emite certificados ni garantiza puntuaciones IELTS/TOEFL.</p>
+<h3>Evaluación y alcance</h3><p>Las seis pruebas de unidad tienen una referencia formativa del 70%. La prueba de logro combina Listening, Reading y uso del idioma con actividades separadas de Writing y Speaking. Speaking final se entrega como un único archivo de audio y un docente lo califica después mediante rúbrica; la carga por sí sola no aprueba. Las rúbricas son instrumentos piloto y requieren aprobación y calibración académica antes de decisiones formales de nivel. Este curso no emite certificados ni garantiza puntuaciones IELTS/TOEFL.</p>
 HTML
         ],
         1 => [
@@ -203,6 +203,15 @@ function udo_english_b1_ensure_page(stdClass $course, int $section, array $page)
         'idnumber' => $page['idnumber'],
     ], '*', IGNORE_MISSING);
     if ($cm) {
+        udo_english_a1_ensure_lesson_view_completion($course, $cm);
+        if ($page['idnumber'] === 'UDO-ENG-B1-GUIDE') {
+            udo_english_a1_open_update_page_copy($course, $cm, [
+                'content' => [
+                    'Las seis pruebas de unidad tienen una referencia formativa del 70%. La prueba de logro combina Listening, Reading, uso del idioma, Writing y Speaking en directo con docente. Las rúbricas son instrumentos piloto y deben ser aprobadas y calibradas por coordinación académica antes de usarse como decisión formal de nivel. Este curso no emite certificados ni garantiza puntuaciones IELTS/TOEFL.'
+                    => 'Las seis pruebas de unidad tienen una referencia formativa del 70%. La prueba de logro combina Listening, Reading y uso del idioma con actividades separadas de Writing y Speaking. Speaking final se entrega como un único archivo de audio y un docente lo califica después mediante rúbrica; la carga por sí sola no aprueba. Las rúbricas son instrumentos piloto y requieren aprobación y calibración académica antes de decisiones formales de nivel. Este curso no emite certificados ni garantiza puntuaciones IELTS/TOEFL.',
+                ],
+            ]);
+        }
         return false;
     }
 
@@ -224,7 +233,7 @@ function udo_english_b1_ensure_page(stdClass $course, int $section, array $page)
         'legacyfiles' => 0,
         'visible' => 1,
         'visibleoncoursepage' => 1,
-        'completion' => COMPLETION_VIEWED,
+        'completion' => COMPLETION_TRACKING_AUTOMATIC,
         'completionview' => 1,
         'completionexpected' => 0,
         'cmidnumber' => $page['idnumber'],
@@ -276,6 +285,20 @@ function udo_english_b1_attach_unit_audio(stdClass $course): array {
             continue;
         }
         $context = context_module::instance((int)$cm->id);
+        $marker = '<!-- UDO_B1_AUDIO_U' . sprintf('%02d', $unit) . ' -->';
+        if (udo_english_a1_page_has_historical_evidence($course, $cm)) {
+            $storedhistoricalfile = $fs->get_file($context->id, 'mod_page', 'content', 0, '/', $item['filename']);
+            $expectedfilename = s($item['filename']);
+            if (!str_contains((string)$page->content, $marker)
+                    || !str_contains((string)$page->content, '<source src="@@PLUGINFILE@@/' . $expectedfilename . '"')
+                    || !str_contains((string)$page->content, '<a href="@@PLUGINFILE@@/' . $expectedfilename . '">')
+                    || !$storedhistoricalfile
+                    || $storedhistoricalfile->is_directory()) {
+                mtrace('udo: HOLD REVIEW — historical B1 lesson page preserved; missing audio/content requires a versioned page migration; unit=' . $unit . '.');
+                $skipped++;
+            }
+            continue;
+        }
         if (!$fs->get_file($context->id, 'mod_page', 'content', 0, '/', $item['filename'])) {
             $fs->create_file_from_pathname([
                 'contextid' => $context->id,
@@ -287,7 +310,6 @@ function udo_english_b1_attach_unit_audio(stdClass $course): array {
             ], $source);
             $created++;
         }
-        $marker = '<!-- UDO_B1_AUDIO_U' . sprintf('%02d', $unit) . ' -->';
         if (!str_contains((string)$page->content, $marker)) {
             $filename = s($item['filename']);
             $audiohtml = $marker
@@ -414,6 +436,9 @@ function udo_english_b1_attach_question_audio(
 ): void {
     global $CFG, $DB;
     require_once($CFG->dirroot . '/lib/filelib.php');
+    if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'B1 Listening audio')) {
+        return;
+    }
     $source = '/usr/local/share/udo-audio/' . $filename;
     if (!is_readable($source) || filesize($source) < 1000) {
         throw new moodle_exception('B1 listening audio is missing or invalid: ' . $filename);
@@ -439,11 +464,14 @@ function udo_english_b1_attach_question_audio(
         $DB->update_record('question', $question);
     }
 }
-function udo_english_b1_attach_final_reading(int $questionid): void {
+function udo_english_b1_attach_final_reading(int $cmid, int $questionid): void {
     global $DB;
     $question = $DB->get_record('question', ['id'=>$questionid], '*', MUST_EXIST);
     $marker = '<!-- UDO_B1_ACHIEVEMENT_READING -->';
     if (!str_contains((string)$question->questiontext, $marker)) {
+        if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'B1 Reading passage')) {
+            return;
+        }
         $html = $marker
             . '<section><h3>Reading — A garden for everyone</h3>'
             . '<blockquote><p>In Brookfield, a group of neighbours has turned an empty piece of land into a community garden. They started the project in March, and about forty people have joined so far. The garden is managed by volunteers, who meet on Sundays. Vegetables are grown there and given to families who need help. The group has not asked the council for money yet, but they plan to do so next year. If more people come, they will build a small greenhouse. According to a local survey, most residents think the garden has improved the neighbourhood.</p></blockquote>'
@@ -456,12 +484,15 @@ function udo_english_b1_attach_final_reading(int $questionid): void {
         $DB->update_record('question', $question);
     }
 }
-function udo_english_b1_attach_final_language_heading(int $questionid): void {
+function udo_english_b1_attach_final_language_heading(int $cmid, int $questionid): void {
     global $DB;
 
     $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
     $marker = '<!-- UDO_B1_ACHIEVEMENT_LANGUAGE -->';
     if (!str_contains((string)$question->questiontext, $marker)) {
+        if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'B1 Language heading')) {
+            return;
+        }
         $html = $marker
             . '<section class="udo-b1-achievement-language">'
             . '<h3>Language use — Grammar and everyday English</h3>'
@@ -501,10 +532,13 @@ function udo_english_b1_verify_integrity(stdClass $course, array $build): array 
         foreach($required as $id) if(!in_array((int)$id,$actual,true)) return false;
         return true;
     };
-    $pluginvalue=static function(int $assignmentid,string $plugin) use ($DB): string {
-        return (string)$DB->get_field('assign_plugin_config','value',[
-            'assignment'=>$assignmentid,'subtype'=>'assignsubmission','plugin'=>$plugin,'name'=>'enabled',
-        ],IGNORE_MISSING);
+    $pluginvalue = static function(int $assignmentid, string $plugin, string $name = 'enabled') use ($DB): string {
+        return (string)$DB->get_field('assign_plugin_config', 'value', [
+            'assignment' => $assignmentid,
+            'subtype' => 'assignsubmission',
+            'plugin' => $plugin,
+            'name' => $name,
+        ], IGNORE_MISSING);
     };
 
     $assert('course is the separate UDO B1 pilot',(string)$course->idnumber==='UDO-ENG-B1');
@@ -544,11 +578,11 @@ function udo_english_b1_verify_integrity(stdClass $course, array $build): array 
         $unitquizcmids[$unit]=(int)$quizcm->id;$allcoursecmids[]=(int)$quizcm->id;
 
         $writingcm=$getcm('UDO-ENG-B1-U'.$unitid.'-WRITING');
+        // The post-build quality gate switches completion from receipt to teacher-awarded grade.
         $writing=$DB->get_record('assign',['id'=>$writingcm->instance],'*',MUST_EXIST);
         $assert('unit '.$unit.' Writing accepts online text only',
             $pluginvalue((int)$writing->id,'onlinetext')==='1'
-            && $pluginvalue((int)$writing->id,'file')==='0'
-            && (int)$writing->completionsubmit===1);
+            && $pluginvalue((int)$writing->id,'file')==='0');
         $assert('unit '.$unit.' has active B1 rubric',$rubricready((int)$writingcm->id));
         $unitwritingcmids[$unit]=(int)$writingcm->id;$allcoursecmids[]=(int)$writingcm->id;
 
@@ -568,11 +602,18 @@ function udo_english_b1_verify_integrity(stdClass $course, array $build): array 
 
     $finalcm=$getcm('UDO-ENG-B1-Q-ACHIEVEMENT');
     $finalquiz=$DB->get_record('quiz',['id'=>$finalcm->instance],'*',MUST_EXIST);
-    $assert('B1 achievement quiz has 15 objective questions',(int)$DB->count_records('quiz_slots',['quizid'=>$finalquiz->id])===15);
-    $assert('B1 achievement quiz is 25 minutes, one page and unlimited attempts',
-        (int)$finalquiz->timelimit===1500 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts===0);
-    $assert('B1 objective capstone completes on attempt, not an unapproved pass grade',
-        (int)$finalquiz->completionminattempts===1 && $finalcm->completiongradeitemnumber===null && (int)$finalcm->completionpassgrade===0);
+    $assert('B1 provisional objective practice has 15 questions',(int)$DB->count_records('quiz_slots',['quizid'=>$finalquiz->id])===15);
+    $assert('B1 objective quiz is labelled provisional against the 60-item source cumulative exam',
+        str_contains((string)$finalquiz->name,'provisional')
+        && str_contains((string)$finalquiz->intro,'NO ES EL ACUMULATIVO FUENTE')
+        && str_contains((string)$finalquiz->intro,'60 preguntas'));
+    $historicalattempts=$DB->count_records('quiz_attempts',['quiz'=>$finalquiz->id]);
+    $assert('B1 objective defaults apply before first use; historical settings are preserved',
+        $historicalattempts>0 || ((int)$finalquiz->timelimit===1500 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts<=1));
+    $historicalattempts=$DB->count_records('quiz_attempts',['quiz'=>$finalquiz->id]);
+    $assert('B1 completion defaults apply before first use; existing completion policy is preserved',
+        $historicalattempts>0 || ((int)$finalquiz->completionminattempts===1
+            && $finalcm->completiongradeitemnumber===null && (int)$finalcm->completionpassgrade===0));
 
     $question=static function(string $name) use ($DB,$build): stdClass {
         return $DB->get_record_sql(
@@ -611,30 +652,51 @@ function udo_english_b1_verify_integrity(stdClass $course, array $build): array 
 
     $finalwritingcm=$getcm('UDO-ENG-B1-FINAL-WRITING');
     $finalwriting=$DB->get_record('assign',['id'=>$finalwritingcm->instance],'*',MUST_EXIST);
-    $assert('final Writing accepts online text only',
-        $pluginvalue((int)$finalwriting->id,'onlinetext')==='1'
-        && $pluginvalue((int)$finalwriting->id,'file')==='0'
-        && (int)$finalwriting->nosubmissions===0);
-    $assert('final Writing has active B1 rubric and grading completion',
-        $rubricready((int)$finalwritingcm->id) && $finalwritingcm->completiongradeitemnumber!==null);
+    $writinghistory = udo_english_a1_cm_has_historical_evidence($finalwritingcm);
+    $assert('final Writing accepts online text for new cohorts; historical task mode is preserved',
+        $writinghistory || ($pluginvalue((int)$finalwriting->id,'onlinetext')==='1'
+            && $pluginvalue((int)$finalwriting->id,'file')==='0'
+            && (int)$finalwriting->nosubmissions===0));
+    $assert('final Writing has an active rubric; historical completion policy is preserved',
+        $rubricready((int)$finalwritingcm->id)
+        && ($writinghistory || $finalwritingcm->completiongradeitemnumber!==null));
     $assert('final Writing waits for all unit evidence and objective quiz',
         $hasrequirements((int)$finalwritingcm->id,array_merge($core,[(int)$finalcm->id])));
 
     $finalspeakingcm=$getcm('UDO-ENG-B1-FINAL-SPEAKING');
     $finalspeaking=$DB->get_record('assign',['id'=>$finalspeakingcm->instance],'*',MUST_EXIST);
-    $assert('final Speaking is teacher observed without text or file uploads',
-        (int)$finalspeaking->nosubmissions===1
-        && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
-        && $pluginvalue((int)$finalspeaking->id,'file')==='0');
-    $assert('final Speaking has active B1 rubric and grading completion',
-        $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
+    $speakinghistory = udo_english_a1_cm_has_historical_evidence($finalspeakingcm);
+    $speakingfiles = $pluginvalue((int)$finalspeaking->id, 'file', 'maxfilesubmissions');
+    $speakingtypes = $pluginvalue((int)$finalspeaking->id, 'file', 'filetypeslist');
+    $speakingsize = $pluginvalue((int)$finalspeaking->id, 'file', 'maxsubmissionsizebytes');
+    $asyncspeaking = (int)$finalspeaking->nosubmissions === 0
+        && $pluginvalue((int)$finalspeaking->id, 'onlinetext') === '0'
+        && $pluginvalue((int)$finalspeaking->id, 'file') === '1'
+        && $speakingfiles === '1'
+        && $speakingtypes === '.mp3,.m4a,.ogg'
+        && (int)$speakingsize > 0
+        && (int)$speakingsize <= 10 * 1024 * 1024;
+    if (!$speakinghistory && $asyncspeaking) {
+        $asyncspeaking = $speakingsize === (string)udo_english_a1_speaking_file_limit_bytes($course);
+    }
+    $legacyspeaking = (int)$finalspeaking->nosubmissions === 1
+        && $pluginvalue((int)$finalspeaking->id, 'onlinetext') === '0'
+        && $pluginvalue((int)$finalspeaking->id, 'file') === '0';
+    $assert('final Speaking accepts one audio file for new cohorts; historical task modality is preserved',
+        $speakinghistory ? ($asyncspeaking || $legacyspeaking) : $asyncspeaking);
+    $assert('final Speaking has an active rubric; historical completion policy is preserved',
+        $rubricready((int)$finalspeakingcm->id)
+        && ($speakinghistory || $finalspeakingcm->completiongradeitemnumber !== null));
     $assert('final Speaking waits for final Writing grading',
         $hasrequirements((int)$finalspeakingcm->id,array_merge($core,[(int)$finalcm->id,(int)$finalwritingcm->id])));
 
     $allcoursecmids=array_merge($allcoursecmids,[(int)$finalcm->id,(int)$finalwritingcm->id,(int)$finalspeakingcm->id]);
     foreach($allcoursecmids as $cmid) {
-        $assert('B1 activity has course completion criterion '.$cmid,
-            (bool)completion_criteria_activity::fetch(['course'=>$course->id,'moduleinstance'=>$cmid]));
+        $criterion=completion_criteria_activity::fetch(['course'=>$course->id,'moduleinstance'=>$cmid]);
+        $activitycm=$DB->get_record('course_modules',['id'=>$cmid],'*',MUST_EXIST);
+        $historicalactivity=udo_english_a1_cm_has_historical_evidence($activitycm);
+        $assert('B1 activity has a completion criterion or is held with historical evidence '.$cmid,
+            (bool)$criterion || $historicalactivity);
     }
     return ['passed'=>count(array_filter($checks)),'total'=>count($checks),'questiontypes'=>$typed,'checks'=>$checks];
 }
@@ -663,7 +725,7 @@ function udo_english_b1_build_course(): void {
         $course=create_course((object)[
             'category'=>$categoryid,'fullname'=>'Inglés B1 — Comunicación independiente (piloto)',
             'shortname'=>'UDO-ENG-B1','idnumber'=>'UDO-ENG-B1',
-            'summary'=>'<p>Curso piloto B1 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas B1, seis páginas Speaking y una prueba de logro de cuatro destrezas.</p><p>Writing se revisa mediante rúbrica docente y Speaking se observa en directo. Las rúbricas son provisionales; el curso no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
+            'summary'=>'<p>Curso piloto B1 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas B1, seis páginas Speaking de práctica y una prueba de logro de cuatro destrezas.</p><p>Writing y Speaking final requieren revisión docente; Speaking se entrega como un único archivo de audio y se califica asincrónicamente mediante rúbrica. Subir el archivo no concede aprobación automática. Las rúbricas son provisionales; el curso no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
             'summaryformat'=>FORMAT_HTML,'format'=>'topics','numsections'=>7,
             'visible'=>1,'enablecompletion'=>1,'showcompletionconditions'=>1,
         ]);
@@ -676,6 +738,10 @@ function udo_english_b1_build_course(): void {
         if($changed){$course->timemodified=time();$DB->update_record('course',$course);}
     }
     $course=get_course($course->id);
+    udo_english_a1_open_update_course_summary_copy($course, [
+        'Writing se revisa mediante rúbrica docente y Speaking se observa en directo.'
+            => 'Writing y Speaking final requieren revisión docente; Speaking se entrega como un único archivo de audio y se califica asincrónicamente mediante rúbrica. Subir el archivo no concede aprobación automática.',
+    ]);
     course_create_sections_if_missing($course->id,[1,2,3,4,5,6,7]);
 
     // Private student-role enrolment for the site's admin; public self-registration remains disabled.
@@ -752,12 +818,22 @@ function udo_english_b1_build_course(): void {
         $finalquestions=udo_english_b1_final_questions();
         $final=udo_english_a1_build_one_quiz(
             $course,7,'UDO-ENG-B1-Q-ACHIEVEMENT','Prueba de logro B1 — Listening, Reading y Language',
-            '<p>Prueba de logro piloto: cinco preguntas de Listening (dos audios), cinco de Reading y gráfico, y cinco de uso del idioma. Tiempo de referencia: 25 minutos. El audio 1 aparece en la pregunta 1, el audio 2 en la pregunta 4 y la lectura con gráfico en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. La producción escrita y la entrevista oral se completan después con revisión docente.</p>',
+            '<p>Prueba de logro piloto: cinco preguntas de Listening (dos audios), cinco de Reading y gráfico, y cinco de uso del idioma. Tiempo de referencia: 25 minutos. El audio 1 aparece en la pregunta 1, el audio 2 en la pregunta 4 y la lectura con gráfico en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. La actividad de Writing y la evaluación oral final se completan por separado. Speaking se entrega como un archivo de audio y un docente lo califica de forma asincrónica; subirlo no aprueba por sí solo.</p>',
             $finalquestions,null,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('B1 achievement quiz must have 15 questions.');
         $quizrecord=$DB->get_record('quiz',['id'=>$final['quizid']],'*',MUST_EXIST);
-        $quizrecord->timelimit=25*60;$quizrecord->attempts=0;$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
+        $quizrecord->name='Práctica objetiva B1 provisional — pendiente del acumulativo fuente';
+        $quizrecord->intro='<p><strong>PRÁCTICA OBJETIVA B1 PROVISIONAL — NO ES EL ACUMULATIVO FUENTE.</strong> Este cuestionario contiene 15 preguntas. El paquete curricular define una evaluación acumulativa de 60 preguntas y dos tareas de escritura integradas. El propio paquete indica que no contiene evidencia válida de Listening ni Speaking; los guiones o audios sintéticos no sustituyen esas evidencias.</p><p>Este bloque sirve como práctica escrita y de comprensión; no es una prueba estandarizada de dominio integral B1. Las producciones escritas deben calificarse individualmente y la aprobación académica sigue siendo obligatoria.</p>';
+        $quizrecord->introformat=FORMAT_HTML;
+        $objectiveattemptcount=$DB->count_records('quiz_attempts',['quiz'=>$quizrecord->id]);
+        if($objectiveattemptcount===0) {
+            $quizrecord->timelimit=25*60;
+            $quizrecord->questionsperpage=0;
+        } else if((int)$quizrecord->timelimit!==25*60 || (int)$quizrecord->questionsperpage!==0) {
+            mtrace('udo: B1 objective quiz timing/pagination preserved because historical attempts exist.');
+        }
+        $quizrecord->timemodified=time();
         $DB->update_record('quiz',$quizrecord);
 
         foreach([
@@ -776,13 +852,13 @@ function udo_english_b1_build_course(): void {
              JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
              WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
             ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-B1-Q-ACHIEVEMENT_Q06'],MUST_EXIST);
-        udo_english_b1_attach_final_reading((int)$readingquestion->id);
+        udo_english_b1_attach_final_reading((int)$final['cmid'], (int)$readingquestion->id);
         $languagequestion=$DB->get_record_sql(
             "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
              JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
              WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
             ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-B1-Q-ACHIEVEMENT_Q11'],MUST_EXIST);
-        udo_english_b1_attach_final_language_heading((int)$languagequestion->id);
+        udo_english_b1_attach_final_language_heading((int)$final['cmid'], (int)$languagequestion->id);
 
         $core=array_merge(array_values($quizcmids),array_values($writingcmids));
         udo_english_a1_apply_completion_restriction((int)$final['cmid'],$core);
@@ -794,8 +870,8 @@ function udo_english_b1_build_course(): void {
         );
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
-            $course,7,'speaking','UDO-ENG-B1-FINAL-SPEAKING','Speaking — Prueba oral B1 (observación docente)',
-            '<h2>Speaking — B1 live oral assessment</h2><p><strong>Tiempo de referencia:</strong> 5–7 minutos. En una sesión en directo con un docente, habla durante 1–2 minutos sobre una persona que te ayudó cuando eras más joven. Explica quién era, qué solía hacer, un recuerdo concreto y por qué lo recuerdas. Después responde preguntas sobre voluntariado y comunidad.</p><p>El docente observará fluidez, organización, inteligibilidad, vocabulario y control de estructuras B1 y registrará la rúbrica y sus comentarios en Moodle. No se solicitan ni se aceptan archivos de voz. Puedes usar nombres y detalles ficticios.</p><p>La rúbrica es un instrumento piloto y no constituye una certificación oficial.</p>',
+            $course,7,'speaking','UDO-ENG-B1-FINAL-SPEAKING','Speaking — Prueba oral B1 (audio asincrónico)',
+            '<h2>Speaking — B1 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 3 minutos. Graba una sola respuesta de audio en inglés sobre una persona que te ayudó cuando eras más joven. Explica quién era, qué solía hacer, un recuerdo concreto y por qué lo recuerdas. Después responde en la misma grabación: Why is volunteering useful for a community? What could a young person do to help?</p><p>Organiza tus ideas con claridad y usa estructuras B1, conectores y vocabulario específico. Puedes usar nombres y detalles ficticios. El docente escuchará el audio después de la entrega y aplicará la rúbrica B1 en Moodle; no se requiere sesión en directo.</p><p>Sube solo un archivo MP3, M4A u OGG de máximo 10 MB; Moodle puede mostrar un límite menor según la configuración del sitio. No envíes video, transcripciones ni datos personales sensibles. La entrega no equivale por sí sola a aprobación: se necesita la calificación mínima de la rúbrica. La rúbrica es piloto y no constituye una certificación oficial.</p>',
             'B1'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
