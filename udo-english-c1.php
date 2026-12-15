@@ -780,11 +780,13 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
         && $pluginvalue((int)$finalspeaking->id,'file')==='0';
     $assert('final Speaking accepts one audio file for new cohorts; historical task modality is preserved',
         $speakinghistory?($asyncspeaking||$legacyspeaking):$asyncspeaking);
-    $assert('C1 source Speaking task is applied before first evidence; historic task text is preserved',
-        $speakinghistory || (str_contains((string)$finalspeaking->intro,'C1 live oral assessment')
-            && str_contains((string)$finalspeaking->intro,'public service in your city')
-            && str_contains((string)$finalspeaking->intro,'even if taxes rise')
-            && str_contains((string)$finalspeaking->intro,'5 min')));
+    $assert('C1 asynchronous Speaking task matches the source public-service prompt and requires teacher review',
+        $speakinghistory || (str_contains((string)$finalspeaking->intro,'C1 asynchronous audio assessment')
+            && str_contains((string)$finalspeaking->intro,'servicio público importante de tu ciudad')
+            && str_contains((string)$finalspeaking->intro,'Should governments increase spending on public services even when taxes rise?')
+            && str_contains((string)$finalspeaking->intro,'El docente escuchará el audio')
+            && str_contains((string)$finalspeaking->intro,'No necesitas una sesión en directo')
+            && str_contains((string)$finalspeaking->intro,'La entrega no equivale por sí sola a aprobación')));
     $assert('final Speaking has an active rubric; historical completion policy is preserved',
         $rubricready((int)$finalspeakingcm->id)
         && ($speakinghistory || $finalspeakingcm->completiongradeitemnumber!==null));
