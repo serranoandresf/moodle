@@ -241,7 +241,7 @@ jobs:
           # Separate Docker exec/PHP CLI health from Moodle bootstrap and user APIs.
           PHP_PROBE_LOG="$RUNNER_TEMP/php-cli-probe.log"
           set +e
-          docker exec -u www-data "$APP" php -r 'fwrite(STDOUT, "PHP CLI execution passed\\n");' > "$PHP_PROBE_LOG" 2>&1
+          docker exec -u www-data "$APP" php -r 'fwrite(STDOUT, "PHP CLI execution passed\n");' > "$PHP_PROBE_LOG" 2>&1
           PHP_PROBE_STATUS=$?
           set -e
           echo "PHP CLI probe exit=$PHP_PROBE_STATUS:"
@@ -255,12 +255,12 @@ jobs:
           set +e
           docker exec -u www-data "$APP" php -d display_errors=1 -r '
             define("CLI_SCRIPT", true);
-            fwrite(STDOUT, "CHECKPOINT: before Moodle config\\n");
+            fwrite(STDOUT, "CHECKPOINT: before Moodle config\n");
             fflush(STDOUT);
             require "/var/www/moodle/config.php";
-            fwrite(STDOUT, "CHECKPOINT: Moodle config loaded\\n");
+            fwrite(STDOUT, "CHECKPOINT: Moodle config loaded\n");
             fflush(STDOUT);
-            echo "Moodle CLI bootstrap passed\\n";
+            echo "Moodle CLI bootstrap passed\n";
           ' > "$MOODLE_BOOTSTRAP_LOG" 2>&1
           MOODLE_BOOTSTRAP_STATUS=$?
           set -e
@@ -278,13 +278,13 @@ jobs:
           docker exec -u www-data "$APP" php -d memory_limit=-1 -d display_errors=1 -r '
             define("CLI_SCRIPT", true);
             require "/var/www/moodle/config.php";
-            echo "CHECKPOINT: dirroot=" . $CFG->dirroot . "\\n";
-            echo "CHECKPOINT: user library exists=" . (int)is_file($CFG->dirroot . "/user/lib.php") . "\\n";
-            echo "CHECKPOINT: enrol library exists=" . (int)is_file($CFG->dirroot . "/lib/enrollib.php") . "\\n";
+            echo "CHECKPOINT: dirroot=" . $CFG->dirroot . "\n";
+            echo "CHECKPOINT: user library exists=" . (int)is_file($CFG->dirroot . "/user/lib.php") . "\n";
+            echo "CHECKPOINT: enrol library exists=" . (int)is_file($CFG->dirroot . "/lib/enrollib.php") . "\n";
             require_once($CFG->dirroot . "/user/lib.php");
-            echo "CHECKPOINT: user library loaded; user_create_user=" . (int)function_exists("user_create_user") . "\\n";
+            echo "CHECKPOINT: user library loaded; user_create_user=" . (int)function_exists("user_create_user") . "\n";
             require_once($CFG->dirroot . "/lib/enrollib.php");
-            echo "CHECKPOINT: enrol library loaded; enrol_get_plugin=" . (int)function_exists("enrol_get_plugin") . "\\n";
+            echo "CHECKPOINT: enrol library loaded; enrol_get_plugin=" . (int)function_exists("enrol_get_plugin") . "\n";
           ' > "$MOODLE_LIBRARY_LOG" 2>&1
           MOODLE_LIBRARY_STATUS=$?
           set -e
@@ -303,8 +303,8 @@ jobs:
             require_once($CFG->dirroot . "/user/lib.php");
             require_once($CFG->dirroot . "/lib/enrollib.php");
             global $DB, $USER;
-            echo "CHECKPOINT: Moodle config and libraries loaded\\n";
-            echo "CHECKPOINT: local MNet host = " . (int)$CFG->mnet_localhost_id . "\\n";
+            echo "CHECKPOINT: Moodle config and libraries loaded\n";
+            echo "CHECKPOINT: local MNet host = " . (int)$CFG->mnet_localhost_id . "\n";
             $student = (object)[
                 "auth" => "manual",
                 "confirmed" => 1,
@@ -318,14 +318,14 @@ jobs:
             ];
             try {
                 $studentid = user_create_user($student, true, true);
-                echo "CHECKPOINT: temporary user created id=" . (int)$studentid . "\\n";
+                echo "CHECKPOINT: temporary user created id=" . (int)$studentid . "\n";
                 $course = $DB->get_record("course", ["shortname" => "UDO-ENG-A1"], "*", MUST_EXIST);
                 $instance = $DB->get_record("enrol", [
                     "courseid" => $course->id,
                     "enrol" => "manual",
                     "status" => ENROL_INSTANCE_ENABLED,
                 ], "*", MUST_EXIST);
-                echo "CHECKPOINT: A1 manual enrol instance id=" . (int)$instance->id . "\\n";
+                echo "CHECKPOINT: A1 manual enrol instance id=" . (int)$instance->id . "\n";
                 $plugin = enrol_get_plugin("manual");
                 if (!$plugin) {
                     throw new coding_exception("Manual enrolment plugin is not available.");
@@ -338,11 +338,11 @@ jobs:
                 } finally {
                     $USER = $previoususer;
                 }
-                echo "CHECKPOINT: student manually enrolled in A1\\n";
+                echo "CHECKPOINT: student manually enrolled in A1\n";
                 echo "STUDENT_ID=" . (int)$studentid . PHP_EOL;
             } catch (Throwable $e) {
-                fwrite(STDERR, "STUDENT BOOTSTRAP FAILED: " . get_class($e) . ": " . $e->getMessage() . "\\n");
-                fwrite(STDERR, $e->getTraceAsString() . "\\n");
+                fwrite(STDERR, "STUDENT BOOTSTRAP FAILED: " . get_class($e) . ": " . $e->getMessage() . "\n");
+                fwrite(STDERR, $e->getTraceAsString() . "\n");
                 exit(1);
             }
           ' > "$STUDENT_CREATE_LOG" 2>&1
