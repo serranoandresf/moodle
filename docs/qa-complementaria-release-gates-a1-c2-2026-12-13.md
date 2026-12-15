@@ -440,3 +440,18 @@ El estado de cada control comienza como **Not run** salvo evidencia verificable 
 **Aprobado cuando:** cualquier instancia activa conserva íntegramente su definición e historial; las rúbricas sin uso adoptan la modalidad asíncrona; no hay cambios retroactivos de notas ni desbloqueo del certificado por el mero pase técnico.
 
 **Estado:** Not run. La rama incorpora la salida temprana antes de la migración de descriptores; falta ejecutar el caso en Moodle 5.2 aislado y guardar snapshots antes/después.
+
+## 10. Validación automatizada de sintaxis — 14 de diciembre de 2026
+
+Se añadió `.github/workflows/static-syntax.yml` a la rama de integración. El flujo se ejecuta en GitHub Actions para las solicitudes de integración dirigidas a `main` y no realiza despliegues ni modifica Railway.
+
+**Evidencia de ejecución:** <https://github.com/serranoandresf/moodle/actions/runs/49433098718>
+
+| Control | Resultado | Alcance |
+|---|---|---|
+| PHP 8.4 lint | Pass | 21 archivos PHP del repositorio |
+| Bash syntax | Pass | 10 scripts: entrypoint, backup, restore y siete generadores de audio |
+
+La primera ejecución detectó un error real de sintaxis en `udo-english-c2.php`: una condición `str_contains()` quedó fuera de su llamada a `$assert()`, con paréntesis desbalanceados. Se corrigió en el commit `ade8c7bd48316a824940cc9977632919debe596e`; la segunda ejecución pasó ambos trabajos.
+
+**Límite:** esta validación acredita sintaxis de los archivos fuente, no la instalación de Moodle 5.2, ejecución de configuradores, integridad de bancos persistidos, generación/reproducción de audios, emisión de CustomCert, construcción Docker completa ni restauración PostgreSQL + `moodledata`. Esos controles conservan su estado pendiente y no deben marcarse como Pass.
