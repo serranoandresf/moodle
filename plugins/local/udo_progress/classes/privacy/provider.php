@@ -7,6 +7,7 @@ use core_privacy\local\metadata\collection;
 use core_privacy\local\metadata\provider as metadata_provider;
 use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\approved_userlist;
+use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\contextlist;
 use core_privacy\local\request\core_userlist_provider;
 use core_privacy\local\request\userlist;
@@ -31,6 +32,7 @@ final class provider implements metadata_provider, plugin_provider, core_userlis
                 'cmid' => 'privacy:metadata:local_udo_media_progress:cmid',
                 'filename' => 'privacy:metadata:local_udo_media_progress:filename',
                 'filehash' => 'privacy:metadata:local_udo_media_progress:filehash',
+                'revision' => 'privacy:metadata:local_udo_media_progress:revision',
                 'position' => 'privacy:metadata:local_udo_media_progress:position',
                 'furthestposition' => 'privacy:metadata:local_udo_media_progress:furthestposition',
                 'duration' => 'privacy:metadata:local_udo_media_progress:duration',
@@ -70,7 +72,7 @@ final class provider implements metadata_provider, plugin_provider, core_userlis
      *
      * @param userlist $userlist User list supplied by Moodle.
      */
-    public static function get_users_in_context(userlist $userlist): void {
+    public static function get_users_in_context(userlist $userlist) {
         $context = $userlist->get_context();
         if ($context->contextlevel !== CONTEXT_MODULE) {
             return;
@@ -144,7 +146,7 @@ final class provider implements metadata_provider, plugin_provider, core_userlis
      *
      * @param approved_userlist $userlist Approved context and user list.
      */
-    public static function delete_data_for_users(approved_userlist $userlist): void {
+    public static function delete_data_for_users(approved_userlist $userlist) {
         global $DB;
 
         $context = $userlist->get_context();
