@@ -68,3 +68,128 @@ jobs:
       - name: Build the complete image without publishing or deploying
         run: docker build --pull --progress=plain --tag "moodle-ci:${GITHUB_SHA}" .
 
+      - name: Smoke-test Moodle with disposable PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          NETWORK="moodle-smoke-$GITHUB_RUN_ID"
+          DB="moodle-smoke-db"
+          APP="moodle-smoke-app"
+          IMAGE="moodle-ci:$GITHUB_SHA"
+          DB_PASSWORD="MoodleCI-DB-2026!NotASecret"
+          ADMIN_PASSWORD="MoodleCI-Admin-2026!NotASecret"
+          LOGFILE="$RUNNER_TEMP/moodle-smoke-app.log"
+          LOG_PID=""
+
+          cleanup() {
+            status=$?
+            trap - EXIT
+            if [ "$status" -ne 0 ]; then
+              echo "::group::Moodle smoke-test application logs"
+              docker logs "$APP" 2>&1 || true
+              echo "::endgroup::"
+              echo "::group::Disposable PostgreSQL logs"
+              docker logs "$DB" 2>&1 || true
+              echo "::endgroup::"
+            fi
+            if [ -n "$LOG_PID" ]; then
+              kill "$LOG_PID" 2>/dev/null || true
+              wait "$LOG_PID" 2>/dev/null || true
+            fi
+            docker rm -f "$APP" "$DB" >/dev/null 2>&1 || true
+            docker network rm "$NETWORK" >/dev/null 2>&1 || true
+            exit "$status"
+          }
+          trap cleanup EXIT
+
+          docker network create "$NETWORK" >/dev/null
+          docker run -d --name "$DB" --network "$NETWORK" \
+            -e POSTGRES_USER=moodle \
+            -e POSTGRES_PASSWORD="$DB_PASSWORD" \
+            -e POSTGRES_DB=moodle \
+            postgres:17-alpine >/dev/null
+
+          db_ready=0
+          for _ in $(seq 1 60); do
+            if docker exec "$DB" pg_isready -U moodle -d moodle >/dev/null 2>&1; then
+              db_ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$db_ready" -ne 1 ]; then
+            echo "Disposable PostgreSQL did not become ready." >&2
+            exit 1
+          fi
+
+          docker run -d --name "$APP" --network "$NETWORK" \
+            -p 127.0.0.1:18080:8080 \
+            -e PGHOST="$DB" \
+            -e PGPORT=5432 \
+            -e PGDATABASE=moodle \
+            -e PGUSER=moodle \
+            -e PGPASSWORD="$DB_PASSWORD" \
+            -e MOODLE_URL=http://127.0.0.1:18080 \
+            -e MOODLE_ADMIN_PASSWORD="$ADMIN_PASSWORD" \
+            -e MOODLE_ADMIN_EMAIL=admin@example.test \
+            -e MOODLE_APACHE_WORKERS=2 \
+            "$IMAGE" >/dev/null
+
+          : > "$LOGFILE"
+          docker logs -f "$APP" > "$LOGFILE" 2>&1 &
+          LOG_PID=$!
+
+          moodle_ready=0
+          for _ in $(seq 1 300); do
+            if grep -q "railway: Moodle is up at" "$LOGFILE"; then
+              moodle_ready=1
+              break
+            fi
+            running=$(docker inspect -f '{{.State.Running}}' "$APP" 2>/dev/null || echo false)
+            if [ "$running" != "true" ]; then
+              echo "Moodle container exited before completing installation/configuration." >&2
+              exit 1
+            fi
+            sleep 2
+          done
+          if [ "$moodle_ready" -ne 1 ]; then
+            echo "Moodle did not complete its first-boot installation within ten minutes." >&2
+            exit 1
+          fi
+
+          curl --retry 8 --retry-delay 2 --retry-connrefused --fail --silent --show-error \
+            http://127.0.0.1:18080/login/index.php \
+            --output "$RUNNER_TEMP/moodle-login.html"
+          grep -qi '<html' "$RUNNER_TEMP/moodle-login.html"
+
+          sql() {
+            docker exec "$DB" psql -U moodle -d moodle -Atqc "$1"
+          }
+          assert_sql() {
+            local label="$1" query="$2" expected="$3" actual
+            actual=$(sql "$query")
+            if [ "$actual" != "$expected" ]; then
+              echo "Smoke-test assertion failed: $label; expected '$expected', got '$actual'." >&2
+              exit 1
+            fi
+            echo "PASS: $label = $actual"
+          }
+
+          assert_sql "Moodle core installation complete" \
+            "SELECT value FROM mdl_config WHERE name = 'rolesactive'" "1"
+          assert_sql "Site identity configured" \
+            "SELECT shortname FROM mdl_course WHERE id = 1" "UDO"
+          assert_sql "A1 pilot course created" \
+            "SELECT COUNT(*) FROM mdl_course WHERE shortname = 'UDO-ENG-A1' AND idnumber = 'UDO-ENG-A1'" "1"
+          assert_sql "Institutional induction course created" \
+            "SELECT COUNT(*) FROM mdl_course WHERE shortname = 'UDO-INDUCCION' AND idnumber = 'UDO-INDUCCION-001'" "1"
+          assert_sql "Seven academic categories created" \
+            "SELECT COUNT(*) FROM mdl_course_categories WHERE parent = 1 AND name IN ('01. Fundamentos e identidad institucional','02. Historia, tradición y patrimonio','03. Filosofía, ética y pensamiento','04. Cultura, símbolos y patrimonio','05. Formación humana, liderazgo y servicio','06. Investigación y producción académica','07. Formación institucional y vida universitaria')" "7"
+          assert_sql "CustomCert plugin installed" \
+            "SELECT COUNT(*) FROM mdl_modules WHERE name = 'customcert'" "1"
+          assert_sql "No certificate issued during first boot" \
+            "SELECT COUNT(*) FROM mdl_customcert_issues" "0"
+
+          echo "Moodle first-boot smoke test passed against disposable PostgreSQL; no external database, bucket, persistent volume or Railway resource was used."
+          tail -n 60 "$LOGFILE"
+
