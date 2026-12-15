@@ -14,7 +14,7 @@ function udo_english_b1_unit_pages(): array {
 <ol><li><strong>Unit 13 — Studying and learning:</strong> present perfect y past simple; for, since, just, yet y still.</li><li><strong>Unit 14 — Memories and childhood:</strong> past continuous, used to, when y while.</li><li><strong>Unit 15 — Technology and trends:</strong> first conditional, unless, may/might y descripción de tendencias.</li><li><strong>Unit 16 — Problems and opinions:</strong> second conditional, opiniones justificadas y ensayos.</li><li><strong>Unit 17 — How things are made:</strong> voz pasiva y descripción de procesos.</li><li><strong>Unit 18 — News and society:</strong> reported speech, say/tell y relative clauses.</li></ol>
 <h3>Cómo estudiar</h3><ol><li>Repasa la unidad anterior y estudia los objetivos, vocabulario y gramática.</li><li>Escucha el diálogo, identifica datos y repite frases para trabajar ritmo e inteligibilidad.</li><li>Lee el texto modelo y resuelve los ejercicios antes de revisar las explicaciones.</li><li>Completa el cuestionario y vuelve a estudiar los puntos débiles.</li><li>Entrega el Writing y practica Speaking con las consignas de cada unidad.</li></ol>
 <h3>Resultados esperados</h3><p>Al terminar podrás sostener conversaciones breves sobre temas conocidos, justificar una opinión, narrar recuerdos, describir tendencias y procesos, resumir información y escribir mensajes y ensayos cortos con estructura clara. Las últimas unidades introducen tareas de IELTS y TOEFL.</p>
-<h3>Evaluación y alcance</h3><p>Las seis pruebas de unidad tienen una referencia formativa del 70%. La prueba de logro combina Listening, Reading, uso del idioma, Writing y Speaking en directo con docente. Las rúbricas son instrumentos piloto y deben ser aprobadas y calibradas por coordinación académica antes de usarse como decisión formal de nivel. Este curso no emite certificados ni garantiza puntuaciones IELTS/TOEFL.</p>
+<h3>Evaluación y alcance</h3><p>Las seis pruebas de unidad tienen una referencia formativa del 70%. La prueba de logro combina Listening, Reading y uso del idioma con actividades separadas de Writing y Speaking. Speaking final se entrega como un único archivo de audio y un docente lo califica después mediante rúbrica; la carga por sí sola no aprueba. Las rúbricas son instrumentos piloto y requieren aprobación y calibración académica antes de decisiones formales de nivel. Este curso no emite certificados ni garantiza puntuaciones IELTS/TOEFL.</p>
 HTML
         ],
         1 => [
@@ -204,6 +204,14 @@ function udo_english_b1_ensure_page(stdClass $course, int $section, array $page)
     ], '*', IGNORE_MISSING);
     if ($cm) {
         udo_english_a1_ensure_lesson_view_completion($course, $cm);
+        if ($page['idnumber'] === 'UDO-ENG-B1-GUIDE') {
+            udo_english_a1_open_update_page_copy($course, $cm, [
+                'content' => [
+                    'Las seis pruebas de unidad tienen una referencia formativa del 70%. La prueba de logro combina Listening, Reading, uso del idioma, Writing y Speaking en directo con docente. Las rúbricas son instrumentos piloto y deben ser aprobadas y calibradas por coordinación académica antes de usarse como decisión formal de nivel. Este curso no emite certificados ni garantiza puntuaciones IELTS/TOEFL.'
+                    => 'Las seis pruebas de unidad tienen una referencia formativa del 70%. La prueba de logro combina Listening, Reading y uso del idioma con actividades separadas de Writing y Speaking. Speaking final se entrega como un único archivo de audio y un docente lo califica después mediante rúbrica; la carga por sí sola no aprueba. Las rúbricas son instrumentos piloto y requieren aprobación y calibración académica antes de decisiones formales de nivel. Este curso no emite certificados ni garantiza puntuaciones IELTS/TOEFL.',
+                ],
+            ]);
+        }
         return false;
     }
 
@@ -717,7 +725,7 @@ function udo_english_b1_build_course(): void {
         $course=create_course((object)[
             'category'=>$categoryid,'fullname'=>'Inglés B1 — Comunicación independiente (piloto)',
             'shortname'=>'UDO-ENG-B1','idnumber'=>'UDO-ENG-B1',
-            'summary'=>'<p>Curso piloto B1 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas B1, seis páginas Speaking y una prueba de logro de cuatro destrezas.</p><p>Writing se revisa mediante rúbrica docente y Speaking se observa en directo. Las rúbricas son provisionales; el curso no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
+            'summary'=>'<p>Curso piloto B1 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas B1, seis páginas Speaking de práctica y una prueba de logro de cuatro destrezas.</p><p>Writing y Speaking final requieren revisión docente; Speaking se entrega como un único archivo de audio y se califica asincrónicamente mediante rúbrica. Subir el archivo no concede aprobación automática. Las rúbricas son provisionales; el curso no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
             'summaryformat'=>FORMAT_HTML,'format'=>'topics','numsections'=>7,
             'visible'=>1,'enablecompletion'=>1,'showcompletionconditions'=>1,
         ]);
@@ -730,6 +738,10 @@ function udo_english_b1_build_course(): void {
         if($changed){$course->timemodified=time();$DB->update_record('course',$course);}
     }
     $course=get_course($course->id);
+    udo_english_a1_open_update_course_summary_copy($course, [
+        'Writing se revisa mediante rúbrica docente y Speaking se observa en directo.'
+            => 'Writing y Speaking final requieren revisión docente; Speaking se entrega como un único archivo de audio y se califica asincrónicamente mediante rúbrica. Subir el archivo no concede aprobación automática.',
+    ]);
     course_create_sections_if_missing($course->id,[1,2,3,4,5,6,7]);
 
     // Private student-role enrolment for the site's admin; public self-registration remains disabled.
@@ -806,7 +818,7 @@ function udo_english_b1_build_course(): void {
         $finalquestions=udo_english_b1_final_questions();
         $final=udo_english_a1_build_one_quiz(
             $course,7,'UDO-ENG-B1-Q-ACHIEVEMENT','Prueba de logro B1 — Listening, Reading y Language',
-            '<p>Prueba de logro piloto: cinco preguntas de Listening (dos audios), cinco de Reading y gráfico, y cinco de uso del idioma. Tiempo de referencia: 25 minutos. El audio 1 aparece en la pregunta 1, el audio 2 en la pregunta 4 y la lectura con gráfico en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. La producción escrita y la entrevista oral se completan después con revisión docente.</p>',
+            '<p>Prueba de logro piloto: cinco preguntas de Listening (dos audios), cinco de Reading y gráfico, y cinco de uso del idioma. Tiempo de referencia: 25 minutos. El audio 1 aparece en la pregunta 1, el audio 2 en la pregunta 4 y la lectura con gráfico en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. La actividad de Writing y la evaluación oral final se completan por separado. Speaking se entrega como un archivo de audio y un docente lo califica de forma asincrónica; subirlo no aprueba por sí solo.</p>',
             $finalquestions,null,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('B1 achievement quiz must have 15 questions.');
