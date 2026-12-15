@@ -392,7 +392,7 @@ Las antiguas actividades `UDO-ENG-A1-U01..U06-SPEAKING` solo se archivan si el c
 - El restaurador ahora valida manifiesto/rutas y tipos de entradas TAR, reclama solicitudes atómicamente, coordina cron/copias con `flock`, activa modo fuera de línea y genera snapshots locales temporales antes de modificar la base o `moodledata`; intenta una reversión conjunta y deja marcadores persistentes tras interrupción o rollback incompleto. Aun así, el bloqueo es local a una sola réplica y las snapshots viven en `/tmp`, por lo que un recreado del contenedor puede exigir recuperación externa. No hay prueba de restauración aislada confirmada.
 - Ejecutar backup/restore solo en un entorno descartable con copia de prueba, validar integridad completa y documentar recuperación. Verificar coherencia entre PostgreSQL y archivos con cargas concurrentes: el backup serializa cron y otros backups, pero aún no bloquea solicitudes web. No ejecutar restauraciones sobre producción durante esta etapa.
 - Releer ajustes efectivos de cookies seguras, HTTPOnly/SameSite, política de contraseñas, roles, perfiles públicos, cURL y registros. Un archivo estático `/healthz` no demuestra salud funcional de Moodle y PostgreSQL.
-- La auditoría anterior no encontró ejecuciones de GitHub Actions para la rama; en la comprobación actual tampoco se registran ejecuciones para el commit revisado.
+- La ejecución de sintaxis disponible para esta rama se documenta en la sección 10. Cada cambio posterior de PHP o shell debe volver a activar y superar el flujo antes de considerarse validado.
 
 ## 9. Condiciones de liberación
 
@@ -440,6 +440,23 @@ El estado de cada control comienza como **Not run** salvo evidencia verificable 
 **Aprobado cuando:** cualquier instancia activa conserva íntegramente su definición e historial; las rúbricas sin uso adoptan la modalidad asíncrona; no hay cambios retroactivos de notas ni desbloqueo del certificado por el mero pase técnico.
 
 **Estado:** Not run. La rama incorpora la salida temprana antes de la migración de descriptores; falta ejecutar el caso en Moodle 5.2 aislado y guardar snapshots antes/después.
+
+
+### E2E-77 — La emisión verifica la evidencia del revisor, no solo la finalización
+
+1. En Moodle 5.2 descartable, completar las actividades de aprendizaje y configurar un CustomCert UDO de prueba con liberación técnica habilitada únicamente en ese entorno.
+2. Crear una finalización `COMPLETION_COMPLETE` para `CERT-APPROVAL` sin nota en Assignment. Simularlo mediante un fixture controlado de staging, sin tocar producción. Intentar emisión directa y por tarea programada: ambos caminos deben rechazar `notavailable` y no crear filas en `customcert_issues`.
+3. Repetir con nota 100/100 de Gradebook pero sin un registro válido en `assign_grades`, con nota Assignment inferior a 100, con registro duplicado de intentos, o con Gradebook `finalgrade` distinto de 100. Cada caso debe bloquear la emisión aunque la finalización se haya marcado completa.
+4. Repetir con un `grader` igual al estudiante, inexistente, eliminado, o sin `local/udogradeguard:approve` en el contexto del módulo. Debe bloquear la emisión y no generar PDF, QR ni registro.
+5. Confirmar además que el módulo identificado es realmente `assign`, pertenece al mismo curso y conserva `grademax=100` y `gradepass=100`. Un módulo ajeno con un `idnumber` parecido no debe satisfacer el control.
+6. Con un revisor distinto autorizado, registrar 100/100 desde la actividad Assignment. Verificar coherencia simultánea de `assign_grades.grade`, `grade_grades.finalgrade`, `grader` y `completionstate`. Solo ese conjunto válido puede llegar a la ruta de emisión; el permiso del revisor debe estar presente en el contexto del módulo.
+7. Repetir la ruta positiva por emisión directa y por cron. Confirmar un único `customcert_issues` por estudiante/nivel y que una segunda ejecución sea idempotente.
+8. Ejecutar una variación positiva con una edición posterior de la nota de un revisor autorizado y una variación negativa tras revocar su permiso. La segunda debe fallar cerrada hasta que se realice una nueva revisión independiente válida.
+9. Conservar logs, snapshots y consultas de staging. No simular ni alterar finalizaciones, notas o permisos de estudiantes reales.
+
+**Aprobado cuando:** una finalización aislada, una nota de Gradebook sobrescrita, un registro de Assignment inconsistente o un revisor no autorizado nunca puede emitir un certificado; la emisión requiere evidencia concordante de Assignment + Gradebook + Completion y un revisor distinto con permiso.
+
+**Estado:** Not run. La ruta central de emisión ahora comprueba de nuevo la actividad Assignment, una única nota 100/100 persistida, la nota final 100/100 del Gradebook y la capability del revisor. Falta ejecutar estos escenarios en Moodle 5.2 aislado.
 
 ## 10. Validación automatizada de sintaxis — 14 de diciembre de 2026
 
