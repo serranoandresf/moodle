@@ -81,6 +81,7 @@ define(['core/ajax'], function(Ajax) {
         let dirty = Boolean(usablePending);
         let inFlight = false;
         let serverChecked = false;
+        let serverRevision = 0;
         let serverCheckInFlight = false;
         let lastRequestFailed = false;
         let previousMediaTime = null;
@@ -125,6 +126,7 @@ define(['core/ajax'], function(Ajax) {
                 cmid: Number(cmid),
                 filename,
                 filehash: expectedFilehash,
+                baserevision: serverRevision,
                 position: Math.max(0, Math.min(pendingDuration, pendingPosition)),
                 duration: pendingDuration,
                 playedseconds: secondsToSend
@@ -139,17 +141,30 @@ define(['core/ajax'], function(Ajax) {
             lastRequestFailed = false;
 
             try {
-                await request('local_udo_progress_save_progress', payload);
+                const response = await request('local_udo_progress_save_progress', payload);
+                serverRevision = Number(response.revision || serverRevision);
 
-                if (pendingUpdatedAt === sentAt && unsentSeconds < 1) {
+                if (response.conflict || !response.saved) {
+                    // Another browser has already stored a newer server revision.
+                    // Keep the server as authoritative rather than overwriting it
+                    // with an offline or stale retry from this browser.
+                    pendingPosition = Number(response.position || 0);
                     unsentSeconds = 0;
                     dirty = false;
-                }
-                persistPending();
+                    pendingUpdatedAt = Date.now();
+                    persistPending();
+                    status.textContent = 'Otro dispositivo guardó un avance más reciente. Se conserva el registro del servidor para evitar sobrescribirlo.';
+                } else {
+                    if (pendingUpdatedAt === sentAt && unsentSeconds < 1) {
+                        unsentSeconds = 0;
+                        dirty = false;
+                    }
+                    persistPending();
 
-                if (!dirty) {
-                    status.textContent = 'Posición sincronizada con tu cuenta. Puedes continuar desde ' +
-                        formatTime(payload.position) + '.';
+                    if (!dirty) {
+                        status.textContent = 'Posición sincronizada con tu cuenta. Puedes continuar desde ' +
+                            formatTime(payload.position) + '.';
+                    }
                 }
             } catch (error) {
                 unsentSeconds = Math.min(86400, unsentSeconds + secondsToSend);
@@ -208,6 +223,7 @@ define(['core/ajax'], function(Ajax) {
                 }
 
                 serverChecked = true;
+                serverRevision = Math.max(0, Number(saved.revision || 0));
                 const serverTime = Number(saved.timemodified || 0) * 1000;
                 const localIsNewer = dirty && pendingFilehash === expectedFilehash &&
                     pendingUpdatedAt > serverTime;
