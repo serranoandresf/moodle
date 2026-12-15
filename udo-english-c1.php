@@ -19,7 +19,7 @@ function udo_english_c1_unit_pages(): array {
 <li><strong>Unit 29 — Science, ethics and the future:</strong> marcadores discursivos avanzados, concesión, síntesis de evidencia y ética científica.</li>
 <li><strong>Unit 30 — Law, governance and public policy:</strong> registro formal, subjuntivo mandativo, pasiva impersonal, estructuras con whereby y lenguaje jurídico.</li>
 </ol>
-<h3>Ruta de trabajo</h3><ol><li>Estudia el vocabulario en colocaciones y la pronunciación de la unidad.</li><li>Escucha los diálogos o conferencias a velocidad normal y toma notas.</li><li>Lee textos largos; distingue la postura del autor, el grado de certeza y la evidencia.</li><li>Resuelve el cuestionario de 12 preguntas y revisa las explicaciones.</li><li>Entrega Writing en Moodle y practica Speaking con las consignas; el examen oral final lo observa un docente.</li></ol>
+<h3>Ruta de trabajo</h3><ol><li>Estudia el vocabulario en colocaciones y la pronunciación de la unidad.</li><li>Escucha los diálogos o conferencias a velocidad normal y toma notas.</li><li>Lee textos largos; distingue la postura del autor, el grado de certeza y la evidencia.</li><li>Resuelve el cuestionario de 12 preguntas y revisa las explicaciones.</li><li>Entrega Writing en Moodle y practica Speaking con las consignas; Speaking final se entrega como un único audio y recibe revisión docente asincrónica mediante rúbrica; la entrega no equivale a aprobación.</li></ol>
 <h3>Evaluación</h3><p>Las seis pruebas de unidad tienen una referencia formativa del 70%. La evaluación integradora C1 tiene 45 minutos de referencia: cuestionario objetivo (28 min: Listening 10, Reading 10 y Language 8), Writing con revisión docente (12 min) y Speaking asincrónico en audio (5 min). El estudiante graba una defensa oral sobre un servicio público relevante y su postura ante el gasto público; el docente escucha el archivo después de la entrega y lo califica con rúbrica. No se requiere una sesión en directo y la carga del audio no equivale a aprobación. El Writing final conserva la tarea sobre bibliotecas públicas. Esta modalidad grabada adapta la entrevista oral descrita en EX-C1-1; su equivalencia académica debe ratificarse antes de usarla como decisión formal de nivel. La parte objetiva mantiene los 15 reactivos fuente, pero Listening sigue siendo práctica provisional: los audios sintéticos en-GB no cumplen AU01 de acento mixto ni AU02 en-US, permiten repetición y no tienen aprobación editorial/acústica. Las rúbricas y umbrales son piloto y requieren aprobación y calibración académica antes de decisiones formales. El curso puede emitir una constancia institucional de finalización sujeta a todos los requisitos y a la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.</p>
 HTML
         ],
@@ -287,6 +287,12 @@ function udo_english_c1_ensure_page(stdClass $course, int $section, array $page)
                     $DB->update_record('page', $existingpage);
                     rebuild_course_cache($course->id, true);
                 }
+                udo_english_a1_open_update_page_copy($course, $cm, [
+                    'content' => [
+                        'el examen oral final lo observa un docente.'
+                            => 'Speaking final se entrega como un único audio y recibe revisión docente asincrónica mediante rúbrica; la entrega no equivale a aprobación.',
+                    ],
+                ]);
             }
         }
         return false;
@@ -608,7 +614,7 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
         && str_contains((string)$guidepage->content,'AU01 de acento mixto')
         && str_contains((string)$guidepage->content,'AU02 en-US')
         && str_contains((string)$guidepage->content,'Speaking asincrónico en audio (5 min)')
-        && str_contains((string)$guidepage->content,'El docente escucha el archivo después de la entrega')
+        && str_contains((string)$guidepage->content,'el docente escucha el archivo después de la entrega')
         && str_contains((string)$guidepage->content,'equivalencia académica debe ratificarse')
         && !str_contains((string)$guidepage->content,'No se expiden certificados ni se garantizan resultados IELTS/TOEFL'));
     $rubricready = static function(int $cmid): bool {
