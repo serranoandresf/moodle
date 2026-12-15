@@ -20,7 +20,7 @@ function udo_english_c1_unit_pages(): array {
 <li><strong>Unit 30 — Law, governance and public policy:</strong> registro formal, subjuntivo mandativo, pasiva impersonal, estructuras con whereby y lenguaje jurídico.</li>
 </ol>
 <h3>Ruta de trabajo</h3><ol><li>Estudia el vocabulario en colocaciones y la pronunciación de la unidad.</li><li>Escucha los diálogos o conferencias a velocidad normal y toma notas.</li><li>Lee textos largos; distingue la postura del autor, el grado de certeza y la evidencia.</li><li>Resuelve el cuestionario de 12 preguntas y revisa las explicaciones.</li><li>Entrega Writing en Moodle y practica Speaking con las consignas; el examen oral final lo observa un docente.</li></ol>
-<h3>Evaluación</h3><p>Las seis pruebas de unidad tienen una referencia formativa del 70%. La evaluación integradora C1 dura 45 minutos: cuestionario objetivo (28 min: Listening 10, Reading 10 y Language 8), Writing con revisión docente (12 min) y Speaking observado en directo (5 min). La tarea final reproduce EX-C1-1: ensayo sobre la vigencia de las bibliotecas públicas y entrevista oral sobre un servicio público relevante, con preguntas de seguimiento. La parte objetiva mantiene los 15 reactivos fuente, pero Listening sigue siendo práctica provisional: los audios sintéticos en-GB no cumplen AU01 de acento mixto ni AU02 en-US, permiten repetición y no tienen aprobación editorial/acústica. Las rúbricas y umbrales son piloto y requieren aprobación y calibración académica antes de decisiones formales. El curso puede emitir un certificado institucional de finalización sujeto a todos los requisitos y a la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.</p>
+<h3>Evaluación</h3><p>Las seis pruebas de unidad tienen una referencia formativa del 70%. La evaluación integradora C1 tiene 45 minutos de referencia: cuestionario objetivo (28 min: Listening 10, Reading 10 y Language 8), Writing con revisión docente (12 min) y Speaking asincrónico en audio (5 min). El estudiante graba una defensa oral sobre un servicio público relevante y su postura ante el gasto público; el docente escucha el archivo después de la entrega y lo califica con rúbrica. No se requiere una sesión en directo y la carga del audio no equivale a aprobación. El Writing final conserva la tarea sobre bibliotecas públicas. Esta modalidad grabada adapta la entrevista oral descrita en EX-C1-1; su equivalencia académica debe ratificarse antes de usarla como decisión formal de nivel. La parte objetiva mantiene los 15 reactivos fuente, pero Listening sigue siendo práctica provisional: los audios sintéticos en-GB no cumplen AU01 de acento mixto ni AU02 en-US, permiten repetición y no tienen aprobación editorial/acústica. Las rúbricas y umbrales son piloto y requieren aprobación y calibración académica antes de decisiones formales. El curso puede emitir una constancia institucional de finalización sujeta a todos los requisitos y a la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.</p>
 HTML
         ],
         1 => [
@@ -265,10 +265,10 @@ function udo_english_c1_ensure_page(stdClass $course, int $section, array $page)
         udo_english_a1_ensure_lesson_view_completion($course, $cm);
         if ($page['idnumber'] === 'UDO-ENG-C1-GUIDE') {
             $existingpage = $DB->get_record('page', ['id' => $cm->instance], '*', IGNORE_MISSING);
-            if ($existingpage && udo_english_a1_page_has_historical_evidence($course, $cm)) {
+            if ($existingpage && udo_english_a1_open_course_has_historical_evidence($course)) {
                 mtrace('udo: HOLD REVIEW — historical C1 guide page content preserved; copy migration requires a versioned page; page=' . $page['idnumber'] . '.');
             } else if ($existingpage) {
-                $newguidecopy = 'Las seis pruebas de unidad tienen una referencia formativa del 70%. La evaluación integradora C1 dura 45 minutos: cuestionario objetivo (28 min: Listening 10, Reading 10 y Language 8), Writing con revisión docente (12 min) y Speaking observado en directo (5 min). La evaluación sigue las tareas fuente EX-C1-1: ensayo sobre bibliotecas públicas y defensa oral de un servicio público relevante. La parte objetiva mantiene los 15 reactivos fuente, pero Listening sigue siendo práctica provisional: los audios sintéticos en-GB no cumplen AU01 de acento mixto ni AU02 en-US, permiten repetición y no tienen aprobación editorial/acústica. Las rúbricas y umbrales son piloto y requieren aprobación y calibración académica antes de decisiones formales. El curso puede emitir un certificado institucional de finalización sujeto a todos los requisitos y a la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.';
+                $newguidecopy = 'Las seis pruebas de unidad tienen una referencia formativa del 70%. La evaluación integradora C1 tiene 45 minutos de referencia: cuestionario objetivo (28 min: Listening 10, Reading 10 y Language 8), Writing con revisión docente (12 min) y Speaking asincrónico en audio (5 min). El estudiante graba una defensa oral sobre un servicio público relevante y su postura ante el gasto público; el docente escucha el archivo después de la entrega y lo califica con rúbrica. No se requiere una sesión en directo y la carga del audio no equivale a aprobación. El Writing final conserva la tarea sobre bibliotecas públicas. Esta modalidad grabada adapta la entrevista oral descrita en EX-C1-1; su equivalencia académica debe ratificarse antes de usarla como decisión formal de nivel. La parte objetiva mantiene los 15 reactivos fuente, pero Listening sigue siendo práctica provisional: los audios sintéticos en-GB no cumplen AU01 de acento mixto ni AU02 en-US, permiten repetición y no tienen aprobación editorial/acústica. Las rúbricas y umbrales son piloto y requieren aprobación y calibración académica antes de decisiones formales. El curso puede emitir una constancia institucional de finalización sujeta a todos los requisitos y a la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.';
                 $updatedcontent = preg_replace(
                     '/<p>Las pruebas de unidad usan una referencia formativa del 70%\\..*?<\\/p>/s',
                     '<p>' . $newguidecopy . '</p>',
@@ -607,7 +607,9 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
         && str_contains((string)$guidepage->content,'servicio público relevante')
         && str_contains((string)$guidepage->content,'AU01 de acento mixto')
         && str_contains((string)$guidepage->content,'AU02 en-US')
-        && str_contains((string)$guidepage->content,'Speaking observado en directo (5 min)')
+        && str_contains((string)$guidepage->content,'Speaking asincrónico en audio (5 min)')
+        && str_contains((string)$guidepage->content,'El docente escucha el archivo después de la entrega')
+        && str_contains((string)$guidepage->content,'equivalencia académica debe ratificarse')
         && !str_contains((string)$guidepage->content,'No se expiden certificados ni se garantizan resultados IELTS/TOEFL'));
     $rubricready = static function(int $cmid): bool {
         $manager = get_grading_manager(context_module::instance($cmid),'mod_assign','submissions');
@@ -828,7 +830,7 @@ function udo_english_c1_build_course(): void {
         $course=create_course((object)[
             'category'=>$categoryid,'fullname'=>'Inglés C1 — Comunicación independiente (piloto)',
             'shortname'=>'UDO-ENG-C1','idnumber'=>'UDO-ENG-C1',
-            'summary'=>'<p>Curso piloto C1 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas C1, seis páginas Speaking y una prueba de logro de cuatro destrezas.</p><p>Writing se revisa mediante rúbrica docente y Speaking se observa en directo. Las rúbricas son provisionales; el curso no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
+            'summary'=>'<p>Curso piloto C1 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas C1, seis páginas Speaking de práctica y una prueba de logro de cuatro destrezas.</p><p>Writing y Speaking finales requieren revisión docente. Speaking se entrega como un audio grabado de 4–5 minutos que el docente escucha y califica asincrónicamente mediante rúbrica; la carga del archivo no concede aprobación automática. La adaptación del formato oral y las rúbricas siguen sujetas a ratificación académica; el curso no emite certificados oficiales MCER, IELTS ni TOEFL.</p>',
             'summaryformat'=>FORMAT_HTML,'format'=>'topics','numsections'=>7,
             'visible'=>1,'enablecompletion'=>1,'showcompletionconditions'=>1,
         ]);
@@ -841,6 +843,10 @@ function udo_english_c1_build_course(): void {
         if($changed){$course->timemodified=time();$DB->update_record('course',$course);}
     }
     $course=get_course($course->id);
+    udo_english_a1_open_update_course_summary_copy($course, [
+        'Writing se revisa mediante rúbrica docente y Speaking se observa en directo.'
+            => 'Writing y Speaking finales requieren revisión docente. Speaking se entrega como un audio grabado de 4–5 minutos que el docente escucha y califica asincrónicamente mediante rúbrica; la carga del archivo no concede aprobación automática. La adaptación del formato oral y las rúbricas siguen sujetas a ratificación académica.',
+    ]);
     course_create_sections_if_missing($course->id,[1,2,3,4,5,6,7]);
 
     // Private student-role enrolment for the site's admin; public self-registration remains disabled.
