@@ -1,0 +1,50 @@
+# UDO media progress (draft)
+
+Local Moodle plugin that saves and restores the current user's playback position for the six unit-dialogue audio tracks in the UDO English A1–C2 courses.
+
+## Scope
+
+- Tracks only audio files embedded in UDO English unit Page activities, using the existing `udo-<level>_uNN_dialogue.mp3` naming convention.
+- Stores one record per Moodle user and Page activity in the Moodle database.
+- Keys the saved position to the actual Moodle file content hash. When the audio file changes, an old position is not restored into the new file.
+- Restores the server-saved position after the same learner signs in on another device.
+- Saves during playback (about every five seconds), on pause, on seeking, and when the page becomes hidden.
+- Uses browser local storage only as a temporary retry queue when a server request fails or the connection is interrupted. It is namespaced by Moodle user, course-module and filename. It is not the source of truth; pending data is sent to Moodle when connectivity returns or that page is opened again.
+- Uses Moodle's AJAX external API, activity context validation, and the `mod/page:view` capability.
+- Includes Moodle Privacy API metadata, export and deletion support.
+
+## Academic integrity
+
+This plugin does **not**:
+- mark a Moodle activity complete;
+- assign or change a grade;
+- approve a quiz, assignment, course or certificate;
+- assert that the learner paid attention, understood the audio or completed an assessment.
+
+The reported playback seconds are client telemetry and can be manipulated. They are useful for resuming study only and must never be used as assessment evidence. The existing quiz attempts and teacher-reviewed assignments remain the academic evidence.
+
+## Installation
+
+The repository Dockerfile copies `plugins/` into Moodle's plugin directory. Moodle's existing startup process runs the CLI upgrade when it detects a new plugin. No separate paid service or database is required.
+
+This branch is a proposal and is not installed on the live campus. Do not merge or deploy until the validation checklist below passes.
+
+## Validation checklist before production
+
+1. Build the Moodle 5.2.6 image and run PHP lint on every PHP file in this plugin.
+2. Validate `db/install.xml` with Moodle's XMLDB tooling and verify the table/index/foreign keys are created.
+3. Run Moodle's plugin validation and confirm that the external AJAX services are registered and callable only by an authenticated user with access to the Page activity.
+4. As Student A, play an audio for at least 20 seconds, pause, sign out, sign in from a second browser/device, and verify the player resumes near the saved position.
+5. Seek backwards and forwards; verify position saves while reported playback time does not count seeking as listening.
+6. Disconnect the browser, continue briefly, close and reopen the browser, reconnect, and verify the local retry queue is sent to Moodle and a second device then sees the server-saved point.
+7. Repeat with Student B and confirm Student A's progress is never returned to Student B.
+8. Replace an audio file with a different content hash and confirm the old position is not restored.
+9. Verify quiz, assignment, course-completion, grade and certificate states are unchanged by audio playback and seeking.
+10. Test privacy export and deletion for one student.
+11. Test on desktop and mobile browsers, including Safari/iOS behaviour with HTML5 audio.
+
+## Known limits
+
+- A network outage prevents immediate server writes. The retry queue can bridge ordinary interruptions on the same browser profile, but clearing browser storage, using private browsing, or losing the device before synchronization can lose unsent seconds. The server copy remains authoritative for all successfully synchronized progress.
+- Browser and device audio policies affect autoplay and playback controls; this plugin never autoplays audio.
+- No production student/teacher acceptance test has been completed yet.
