@@ -701,7 +701,7 @@ function udo_english_b2_verify_integrity(stdClass $course, array $build): array 
         str_contains((string)$finalquiz->name,'provisional')
         && str_contains((string)$finalquiz->intro,'NO ES UNA PRUEBA ESTANDARIZADA')
         && str_contains((string)$finalquiz->intro,'20 preguntas por unidad')
-        && str_contains((string)$finalquiz->intro,'no se incluyen archivos MP3/WAV'));
+        && str_contains((string)$finalquiz->intro,'no incluyen archivos de audio MP3/WAV'));
     $historicalattempts=$DB->count_records('quiz_attempts',['quiz'=>$finalquiz->id]);
     $assert('B2 objective defaults apply before first use; historical settings are preserved',
         $historicalattempts>0 || ((int)$finalquiz->timelimit===1680 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts<=1));
