@@ -561,6 +561,22 @@ El estado de cada control comienza como **Not run** salvo evidencia verificable 
 
 **Estado:** criterio de aceptación documentado; implementación y ejecución HTTP/DB en el smoke test pendientes.
 
+
+### E2E-82 — Ensayo aislado de backup/restauración y recuperación del progreso
+
+1. Ejecutar E2E-81 para crear un estudiante temporal y completar la visualización de la primera lección A1. Confirmar el estado de actividad persistido.
+2. Con Moodle sin solicitudes activas, tomar un lock exclusivo de `/tmp/moodle-operation.lock`; crear en el contenedor de prueba un `pg_dump -Fc`, empaquetar `database.dump` y `moodledata` con las exclusiones oficiales de caché/sesiones y validar el archivo con `pg_restore --list` y `tar -tzf`. No usar AWS/S3, credenciales externas ni bucket.
+3. Liberar el lock, borrar únicamente el registro temporal de `course_modules_completion` de ese estudiante/lección en el PostgreSQL desechable y comprobar que dejó de figurar como completado.
+4. Invocar `MOODLE_RESTORE_CONFIRM=YES moodle-restore /tmp/moodle-ci-restore.tar.gz` dentro del contenedor aislado. El ensayo debe atravesar el flujo real: lock exclusivo, mantenimiento, vaciado HTTP, validación de espacio, snapshot de reversión, restauración transaccional de PostgreSQL, recuperación de `moodledata`, upgrade preflight y purga de caché.
+5. Tras la restauración, verificar que el servicio responde, los marcadores de restauración/fracaso no permanecen, el curso A1 sigue instalado y la fila `course_modules_completion` del estudiante recuperó `completionstate=COMPLETE` y `viewed=1` desde el backup.
+6. Confirmar que el curso sigue incompleto, no existe intento de quiz ni certificado emitido. La restauración del progreso no debe fabricar calificaciones o decisiones académicas.
+7. Ejecutar una prueba negativa con un archivo inválido/corrupto antes de la fase destructiva y comprobar que el script aborta sin reemplazar la base ni `moodledata`; comprobar que la copia previa y el estado original siguen intactos.
+8. Eliminar la red, contenedores, volúmenes efímeros y archivo local al terminar. La restauración nunca debe ejecutarse en producción ni contra un volumen persistente.
+
+**Aprobado cuando:** la marca de progreso se pierde deliberadamente solo en la base de ensayo y reaparece tras restaurar el archivo; el sitio vuelve a responder; el curso no se completa ni emite certificado; los controles de rollback y rechazo de archivo inválido se mantienen.
+
+**Estado:** mecanismo documentado; implementación de restore drill dentro del workflow pendiente. El script actual exige `MOODLE_RESTORE_CONFIRM=YES` y dispone de snapshots y rollback, pero no se considera probado hasta ejecutar este ensayo en contenedores desechables.
+
 ## 10. Validación automatizada de sintaxis — 14 de diciembre de 2026
 
 Se añadió `.github/workflows/static-syntax.yml` a la rama de integración. El flujo se ejecuta en GitHub Actions para las solicitudes de integración dirigidas a `main` y no realiza despliegues ni modifica Railway.
