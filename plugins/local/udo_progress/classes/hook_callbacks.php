@@ -10,10 +10,10 @@ final class hook_callbacks {
     /**
      * Initialise the player from the standard page footer hook.
      *
-     * @param \\core\\hook\\output\\before_standard_footer_html_generation $hook Hook instance.
+     * @param \core\hook\output\before_standard_footer_html_generation $hook Hook instance.
      */
     public static function before_standard_footer_html_generation(
-        \\core\\hook\\output\\before_standard_footer_html_generation $hook
+        \core\hook\output\before_standard_footer_html_generation $hook
     ): void {
         global $PAGE, $USER;
 
@@ -30,7 +30,7 @@ final class hook_callbacks {
             return;
         }
 
-        $context = \\context_module::instance((int)$cm->id);
+        $context = \context_module::instance((int)$cm->id);
         if (!has_capability('mod/page:view', $context)) {
             return;
         }
