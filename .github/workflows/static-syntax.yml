@@ -339,7 +339,7 @@ jobs:
                     $USER = $previoususer;
                 }
                 echo "CHECKPOINT: student manually enrolled in A1\\n";
-                echo "STUDENT_ID=$studentid\\n";
+                echo "STUDENT_ID=" . (int)$studentid . PHP_EOL;
             } catch (Throwable $e) {
                 fwrite(STDERR, "STUDENT BOOTSTRAP FAILED: " . get_class($e) . ": " . $e->getMessage() . "\\n");
                 fwrite(STDERR, $e->getTraceAsString() . "\\n");
