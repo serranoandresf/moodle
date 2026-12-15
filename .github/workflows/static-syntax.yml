@@ -22,7 +22,7 @@ jobs:
             --volume "$GITHUB_WORKSPACE:/workspace" \
             --workdir /workspace \
             php:8.4-cli \
-            sh -ec 'find . -type f -name "*.php" -not -path "./.git/*" -print0 | xargs -0 -r -n 1 sh -c '\''php -l "$1" || exit 1'\'' sh'
+            sh -ec 'find . -type f -name "*.php" -not -path "./.git/*" -print0 | xargs -0 -r -n 1 sh -c "php -l \"\$1\" || exit 1" sh'
 
   shell-lint:
     name: Bash syntax
