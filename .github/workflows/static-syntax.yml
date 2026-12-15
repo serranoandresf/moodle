@@ -221,6 +221,27 @@ jobs:
             "SELECT COUNT(*) FROM mdl_course_modules cm JOIN mdl_course c ON c.id = cm.course JOIN mdl_modules m ON m.id = cm.module JOIN mdl_quiz q ON q.id = cm.instance WHERE c.idnumber = 'UDO-ENG-C2' AND m.name = 'quiz' AND cm.idnumber = 'UDO-ENG-C2-Q-ACHIEVEMENT' AND q.name ILIKE '%provisional%' AND q.intro LIKE '%NO ES EX-C2-1 ESTANDARIZADA%' AND q.intro LIKE '%AU01/AU02%'" "1"
           assert_sql "C2 six lesson pages created" \
             "SELECT COUNT(*) FROM mdl_course_modules cm JOIN mdl_course c ON c.id = cm.course JOIN mdl_modules m ON m.id = cm.module WHERE c.idnumber = 'UDO-ENG-C2' AND m.name = 'page' AND cm.idnumber LIKE 'UDO-ENG-C2-U__'" "6"
+
+          assert_sql "A2 guide explains asynchronous audio review" \
+            "SELECT COUNT(*) FROM mdl_course_modules cm JOIN mdl_course c ON c.id = cm.course JOIN mdl_modules m ON m.id = cm.module JOIN mdl_page p ON p.id = cm.instance WHERE c.idnumber = 'UDO-ENG-A2' AND cm.idnumber = 'UDO-ENG-A2-GUIDE' AND m.name = 'page' AND p.content ILIKE '%entrega de Speaking en un único archivo de audio%' AND p.content ILIKE '%revisada asincrónicamente%' AND p.content ILIKE '%no equivale a aprobación%'" "1"
+          assert_sql "A2 course summary reflects asynchronous Speaking" \
+            "SELECT COUNT(*) FROM mdl_course WHERE idnumber = 'UDO-ENG-A2' AND summary ILIKE '%entrega de audio%' AND summary ILIKE '%revisión docente asincrónica%' AND summary ILIKE '%no aprueba%'" "1"
+          assert_sql "B1 guide distinguishes self-practice from teacher-reviewed final audio" \
+            "SELECT COUNT(*) FROM mdl_course_modules cm JOIN mdl_course c ON c.id = cm.course JOIN mdl_modules m ON m.id = cm.module JOIN mdl_page p ON p.id = cm.instance WHERE c.idnumber = 'UDO-ENG-B1' AND cm.idnumber = 'UDO-ENG-B1-GUIDE' AND m.name = 'page' AND p.content ILIKE '%Speaking final se entrega como un único archivo de audio%' AND p.content ILIKE '%la carga por sí sola no aprueba%'" "1"
+          assert_sql "B1 course summary reflects asynchronous Speaking" \
+            "SELECT COUNT(*) FROM mdl_course WHERE idnumber = 'UDO-ENG-B1' AND summary ILIKE '%audio%' AND summary ILIKE '%califica asincrónicamente mediante rúbrica%' AND summary ILIKE '%no concede aprobación automática%'" "1"
+          assert_sql "B2 guide states the four-minute asynchronous Speaking review" \
+            "SELECT COUNT(*) FROM mdl_course_modules cm JOIN mdl_course c ON c.id = cm.course JOIN mdl_modules m ON m.id = cm.module JOIN mdl_page p ON p.id = cm.instance WHERE c.idnumber = 'UDO-ENG-B2' AND cm.idnumber = 'UDO-ENG-B2-GUIDE' AND m.name = 'page' AND p.content ILIKE '%grabación de audio de aproximadamente cuatro minutos%' AND p.content ILIKE '%la entrega no concede aprobación automática%'" "1"
+          assert_sql "B2 course summary reflects asynchronous Speaking" \
+            "SELECT COUNT(*) FROM mdl_course WHERE idnumber = 'UDO-ENG-B2' AND summary ILIKE '%audio%' AND summary ILIKE '%califica asincrónicamente mediante rúbrica%' AND summary ILIKE '%no concede aprobación automática%'" "1"
+          assert_sql "C1 guide states the five-minute asynchronous prompt and academic equivalence hold" \
+            "SELECT COUNT(*) FROM mdl_course_modules cm JOIN mdl_course c ON c.id = cm.course JOIN mdl_modules m ON m.id = cm.module JOIN mdl_page p ON p.id = cm.instance WHERE c.idnumber = 'UDO-ENG-C1' AND cm.idnumber = 'UDO-ENG-C1-GUIDE' AND m.name = 'page' AND p.content ILIKE '%Speaking asincrónico en audio (5 min)%' AND p.content ILIKE '%equivalencia académica debe ratificarse%'" "1"
+          assert_sql "C1 course summary reflects async audio and ratification hold" \
+            "SELECT COUNT(*) FROM mdl_course WHERE idnumber = 'UDO-ENG-C1' AND summary ILIKE '%audio grabado de 4–5 minutos%' AND summary ILIKE '%ratificación académica%'" "1"
+          assert_sql "C2 guide states asynchronous budget task and source-ratification hold" \
+            "SELECT COUNT(*) FROM mdl_course_modules cm JOIN mdl_course c ON c.id = cm.course JOIN mdl_modules m ON m.id = cm.module JOIN mdl_page p ON p.id = cm.instance WHERE c.idnumber = 'UDO-ENG-C2' AND cm.idnumber = 'UDO-ENG-C2-GUIDE' AND m.name = 'page' AND p.content ILIKE '%presupuesto limitado a servicios públicos%' AND p.content ILIKE '%costes de oportunidad%' AND p.content ILIKE '%equivalencia con la tarea fuente debe ratificarse académicamente%'" "1"
+          assert_sql "C2 course summary reflects async Speaking and source-ratification hold" \
+            "SELECT COUNT(*) FROM mdl_course WHERE idnumber = 'UDO-ENG-C2' AND summary ILIKE '%audio de aproximadamente cinco minutos%' AND summary ILIKE '%ratificación académica%'" "1"
           assert_sql "Institutional induction course created" \
             "SELECT COUNT(*) FROM mdl_course WHERE shortname = 'UDO-INDUCCION' AND idnumber = 'UDO-INDUCCION-001'" "1"
           assert_sql "Seven academic categories created" \
