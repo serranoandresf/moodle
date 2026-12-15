@@ -234,12 +234,19 @@ jobs:
           # The account and database exist only in this disposable test environment.
           STUDENT_CREATE_LOG="$RUNNER_TEMP/create-smoke-student.log"
           set +e
+          echo "Moodle container state before student creation:"
+          docker inspect -f 'status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}}' "$APP"
+          docker exec -u www-data "$APP" php -v
+          STUDENT_CREATE_LOG="$RUNNER_TEMP/create-smoke-student.log"
+          set +e
           docker exec -u www-data "$APP" php -d display_errors=1 -d error_reporting=-1 -r '
             define("CLI_SCRIPT", true);
             require "/var/www/moodle/config.php";
             require_once($CFG->dirroot . "/user/lib.php");
             require_once($CFG->dirroot . "/enrol/lib.php");
             global $DB, $USER;
+            echo "CHECKPOINT: Moodle config and libraries loaded\\n";
+            echo "CHECKPOINT: local MNet host = " . (int)$CFG->mnet_localhost_id . "\\n";
             $student = (object)[
                 "auth" => "manual",
                 "confirmed" => 1,
@@ -248,29 +255,38 @@ jobs:
                 "password" => "Sm0ke-Temp-2026!Aa",
                 "firstname" => "Smoke",
                 "lastname" => "Student",
-                "email" => "smoke.student@example.test",
+                "email" => "smoke.student@example.com",
                 "suspended" => 0,
             ];
-            $studentid = user_create_user($student, true, true);
-            $course = $DB->get_record("course", ["shortname" => "UDO-ENG-A1"], "*", MUST_EXIST);
-            $instance = $DB->get_record("enrol", [
-                "courseid" => $course->id,
-                "enrol" => "manual",
-                "status" => ENROL_INSTANCE_ENABLED,
-            ], "*", MUST_EXIST);
-            $plugin = enrol_get_plugin("manual");
-            if (!$plugin) {
-                throw new coding_exception("Manual enrolment plugin is not available.");
-            }
-            $roleid = $DB->get_field("role", "id", ["shortname" => "student"], MUST_EXIST);
-            $previoususer = $USER;
-            $USER = get_admin();
             try {
-                $plugin->enrol_user($instance, $studentid, $roleid, 0, 0, ENROL_USER_ACTIVE);
-            } finally {
-                $USER = $previoususer;
+                $studentid = user_create_user($student, true, true);
+                echo "CHECKPOINT: temporary user created id=" . (int)$studentid . "\\n";
+                $course = $DB->get_record("course", ["shortname" => "UDO-ENG-A1"], "*", MUST_EXIST);
+                $instance = $DB->get_record("enrol", [
+                    "courseid" => $course->id,
+                    "enrol" => "manual",
+                    "status" => ENROL_INSTANCE_ENABLED,
+                ], "*", MUST_EXIST);
+                echo "CHECKPOINT: A1 manual enrol instance id=" . (int)$instance->id . "\\n";
+                $plugin = enrol_get_plugin("manual");
+                if (!$plugin) {
+                    throw new coding_exception("Manual enrolment plugin is not available.");
+                }
+                $roleid = $DB->get_field("role", "id", ["shortname" => "student"], MUST_EXIST);
+                $previoususer = $USER;
+                $USER = get_admin();
+                try {
+                    $plugin->enrol_user($instance, $studentid, $roleid, 0, 0, ENROL_USER_ACTIVE);
+                } finally {
+                    $USER = $previoususer;
+                }
+                echo "CHECKPOINT: student manually enrolled in A1\\n";
+                echo "STUDENT_ID=$studentid\\n";
+            } catch (Throwable $e) {
+                fwrite(STDERR, "STUDENT BOOTSTRAP FAILED: " . get_class($e) . ": " . $e->getMessage() . "\\n");
+                fwrite(STDERR, $e->getTraceAsString() . "\\n");
+                exit(1);
             }
-            echo "STUDENT_ID=$studentid";
           ' > "$STUDENT_CREATE_LOG" 2>&1
           STUDENT_CREATE_STATUS=$?
           set -e
@@ -283,6 +299,7 @@ jobs:
             docker exec -u www-data "$APP" php -v || true
             exit "$STUDENT_CREATE_STATUS"
           fi
+          cat "$STUDENT_CREATE_LOG"
           STUDENT_ID=$(sed -n 's/^STUDENT_ID=//p' "$STUDENT_CREATE_LOG" | tail -n 1)
           if ! [[ "$STUDENT_ID" =~ ^[0-9]+$ ]]; then
             echo "Moodle did not return a valid temporary student ID." >&2
