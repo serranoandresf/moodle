@@ -8,6 +8,7 @@
         <FIELD NAME="cmid" TYPE="int" LENGTH="10" NOTNULL="true"/>
         <FIELD NAME="filename" TYPE="char" LENGTH="100" NOTNULL="true"/>
         <FIELD NAME="filehash" TYPE="char" LENGTH="40" NOTNULL="true"/>
+        <FIELD NAME="revision" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="1"/>
         <FIELD NAME="position" TYPE="number" LENGTH="10" DECIMALS="2" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="furthestposition" TYPE="number" LENGTH="10" DECIMALS="2" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="duration" TYPE="number" LENGTH="10" DECIMALS="2" NOTNULL="true" DEFAULT="0"/>
