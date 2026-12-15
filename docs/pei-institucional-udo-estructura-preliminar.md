@@ -1,6 +1,6 @@
 # Estructura preliminar del Proyecto Educativo Institucional — UDO
 
-**Versión:** 0.1 · **Fecha:** 11 de diciembre de 2026  
+**Versión:** 0.1 · **Preparado:** 11 de diciembre de 2026 · **Actualizado:** 14 de diciembre de 2026  
 **Estado:** estructura de trabajo con campos pendientes. No es un PEI aprobado ni acredita la existencia de la persona jurídica o reemplaza la revisión de la autoridad educativa.
 
 ## 1. Advertencia de uso
@@ -17,7 +17,7 @@ El nombre de marca «Universidad del Oriente» en Moodle no equivale a reconocim
 |---|---|
 | Código institucional | Pendiente |
 | Nombre legal del titular | Pendiente |
-| Nombre de marca | Universidad del Oriente (UDO) |
+| Nombre de marca | Universidad del Oriente (UDO), nombre definitivo de marca y campus confirmado por el titular el 14/12/2026; la denominación legal continúa sujeta a verificación |
 | Versión | 0.1 — borrador |
 | Fecha de preparación | 11 de diciembre de 2026 |
 | Órgano que deberá aprobar | Pendiente de definir |
@@ -208,7 +208,7 @@ El principio de no gasto del proyecto implica no comprar ni comprometer recursos
 
 | Componente | Estado |
 |---|---|
-| Nombre de marca UDO | Definido en Moodle |
+| Nombre de marca UDO | Definitivo por decisión del titular del proyecto (14/12/2026); la verificación de denominación legal permanece pendiente |
 | Naturaleza y titular legal | No verificado |
 | Ruta IES o IETDH | No definida por evidencia |
 | Nombre legal admisible | No verificado |
