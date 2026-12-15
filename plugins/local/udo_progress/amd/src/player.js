@@ -39,7 +39,8 @@ define(['core/ajax'], function(Ajax) {
                 duration: Math.max(0, Number(data.duration)),
                 playedseconds: Math.max(0, Math.min(86400, Number(data.playedseconds) || 0)),
                 updatedAt: Number(data.updatedAt),
-                filehash: String(data.filehash || '')
+                filehash: String(data.filehash || ''),
+                baserevision: Math.max(0, Number(data.baserevision) || 0)
             };
         } catch (error) {
             return null;
@@ -77,6 +78,7 @@ define(['core/ajax'], function(Ajax) {
         let pendingDuration = usablePending ? usablePending.duration : 0;
         let pendingUpdatedAt = usablePending ? usablePending.updatedAt : 0;
         let pendingFilehash = expectedFilehash;
+        let pendingBaseRevision = usablePending ? usablePending.baserevision : 0;
         let unsentSeconds = usablePending ? usablePending.playedseconds : 0;
         let dirty = Boolean(usablePending);
         let inFlight = false;
@@ -105,7 +107,8 @@ define(['core/ajax'], function(Ajax) {
                         duration: pendingDuration,
                         playedseconds: unsentSeconds,
                         updatedAt: pendingUpdatedAt,
-                        filehash: pendingFilehash
+                        filehash: pendingFilehash,
+                        baserevision: pendingBaseRevision
                     }));
                 } else {
                     window.localStorage.removeItem(storageKey);
@@ -126,7 +129,7 @@ define(['core/ajax'], function(Ajax) {
                 cmid: Number(cmid),
                 filename,
                 filehash: expectedFilehash,
-                baserevision: serverRevision,
+                baserevision: pendingBaseRevision,
                 position: Math.max(0, Math.min(pendingDuration, pendingPosition)),
                 duration: pendingDuration,
                 playedseconds: secondsToSend
@@ -152,12 +155,17 @@ define(['core/ajax'], function(Ajax) {
                     unsentSeconds = 0;
                     dirty = false;
                     pendingUpdatedAt = Date.now();
+                    pendingBaseRevision = serverRevision;
                     persistPending();
                     status.textContent = 'Otro dispositivo guardó un avance más reciente. Se conserva el registro del servidor para evitar sobrescribirlo.';
                 } else {
                     if (pendingUpdatedAt === sentAt && unsentSeconds < 1) {
                         unsentSeconds = 0;
                         dirty = false;
+                    } else {
+                        // Any newer playback sampled while this write was in flight
+                        // follows the revision just committed by the server.
+                        pendingBaseRevision = serverRevision;
                     }
                     persistPending();
 
@@ -194,6 +202,7 @@ define(['core/ajax'], function(Ajax) {
             pendingDuration = audio.duration;
             pendingUpdatedAt = Date.now();
             pendingFilehash = expectedFilehash;
+            pendingBaseRevision = serverRevision;
             dirty = true;
             persistPending();
             flush();
@@ -224,9 +233,8 @@ define(['core/ajax'], function(Ajax) {
 
                 serverChecked = true;
                 serverRevision = Math.max(0, Number(saved.revision || 0));
-                const serverTime = Number(saved.timemodified || 0) * 1000;
                 const localIsNewer = dirty && pendingFilehash === expectedFilehash &&
-                    pendingUpdatedAt > serverTime;
+                    pendingBaseRevision === serverRevision;
                 let resumePosition = Number(saved.position || 0);
 
                 if (localIsNewer) {
