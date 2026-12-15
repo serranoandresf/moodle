@@ -1,14 +1,14 @@
 <?php
-namespace local_udo_progress\\external;
+namespace local_udo_progress\external;
 
 defined('MOODLE_INTERNAL') || die();
 
 use context_module;
-use core_external\\external_api;
-use core_external\\external_function_parameters;
-use core_external\\external_single_structure;
-use core_external\\external_value;
-use local_udo_progress\\local\\progress_helper;
+use core_external\external_api;
+use core_external\external_function_parameters;
+use core_external\external_single_structure;
+use core_external\external_value;
+use local_udo_progress\local\progress_helper;
 
 /**
  * Persist a learner's resume position for a UDO English lesson audio.
@@ -73,23 +73,23 @@ final class save_progress extends external_api {
         $playedseconds = (int)$params['playedseconds'];
 
         if (!is_finite($duration) || $duration < 0.1 || $duration > 7200) {
-            throw new \\invalid_parameter_exception('The audio duration is outside the permitted range.');
+            throw new \invalid_parameter_exception('The audio duration is outside the permitted range.');
         }
         if (!is_finite($position) || $position < 0 || $position > $duration + 2) {
-            throw new \\invalid_parameter_exception('The playback position is outside the audio duration.');
+            throw new \invalid_parameter_exception('The playback position is outside the audio duration.');
         }
         if ($playedseconds < 0 || $playedseconds > 10) {
-            throw new \\invalid_parameter_exception('The playback interval is outside the permitted range.');
+            throw new \invalid_parameter_exception('The playback interval is outside the permitted range.');
         }
 
         $position = min($position, $duration);
         $now = time();
-        $lockfactory = \\core\\lock\\lock_config::get_lock_factory('local_udo_progress');
+        $lockfactory = \core\lock\lock_config::get_lock_factory('local_udo_progress');
         $resource = 'user:' . $USER->id . ':cm:' . $cm->id;
         $lock = $lockfactory->get_lock($resource, 5);
 
         if (!$lock) {
-            throw new \\moodle_exception('locktimeout');
+            throw new \moodle_exception('locktimeout');
         }
 
         try {
