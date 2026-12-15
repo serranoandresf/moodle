@@ -22,7 +22,7 @@ function udo_english_b2_unit_pages(): array {
 <h3>Cómo estudiar cada unidad</h3>
 <ol><li>Estudia el objetivo y repasa las estructuras de la unidad anterior.</li><li>Aprende el vocabulario en colocaciones, no como palabras aisladas.</li><li>Escucha el audio a velocidad normal y toma notas de nombres, cifras, lugares y decisiones.</li><li>Lee el texto modelo y localiza evidencias antes de responder.</li><li>Resuelve el cuestionario de unidad y entrega el Writing para recibir comentarios.</li><li>Practica Speaking en voz alta; las páginas de práctica no reciben grabaciones.</li></ol>
 <h3>Evaluación B2</h3>
-<p>Las seis evaluaciones de unidad usan una referencia formativa del 70%. La prueba de logro está diseñada sobre 45 minutos de referencia: Listening, Reading y gramática en el cuestionario; Writing y Speaking en dos actividades con evaluación docente. Las rúbricas de esta versión son piloto y requieren aprobación y calibración académica. No se emiten certificados ni se garantizan puntuaciones IELTS/TOEFL.</p>
+<p>Las seis evaluaciones de unidad usan una referencia formativa del 70%. La prueba de logro tiene 45 minutos de referencia: Listening, Reading y gramática en el cuestionario; Writing y Speaking se completan en actividades separadas con revisión docente. Speaking final consiste en una grabación de audio de aproximadamente cuatro minutos que el docente escucha y califica después mediante rúbrica. La entrega no concede aprobación automática. Las rúbricas de esta versión son piloto y requieren aprobación y calibración académica. No se emiten certificados ni se garantizan puntuaciones IELTS/TOEFL.</p>
 HTML
         ],
         1 => [
@@ -283,6 +283,14 @@ function udo_english_b2_ensure_page(stdClass $course, int $section, array $page)
     ], '*', IGNORE_MISSING);
     if ($cm) {
         udo_english_a1_ensure_lesson_view_completion($course, $cm);
+        if ($page['idnumber'] === 'UDO-ENG-B2-GUIDE') {
+            udo_english_a1_open_update_page_copy($course, $cm, [
+                'content' => [
+                    'La prueba de logro está diseñada sobre 45 minutos de referencia: Listening, Reading y gramática en el cuestionario; Writing y Speaking en dos actividades con evaluación docente. Las rúbricas de esta versión son piloto y requieren aprobación y calibración académica. No se emiten certificados ni se garantizan puntuaciones IELTS/TOEFL.'
+                    => 'La prueba de logro tiene 45 minutos de referencia: Listening, Reading y gramática en el cuestionario; Writing y Speaking se completan en actividades separadas con revisión docente. Speaking final consiste en una grabación de audio de aproximadamente cuatro minutos que el docente escucha y califica después mediante rúbrica. La entrega no concede aprobación automática. Las rúbricas de esta versión son piloto y requieren aprobación y calibración académica. No se emiten certificados ni se garantizan puntuaciones IELTS/TOEFL.',
+                ],
+            ]);
+        }
         return false;
     }
 
@@ -822,7 +830,7 @@ function udo_english_b2_build_course(): void {
         $course=create_course((object)[
             'category'=>$categoryid,'fullname'=>'Inglés B2 — Comunicación independiente (piloto)',
             'shortname'=>'UDO-ENG-B2','idnumber'=>'UDO-ENG-B2',
-            'summary'=>'<p>Curso piloto B2 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas B2, seis páginas Speaking y una prueba de logro de cuatro destrezas.</p><p>Writing se revisa mediante rúbrica docente y Speaking se observa en directo. Las rúbricas son provisionales; el curso no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
+            'summary'=>'<p>Curso piloto B2 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas B2, seis páginas Speaking de práctica y una prueba de logro de cuatro destrezas.</p><p>Writing y Speaking final requieren revisión docente; Speaking se entrega como una grabación de audio de aproximadamente cuatro minutos y se califica asincrónicamente mediante rúbrica. La carga del archivo no concede aprobación automática. Las rúbricas son provisionales; el curso no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
             'summaryformat'=>FORMAT_HTML,'format'=>'topics','numsections'=>7,
             'visible'=>1,'enablecompletion'=>1,'showcompletionconditions'=>1,
         ]);
@@ -835,6 +843,10 @@ function udo_english_b2_build_course(): void {
         if($changed){$course->timemodified=time();$DB->update_record('course',$course);}
     }
     $course=get_course($course->id);
+    udo_english_a1_open_update_course_summary_copy($course, [
+        'Writing se revisa mediante rúbrica docente y Speaking se observa en directo.'
+            => 'Writing y Speaking final requieren revisión docente; Speaking se entrega como una grabación de audio de aproximadamente cuatro minutos y se califica asincrónicamente mediante rúbrica. La carga del archivo no concede aprobación automática.',
+    ]);
     course_create_sections_if_missing($course->id,[1,2,3,4,5,6,7]);
 
     // Private student-role enrolment for the site's admin; public self-registration remains disabled.
