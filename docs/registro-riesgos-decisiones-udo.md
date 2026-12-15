@@ -25,6 +25,7 @@
 | DEC-16 | Publicación | Autoridad final para liberar y revertir versiones | Órgano de gobierno | Delegación y procedimiento | No verificado |
 | DEC-17 | Certificado | Tipo, denominación, firmante, numeración y verificación | Autoridad legal / Secretaría cuando aplique | Acto de registro y formato propuesto aprobado | Bloqueado |
 | DEC-18 | Costos | Ninguna compra, plan, tarjeta o contrato sin aprobación expresa | Titular | Autorización financiera escrita | Regla vigente del proyecto: no comprometer gastos |
+| DEC-41 | Nombre institucional de marca y campus | Universidad del Oriente (UDO), confirmado definitivamente por el titular del proyecto el 14/12/2026; separado de denominación legal | Titular del proyecto | `docs/decision-denominacion-institucional-2026-12-14.md` | Aprobada como marca; revisión legal independiente sigue pendiente |
 
 ## 2. Registro de riesgos
 
@@ -225,3 +226,7 @@ Fuente de detalle: `docs/auditoria-paquetes-b2-udo.md` y `docs/matriz-trazabilid
 - No se aportó evidencia de importación C1 en Moodle producción.
 
 Fuente: `docs/auditoria-paquetes-c1-udo.md` y `docs/matriz-trazabilidad-paquetes-c1-udo.csv`.
+
+## 10. Decisión definitiva de marca — 14 de diciembre de 2026
+
+El titular del proyecto confirmó «Universidad del Oriente» como nombre definitivo. La identidad de marca y del campus se considera resuelta para el trabajo del proyecto. Esta decisión no resuelve la identidad jurídica del titular, la ruta IES/ETDH ni la admisibilidad de la denominación legal; DEC-01, DEC-02 y DEC-03 permanecen sujetos a su evidencia y autoridad correspondientes. Se conserva la trazabilidad UMI de recursos heredados. Véase [decisión de denominación](decision-denominacion-institucional-2026-12-14.md).
