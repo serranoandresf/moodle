@@ -445,7 +445,7 @@ El estado de cada control comienza como **Not run** salvo evidencia verificable 
 
 Se añadió `.github/workflows/static-syntax.yml` a la rama de integración. El flujo se ejecuta en GitHub Actions para las solicitudes de integración dirigidas a `main` y no realiza despliegues ni modifica Railway.
 
-**Evidencia de ejecución:** <https://github.com/serranoandresf/moodle/actions/runs/49433098718>
+**Evidencia de ejecución:** <https://github.com/serranoandresf/moodle/actions/runs/49433243702>
 
 | Control | Resultado | Alcance |
 |---|---|---|
