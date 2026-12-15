@@ -26,7 +26,7 @@ final class hook_callbacks {
             return;
         }
 
-        if (!preg_match('/^UDO-ENG-(A1|A2|B1|B2|C1|C2)$/', (string)$PAGE->course->idnumber)) {
+        if (!preg_match('/^UDO-ENG-(A1|A2|B1|B2|C1|C2)$/', (string)$PAGE->course->idnumber, $matches)) {
             return;
         }
 
@@ -35,12 +35,39 @@ final class hook_callbacks {
             return;
         }
 
-        // userid is used only to namespace the optional local retry queue.
+        // Identify the precise audio revision rendered by this page. The browser
+        // cannot submit a resume point for another version of this file.
+        $prefix = strtolower($matches[1]);
+        $audiohash = '';
+        $files = get_file_storage()->get_area_files(
+            $context->id,
+            'mod_page',
+            'content',
+            0,
+            'filename ASC',
+            false
+        );
+
+        foreach ($files as $file) {
+            if ($file->is_directory()) {
+                continue;
+            }
+            if (preg_match('/^udo_' . $prefix . '_u[0-9]{2}_dialogue\.mp3$/D', $file->get_filename())) {
+                $audiohash = $file->get_contenthash();
+                break;
+            }
+        }
+
+        if ($audiohash === '') {
+            return;
+        }
+
+        // userid only namespaces the optional local retry buffer.
         // Server-side reads and writes always use Moodle's authenticated $USER.
         $PAGE->requires->js_call_amd(
             'local_udo_progress/player',
             'init',
-            [(int)$cm->id, (int)$USER->id]
+            [(int)$cm->id, (int)$USER->id, $audiohash]
         );
     }
 }
