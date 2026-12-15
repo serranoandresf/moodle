@@ -42,6 +42,8 @@ final class get_progress extends external_api {
         );
 
         $cm = get_coursemodule_from_id('page', $cmid, 0, false, MUST_EXIST);
+        $course = get_course($cm->course);
+        require_login($course, false, $cm);
         $context = context_module::instance($cm->id);
         self::validate_context($context);
         require_capability('mod/page:view', $context);
