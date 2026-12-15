@@ -545,6 +545,22 @@ El estado de cada control comienza como **Not run** salvo evidencia verificable 
 
 **Estado:** dos falsos negativos de texto detectados y corregidos en los verificadores: C1 ahora comprueba la frase real `El reproductor permite repetición`; C2 ahora comprueba el esquema fuente real de 45 minutos y las advertencias actuales, no frases antiguas de 26 minutos o redacciones que ya no están en la guía. Pendiente repetir E2E-79 en Moodle 5.2 para demostrar que C1/C2 completan el constructor sin perder bloqueos.
 
+
+### E2E-81 — Persistencia de progreso de estudiante entre sesiones independientes
+
+1. En la base PostgreSQL efímera de E2E-79, crear mediante la API de Moodle una cuenta temporal de estudiante, inscribirla por matrícula manual en A1 y conservar el identificador del usuario de prueba. No habilitar autorregistro público.
+2. Abrir el formulario de acceso por HTTP, obtener el `logintoken`, iniciar sesión y guardar la sesión en un primer cookie jar. Verificar que la cuenta autenticada alcanza el tablero y que puede abrir la página de la Unidad 1.
+3. Abrir `UDO-ENG-A1-U01` con la primera sesión. Moodle debe devolver la página y registrar el evento de visualización; consultar `course_modules_completion` y confirmar `completionstate=COMPLETE` y `viewed=1` para ese usuario/actividad.
+4. Cerrar la sesión HTTP eliminando el primer cookie jar; iniciar sesión de nuevo desde un segundo cookie jar independiente, sin reutilizar cookies ni datos de navegador de la primera sesión. Consultar el curso/tablero y volver a consultar PostgreSQL: el mismo registro debe continuar completo para el mismo `userid` y `coursemoduleid`.
+5. Confirmar que visitar una sola página no completa el curso: `course_completions.timecompleted` debe seguir nulo/0; las pruebas de unidad no deben tener intentos; las entregas Writing/Speaking deben seguir sin evidencia; la actividad final no debe tener calificación y `customcert_issues` debe seguir sin registros para ese usuario.
+6. Comprobar que las siguientes actividades obligatorias siguen pendientes y que la agregación de finalización del curso sigue siendo `ALL`. Una página vista es evidencia de lectura/visita, no aprobación de un curso ni de un examen.
+7. Verificar que los datos de progreso residen en las tablas de Moodle en PostgreSQL y sobreviven a sesiones HTTP independientes. No aceptar cookies o almacenamiento local como fuente autoritativa de finalización; no simular una calificación ni modificar manualmente registros de progreso.
+8. Eliminar la cuenta y los contenedores/datos efímeros al terminar la prueba; conservar solo el resultado de QA sin datos personales reutilizables.
+
+**Aprobado cuando:** el mismo estudiante vuelve a iniciar sesión desde una sesión independiente y Moodle recupera desde PostgreSQL la actividad ya completada; no solicita repetirla ni marca como aprobado el curso completo por una única visita; no se emite certificado.
+
+**Estado:** criterio de aceptación documentado; implementación y ejecución HTTP/DB en el smoke test pendientes.
+
 ## 10. Validación automatizada de sintaxis — 14 de diciembre de 2026
 
 Se añadió `.github/workflows/static-syntax.yml` a la rama de integración. El flujo se ejecuta en GitHub Actions para las solicitudes de integración dirigidas a `main` y no realiza despliegues ni modifica Railway.
