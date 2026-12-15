@@ -200,6 +200,14 @@ jobs:
             "SELECT shortname FROM mdl_course WHERE id = 1" "UDO"
           assert_sql "A1 pilot course created" \
             "SELECT COUNT(*) FROM mdl_course WHERE shortname = 'UDO-ENG-A1' AND idnumber = 'UDO-ENG-A1'" "1"
+          assert_sql "A2 pilot course created" \
+            "SELECT COUNT(*) FROM mdl_course WHERE shortname = 'UDO-ENG-A2' AND idnumber = 'UDO-ENG-A2'" "1"
+          assert_sql "B1 pilot course created" \
+            "SELECT COUNT(*) FROM mdl_course WHERE shortname = 'UDO-ENG-B1' AND idnumber = 'UDO-ENG-B1'" "1"
+          assert_sql "B2 pilot course created" \
+            "SELECT COUNT(*) FROM mdl_course WHERE shortname = 'UDO-ENG-B2' AND idnumber = 'UDO-ENG-B2'" "1"
+          assert_sql "B2 objective assessment remains visibly provisional" \
+            "SELECT COUNT(*) FROM mdl_course_modules cm JOIN mdl_course c ON c.id = cm.course JOIN mdl_modules m ON m.id = cm.module JOIN mdl_quiz q ON q.id = cm.instance WHERE c.idnumber = 'UDO-ENG-B2' AND m.name = 'quiz' AND cm.idnumber = 'UDO-ENG-B2-Q-ACHIEVEMENT' AND q.name ILIKE '%provisional%' AND q.intro LIKE '%NO ES UNA PRUEBA ESTANDARIZADA%' AND q.intro LIKE '%no incluyen archivos de audio MP3/WAV%'" "1"
           assert_sql "C1 pilot course created" \
             "SELECT COUNT(*) FROM mdl_course WHERE shortname = 'UDO-ENG-C1' AND idnumber = 'UDO-ENG-C1'" "1"
           assert_sql "C1 objective assessment remains visibly provisional" \
