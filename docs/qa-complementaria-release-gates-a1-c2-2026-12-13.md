@@ -458,6 +458,32 @@ El estado de cada control comienza como **Not run** salvo evidencia verificable 
 
 **Estado:** Not run. La ruta central de emisión ahora comprueba de nuevo la actividad Assignment, una única nota 100/100 persistida, la nota final 100/100 del Gradebook y la capability del revisor. Falta ejecutar estos escenarios en Moodle 5.2 aislado.
 
+
+### E2E-78 — Distinción real de perfiles de voz y acento en los audios sintéticos
+
+1. Durante el build con la versión de eSpeak-NG fijada por Debian Trixie, ejecutar exactamente los tres probes de voz usados por cada nivel (`+f2`, `+m3`, `+f4`) con texto, velocidad, tono y volumen idénticos. Confirmar que los tres WAV son válidos y no son byte a byte idénticos.
+2. En B2, C1 y C2, comprobar que la selección de la voz base genérica `en` aplica las variantes `+f2`, `+m3` y `+f4`; no sustituirla por `en-gb` si esa forma ignora las variantes en el motor instalado. La pronunciación final debe continuar siendo coherente con el inglés británico previsto para esos niveles.
+3. Repetir la validación en A1, A2 y B1 con la voz base `en-us`; confirmar que sus perfiles siguen siendo diferentes y que la pronunciación estadounidense prevista no cambia.
+4. Para cada nivel, generar una muestra de la misma frase con las tres voces y revisar auditivamente contraste de timbre, claridad, volumen, pronunciación y consistencia. Los hashes diferentes demuestran salidas diferentes, no demuestran por sí solos que la voz suene natural o que el género percibido sea correcto.
+5. Reproducir muestras largas de interlocutores alternos en escritorio y móvil; comprobar que no se intercambian, cortan ni quedan superpuestos los turnos. Registrar versión de eSpeak-NG, voz base, variante, parámetros, nombre y hash.
+6. Si una versión futura de eSpeak-NG vuelve a colapsar perfiles, el build debe permanecer bloqueado hasta identificar selectores válidos o rediseñar explícitamente el reparto; no eliminar la prueba para permitir una compilación aparentemente verde.
+
+**Aprobado cuando:** los tres perfiles de cada acento tienen salidas distintas y válidas en la versión exacta del contenedor, la revisión humana confirma inteligibilidad y contraste, y B2/C1/C2 mantienen el acento británico esperado.
+
+**Estado:** Not run con eSpeak-NG 1.52.0 de Debian Trixie. Una prueba preliminar con eSpeak 1.48.15 del contenedor de análisis reprodujo el defecto: `en-gb+f2`, `en-gb+m3` y `en-gb+f4` generaron el mismo WAV; `en+f2`, `en+m3` y `en+f4` sí generaron WAV distintos, mientras `en` y `en-gb` produjeron la misma muestra base. Los tres generadores de B2/C1/C2 cambiaron a `BASE_VOICE=en`; el build completo debe confirmar el comportamiento en la versión exacta de Trixie y la audición humana sigue pendiente.
+
+### Construcción integral de la imagen — 15 de diciembre de 2026
+
+**Evidencia del primer intento:** https://github.com/serranoandresf/moodle/actions/runs/49434312473
+
+| Control | Resultado | Hallazgo |
+|---|---|---|
+| PHP 8.4 lint | Pass | 22 archivos PHP |
+| Bash syntax | Pass | 10 scripts |
+| Docker image build (no push) | Fail | `generate-b2-audio.sh` detectó que `en-gb+f2`, `en-gb+m3` y `en-gb+f4` generaban el mismo WAV; el build se detuvo en Dockerfile, línea 119. |
+
+**Corrección aplicada en la rama:** B2, C1 y C2 usan ahora `BASE_VOICE=en` al aplicar variantes `+f2/+m3/+f4`. La prueba preliminar del motor eSpeak 1.48.15 confirma que el selector genérico `en` aplica las variantes y produce tres salidas distintas, mientras el selector `en-gb` las ignoraba en esa versión. No se marca el problema como resuelto hasta que el build vuelva a pasar con el paquete real eSpeak-NG de Debian Trixie; la comprobación humana de acento/calidad sigue pendiente. La imagen no se publicó y no hubo despliegue.
+
 ## 10. Validación automatizada de sintaxis — 14 de diciembre de 2026
 
 Se añadió `.github/workflows/static-syntax.yml` a la rama de integración. El flujo se ejecuta en GitHub Actions para las solicitudes de integración dirigidas a `main` y no realiza despliegues ni modifica Railway.
