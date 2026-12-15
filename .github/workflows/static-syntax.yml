@@ -85,7 +85,8 @@ jobs:
             status=$?
             trap - EXIT
             if [ "$status" -ne 0 ]; then
-              echo "::group::Moodle smoke-test application logs"
+              echo "::group::Moodle smoke-test application state"
+              docker inspect -f 'status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} error={{.State.Error}}' "$APP" 2>&1 || true
               docker logs "$APP" 2>&1 || true
               echo "::endgroup::"
               echo "::group::Disposable PostgreSQL logs"
@@ -132,7 +133,7 @@ jobs:
             -e MOODLE_URL=http://127.0.0.1:18080 \
             -e MOODLE_ADMIN_PASSWORD="$ADMIN_PASSWORD" \
             -e MOODLE_ADMIN_EMAIL=admin@example.test \
-            -e MOODLE_APACHE_WORKERS=2 \
+            -e MOODLE_APACHE_WORKERS=4 \
             "$IMAGE" >/dev/null
 
           : > "$LOGFILE"
@@ -231,7 +232,9 @@ jobs:
 
           # Create a real, non-admin student through Moodle's user/enrolment APIs.
           # The account and database exist only in this disposable test environment.
-          STUDENT_ID=$(docker exec -u www-data "$APP" php -r '
+          STUDENT_CREATE_LOG="$RUNNER_TEMP/create-smoke-student.log"
+          set +e
+          docker exec -u www-data "$APP" php -d display_errors=1 -d error_reporting=-1 -r '
             define("CLI_SCRIPT", true);
             require "/var/www/moodle/config.php";
             require_once($CFG->dirroot . "/user/lib.php");
@@ -268,8 +271,19 @@ jobs:
                 $USER = $previoususer;
             }
             echo "STUDENT_ID=$studentid";
-          ')
-          STUDENT_ID=$(printf '%s\n' "$STUDENT_ID" | sed -n 's/^STUDENT_ID=//p' | tail -n 1)
+          ' > "$STUDENT_CREATE_LOG" 2>&1
+          STUDENT_CREATE_STATUS=$?
+          set -e
+          if [ "$STUDENT_CREATE_STATUS" -ne 0 ]; then
+            echo "Temporary student creation failed with exit code $STUDENT_CREATE_STATUS:"
+            cat "$STUDENT_CREATE_LOG"
+            echo "Moodle container state:"
+            docker inspect -f 'status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} error={{.State.Error}}' "$APP" || true
+            echo "Moodle CLI remains available:"
+            docker exec -u www-data "$APP" php -v || true
+            exit "$STUDENT_CREATE_STATUS"
+          fi
+          STUDENT_ID=$(sed -n 's/^STUDENT_ID=//p' "$STUDENT_CREATE_LOG" | tail -n 1)
           if ! [[ "$STUDENT_ID" =~ ^[0-9]+$ ]]; then
             echo "Moodle did not return a valid temporary student ID." >&2
             exit 1
