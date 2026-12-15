@@ -162,6 +162,21 @@ jobs:
             --output "$RUNNER_TEMP/moodle-login.html"
           grep -qi '<html' "$RUNNER_TEMP/moodle-login.html"
 
+          assert_log() {
+            local label="$1" expected="$2"
+            if ! grep -Fq "$expected" "$LOGFILE"; then
+              echo "Smoke-test assertion failed: $label; expected log entry '$expected'." >&2
+              tail -n 120 "$LOGFILE" >&2
+              exit 1
+            fi
+            echo "PASS: $label"
+          }
+
+          # A Moodle login page alone is insufficient: both advanced builders must
+          # have completed their full integrity validators, not just create partial courses.
+          assert_log "C1 constructor integrity validation completed" "udo: C1 integrity checks passed="
+          assert_log "C2 constructor integrity validation completed" "udo: C2 integrity checks passed="
+
           sql() {
             docker exec "$DB" psql -U moodle -d moodle -Atqc "$1"
           }
@@ -181,6 +196,18 @@ jobs:
             "SELECT shortname FROM mdl_course WHERE id = 1" "UDO"
           assert_sql "A1 pilot course created" \
             "SELECT COUNT(*) FROM mdl_course WHERE shortname = 'UDO-ENG-A1' AND idnumber = 'UDO-ENG-A1'" "1"
+          assert_sql "C1 pilot course created" \
+            "SELECT COUNT(*) FROM mdl_course WHERE shortname = 'UDO-ENG-C1' AND idnumber = 'UDO-ENG-C1'" "1"
+          assert_sql "C1 objective assessment remains visibly provisional" \
+            "SELECT COUNT(*) FROM mdl_course_modules cm JOIN mdl_course c ON c.id = cm.course JOIN mdl_modules m ON m.id = cm.module JOIN mdl_quiz q ON q.id = cm.instance WHERE c.idnumber = 'UDO-ENG-C1' AND m.name = 'quiz' AND cm.idnumber = 'UDO-ENG-C1-Q-ACHIEVEMENT' AND q.name ILIKE '%provisional%' AND q.intro LIKE '%NO ES UNA ADMINISTRACIÓN ESTANDARIZADA DE EX-C1-1%'" "1"
+          assert_sql "C1 six lesson pages created" \
+            "SELECT COUNT(*) FROM mdl_course_modules cm JOIN mdl_course c ON c.id = cm.course JOIN mdl_modules m ON m.id = cm.module WHERE c.idnumber = 'UDO-ENG-C1' AND m.name = 'page' AND cm.idnumber LIKE 'UDO-ENG-C1-U__'" "6"
+          assert_sql "C2 pilot course created" \
+            "SELECT COUNT(*) FROM mdl_course WHERE shortname = 'UDO-ENG-C2' AND idnumber = 'UDO-ENG-C2'" "1"
+          assert_sql "C2 objective assessment remains visibly provisional" \
+            "SELECT COUNT(*) FROM mdl_course_modules cm JOIN mdl_course c ON c.id = cm.course JOIN mdl_modules m ON m.id = cm.module JOIN mdl_quiz q ON q.id = cm.instance WHERE c.idnumber = 'UDO-ENG-C2' AND m.name = 'quiz' AND cm.idnumber = 'UDO-ENG-C2-Q-ACHIEVEMENT' AND q.name ILIKE '%provisional%' AND q.intro LIKE '%NO ES EX-C2-1 ESTANDARIZADA%' AND q.intro LIKE '%AU01/AU02%'" "1"
+          assert_sql "C2 six lesson pages created" \
+            "SELECT COUNT(*) FROM mdl_course_modules cm JOIN mdl_course c ON c.id = cm.course JOIN mdl_modules m ON m.id = cm.module WHERE c.idnumber = 'UDO-ENG-C2' AND m.name = 'page' AND cm.idnumber LIKE 'UDO-ENG-C2-U__'" "6"
           assert_sql "Institutional induction course created" \
             "SELECT COUNT(*) FROM mdl_course WHERE shortname = 'UDO-INDUCCION' AND idnumber = 'UDO-INDUCCION-001'" "1"
           assert_sql "Seven academic categories created" \
