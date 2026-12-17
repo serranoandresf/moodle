@@ -360,6 +360,7 @@ function umi_english_quality_verify_effective_assessment_state(stdClass $course,
     global $CFG, $DB;
 
     require_once($CFG->libdir . '/gradelib.php');
+    require_once($CFG->dirroot . '/mod/quiz/lib.php');
     require_once($CFG->dirroot . '/grade/grading/lib.php');
     require_once($CFG->dirroot . '/grade/grading/form/rubric/lib.php');
     require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
@@ -443,9 +444,12 @@ function umi_english_quality_verify_effective_assessment_state(stdClass $course,
     $capstone = $DB->get_record('quiz', ['id' => $capstonecm->instance], '*', MUST_EXIST);
     $capstonegrade = $gradeitem('quiz', (int)$capstone->id);
     $assert('objective capstone is a single controlled attempt', (int)$capstone->attempts === 1);
-    $assert('objective capstone uses highest-grade deferred feedback',
-        (int)$capstone->grademethod === QUIZ_GRADEHIGHEST
-            && (string)$capstone->preferredbehaviour === 'deferredfeedback');
+    // Moodle 5.2 defines QUIZ_GRADEHIGHEST as the string '1', while the DB
+    // record exposes an integer. Cast both sides before strict comparison.
+    $assert('objective capstone uses highest-grade method',
+        (int)$capstone->grademethod === (int)QUIZ_GRADEHIGHEST);
+    $assert('objective capstone uses deferred feedback behaviour',
+        (string)$capstone->preferredbehaviour === 'deferredfeedback');
     $assert('objective capstone shuffles answers', (int)$capstone->shuffleanswers === 1);
     $assert('objective capstone has 75/100 pass gate',
         $gradepasses($capstonegrade, 100.0, 75.0));
