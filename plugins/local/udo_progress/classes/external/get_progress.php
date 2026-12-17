@@ -47,7 +47,7 @@ final class get_progress extends external_api {
         // require_login(..., false, ...) disables automatic guest login but does
         // not reject a session that was already authenticated as the guest user.
         if (isguestuser()) {
-            throw new \\require_login_exception('Guest sessions cannot use UDO audio progress.');
+            throw new \require_login_exception('Guest sessions cannot use UDO audio progress.');
         }
         $context = context_module::instance($cm->id);
         self::validate_context($context);
