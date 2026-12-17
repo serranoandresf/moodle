@@ -74,7 +74,7 @@ jobs:
             plugins/local/udo_progress/classes/external/get_progress.php \
             plugins/local/udo_progress/classes/external/save_progress.php; do
             grep -Fq 'if (isguestuser())' "$file"
-            grep -Fq '\\require_login_exception' "$file"
+            grep -Fq '\require_login_exception' "$file"
           done
 
       - name: Check out Moodle 5.2.6 build toolchain
