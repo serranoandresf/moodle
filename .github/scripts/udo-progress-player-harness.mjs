@@ -245,6 +245,8 @@ const testReplacedMediaInvalidatesRetry = async() => {
 };
 
 const testQueuedWriteUsesReturnedRevision = async() => {
+    const originalNow = Date.now;
+    Date.now = () => 123456789;
     const pendingSaves = [];
     const h = createHarness({
         getResponse: makeResponse({position: 0, revision: 4}),
@@ -282,6 +284,7 @@ const testQueuedWriteUsesReturnedRevision = async() => {
     assert.equal(h.saves[0].baserevision, 4);
     assert.equal(h.saves[1].position, 12);
     assert.equal(h.saves[1].baserevision, 5);
+    Date.now = originalNow;
 };
 
 await testDelayedInitialRead();
