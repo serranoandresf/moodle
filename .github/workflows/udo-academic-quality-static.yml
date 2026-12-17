@@ -107,6 +107,13 @@ jobs:
 
           required_checks = [
               "unit ' . $unit . ' quiz remains unlimited practice",
+              "A1 revision quiz remains unlimited formative practice",
+              "A1 revision quiz retains 75/100 pass gate",
+              "readavailabilityids = static function(stdClass $cm): ?array",
+              "manual academic sign-off is gated by every required learner activity",
+              "certificate availability requires all learner activities and academic sign-off",
+              "certificate email notifications remain disabled",
+              "certificate activity does not alter academic course completion",
               "gradepasses($quizgrade, 100.0, 70.0)",
               "gradepasses($writinggrade, 16.0, 11.2)",
               "(int)$capstone->attempts === 1",
