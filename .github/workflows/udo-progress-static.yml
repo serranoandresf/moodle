@@ -158,8 +158,7 @@ jobs:
           define("CLI_SCRIPT", true);
           require "config.php";
           global $DB;
-          $table = new xmldb_table("local_udo_media_progress");
-          if (!$DB->get_manager()->table_exists($table)) {
+          if (!$DB->get_manager()->table_exists("local_udo_media_progress")) {
               fwrite(STDERR, "local_udo_media_progress table was not installed.\n");
               exit(1);
           }
