@@ -23,11 +23,11 @@ concurrency:
 
 jobs:
   static:
-    name: PHP, JavaScript and XML checks
+    name: Moodle 5.2.6 plugin checks
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 18
     steps:
-      - name: Check out source
+      - name: Check out UDO source
         uses: actions/checkout@v4
 
       - name: Set up PHP 8.4
@@ -49,30 +49,38 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Parse AMD source and distribution JavaScript
+      - name: Parse ESM source
         shell: bash
         run: |
           set -euo pipefail
-          node --check plugins/local/udo_progress/amd/src/player.js
-          node --check plugins/local/udo_progress/amd/build/player.min.js
+          node --input-type=module --check < plugins/local/udo_progress/amd/src/player.js
 
-      - name: Check distribution copy matches source
+      - name: Check out Moodle 5.2.6 build toolchain
+        uses: actions/checkout@v4
+        with:
+          repository: moodle/moodle
+          ref: v5.2.6
+          path: moodle-core
+
+      - name: Install Moodle JavaScript build dependencies
+        working-directory: moodle-core
+        run: npm ci --ignore-scripts
+
+      - name: Generate the Moodle AMD distribution with Grunt
+        shell: bash
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          source = Path("plugins/local/udo_progress/amd/src/player.js").read_text()
-          build = Path("plugins/local/udo_progress/amd/build/player.min.js").read_text()
-          banner = "/* Distribution AMD build of local_udo_progress/player. */\n"
-          if not build.startswith(banner) or build[len(banner):] != source:
-              raise SystemExit("AMD distribution differs from source.")
-          print("AMD distribution/source equality: PASS")
-          PY
+          set -euo pipefail
+          mkdir -p moodle-core/public/local/udo_progress
+          cp -a plugins/local/udo_progress/. moodle-core/public/local/udo_progress/
+          cd moodle-core/public/local/udo_progress/amd
+          npx grunt amd
+          node --check build/player.min.js
+          cmp build/player.min.js ../../../../../plugins/local/udo_progress/amd/build/player.min.js
 
       - name: Parse XMLDB schema and check key invariants
         run: |
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
-          from pathlib import Path
           root = ET.parse("plugins/local/udo_progress/db/install.xml").getroot()
           table = root.find("./TABLES/TABLE")
           if table is None or table.attrib.get("NAME") != "local_udo_media_progress":
