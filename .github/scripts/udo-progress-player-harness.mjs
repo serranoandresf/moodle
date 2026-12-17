@@ -202,6 +202,37 @@ const testOfflineRetryAndPlayBeforeFirstServerRead = async() => {
     assert.equal(h.audio.currentTime, 150);
 };
 
+const testStaleLocalRetryIsRewoundToNewerServerRevision = async() => {
+    const h = createHarness({
+        stored: {
+            [storageKey]: JSON.stringify({
+                position: 145,
+                duration: 300,
+                playedseconds: 8,
+                updatedAt: 1000,
+                filehash: hashA,
+                baserevision: 2,
+            }),
+        },
+        getResponse: makeResponse({position: 75, revision: 3}),
+    });
+
+    h.events.loadedmetadata();
+    assert.equal(h.audio.currentTime, 145, 'old local retry should restore while awaiting the server');
+
+    h.audio.paused = false;
+    h.events.play();
+    h.audio.currentTime = 150;
+    h.events.timeupdate();
+    await settle();
+
+    assert.equal(h.audio.currentTime, 75,
+        'a server revision newer than the offline retry must rewind the player to the confirmed point');
+    assert.equal(h.saves.length, 0, 'a stale local retry must not be posted to the server');
+    assert.equal(h.storage.has(storageKey), false, 'the stale local retry must be removed');
+    assert.match(h.status.textContent, /punto del servidor/);
+};
+
 const testStaleDeviceConflict = async() => {
     const h = createHarness({
         getResponse: makeResponse({position: 100, revision: 4}),
@@ -290,8 +321,9 @@ const testQueuedWriteUsesReturnedRevision = async() => {
 await testDelayedInitialRead();
 await testMatchingOfflineRetry();
 await testOfflineRetryAndPlayBeforeFirstServerRead();
+await testStaleLocalRetryIsRewoundToNewerServerRevision();
 await testStaleDeviceConflict();
 await testReplacedMediaInvalidatesRetry();
 await testQueuedWriteUsesReturnedRevision();
 
-console.log('PASS: compiled Moodle AMD bundle passed 6 deterministic resume/concurrency scenarios.');
+console.log('PASS: compiled Moodle AMD bundle passed 7 deterministic resume/concurrency scenarios.');
