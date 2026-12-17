@@ -294,4 +294,4 @@ await testStaleDeviceConflict();
 await testReplacedMediaInvalidatesRetry();
 await testQueuedWriteUsesReturnedRevision();
 
-console.log('PASS: compiled Moodle AMD bundle passed 5 deterministic resume/concurrency scenarios.');
+console.log('PASS: compiled Moodle AMD bundle passed 6 deterministic resume/concurrency scenarios.');
