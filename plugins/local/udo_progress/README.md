@@ -66,6 +66,7 @@ These checks do not execute Moodle's AJAX dispatcher, PHP, XMLDB installation/up
 18. Re-run the Moodle 5.2.6 Grunt AMD build from a clean checkout and confirm that its output exactly matches the committed distribution file.
 18. Begin with a matching offline retry in local storage, delay the first Moodle read, and press Play as soon as metadata loads. Confirm the browser restores the local position before playback can overwrite it, then syncs the latest position with the matching server revision.
 19. Queue two different positions while the first save is still in flight, forcing both updates to share the same millisecond timestamp. Confirm a monotonic in-memory sequence keeps the second position dirty and sends it using the revision returned by the first save.
+20. Attempt both AJAX functions with an already-authenticated Moodle guest session in a guest-enabled test course. Confirm both reject the request with a login exception; `require_login(..., false, ...)` alone is not sufficient to exclude an existing guest session.
 
 ## Known limits
 
