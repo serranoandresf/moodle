@@ -131,7 +131,9 @@ jobs:
               "'reviewrightanswer'",
               "'reviewoverallfeedback'",
               "gradepasses($skillgrade, 16.0, 11.2)",
-              "manual academic sign-off is hidden and excluded from student grade totals",
+              "manual academic sign-off is a hidden 100/100 administrative flag excluded from grade totals",
+              "(float)$approvalgrade->aggregationcoef2 === 0.0",
+              "manual academic sign-off does not require a learner submission",
               "COMPLETION_AGGREGATION_ALL",
           ]
           for check in required_checks:
