@@ -34,12 +34,13 @@ This branch is a proposal and is not installed on the live campus. Do not merge 
 
 ## Checks run during draft review
 
-GitHub Actions run 26 completed successfully against this branch. The workflow used a clean Moodle 5.2.6 checkout and temporary PostgreSQL 17; it did not connect to the production campus.
+GitHub Actions run 35 completed successfully against this branch. The workflow used a clean Moodle 5.2.6 checkout and temporary PostgreSQL 17; it did not connect to the production campus.
 
 - PHP lint passed on every PHP file in the plugin, and the exact ESM source parsed in Node.js 22.
 - Moodle 5.2.6's Grunt toolchain generated the AMD distribution, and the clean generated file matched the committed `amd/build/player.min.js` byte-for-byte.
-- The compiled player passed nine deterministic cases: delayed first server read after playback starts; matching offline retry; offline retry restored before a Play action while the first server read is delayed; stale local retry discarded and player rewound to a newer server revision; stale second-device write conflict; changed media hash discarding an old retry; incomplete offline retries being discarded when their file hash or base revision is missing, programmatic resume/rewind seeks not generating duplicate writes, and a second save queued during an in-flight write using the revision returned by the first write.
-- A clean Moodle 5.2.6 installation with temporary PostgreSQL completed. Moodle's CLI upgrade installed `local_udo_progress` v2026121406, created `local_udo_media_progress`, loaded its privacy/AJAX/hook/observer classes, and registered the two AJAX functions, the footer hook, and both cleanup observers.
+- The compiled player passed all nine deterministic cases: delayed first server read; matching offline retry; offline retry restored before Play while the first server read is delayed; incomplete retry discarded; programmatic resume/rewind seeks not generating duplicate writes; stale local retry discarded and the player rewound to a newer server revision; stale second-device write conflict; changed media hash invalidating the old retry; and a second write queued during an in-flight save with the first write's returned revision.
+- A clean Moodle 5.2.6 installation with temporary PostgreSQL completed. Moodle's CLI upgrade installed `local_udo_progress` v2026121406, created `local_udo_media_progress`, loaded its plugin classes, and registered both AJAX functions, the footer hook and both cleanup observers.
+- The previous-draft schema migration test removed the `revision` field, downgraded the plugin version, ran the actual upgrade callback, and confirmed that revision was restored at 1 while an existing saved position was preserved.
 - XMLDB XML well-formedness and the expected fields/index invariants passed.
 - Static checks verified explicit guest-session rejection in both AJAX endpoints. A real authenticated guest-session request still belongs to the remaining acceptance tests.
 - A static review of the six course builders found all 36 expected dialogue filenames and matching A1–C2 player wrappers.
