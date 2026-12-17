@@ -75,6 +75,9 @@ jobs:
             plugins/local/udo_progress/amd/build/player.min.js
           echo "Committed Moodle 5.2.6 Grunt distribution is reproducible."
 
+      - name: Test compiled player resume and concurrency scenarios
+        run: node .github/scripts/udo-progress-player-harness.mjs plugins/local/udo_progress/amd/build/player.min.js
+
       - name: Parse XMLDB schema and check key invariants
         run: |
           python3 - <<'PY'
