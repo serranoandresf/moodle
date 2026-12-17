@@ -38,7 +38,7 @@ GitHub Actions run 26 completed successfully against this branch. The workflow u
 
 - PHP lint passed on every PHP file in the plugin, and the exact ESM source parsed in Node.js 22.
 - Moodle 5.2.6's Grunt toolchain generated the AMD distribution, and the clean generated file matched the committed `amd/build/player.min.js` byte-for-byte.
-- The compiled player passed all six deterministic cases: delayed first server read after playback starts; matching offline retry; offline retry restored before a Play action while the first server read is delayed; stale second-device revision conflict; changed media hash discarding an old retry; and a second save queued during an in-flight write using the revision returned by the first write.
+- The compiled player passed seven deterministic cases: delayed first server read after playback starts; matching offline retry; offline retry restored before a Play action while the first server read is delayed; stale local retry discarded and player rewound to a newer server revision; stale second-device write conflict; changed media hash discarding an old retry; and a second save queued during an in-flight write using the revision returned by the first write.
 - A clean Moodle 5.2.6 installation with temporary PostgreSQL completed. Moodle's CLI upgrade installed `local_udo_progress` v2026121406, created `local_udo_media_progress`, loaded its privacy/AJAX/hook/observer classes, and registered the two AJAX functions, the footer hook, and both cleanup observers.
 - XMLDB XML well-formedness and the expected fields/index invariants passed.
 - Static checks verified explicit guest-session rejection in both AJAX endpoints. A real authenticated guest-session request still belongs to the remaining acceptance tests.
@@ -55,19 +55,19 @@ These automated checks do not replace authenticated real-browser/device acceptan
 5. Seek backwards and forwards; verify position saves while reported playback time does not count seeking as listening.
 6. Disconnect the browser, continue briefly, close and reopen the browser, reconnect, and verify the local retry queue is sent to Moodle and a second device then sees the server-saved point.
 7. Repeat with Student B and confirm Student A's progress is never returned to Student B.
-8. Open the same activity in two browsers for one student. Save progress in one browser, then try to save from the older revision in the other; confirm that the older write is rejected and that the second player returns to the server-authoritative position.
+8. Open the same activity in two browsers for one student. Save progress in one browser, then try to save from the older revision in the other; confirm that the older write is rejected and that the second player returns to the server-authoritative position, even when this requires seeking backwards from an unsent local retry.
 9. Replace an audio file with a different content hash and confirm the old position is not restored.
 10. Verify quiz, assignment, course-completion, grade and certificate states are unchanged by audio playback and seeking.
 11. Test Moodle privacy context lookup, user enumeration, export, single-user deletion and multi-user deletion for one student.
 12. Delete a test Moodle user and confirm their audio progress rows are cleaned up.
 13. Test on desktop and mobile browsers, including Safari/iOS behaviour with HTML5 audio.
-14. Delay the first server read while an offline retry is queued. Confirm its base revision is preserved until the server responds and a stale retry cannot overwrite a newer server revision.
+14. Delay the first server read while an offline retry is queued. Confirm its base revision is preserved until the server responds and a stale retry cannot overwrite a newer server revision. When the server has a newer confirmed position, remove the stale local retry and seek to the server point even if that means moving backwards.
 15. Press Play before a delayed first server response arrives. Confirm any local retry position is restored immediately and a later server-confirmed position is applied before a lower-position write can replace it.
 16. Start one save, continue playing or seek before that request returns, then allow the first write to succeed. Confirm the newer position is sent next using the revision returned by the first write.
 17. Repeat the in-flight save case with both captures forced to the exact same millisecond timestamp. Confirm the monotonic sequence preserves the second position.
 18. Attempt both AJAX functions with an already-authenticated Moodle guest session in a guest-enabled test course. Confirm both reject the request with a login exception.
 19. Re-run the Moodle 5.2.6 Grunt AMD build from a clean checkout and confirm that its output exactly matches the committed distribution file.
-20. Test upgrade from the previous plugin schema: remove the draft `revision` field in an isolated database, set the previous plugin version, run Moodle's CLI upgrade, and confirm the field and current plugin version are restored.
+20. Test upgrade from the previous plugin schema: remove the draft `revision` field in an isolated database, set the previous plugin version, invoke `xmldb_local_udo_progress_upgrade(2026121405)` inside the Moodle bootstrap, and confirm the field and current plugin version are restored.
 
 ## Known limits
 
