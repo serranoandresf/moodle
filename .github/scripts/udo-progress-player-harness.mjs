@@ -188,6 +188,8 @@ const testOfflineRetryAndPlayBeforeFirstServerRead = async() => {
 
     h.events.loadedmetadata();
     assert.equal(h.audio.currentTime, 145, 'local retry point should be restored before awaiting Moodle');
+    h.events.seeked();
+    assert.equal(h.saves.length, 0, 'restoring a local retry must not queue a redundant seek write');
 
     h.audio.paused = false;
     h.events.play();
@@ -200,6 +202,21 @@ const testOfflineRetryAndPlayBeforeFirstServerRead = async() => {
     assert.equal(h.saves[0].position, 150, 'new playback should continue from the restored local point');
     assert.equal(h.saves[0].baserevision, 3);
     assert.equal(h.audio.currentTime, 150);
+};
+
+const testProgrammaticResumeDoesNotQueueWrite = async() => {
+    const h = createHarness({
+        getResponse: makeResponse({position: 100, revision: 1}),
+    });
+
+    h.events.loadedmetadata();
+    await settle();
+    assert.equal(h.audio.currentTime, 100, 'server position should be restored');
+    h.events.seeked();
+    await settle();
+
+    assert.equal(h.saves.length, 0,
+        'the browser seeked event caused by a programmatic restore must not write a duplicate row');
 };
 
 const testStaleLocalRetryIsRewoundToNewerServerRevision = async() => {
@@ -219,6 +236,7 @@ const testStaleLocalRetryIsRewoundToNewerServerRevision = async() => {
 
     h.events.loadedmetadata();
     assert.equal(h.audio.currentTime, 145, 'old local retry should restore while awaiting the server');
+    h.events.seeked();
 
     h.audio.paused = false;
     h.events.play();
@@ -228,7 +246,10 @@ const testStaleLocalRetryIsRewoundToNewerServerRevision = async() => {
 
     assert.equal(h.audio.currentTime, 75,
         'a server revision newer than the offline retry must rewind the player to the confirmed point');
-    assert.equal(h.saves.length, 0, 'a stale local retry must not be posted to the server');
+    h.events.seeked();
+    await settle();
+    assert.equal(h.saves.length, 0,
+        'a programmatic rewind must not create a redundant save after the stale retry is removed');
     assert.equal(h.storage.has(storageKey), false, 'the stale local retry must be removed');
     assert.match(h.status.textContent, /punto del servidor/);
 };
@@ -321,9 +342,10 @@ const testQueuedWriteUsesReturnedRevision = async() => {
 await testDelayedInitialRead();
 await testMatchingOfflineRetry();
 await testOfflineRetryAndPlayBeforeFirstServerRead();
+await testProgrammaticResumeDoesNotQueueWrite();
 await testStaleLocalRetryIsRewoundToNewerServerRevision();
 await testStaleDeviceConflict();
 await testReplacedMediaInvalidatesRetry();
 await testQueuedWriteUsesReturnedRevision();
 
-console.log('PASS: compiled Moodle AMD bundle passed 7 deterministic resume/concurrency scenarios.');
+console.log('PASS: compiled Moodle AMD bundle passed 8 deterministic resume/concurrency scenarios.');
