@@ -59,14 +59,13 @@ These checks do not execute Moodle's AJAX dispatcher, PHP, XMLDB installation/up
 11. Test Moodle privacy context lookup, user enumeration, export, single-user deletion and multi-user deletion for one student.
 12. Delete a test Moodle user and confirm their audio progress rows are cleaned up.
 13. Test on desktop and mobile browsers, including Safari/iOS behaviour with HTML5 audio.
-14. Delay the initial server progress read while an offline retry is present and playback is queued. Confirm the saved retry baseline is preserved until the server responds, matching revisions can synchronize, and a stale revision is rejected without overwriting the server row.
-15. Delay the initial server read or temporarily disconnect the browser, then let a student press Play before the server responds. When the response returns with a later saved position, verify the player seeks forward to the confirmed server point before any lower-position write can replace it.
-16. Start one save, continue playing or seek before that request returns, then allow the first write to succeed. Confirm the newer position is sent next using the revision returned by the first write (for example, revision 4 followed by revision 5), rather than being lost or rejected as stale.
-17. Repeat the in-flight save case while both captures have exactly the same millisecond timestamp. Confirm the second position is still sent using the next server revision; save ordering must not depend on wall-clock timestamp uniqueness.
-18. Re-run the Moodle 5.2.6 Grunt AMD build from a clean checkout and confirm that its output exactly matches the committed distribution file.
-18. Begin with a matching offline retry in local storage, delay the first Moodle read, and press Play as soon as metadata loads. Confirm the browser restores the local position before playback can overwrite it, then syncs the latest position with the matching server revision.
-19. Queue two different positions while the first save is still in flight, forcing both updates to share the same millisecond timestamp. Confirm a monotonic in-memory sequence keeps the second position dirty and sends it using the revision returned by the first save.
-20. Attempt both AJAX functions with an already-authenticated Moodle guest session in a guest-enabled test course. Confirm both reject the request with a login exception; `require_login(..., false, ...)` alone is not sufficient to exclude an existing guest session.
+14. Delay the first server read while an offline retry is queued. Confirm its base revision is preserved until the server responds and a stale retry cannot overwrite a newer server revision.
+15. Press Play before a delayed first server response arrives. Confirm any local retry position is restored immediately and a later server-confirmed position is applied before a lower-position write can replace it.
+16. Start one save, continue playing or seek before that request returns, then allow the first write to succeed. Confirm the newer position is sent next using the revision returned by the first write.
+17. Repeat the in-flight save case with both captures forced to the exact same millisecond timestamp. Confirm the monotonic sequence preserves the second position.
+18. Attempt both AJAX functions with an already-authenticated Moodle guest session in a guest-enabled test course. Confirm both reject the request with a login exception.
+19. Re-run the Moodle 5.2.6 Grunt AMD build from a clean checkout and confirm that its output exactly matches the committed distribution file.
+20. Test upgrade from the previous plugin schema: remove the draft `revision` field in an isolated database, set the previous plugin version, run Moodle's CLI upgrade, and confirm the field and current plugin version are restored.
 
 ## Known limits
 
