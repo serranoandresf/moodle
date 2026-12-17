@@ -18,7 +18,21 @@ jobs:
   static:
     name: Moodle 5.2.6 plugin checks
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: moodle
+          POSTGRES_USER: moodle
+          POSTGRES_PASSWORD: test-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U moodle -d moodle"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - name: Check out UDO source
         uses: actions/checkout@v4
@@ -29,6 +43,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
+          extensions: pgsql, intl, gd, zip, exif, sodium, xml, mbstring, curl, soap, fileinfo
           coverage: none
 
       - name: Lint every plugin PHP file
@@ -77,6 +92,66 @@ jobs:
 
       - name: Test compiled player resume and concurrency scenarios
         run: node .github/scripts/udo-progress-player-harness.mjs plugins/local/udo_progress/amd/build/player.min.js
+
+      - name: Install Moodle runtime Composer dependencies
+        working-directory: moodle-core
+        run: composer install --no-dev --prefer-dist --no-interaction --no-progress
+
+      - name: Install clean Moodle 5.2.6 with temporary PostgreSQL
+        working-directory: moodle-core
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/udo-moodledata"
+          php admin/cli/install.php \
+            --lang=en \
+            --wwwroot=http://localhost \
+            --dataroot="$RUNNER_TEMP/udo-moodledata" \
+            --dbtype=pgsql \
+            --dbhost=127.0.0.1 \
+            --dbport=5432 \
+            --dbname=moodle \
+            --dbuser=moodle \
+            --dbpass=test-only-password \
+            --fullname="UDO Plugin QA Sandbox" \
+            --shortname="UDO QA" \
+            --adminuser=admin \
+            --adminpass="QATest-2026-Strong!" \
+            --adminemail=admin@example.invalid \
+            --non-interactive \
+            --agree-license
+
+      - name: Install UDO plugin and run Moodle database upgrade
+        working-directory: moodle-core
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p public/local
+          cp -a "$GITHUB_WORKSPACE/plugins/local/udo_progress" public/local/
+          php admin/cli/upgrade.php --non-interactive
+
+      - name: Verify plugin installation in temporary Moodle database
+        working-directory: moodle-core
+        run: |
+          php -r '
+          define("CLI_SCRIPT", true);
+          require "config.php";
+          global $DB;
+          $table = new xmldb_table("local_udo_media_progress");
+          if (!$DB->get_manager()->table_exists($table)) {
+              fwrite(STDERR, "local_udo_media_progress table was not installed.\n");
+              exit(1);
+          }
+          $version = $DB->get_field("config_plugins", "value", [
+              "plugin" => "local_udo_progress",
+              "name" => "version",
+          ], IGNORE_MISSING);
+          if ((int)$version !== 2026121406) {
+              fwrite(STDERR, "Unexpected local_udo_progress version: " . (string)$version . "\n");
+              exit(1);
+          }
+          echo "PASS: Moodle 5.2.6 installed plugin local_udo_progress v" . $version . " and created its table.\n";
+          '
 
       - name: Parse XMLDB schema and check key invariants
         run: |
