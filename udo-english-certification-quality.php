@@ -517,12 +517,17 @@ function umi_english_quality_verify_effective_assessment_state(stdClass $course,
     $approvalcm = $getcm('UDO-ENG-' . $level . '-CERT-APPROVAL');
     $approval = $DB->get_record('assign', ['id' => $approvalcm->instance], '*', MUST_EXIST);
     $approvalgrade = $gradeitem('assign', (int)$approval->id);
-    $assert('manual academic sign-off is hidden and excluded from student grade totals',
+    $assert('manual academic sign-off is a hidden 100/100 administrative flag excluded from grade totals',
         $approvalgrade
+            && abs((float)$approvalgrade->grademax - 100.0) < 0.001
             && abs((float)$approvalgrade->gradepass - 100.0) < 0.001
             && (int)$approvalgrade->hidden === 1
             && (float)$approvalgrade->aggregationcoef === 0.0
+            && (float)$approvalgrade->aggregationcoef2 === 0.0
             && (int)$approvalgrade->weightoverride === 1);
+    $assert('manual academic sign-off does not require a learner submission',
+        (int)$approval->nosubmissions === 1
+            && (int)$approval->completionsubmit === 0);
     $assert('manual academic sign-off uses grade completion and has a course criterion',
         $cmgradecompletion($approvalcm) && $hascriterion($approvalcm));
 
