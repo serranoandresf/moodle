@@ -63,6 +63,8 @@ These checks do not execute Moodle's AJAX dispatcher, PHP, XMLDB installation/up
 15. Delay the initial server read or temporarily disconnect the browser, then let a student press Play before the server responds. When the response returns with a later saved position, verify the player seeks forward to the confirmed server point before any lower-position write can replace it.
 16. Start one save, continue playing or seek before that request returns, then allow the first write to succeed. Confirm the newer position is sent next using the revision returned by the first write (for example, revision 4 followed by revision 5), rather than being lost or rejected as stale.
 17. Re-run the Moodle 5.2.6 Grunt AMD build from a clean checkout and confirm that its output exactly matches the committed distribution file.
+18. Begin with a matching offline retry in local storage, delay the first Moodle read, and press Play as soon as metadata loads. Confirm the browser restores the local position before playback can overwrite it, then syncs the latest position with the matching server revision.
+19. Queue two different positions while the first save is still in flight, forcing both updates to share the same millisecond timestamp. Confirm a monotonic in-memory sequence keeps the second position dirty and sends it using the revision returned by the first save.
 
 ## Known limits
 
