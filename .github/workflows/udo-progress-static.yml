@@ -66,6 +66,17 @@ jobs:
           set -euo pipefail
           node --input-type=module --check < plugins/local/udo_progress/amd/src/player.js
 
+      - name: Verify AJAX endpoints explicitly reject existing guest sessions
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in \
+            plugins/local/udo_progress/classes/external/get_progress.php \
+            plugins/local/udo_progress/classes/external/save_progress.php; do
+            grep -Fq 'if (isguestuser())' "$file"
+            grep -Fq '\\require_login_exception' "$file"
+          done
+
       - name: Check out Moodle 5.2.6 build toolchain
         uses: actions/checkout@v4
         with:
@@ -86,6 +97,7 @@ jobs:
           cd moodle-core/public/local/udo_progress/amd
           npx grunt amd
           node --check build/player.min.js
+          cmp build/player.min.js "$GITHUB_WORKSPACE/plugins/local/udo_progress/amd/build/player.min.js"
           cp build/player.min.js "$RUNNER_TEMP/udo-progress-player.min.js"
           cd "$GITHUB_WORKSPACE"
           rm -rf moodle-core/public/local/udo_progress
