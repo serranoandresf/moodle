@@ -61,10 +61,12 @@ These checks do not execute Moodle's AJAX dispatcher, PHP, XMLDB installation/up
 14. Delay the initial server progress read while an offline retry is present and playback is queued. Confirm the saved retry baseline is preserved until the server responds, matching revisions can synchronize, and a stale revision is rejected without overwriting the server row.
 15. Delay the initial server read or temporarily disconnect the browser, then let a student press Play before the server responds. When the response returns with a later saved position, verify the player seeks forward to the confirmed server point before any lower-position write can replace it.
 16. Start one save, continue playing or seek before that request returns, then allow the first write to succeed. Confirm the newer position is sent next using the revision returned by the first write (for example, revision 4 followed by revision 5), rather than being lost or rejected as stale.
+17. Migrate the new module source to Moodle 5.2's preferred ES module format, run the Moodle 5.2.6 Grunt AMD build/lint toolchain from a development checkout, and commit only the generated, verified distribution output.
 
 ## Known limits
 
-- `amd/build/player.min.js` is currently a readable distribution copy of the AMD source, not a minified Grunt build. Regenerate it using Moodle's AMD Grunt tooling as part of pre-production validation.
+- `amd/src/player.js` currently uses the legacy AMD source format. Moodle 5.2 still supports AMD, but its developer guidance prefers ES modules (ESM) and says AMD is no longer accepted for new code. Migrate this new module to ESM before production.
+- `amd/build/player.min.js` is currently a readable distribution copy, not a Grunt-generated/minified build. Generate it with the Moodle 5.2.6 Grunt toolchain after the ESM migration. The production Dockerfile intentionally does not install Node/npm/Grunt; the build must be done in a Moodle development checkout and committed.
 
 - A network outage prevents immediate server writes. The retry queue can bridge ordinary interruptions on the same browser profile, but clearing browser storage, using private browsing, or losing the device before synchronization can lose unsent seconds. The server copy remains authoritative for all successfully synchronized progress.
 - Browser and device audio policies affect autoplay and playback controls; this plugin never autoplays audio.
