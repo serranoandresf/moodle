@@ -44,6 +44,7 @@ jobs:
         with:
           php-version: '8.4'
           extensions: pgsql, intl, gd, zip, exif, sodium, xml, mbstring, curl, soap, fileinfo
+          ini-values: max_input_vars=5000
           coverage: none
 
       - name: Lint every plugin PHP file
@@ -158,7 +159,38 @@ jobs:
               fwrite(STDERR, "Unexpected local_udo_progress version: " . (string)$version . "\n");
               exit(1);
           }
-          echo "PASS: Moodle 5.2.6 installed plugin local_udo_progress v" . $version . " and created its table.\n";
+          $classes = [
+              'local_udo_progress\privacy\provider',
+              'local_udo_progress\external\get_progress',
+              'local_udo_progress\external\save_progress',
+              'local_udo_progress\hook_callbacks',
+              'local_udo_progress\event_observers',
+          ];
+          foreach ($classes as $class) {
+              if (!class_exists($class)) {
+                  fwrite(STDERR, "Unable to autoload plugin class: " . $class . "\n");
+                  exit(1);
+              }
+          }
+          $functions = [];
+          require "public/local/udo_progress/db/services.php";
+          if (count($functions) !== 2) {
+              fwrite(STDERR, "Expected two registered Moodle AJAX functions.\n");
+              exit(1);
+          }
+          $callbacks = [];
+          require "public/local/udo_progress/db/hooks.php";
+          if (count($callbacks) !== 1) {
+              fwrite(STDERR, "Expected the player footer hook registration.\n");
+              exit(1);
+          }
+          $observers = [];
+          require "public/local/udo_progress/db/events.php";
+          if (count($observers) !== 2) {
+              fwrite(STDERR, "Expected user and course-module cleanup observers.\n");
+              exit(1);
+          }
+          echo "PASS: Moodle 5.2.6 installed local_udo_progress v" . $version . ", created its table, and loaded its classes and registrations.\n";
           '
 
       - name: Parse XMLDB schema and check key invariants
