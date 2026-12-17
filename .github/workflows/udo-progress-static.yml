@@ -212,13 +212,28 @@ jobs:
           <?php
           define("CLI_SCRIPT", true);
           require "config.php";
-          global $DB;
+          global $DB, $USER, $CFG;
+          require_once($CFG->libdir . "/upgradelib.php");
           $table = new xmldb_table("local_udo_media_progress");
           $field = new xmldb_field("revision");
           $dbman = $DB->get_manager();
           if (!$dbman->field_exists($table, $field)) {
               throw new RuntimeException("Cannot simulate the earlier schema: revision field is missing.");
           }
+          $sample = (object)[
+              "userid" => $USER->id,
+              "cmid" => 987654,
+              "filename" => "udo_a1_u01_dialogue.mp3",
+              "filehash" => str_repeat("a", 40),
+              "revision" => 4,
+              "position" => 42.5,
+              "furthestposition" => 60.0,
+              "duration" => 300.0,
+              "reportedplaybackseconds" => 30,
+              "timecreated" => time() - 100,
+              "timemodified" => time() - 50,
+          ];
+          $sampleid = $DB->insert_record("local_udo_media_progress", $sample);
           $dbman->drop_field($table, $field);
           $DB->set_field("config_plugins", "value", "2026121405", [
               "plugin" => "local_udo_progress",
@@ -246,7 +261,12 @@ jobs:
           if ((int)$version !== 2026121406) {
               throw new RuntimeException("Plugin upgrade did not advance to 2026121406.");
           }
-          echo "PASS: previous draft schema upgraded to v" . $version . " with revision column restored." . PHP_EOL;
+          $record = $DB->get_record("local_udo_media_progress", ["id" => $sampleid], "*", MUST_EXIST);
+          if ((float)$record->position !== 42.5 || (int)$record->revision !== 1) {
+              throw new RuntimeException("Existing progress data was not preserved with the default revision.");
+          }
+          echo "PASS: previous draft schema upgraded to v" . $version .
+              "; revision was restored and existing progress was preserved." . PHP_EOL;
           PHP
 
       - name: Parse XMLDB schema and check key invariants
