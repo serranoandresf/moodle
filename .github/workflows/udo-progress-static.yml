@@ -7,13 +7,6 @@ on:
     paths:
       - 'plugins/local/udo_progress/**'
       - '.github/workflows/udo-progress-static.yml'
-  push:
-    branches:
-      - feature/udo-media-progress
-    paths:
-      - 'plugins/local/udo_progress/**'
-      - '.github/workflows/udo-progress-static.yml'
-
 permissions:
   contents: write
 
