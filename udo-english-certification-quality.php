@@ -373,7 +373,7 @@ function umi_english_quality_verify_effective_assessment_state(stdClass $course,
         ], '*', MUST_EXIST);
     };
     $gradeitem = static function(string $module, int $instanceid) {
-        return \\grade_item::fetch([
+        return \grade_item::fetch([
             'itemtype' => 'mod',
             'itemmodule' => $module,
             'iteminstance' => $instanceid,
@@ -391,14 +391,14 @@ function umi_english_quality_verify_effective_assessment_state(stdClass $course,
             && (int)$cm->completionpassgrade === 1;
     };
     $hascriterion = static function(stdClass $cm) use ($course): bool {
-        return (bool)\\completion_criteria_activity::fetch([
+        return (bool)\completion_criteria_activity::fetch([
             'course' => $course->id,
             'moduleinstance' => (int)$cm->id,
         ]);
     };
     $hasrubric = static function(stdClass $cm): bool {
         $manager = get_grading_manager(
-            \\context_module::instance((int)$cm->id),
+            \context_module::instance((int)$cm->id),
             'mod_assign',
             'submissions'
         );
@@ -498,11 +498,11 @@ function umi_english_quality_verify_effective_assessment_state(stdClass $course,
         $cmgradecompletion($approvalcm) && $hascriterion($approvalcm));
 
     // Moodle's overall and activity criteria must both aggregate with ALL semantics.
-    $overallaggregation = \\completion_aggregation::fetch([
+    $overallaggregation = \completion_aggregation::fetch([
         'course' => $course->id,
         'criteriatype' => null,
     ]);
-    $activityaggregation = \\completion_aggregation::fetch([
+    $activityaggregation = \completion_aggregation::fetch([
         'course' => $course->id,
         'criteriatype' => COMPLETION_CRITERIA_TYPE_ACTIVITY,
     ]);
