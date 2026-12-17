@@ -48,6 +48,7 @@ This branch is a proposal and is not installed on the live campus. Do not merge 
 12. Delete a test Moodle user and confirm their audio progress rows are cleaned up.
 13. Test on desktop and mobile browsers, including Safari/iOS behaviour with HTML5 audio.
 14. Delay the initial server progress read while an offline retry is present and playback is queued. Confirm the saved retry baseline is preserved until the server responds, matching revisions can synchronize, and a stale revision is rejected without overwriting the server row.
+15. Delay the initial server read or temporarily disconnect the browser, then let a student press Play before the server responds. When the response returns with a later saved position, verify the player seeks forward to the confirmed server point before any lower-position write can replace it.
 
 ## Known limits
 
