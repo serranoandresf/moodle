@@ -89,6 +89,7 @@ import Ajax from 'core/ajax';
         let previousMediaTime = null;
         let lastQueueTime = 0;
         let userHasStarted = false;
+        let programmaticSeekTarget = null;
 
         audio.dataset.udoProgressAttached = '1';
 
@@ -98,6 +99,15 @@ import Ajax from 'core/ajax';
         status.setAttribute('aria-live', 'polite');
         status.textContent = 'El punto de reproducción se sincroniza con tu cuenta. Esto no marca la actividad como aprobada.';
         audio.insertAdjacentElement('afterend', status);
+
+        // Restoring a saved point is a programmatic seek, not a learner action.
+        // Remember its target so the browser's seeked event does not create a
+        // redundant progress write or increment the server revision.
+        const seekProgrammatically = (position) => {
+            programmaticSeekTarget = position;
+            audio.currentTime = position;
+            previousMediaTime = position;
+        };
 
         const persistPending = () => {
             try {
@@ -162,7 +172,7 @@ import Ajax from 'core/ajax';
                     // older session cannot immediately submit an earlier position.
                     if (Number.isFinite(pendingPosition) && pendingPosition >= 0 &&
                             pendingPosition <= audio.duration) {
-                        audio.currentTime = Math.min(pendingPosition, audio.duration);
+                        seekProgrammatically(Math.min(pendingPosition, audio.duration));
                     }
                     status.textContent = 'Otro dispositivo guardó un avance más reciente. ' +
                         'Se ha recuperado ese punto para evitar retroceder.';
@@ -238,8 +248,7 @@ import Ajax from 'core/ajax';
                         Number.isFinite(audio.duration) && audio.duration > 0.1) {
                     const pendingTarget = Math.min(pendingPosition, Math.max(0, audio.duration - 0.25));
                     if (pendingTarget > audio.currentTime + 1) {
-                        audio.currentTime = pendingTarget;
-                        previousMediaTime = pendingTarget;
+                        seekProgrammatically(pendingTarget);
                         status.textContent = 'Se recuperó el avance pendiente de este navegador: ' +
                             formatTime(pendingTarget) + '.';
                     }
@@ -292,8 +301,7 @@ import Ajax from 'core/ajax';
                     const needsResumeForward = !serverSupersedesLocal &&
                         resumeTarget > audio.currentTime + 1;
                     if (needsServerRewind || needsResumeForward) {
-                        audio.currentTime = resumeTarget;
-                        previousMediaTime = resumeTarget;
+                        seekProgrammatically(resumeTarget);
                         if (serverSupersedesLocal) {
                             status.textContent = 'Otro dispositivo guardó un avance confirmado. ' +
                                 'Se descartó la cola antigua y se recuperó el punto del servidor: ' +
@@ -309,7 +317,7 @@ import Ajax from 'core/ajax';
                 serverChecked = false;
                 if (!userHasStarted && pendingPosition > 1 &&
                         pendingPosition < audio.duration - 2) {
-                    audio.currentTime = Math.min(pendingPosition, audio.duration - 1);
+                    seekProgrammatically(Math.min(pendingPosition, audio.duration - 1));
                 }
                 status.textContent = 'No se pudo consultar el servidor. Se conservará el avance pendiente ' +
                     'de este dispositivo hasta recuperar la conexión.';
@@ -348,6 +356,12 @@ import Ajax from 'core/ajax';
 
         audio.addEventListener('seeked', () => {
             previousMediaTime = audio.currentTime;
+            if (programmaticSeekTarget !== null &&
+                    Math.abs(audio.currentTime - programmaticSeekTarget) <= 1) {
+                programmaticSeekTarget = null;
+                return;
+            }
+            programmaticSeekTarget = null;
             queuePosition(0);
         });
 
