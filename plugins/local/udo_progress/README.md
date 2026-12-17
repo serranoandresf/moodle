@@ -38,7 +38,7 @@ GitHub Actions run 26 completed successfully against this branch. The workflow u
 
 - PHP lint passed on every PHP file in the plugin, and the exact ESM source parsed in Node.js 22.
 - Moodle 5.2.6's Grunt toolchain generated the AMD distribution, and the clean generated file matched the committed `amd/build/player.min.js` byte-for-byte.
-- The compiled player passed seven deterministic cases: delayed first server read after playback starts; matching offline retry; offline retry restored before a Play action while the first server read is delayed; stale local retry discarded and player rewound to a newer server revision; stale second-device write conflict; changed media hash discarding an old retry; and a second save queued during an in-flight write using the revision returned by the first write.
+- The compiled player passed seven deterministic cases: delayed first server read after playback starts; matching offline retry; offline retry restored before a Play action while the first server read is delayed; stale local retry discarded and player rewound to a newer server revision; stale second-device write conflict; changed media hash discarding an old retry; programmatic resume/rewind seeks not generating duplicate writes, and a second save queued during an in-flight write using the revision returned by the first write.
 - A clean Moodle 5.2.6 installation with temporary PostgreSQL completed. Moodle's CLI upgrade installed `local_udo_progress` v2026121406, created `local_udo_media_progress`, loaded its privacy/AJAX/hook/observer classes, and registered the two AJAX functions, the footer hook, and both cleanup observers.
 - XMLDB XML well-formedness and the expected fields/index invariants passed.
 - Static checks verified explicit guest-session rejection in both AJAX endpoints. A real authenticated guest-session request still belongs to the remaining acceptance tests.
@@ -67,7 +67,8 @@ These automated checks do not replace authenticated real-browser/device acceptan
 17. Repeat the in-flight save case with both captures forced to the exact same millisecond timestamp. Confirm the monotonic sequence preserves the second position.
 18. Attempt both AJAX functions with an already-authenticated Moodle guest session in a guest-enabled test course. Confirm both reject the request with a login exception.
 19. Re-run the Moodle 5.2.6 Grunt AMD build from a clean checkout and confirm that its output exactly matches the committed distribution file.
-20. Test upgrade from the previous plugin schema: remove the draft `revision` field in an isolated database, set the previous plugin version, invoke `xmldb_local_udo_progress_upgrade(2026121405)` inside the Moodle bootstrap, and confirm the field and current plugin version are restored.
+21. Verify that restoring or rewinding the audio programmatically does not trigger an unnecessary save when the browser emits its `seeked` event.
+20. Test upgrade from the previous plugin schema: remove the draft `revision` field in an isolated database, set the previous plugin version, load Moodle's `upgradelib.php`, invoke `xmldb_local_udo_progress_upgrade(2026121405)`, and confirm the field, existing data and current plugin version are restored.
 
 ## Known limits
 
