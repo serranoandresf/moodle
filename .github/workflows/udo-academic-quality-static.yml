@@ -30,6 +30,16 @@ jobs:
       - name: Lint assessment gate PHP
         run: php -l udo-english-certification-quality.php
 
+      - name: Check out official Moodle 5.2.6 quiz schema
+        uses: actions/checkout@v4
+        with:
+          repository: moodle/moodle
+          ref: v5.2.6
+          path: moodle-core
+          sparse-checkout: |
+            public/mod/quiz/db/install.xml
+            public/mod/quiz/classes/question/display_options.php
+
       - name: Verify post-gate audit wiring and policy coverage
         shell: bash
         run: |
@@ -38,6 +48,27 @@ jobs:
           from pathlib import Path
 
           source = Path("udo-english-certification-quality.php").read_text()
+          moodle_schema = Path("moodle-core/public/mod/quiz/db/install.xml").read_text()
+          moodle_display = Path("moodle-core/public/mod/quiz/classes/question/display_options.php").read_text()
+          review_fields = [
+              "reviewattempt",
+              "reviewcorrectness",
+              "reviewmaxmarks",
+              "reviewmarks",
+              "reviewspecificfeedback",
+              "reviewgeneralfeedback",
+              "reviewrightanswer",
+              "reviewoverallfeedback",
+          ]
+          for field in review_fields:
+              assert f'NAME="{field}"' in moodle_schema, (
+                  f"Moodle 5.2.6 quiz schema does not contain expected field {field}."
+              )
+          for bit in ["DURING", "IMMEDIATELY_AFTER", "LATER_WHILE_OPEN", "AFTER_CLOSE"]:
+              assert f"const {bit} =" in moodle_display, (
+                  f"Moodle 5.2.6 review bit constant {bit} was not found."
+              )
+
           audit_start = source.find("function umi_english_quality_verify_effective_assessment_state")
           runner_start = source.find("function umi_english_apply_quality_gates")
           call = "umi_english_quality_verify_effective_assessment_state($course, $level)"
