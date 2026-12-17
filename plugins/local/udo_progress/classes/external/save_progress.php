@@ -70,6 +70,11 @@ final class save_progress extends external_api {
         $cm = get_coursemodule_from_id('page', $params['cmid'], 0, false, MUST_EXIST);
         $course = get_course($cm->course);
         require_login($course, false, $cm);
+        // require_login(..., false, ...) disables automatic guest login but does
+        // not reject a session that was already authenticated as the guest user.
+        if (isguestuser()) {
+            throw new \\require_login_exception('Guest sessions cannot use UDO audio progress.');
+        }
         $context = context_module::instance($cm->id);
         self::validate_context($context);
         require_capability('mod/page:view', $context);
