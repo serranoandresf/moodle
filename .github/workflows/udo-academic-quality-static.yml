@@ -110,6 +110,8 @@ jobs:
               "gradepasses($quizgrade, 100.0, 70.0)",
               "gradepasses($writinggrade, 16.0, 11.2)",
               "(int)$capstone->attempts === 1",
+              "(int)$capstone->grademethod === (int)QUIZ_GRADEHIGHEST",
+              "(string)$capstone->preferredbehaviour === 'deferredfeedback'",
               "gradepasses($capstonegrade, 100.0, 75.0)",
               "(int)$capstone->shuffleanswers === 1",
               "objective capstone hides ",
