@@ -1,5 +1,4 @@
-define(['core/ajax'], function(Ajax) {
-    'use strict';
+import Ajax from 'core/ajax';
 
     const SELECTOR = [
         '.udo-a1-listening-practice audio',
@@ -351,11 +350,8 @@ define(['core/ajax'], function(Ajax) {
         });
     };
 
-    return {
-        init: function(cmid, userid, filehash) {
-            document.querySelectorAll(SELECTOR).forEach((audio) => {
-                initPlayer(audio, cmid, userid, String(filehash || ''));
-            });
-        }
-    };
-});
+export const init = (cmid, userid, filehash) => {
+    document.querySelectorAll(SELECTOR).forEach((audio) => {
+        initPlayer(audio, cmid, userid, String(filehash || ''));
+    });
+};
