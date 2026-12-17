@@ -7,6 +7,8 @@ on:
     paths:
       - 'udo-configure.php'
       - 'udo-english-*.php'
+      - 'udo-english-certification-quality.php'
+      - 'udo-english-certificates.php'
       - 'audio-scripts/**'
       - 'docs/umi-assessment-certification-controls-v1.md'
       - '.github/workflows/udo-course-build-integration.yml'
@@ -187,7 +189,7 @@ jobs:
                   'iteminstance' => $quiz->id,
                   'itemnumber' => 0,
               ]);
-              if ((int)$quiz->attempts !== 1 || (int)$quiz->grademethod !== QUIZ_GRADEHIGHEST
+              if ((int)$quiz->attempts !== 1 || (int)$quiz->grademethod !== (int)QUIZ_GRADEHIGHEST
                   || (string)$quiz->preferredbehaviour !== 'deferredfeedback'
                   || (int)$quiz->shuffleanswers !== 1
                   || !$grade || abs((float)$grade->grademax - 100.0) > 0.001
