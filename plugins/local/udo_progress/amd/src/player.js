@@ -163,7 +163,8 @@ import Ajax from 'core/ajax';
                             pendingPosition <= audio.duration) {
                         audio.currentTime = Math.min(pendingPosition, audio.duration);
                     }
-                    status.textContent = 'Otro dispositivo guardó un avance más reciente. Se ha recuperado ese punto para evitar retroceder.';
+                    status.textContent = 'Otro dispositivo guardó un avance más reciente. ' +
+                        'Se ha recuperado ese punto para evitar retroceder.';
                 } else {
                     if (pendingUpdatedAt === sentAt && unsentSeconds < 1) {
                         unsentSeconds = 0;
@@ -185,7 +186,8 @@ import Ajax from 'core/ajax';
                 dirty = true;
                 lastRequestFailed = true;
                 persistPending();
-                status.textContent = 'No se pudo sincronizar ahora. El avance pendiente se conservará en este navegador y se enviará cuando vuelva la conexión.';
+                status.textContent = 'No se pudo sincronizar ahora. El avance pendiente se conservará ' +
+                    'en este navegador y se enviará cuando vuelva la conexión.';
             } finally {
                 inFlight = false;
                 if (dirty && navigator.onLine && !lastRequestFailed) {
@@ -238,7 +240,8 @@ import Ajax from 'core/ajax';
                     dirty = false;
                     unsentSeconds = 0;
                     persistPending();
-                    status.textContent = 'El audio cambió desde que se abrió esta página. Recarga la lección para usar la versión vigente.';
+                    status.textContent = 'El audio cambió desde que se abrió esta página. ' +
+                        'Recarga la lección para usar la versión vigente.';
                     return;
                 }
 
@@ -280,7 +283,8 @@ import Ajax from 'core/ajax';
                         pendingPosition < audio.duration - 2) {
                     audio.currentTime = Math.min(pendingPosition, audio.duration - 1);
                 }
-                status.textContent = 'No se pudo consultar el servidor. Se conservará el avance pendiente de este dispositivo hasta recuperar la conexión.';
+                status.textContent = 'No se pudo consultar el servidor. Se conservará el avance pendiente ' +
+                    'de este dispositivo hasta recuperar la conexión.';
             }
         };
 
