@@ -224,6 +224,7 @@ jobs:
               "plugin" => "local_udo_progress",
               "name" => "version",
           ]);
+          require_once "public/lib/upgradelib.php";
           require_once "public/local/udo_progress/db/upgrade.php";
           xmldb_local_udo_progress_upgrade(2026121405);
           echo "Executed the previous plugin upgrade callback from schema version 2026121405." . PHP_EOL;
