@@ -154,21 +154,21 @@ jobs:
       - name: Verify plugin installation in temporary Moodle database
         working-directory: moodle-core
         run: |
-          php -r '
+          php <<'PHP'
+          <?php
           define("CLI_SCRIPT", true);
           require "config.php";
           global $DB;
-          if (!$DB->get_manager()->table_exists("local_udo_media_progress")) {
-              fwrite(STDERR, "local_udo_media_progress table was not installed.\n");
-              exit(1);
+          $table = new xmldb_table("local_udo_media_progress");
+          if (!$DB->get_manager()->table_exists($table)) {
+              throw new RuntimeException("local_udo_media_progress table was not installed.");
           }
           $version = $DB->get_field("config_plugins", "value", [
               "plugin" => "local_udo_progress",
               "name" => "version",
           ], IGNORE_MISSING);
           if ((int)$version !== 2026121406) {
-              fwrite(STDERR, "Unexpected local_udo_progress version: " . (string)$version . "\n");
-              exit(1);
+              throw new RuntimeException("Unexpected local_udo_progress version: " . (string)$version);
           }
           $classes = [
               'local_udo_progress\privacy\provider',
@@ -179,30 +179,28 @@ jobs:
           ];
           foreach ($classes as $class) {
               if (!class_exists($class)) {
-                  fwrite(STDERR, "Unable to autoload plugin class: " . $class . "\n");
-                  exit(1);
+                  throw new RuntimeException("Unable to autoload plugin class: " . $class);
               }
+              echo "Class loaded: " . $class . PHP_EOL;
           }
           $functions = [];
           require "public/local/udo_progress/db/services.php";
           if (count($functions) !== 2) {
-              fwrite(STDERR, "Expected two registered Moodle AJAX functions.\n");
-              exit(1);
+              throw new RuntimeException("Expected two registered Moodle AJAX functions.");
           }
           $callbacks = [];
           require "public/local/udo_progress/db/hooks.php";
           if (count($callbacks) !== 1) {
-              fwrite(STDERR, "Expected the player footer hook registration.\n");
-              exit(1);
+              throw new RuntimeException("Expected the player footer hook registration.");
           }
           $observers = [];
           require "public/local/udo_progress/db/events.php";
           if (count($observers) !== 2) {
-              fwrite(STDERR, "Expected user and course-module cleanup observers.\n");
-              exit(1);
+              throw new RuntimeException("Expected user and course-module cleanup observers.");
           }
-          echo "PASS: Moodle 5.2.6 installed local_udo_progress v" . $version . ", created its table, and loaded its classes and registrations.\n";
-          '
+          echo "PASS: Moodle 5.2.6 installed local_udo_progress v" . $version .
+              ", created its table, and loaded its classes and registrations." . PHP_EOL;
+          PHP
 
       - name: Parse XMLDB schema and check key invariants
         run: |
