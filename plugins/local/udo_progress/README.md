@@ -36,8 +36,9 @@ This branch is a proposal and is not installed on the live campus. Do not merge 
 
 The following checks have been performed against the branch source. They are useful regression checks, but do not replace Moodle acceptance testing:
 
-- The exact AMD source parses in the V8 JavaScript runtime.
-- The readable AMD distribution file matches the source exactly after its distribution banner.
+- The exact ESM source parses in Node.js 22.
+- Moodle 5.2.6's own Grunt toolchain successfully transpiled/minified the ESM module into the AMD distribution file in `amd/build/player.min.js`; this generated file is committed to the branch.
+- GitHub Actions ran PHP lint on every plugin PHP file, the ESM syntax check, the actual Moodle 5.2.6 Grunt build, and XML/schema invariant checks successfully.
 - A controlled harness executing the exact AMD module passed these scenarios: a delayed first server read after playback starts; a matching offline retry; a stale second-device revision conflict; a changed media hash that discards the old retry; and a second save queued during an in-flight write using the revision returned by the first write.
 - A static review of the six course builders found all 36 expected dialogue filenames and matching A1–C2 player wrappers.
 
@@ -61,12 +62,11 @@ These checks do not execute Moodle's AJAX dispatcher, PHP, XMLDB installation/up
 14. Delay the initial server progress read while an offline retry is present and playback is queued. Confirm the saved retry baseline is preserved until the server responds, matching revisions can synchronize, and a stale revision is rejected without overwriting the server row.
 15. Delay the initial server read or temporarily disconnect the browser, then let a student press Play before the server responds. When the response returns with a later saved position, verify the player seeks forward to the confirmed server point before any lower-position write can replace it.
 16. Start one save, continue playing or seek before that request returns, then allow the first write to succeed. Confirm the newer position is sent next using the revision returned by the first write (for example, revision 4 followed by revision 5), rather than being lost or rejected as stale.
-17. Migrate the new module source to Moodle 5.2's preferred ES module format, run the Moodle 5.2.6 Grunt AMD build/lint toolchain from a development checkout, and commit only the generated, verified distribution output.
+17. Re-run the Moodle 5.2.6 Grunt AMD build from a clean checkout and confirm that its output exactly matches the committed distribution file.
 
 ## Known limits
 
-- `amd/src/player.js` currently uses the legacy AMD source format. Moodle 5.2 still supports AMD, but its developer guidance prefers ES modules (ESM) and says AMD is no longer accepted for new code. Migrate this new module to ESM before production.
-- `amd/build/player.min.js` is currently a readable distribution copy, not a Grunt-generated/minified build. Generate it with the Moodle 5.2.6 Grunt toolchain after the ESM migration. The production Dockerfile intentionally does not install Node/npm/Grunt; the build must be done in a Moodle development checkout and committed.
+- The ESM source and Grunt-generated distribution now match Moodle 5.2.6's build requirements. The production Dockerfile intentionally does not install Node/npm/Grunt; code changes must be built in the Moodle 5.2.6 development toolchain before deployment.
 
 - A network outage prevents immediate server writes. The retry queue can bridge ordinary interruptions on the same browser profile, but clearing browser storage, using private browsing, or losing the device before synchronization can lose unsent seconds. The server copy remains authoritative for all successfully synchronized progress.
 - Browser and device audio policies affect autoplay and playback controls; this plugin never autoplays audio.
