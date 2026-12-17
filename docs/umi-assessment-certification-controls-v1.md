@@ -1,6 +1,6 @@
 # Universidad del Oriente (UDO) — Controles técnicos de evaluación y finalización A1–C2
 
-**Versión:** 1.1 · 12 de diciembre de 2026  
+**Versión:** 1.2 · 17 de diciembre de 2026  
 **Identidad institucional:** Universidad del Oriente (UDO).  
 **Estado:** controles técnicos desplegables; no constituye aprobación académica, licencia, registro ETDH ni validación externa del MCER.
 
@@ -13,6 +13,23 @@
 - El examen objetivo final se limita a un intento, usa retroalimentación diferida y no muestra respuestas correctas ni retroalimentación por reactivo. El acceso debe supervisarse fuera de Moodle; esta configuración no verifica identidad ni impide por sí sola conductas deshonestas.
 - Los cuestionarios de unidad permanecen como práctica con intentos ilimitados y retroalimentación.
 - La finalización global exige todos los componentes establecidos (ALL) y una aprobación académica manual separada. La marca de aprobación se oculta del informe de calificaciones y tiene peso cero.
+
+## Auditoría de la configuración académica efectiva
+
+Los constructores de cursos ejecutan sus controles de integridad al crear cada curso, antes de que el configurador común aplique la política institucional final. Por esa razón, el informe de esos constructores refleja el estado formativo inicial, no necesariamente los valores finales.
+
+La nueva verificación posterior a `umi_english_apply_quality_gates()` vuelve a leer los registros de Moodle después de aplicar todos los cambios. Comprueba, para A1–C2:
+
+- Los seis cuestionarios de unidad mantienen intentos ilimitados, umbral de 70/100 y finalización solo por nota aprobatoria.
+- Las seis tareas Writing por nivel mantienen rúbricas activas, umbral docente 11,2/16 y no se completan por el mero envío.
+- El examen objetivo final queda con un intento, umbral de 75/100, retroalimentación diferida y controles de revisión de respuestas desactivados.
+- Writing y Speaking finales necesitan calificación docente mínima de 11,2/16 mediante rúbrica; Speaking es una evaluación observada por docente y no una entrega de archivo.
+- La aprobación académica manual permanece oculta, con peso cero, y tiene su propio criterio de finalización.
+- Los criterios de actividades y del curso usan agregación ALL.
+
+Si cualquiera de estas condiciones no coincide con los valores guardados en la base de datos, la verificación lanza un error y detiene el configurador en lugar de declarar los controles aprobados. El registro de auditoría posterior a las reglas comunes es el que representa la configuración efectiva.
+
+**Estado de liberación:** esta comprobación está incorporada en una rama de propuesta y no está desplegada en producción. Debe pasar lint y revisión técnica antes de cualquier fusión; las pruebas con estudiantes, docentes y evaluadores siguen siendo una fase de aceptación separada.
 
 ## Límites y dependencias
 
