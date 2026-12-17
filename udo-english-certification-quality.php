@@ -439,6 +439,21 @@ function umi_english_quality_verify_effective_assessment_state(stdClass $course,
             $hascriterion($writingcm));
     }
 
+    // A1 also has a separate formative revision quiz before the level capstone.
+    if ($level === 'A1') {
+        $practicecm = $getcm('UDO-ENG-A1-Q-FINAL');
+        $practicequiz = $DB->get_record('quiz', ['id' => $practicecm->instance], '*', MUST_EXIST);
+        $practicegrade = $gradeitem('quiz', (int)$practicequiz->id);
+        $assert('A1 revision quiz remains unlimited formative practice',
+            (int)$practicequiz->attempts === 0);
+        $assert('A1 revision quiz retains 75/100 pass gate',
+            $gradepasses($practicegrade, 100.0, 75.0));
+        $assert('A1 revision quiz completes only on passing grade',
+            $cmgradecompletion($practicecm));
+        $assert('A1 revision quiz is included in course completion',
+            $hascriterion($practicecm));
+    }
+
     // Verify the final objective exam's post-gate state, not earlier pilot defaults.
     $capstonecm = $getcm('UDO-ENG-' . $level . '-Q-ACHIEVEMENT');
     $capstone = $DB->get_record('quiz', ['id' => $capstonecm->instance], '*', MUST_EXIST);
@@ -510,6 +525,75 @@ function umi_english_quality_verify_effective_assessment_state(stdClass $course,
             && (int)$approvalgrade->weightoverride === 1);
     $assert('manual academic sign-off uses grade completion and has a course criterion',
         $cmgradecompletion($approvalcm) && $hascriterion($approvalcm));
+
+    // Reconstruct every learner-facing prerequisite and prove Moodle's stored
+    // availability JSON gates both the manual academic approval and the certificate.
+    $requiredidnumbers = [];
+    for ($unit = 1; $unit <= 6; $unit++) {
+        $unitnumber = sprintf('%02d', $unit);
+        $requiredidnumbers[] = 'UDO-ENG-' . $level . '-Q-U' . $unitnumber;
+        $requiredidnumbers[] = 'UDO-ENG-' . $level . '-U' . $unitnumber . '-WRITING';
+    }
+    if ($level === 'A1') {
+        $requiredidnumbers[] = 'UDO-ENG-A1-Q-FINAL';
+    }
+    $requiredidnumbers[] = 'UDO-ENG-' . $level . '-Q-ACHIEVEMENT';
+    $requiredidnumbers[] = 'UDO-ENG-' . $level . '-FINAL-WRITING';
+    $requiredidnumbers[] = 'UDO-ENG-' . $level . '-FINAL-SPEAKING';
+
+    $expectedlearnercmids = [];
+    foreach ($requiredidnumbers as $requiredidnumber) {
+        $expectedlearnercmids[] = (int)$getcm($requiredidnumber)->id;
+    }
+    $expectedcertificatecmids = $expectedlearnercmids;
+    $expectedcertificatecmids[] = (int)$approvalcm->id;
+    sort($expectedlearnercmids, SORT_NUMERIC);
+    sort($expectedcertificatecmids, SORT_NUMERIC);
+
+    $readavailabilityids = static function(stdClass $cm): ?array {
+        $availability = json_decode((string)$cm->availability, true);
+        if (!is_array($availability)
+            || ($availability['op'] ?? null) !== '&'
+            || !isset($availability['c'], $availability['showc'])
+            || !is_array($availability['c'])
+            || !is_array($availability['showc'])
+            || count($availability['c']) === 0
+            || count($availability['c']) !== count($availability['showc'])) {
+            return null;
+        }
+        $ids = [];
+        foreach ($availability['c'] as $condition) {
+            if (!is_array($condition)
+                || ($condition['type'] ?? null) !== 'completion'
+                || (int)($condition['e'] ?? 0) !== 1
+                || !isset($condition['cm'])
+                || (int)$condition['cm'] <= 0) {
+                return null;
+            }
+            $ids[] = (int)$condition['cm'];
+        }
+        sort($ids, SORT_NUMERIC);
+        return $ids;
+    };
+
+    $approvalavailabilityids = $readavailabilityids($approvalcm);
+    $assert('manual academic sign-off is gated by every required learner activity',
+        $approvalavailabilityids !== null && $approvalavailabilityids === $expectedlearnercmids);
+
+    $certificatecm = $getcm('UDO-ENG-' . $level . '-CERT');
+    $certificate = $DB->get_record('customcert', ['id' => $certificatecm->instance], '*', MUST_EXIST);
+    $certificateavailabilityids = $readavailabilityids($certificatecm);
+    $assert('certificate availability requires all learner activities and academic sign-off',
+        $certificateavailabilityids !== null
+            && $certificateavailabilityids === $expectedcertificatecmids);
+    $assert('certificate auto-issues only after availability and public code verification is enabled',
+        (int)$certificate->issueautomatically === 1 && (int)$certificate->verifyany === 1);
+    $assert('certificate email notifications remain disabled',
+        (int)$certificate->emailstudents === 0
+            && (int)$certificate->notifystudents === 0
+            && (int)$certificate->emailteachers === 0);
+    $assert('certificate activity does not alter academic course completion',
+        (int)$certificatecm->completion === COMPLETION_TRACKING_NONE);
 
     // Moodle's overall and activity criteria must both aggregate with ALL semantics.
     $overallaggregation = \completion_aggregation::fetch([
