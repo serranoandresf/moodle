@@ -1,0 +1,96 @@
+name: UDO audio progress static checks
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'plugins/local/udo_progress/**'
+      - '.github/workflows/udo-progress-static.yml'
+  push:
+    branches:
+      - feature/udo-media-progress
+    paths:
+      - 'plugins/local/udo_progress/**'
+      - '.github/workflows/udo-progress-static.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: udo-progress-static-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: PHP, JavaScript and XML checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Lint every plugin PHP file
+        shell: bash
+        run: |
+          set -euo pipefail
+          find plugins/local/udo_progress -type f -name '*.php' -print0 \
+            | sort -z \
+            | xargs -0 -r -n 1 php -l
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Parse AMD source and distribution JavaScript
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check plugins/local/udo_progress/amd/src/player.js
+          node --check plugins/local/udo_progress/amd/build/player.min.js
+
+      - name: Check distribution copy matches source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("plugins/local/udo_progress/amd/src/player.js").read_text()
+          build = Path("plugins/local/udo_progress/amd/build/player.min.js").read_text()
+          banner = "/* Distribution AMD build of local_udo_progress/player. */\n"
+          if not build.startswith(banner) or build[len(banner):] != source:
+              raise SystemExit("AMD distribution differs from source.")
+          print("AMD distribution/source equality: PASS")
+          PY
+
+      - name: Parse XMLDB schema and check key invariants
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          root = ET.parse("plugins/local/udo_progress/db/install.xml").getroot()
+          table = root.find("./TABLES/TABLE")
+          if table is None or table.attrib.get("NAME") != "local_udo_media_progress":
+              raise SystemExit("Missing local_udo_media_progress table.")
+          fields = {field.attrib["NAME"]: field.attrib for field in table.findall("./FIELDS/FIELD")}
+          required = {"id", "userid", "cmid", "filename", "filehash", "revision",
+                      "position", "furthestposition", "duration", "reportedplaybackseconds",
+                      "timecreated", "timemodified"}
+          if set(fields) != required:
+              raise SystemExit(f"Unexpected fields: {set(fields) ^ required}")
+          indexes = {index.attrib["NAME"]: index.attrib for index in table.findall("./INDEXES/INDEX")}
+          unique = indexes.get("user_cmid_uix", {})
+          if unique.get("UNIQUE") != "true" or unique.get("FIELDS") != "userid, cmid":
+              raise SystemExit("Missing unique (userid, cmid) index.")
+          cleanup = indexes.get("cmid_idx", {})
+          if cleanup.get("FIELDS") != "cmid":
+              raise SystemExit("Missing cmid cleanup index.")
+          if fields["filehash"].get("LENGTH") != "40":
+              raise SystemExit("Unexpected Moodle SHA-1 content hash field length.")
+          print("XML well-formedness and schema invariants: PASS")
+          PY
