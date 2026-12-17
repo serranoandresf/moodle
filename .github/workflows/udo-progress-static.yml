@@ -89,17 +89,6 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           rm -rf moodle-core/public/local/udo_progress
 
-      - name: Publish generated Grunt output for branch update
-        uses: actions/upload-artifact@v4
-        with:
-          name: udo-progress-amd-build
-          path: moodle-core/public/local/udo_progress/amd/build/player.min.js
-          if-no-files-found: error
-          retention-days: 1
-
-      - name: Test freshly compiled player resume and concurrency scenarios
-        run: node .github/scripts/udo-progress-player-harness.mjs "$RUNNER_TEMP/udo-progress-player.min.js"
-
       - name: Upload Moodle-generated player bundle for branch update
         uses: actions/upload-artifact@v4
         with:
@@ -107,6 +96,9 @@ jobs:
           path: ${{ runner.temp }}/udo-progress-player.min.js
           if-no-files-found: error
           retention-days: 1
+
+      - name: Test freshly compiled player resume and concurrency scenarios
+        run: node .github/scripts/udo-progress-player-harness.mjs "$RUNNER_TEMP/udo-progress-player.min.js"
 
       - name: Install Moodle runtime Composer dependencies
         working-directory: moodle-core
