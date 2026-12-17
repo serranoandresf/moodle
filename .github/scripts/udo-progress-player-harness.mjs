@@ -204,6 +204,32 @@ const testOfflineRetryAndPlayBeforeFirstServerRead = async() => {
     assert.equal(h.audio.currentTime, 150);
 };
 
+const testIncompleteOfflineRetryIsDiscarded = async() => {
+    const h = createHarness({
+        stored: {
+            [storageKey]: JSON.stringify({
+                position: 155,
+                duration: 300,
+                playedseconds: 8,
+                updatedAt: 1000,
+                baserevision: 3,
+                // Missing filehash: this record cannot safely be tied to the current MP3 version.
+            }),
+        },
+        getResponse: makeResponse({position: 50, revision: 1}),
+    });
+
+    h.events.loadedmetadata();
+    await settle();
+    assert.equal(h.audio.currentTime, 50,
+        'an incomplete offline retry must not override the server-saved position');
+    assert.equal(h.storage.has(storageKey), false,
+        'an offline retry without a verified media hash must be discarded');
+    h.events.seeked();
+    await settle();
+    assert.equal(h.saves.length, 0);
+};
+
 const testProgrammaticResumeDoesNotQueueWrite = async() => {
     const h = createHarness({
         getResponse: makeResponse({position: 100, revision: 1}),
@@ -342,10 +368,11 @@ const testQueuedWriteUsesReturnedRevision = async() => {
 await testDelayedInitialRead();
 await testMatchingOfflineRetry();
 await testOfflineRetryAndPlayBeforeFirstServerRead();
+await testIncompleteOfflineRetryIsDiscarded();
 await testProgrammaticResumeDoesNotQueueWrite();
 await testStaleLocalRetryIsRewoundToNewerServerRevision();
 await testStaleDeviceConflict();
 await testReplacedMediaInvalidatesRetry();
 await testQueuedWriteUsesReturnedRevision();
 
-console.log('PASS: compiled Moodle AMD bundle passed 8 deterministic resume/concurrency scenarios.');
+console.log('PASS: compiled Moodle AMD bundle passed 9 deterministic resume/concurrency scenarios.');
