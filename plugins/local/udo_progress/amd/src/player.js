@@ -78,6 +78,7 @@ import Ajax from 'core/ajax';
         let pendingUpdatedAt = usablePending ? usablePending.updatedAt : 0;
         let pendingFilehash = expectedFilehash;
         let pendingBaseRevision = usablePending ? usablePending.baserevision : 0;
+        let pendingSequence = 0;
         let unsentSeconds = usablePending ? usablePending.playedseconds : 0;
         let dirty = Boolean(usablePending);
         let inFlight = false;
@@ -133,7 +134,7 @@ import Ajax from 'core/ajax';
                 duration: pendingDuration,
                 playedseconds: secondsToSend
             };
-            const sentAt = pendingUpdatedAt;
+            const sentSequence = pendingSequence;
 
             // Keep the retry item until the server confirms the write.
             unsentSeconds = Math.max(0, unsentSeconds - secondsToSend);
@@ -166,7 +167,7 @@ import Ajax from 'core/ajax';
                     status.textContent = 'Otro dispositivo guardó un avance más reciente. ' +
                         'Se ha recuperado ese punto para evitar retroceder.';
                 } else {
-                    if (pendingUpdatedAt === sentAt && unsentSeconds < 1) {
+                    if (pendingSequence === sentSequence && unsentSeconds < 1) {
                         unsentSeconds = 0;
                         dirty = false;
                     } else {
@@ -209,6 +210,7 @@ import Ajax from 'core/ajax';
             pendingPosition = audio.currentTime;
             pendingDuration = audio.duration;
             pendingUpdatedAt = Date.now();
+            pendingSequence += 1;
             pendingFilehash = expectedFilehash;
             // Before the first server read, preserve the baseline attached to an
             // existing offline retry. A default zero here could discard valid work
@@ -228,6 +230,21 @@ import Ajax from 'core/ajax';
 
             serverCheckInFlight = true;
             try {
+                // A browser-local retry is the only copy of unsent progress during
+                // an outage. Restore it immediately, before waiting for Moodle, so
+                // a learner who presses Play during a slow first read cannot replace
+                // that older retry point with playback from the beginning.
+                if (dirty && pendingFilehash === expectedFilehash && pendingPosition > 1 &&
+                        Number.isFinite(audio.duration) && audio.duration > 0.1) {
+                    const pendingTarget = Math.min(pendingPosition, Math.max(0, audio.duration - 0.25));
+                    if (pendingTarget > audio.currentTime + 1) {
+                        audio.currentTime = pendingTarget;
+                        previousMediaTime = pendingTarget;
+                        status.textContent = 'Se recuperó el avance pendiente de este navegador: ' +
+                            formatTime(pendingTarget) + '.';
+                    }
+                }
+
                 const saved = await request('local_udo_progress_get_progress', {
                     cmid: Number(cmid),
                     filename
