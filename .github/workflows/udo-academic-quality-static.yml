@@ -1,0 +1,73 @@
+name: UDO effective assessment gate checks
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'udo-english-certification-quality.php'
+      - 'docs/umi-assessment-certification-controls-v1.md'
+      - '.github/workflows/udo-academic-quality-static.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    name: Effective assessment gate source checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out proposed UDO changes
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Lint assessment gate PHP
+        run: php -l udo-english-certification-quality.php
+
+      - name: Verify post-gate audit wiring and policy coverage
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          source = Path("udo-english-certification-quality.php").read_text()
+          audit_start = source.find("function umi_english_quality_verify_effective_assessment_state")
+          runner_start = source.find("function umi_english_apply_quality_gates")
+          call = "umi_english_quality_verify_effective_assessment_state($course, $level)"
+          call_pos = source.find(call)
+
+          assert audit_start >= 0, "Missing post-gate verification function."
+          assert runner_start > audit_start, "Verification function must be declared before the runner."
+          assert call_pos > runner_start, "Verification must run from the six-level institutional gate."
+          assert source.find("$activityaggregation->save();", runner_start) < call_pos, (
+              "Effective audit must run after activity completion aggregation is saved."
+          )
+
+          required_checks = [
+              "unit ' . $unit . ' quiz remains unlimited practice",
+              "gradepasses($quizgrade, 100.0, 70.0)",
+              "gradepasses($writinggrade, 16.0, 11.2)",
+              "(int)$capstone->attempts === 1",
+              "gradepasses($capstonegrade, 100.0, 75.0)",
+              "(int)$capstone->shuffleanswers === 1",
+              "objective capstone hides ",
+              "gradepasses($skillgrade, 16.0, 11.2)",
+              "manual academic sign-off is hidden and excluded from student grade totals",
+              "COMPLETION_AGGREGATION_ALL",
+          ]
+          for check in required_checks:
+              assert check in source, f"Missing effective assessment check: {check}"
+
+          assert "throw new coding_exception(" in source[audit_start:runner_start], (
+              "The audit must halt configuration when effective settings do not match."
+          )
+          print("PASS: effective assessment audit runs after common gates and covers unit, capstone, "
+                "Writing/Speaking, hidden sign-off and ALL completion aggregation.")
+          PY
