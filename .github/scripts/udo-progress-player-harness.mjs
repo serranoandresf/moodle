@@ -171,6 +171,37 @@ const testMatchingOfflineRetry = async() => {
     assert.equal(h.saves[0].baserevision, 3);
 };
 
+const testOfflineRetryAndPlayBeforeFirstServerRead = async() => {
+    const h = createHarness({
+        stored: {
+            [storageKey]: JSON.stringify({
+                position: 145,
+                duration: 300,
+                playedseconds: 8,
+                updatedAt: 1000,
+                filehash: hashA,
+                baserevision: 3,
+            }),
+        },
+        deferGet: true,
+    });
+
+    h.events.loadedmetadata();
+    assert.equal(h.audio.currentTime, 145, 'local retry point should be restored before awaiting Moodle');
+
+    h.audio.paused = false;
+    h.events.play();
+    h.audio.currentTime = 150;
+    h.events.timeupdate();
+
+    h.resolveGet(makeResponse({position: 100, revision: 3}));
+    await settle();
+
+    assert.equal(h.saves[0].position, 150, 'new playback should continue from the restored local point');
+    assert.equal(h.saves[0].baserevision, 3);
+    assert.equal(h.audio.currentTime, 150);
+};
+
 const testStaleDeviceConflict = async() => {
     const h = createHarness({
         getResponse: makeResponse({position: 100, revision: 4}),
@@ -255,6 +286,7 @@ const testQueuedWriteUsesReturnedRevision = async() => {
 
 await testDelayedInitialRead();
 await testMatchingOfflineRetry();
+await testOfflineRetryAndPlayBeforeFirstServerRead();
 await testStaleDeviceConflict();
 await testReplacedMediaInvalidatesRetry();
 await testQueuedWriteUsesReturnedRevision();
