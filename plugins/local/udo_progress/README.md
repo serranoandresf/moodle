@@ -32,6 +32,17 @@ The repository Dockerfile copies `plugins/` into Moodle's plugin directory. Mood
 
 This branch is a proposal and is not installed on the live campus. Do not merge or deploy until the validation checklist below passes.
 
+## Checks run during draft review
+
+The following checks have been performed against the branch source. They are useful regression checks, but do not replace Moodle acceptance testing:
+
+- The exact AMD source parses in the V8 JavaScript runtime.
+- The readable AMD distribution file matches the source exactly after its distribution banner.
+- A controlled harness executing the exact AMD module passed these scenarios: a delayed first server read after playback starts; a matching offline retry; a stale second-device revision conflict; a changed media hash that discards the old retry; and a second save queued during an in-flight write using the revision returned by the first write.
+- A static review of the six course builders found all 36 expected dialogue filenames and matching A1–C2 player wrappers.
+
+These checks do not execute Moodle's AJAX dispatcher, PHP, XMLDB installation/upgrade, real browser media stack, database locking or authenticated end-to-end student flows.
+
 ## Validation checklist before production
 
 1. Build against Moodle 5.2.6 (plugin minimum is Moodle 5.2.0) and run PHP lint on every PHP file in this plugin.
