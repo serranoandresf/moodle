@@ -1,6 +1,6 @@
 # Universidad del Oriente (UDO) — Controles técnicos de evaluación y finalización A1–C2
 
-**Versión:** 1.2 · 17 de diciembre de 2026  
+**Versión:** 1.3 · 17 de diciembre de 2026  
 **Identidad institucional:** Universidad del Oriente (UDO).  
 **Estado:** controles técnicos desplegables; no constituye aprobación académica, licencia, registro ETDH ni validación externa del MCER.
 
@@ -22,14 +22,14 @@ La nueva verificación posterior a `umi_english_apply_quality_gates()` vuelve a 
 
 - Los seis cuestionarios de unidad mantienen intentos ilimitados, umbral de 70/100 y finalización solo por nota aprobatoria.
 - Las seis tareas Writing por nivel mantienen rúbricas activas, umbral docente 11,2/16 y no se completan por el mero envío.
-- El examen objetivo final queda con un intento, umbral de 75/100, retroalimentación diferida y controles de revisión de respuestas desactivados.
+- El examen objetivo final queda con un intento, umbral de 75/100, retroalimentación diferida y las ocho máscaras de revisión de Moodle 5.2 a cero: `reviewattempt`, `reviewcorrectness`, `reviewmaxmarks`, `reviewmarks`, `reviewspecificfeedback`, `reviewgeneralfeedback`, `reviewrightanswer` y `reviewoverallfeedback. Moodle representa los cuatro periodos de revisión como bits dentro de esos campos, no como columnas separadas.
 - Writing y Speaking finales necesitan calificación docente mínima de 11,2/16 mediante rúbrica; Speaking es una evaluación observada por docente y no una entrega de archivo.
 - La aprobación académica manual permanece oculta, con peso cero, y tiene su propio criterio de finalización.
 - Los criterios de actividades y del curso usan agregación ALL.
 
 Si cualquiera de estas condiciones no coincide con los valores guardados en la base de datos, la verificación lanza un error y detiene el configurador en lugar de declarar los controles aprobados. El registro de auditoría posterior a las reglas comunes es el que representa la configuración efectiva.
 
-**Estado de liberación:** esta comprobación está incorporada en una rama de propuesta y no está desplegada en producción. Debe pasar lint y revisión técnica antes de cualquier fusión; las pruebas con estudiantes, docentes y evaluadores siguen siendo una fase de aceptación separada.
+**Estado de liberación:** la sintaxis PHP y las comprobaciones estáticas de cableado han pasado en GitHub Actions; la auditoría y el cierre de las máscaras de revisión se están reforzando en esta rama de propuesta. No está desplegada en producción. Aún requiere validación de los registros reales de los seis cursos en una instancia de pruebas, además de pruebas con estudiantes, docentes y evaluadores.
 
 ## Límites y dependencias
 
