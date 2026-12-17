@@ -58,6 +58,14 @@ jobs:
               "gradepasses($capstonegrade, 100.0, 75.0)",
               "(int)$capstone->shuffleanswers === 1",
               "objective capstone hides ",
+              "'reviewattempt'",
+              "'reviewcorrectness'",
+              "'reviewmaxmarks'",
+              "'reviewmarks'",
+              "'reviewspecificfeedback'",
+              "'reviewgeneralfeedback'",
+              "'reviewrightanswer'",
+              "'reviewoverallfeedback'",
               "gradepasses($skillgrade, 16.0, 11.2)",
               "manual academic sign-off is hidden and excluded from student grade totals",
               "COMPLETION_AGGREGATION_ALL",
@@ -68,6 +76,9 @@ jobs:
           assert "throw new coding_exception(" in source[audit_start:runner_start], (
               "The audit must halt configuration when effective settings do not match."
           )
+          assert "$field = $reviewfield . $when;" not in source, (
+              "Do not construct non-existent per-window quiz properties; Moodle stores review bitmasks."
+          )
           print("PASS: effective assessment audit runs after common gates and covers unit, capstone, "
-                "Writing/Speaking, hidden sign-off and ALL completion aggregation.")
+                "Writing/Speaking, hidden sign-off, Moodle 5.2 review bitmasks and ALL completion aggregation.")
           PY
