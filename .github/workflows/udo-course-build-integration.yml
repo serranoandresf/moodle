@@ -159,6 +159,8 @@ jobs:
           define('CLI_SCRIPT', true);
           require 'config.php';
           require_once($CFG->libdir . '/gradelib.php');
+          require_once($CFG->dirroot . '/grade/grading/lib.php');
+          require_once($CFG->dirroot . '/grade/grading/form/rubric/lib.php');
           require_once($CFG->dirroot . '/completion/criteria/completion_criteria.php');
           require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
           require_once($CFG->dirroot . '/completion/completion_aggregation.php');
@@ -182,6 +184,100 @@ jobs:
                       'idnumber' => $idnumber,
                   ], '*', MUST_EXIST);
               };
+              $hasCriterion = static function(stdClass $cm) use ($course): bool {
+                  return (bool)completion_criteria_activity::fetch([
+                      'course' => $course->id,
+                      'moduleinstance' => (int)$cm->id,
+                  ]);
+              };
+              $getGrade = static function(string $module, int $instance) {
+                  return grade_item::fetch([
+                      'itemtype' => 'mod',
+                      'itemmodule' => $module,
+                      'iteminstance' => $instance,
+                      'itemnumber' => 0,
+                  ]);
+              };
+              $hasActiveRubric = static function(stdClass $cm): bool {
+                  $manager = get_grading_manager(
+                      context_module::instance((int)$cm->id),
+                      'mod_assign',
+                      'submissions'
+                  );
+                  $controller = $manager->get_controller('rubric');
+                  return $controller && (bool)$controller->get_definition(true);
+              };
+              $assertGrade = static function($item, float $max, float $pass, string $label): void {
+                  if (!$item || abs((float)$item->grademax - $max) > 0.001
+                      || abs((float)$item->gradepass - $pass) > 0.001) {
+                      throw new RuntimeException('Grade gate failed: ' . $label);
+                  }
+              };
+
+              // Independently read back all six formative quizzes and six teacher-marked
+              // unit Writing tasks after the configurator has applied its shared rules.
+              for ($unit = 1; $unit <= 6; $unit++) {
+                  $unitnumber = sprintf('%02d', $unit);
+                  $unitQuizCm = $getcm('UDO-ENG-' . $level . '-Q-U' . $unitnumber);
+                  $unitQuiz = $DB->get_record('quiz', ['id' => $unitQuizCm->instance], '*', MUST_EXIST);
+                  $unitQuizGrade = $getGrade('quiz', (int)$unitQuiz->id);
+                  $assertGrade($unitQuizGrade, 100.0, 70.0, $level . ' unit quiz ' . $unitnumber);
+                  if ((int)$unitQuiz->attempts !== 0
+                      || (int)$unitQuizCm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                      || (int)$unitQuizCm->completiongradeitemnumber !== 0
+                      || (int)$unitQuizCm->completionpassgrade !== 1
+                      || !$hasCriterion($unitQuizCm)) {
+                      throw new RuntimeException('Unit quiz attempt/completion gate failed for ' . $level . '/' . $unitnumber);
+                  }
+
+                  $writingCm = $getcm('UDO-ENG-' . $level . '-U' . $unitnumber . '-WRITING');
+                  $writing = $DB->get_record('assign', ['id' => $writingCm->instance], '*', MUST_EXIST);
+                  $writingGrade = $getGrade('assign', (int)$writing->id);
+                  $assertGrade($writingGrade, 16.0, 11.2, $level . ' unit Writing ' . $unitnumber);
+                  if ((int)$writing->completionsubmit !== 0
+                      || (int)$writingCm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                      || (int)$writingCm->completiongradeitemnumber !== 0
+                      || (int)$writingCm->completionpassgrade !== 1
+                      || !$hasActiveRubric($writingCm)
+                      || !$hasCriterion($writingCm)) {
+                      throw new RuntimeException('Unit Writing teacher-gate/completion failed for ' . $level . '/' . $unitnumber);
+                  }
+              }
+
+              // Final Writing and Speaking must be passed by a teacher's rubric grade.
+              foreach (['WRITING', 'SPEAKING'] as $skill) {
+                  $skillCm = $getcm('UDO-ENG-' . $level . '-FINAL-' . $skill);
+                  $skillAssignment = $DB->get_record('assign', ['id' => $skillCm->instance], '*', MUST_EXIST);
+                  $skillGrade = $getGrade('assign', (int)$skillAssignment->id);
+                  $assertGrade($skillGrade, 16.0, 11.2, $level . ' final ' . $skill);
+                  $expectedNoSubmissions = $skill === 'SPEAKING' ? 1 : 0;
+                  if ((int)$skillAssignment->completionsubmit !== 0
+                      || (int)$skillAssignment->nosubmissions !== $expectedNoSubmissions
+                      || (int)$skillCm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                      || (int)$skillCm->completiongradeitemnumber !== 0
+                      || (int)$skillCm->completionpassgrade !== 1
+                      || !$hasActiveRubric($skillCm)
+                      || !$hasCriterion($skillCm)) {
+                      throw new RuntimeException('Final teacher-assessed skill gate failed for ' . $level . '/' . $skill);
+                  }
+              }
+
+              // Manual academic sign-off is an independent hidden gate, not part of
+              // the student's weighted total; it still has its own completion criterion.
+              $approvalCm = $getcm('UDO-ENG-' . $level . '-CERT-APPROVAL');
+              $approval = $DB->get_record('assign', ['id' => $approvalCm->instance], '*', MUST_EXIST);
+              $approvalGrade = $getGrade('assign', (int)$approval->id);
+              if (!$approvalGrade || abs((float)$approvalGrade->gradepass - 100.0) > 0.001
+                  || (int)$approvalGrade->hidden !== 1
+                  || abs((float)$approvalGrade->aggregationcoef) > 0.001
+                  || (int)$approvalGrade->weightoverride !== 1
+                  || (int)$approvalCm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                  || (int)$approvalCm->completiongradeitemnumber !== 0
+                  || (int)$approvalCm->completionpassgrade !== 1
+                  || !$hasCriterion($approvalCm)) {
+                  throw new RuntimeException('Hidden academic sign-off gate failed for ' . $level);
+              }
+
               $capstonecm = $getcm('UDO-ENG-' . $level . '-Q-ACHIEVEMENT');
               $quiz = $DB->get_record('quiz', ['id' => $capstonecm->instance], '*', MUST_EXIST);
               $grade = grade_item::fetch([
