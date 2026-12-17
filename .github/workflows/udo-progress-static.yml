@@ -9,7 +9,7 @@ on:
       - '.github/scripts/udo-progress-player-harness.mjs'
       - '.github/workflows/udo-progress-static.yml'
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: udo-progress-static-${{ github.ref }}
@@ -286,23 +286,3 @@ jobs:
               raise SystemExit("Unexpected Moodle SHA-1 content hash field length.")
           print("XML well-formedness and schema invariants: PASS")
           PY
-
-      - name: Commit the verified Grunt bundle to the UDO feature branch
-        if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feature/udo-media-progress'
-        shell: bash
-        run: |
-          set -euo pipefail
-          cp "$RUNNER_TEMP/udo-progress-player.min.js" \
-            "$GITHUB_WORKSPACE/plugins/local/udo_progress/amd/build/player.min.js"
-          cd "$GITHUB_WORKSPACE"
-          node --check plugins/local/udo_progress/amd/build/player.min.js
-          git diff --check
-          git add plugins/local/udo_progress/amd/build/player.min.js
-          if ! git diff --cached --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Build UDO audio progress player with Moodle 5.2.6 Grunt"
-            git push origin HEAD:refs/heads/feature/udo-media-progress
-          else
-            echo "The committed Grunt bundle already matches Moodle 5.2.6 output."
-          fi
