@@ -165,14 +165,20 @@ function umi_english_quality_capstone_quiz(stdClass $course, string $level, arra
     $quiz->shuffleanswers = 1;
     $quiz->completionminattempts = 0;
     $quiz->completionattemptsexhausted = 0;
-    foreach (['attempt', 'correctness', 'marks', 'specificfeedback', 'generalfeedback',
-        'rightanswer', 'overallfeedback'] as $reviewfield) {
-        foreach (['during', 'immediately', 'open', 'closed'] as $when) {
-            $field = $reviewfield . $when;
-            if (property_exists($quiz, $field)) {
-                $quiz->{$field} = 0;
-            }
-        }
+    // Moodle 5.2 stores review permissions as bitmasks, one field per
+    // information type and one bit per review window. A field such as
+    // "attemptduring" does not exist; zero the actual stored bitmasks instead.
+    foreach ([
+        'reviewattempt',
+        'reviewcorrectness',
+        'reviewmaxmarks',
+        'reviewmarks',
+        'reviewspecificfeedback',
+        'reviewgeneralfeedback',
+        'reviewrightanswer',
+        'reviewoverallfeedback',
+    ] as $reviewfield) {
+        $quiz->{$reviewfield} = 0;
     }
     $quiz->timemodified = time();
     $DB->update_record('quiz', $quiz);
@@ -448,19 +454,23 @@ function umi_english_quality_verify_effective_assessment_state(stdClass $course,
     $assert('objective capstone is included in course completion',
         $hascriterion($capstonecm));
 
-    $reviewfields = 0;
-    foreach (['attempt', 'correctness', 'marks', 'specificfeedback', 'generalfeedback',
-        'rightanswer', 'overallfeedback'] as $reviewfield) {
-        foreach (['during', 'immediately', 'open', 'closed'] as $when) {
-            $field = $reviewfield . $when;
-            if (property_exists($capstone, $field)) {
-                $reviewfields++;
-                $assert('objective capstone hides ' . $field, (int)$capstone->{$field} === 0);
-            }
-        }
+    // Moodle 5.2 uses bitmasks, not one database column per review window.
+    // Requiring all eight actual quiz columns prevents a future schema/API drift
+    // from making an inert property-existence check look like a passed control.
+    $reviewfields = [
+        'reviewattempt',
+        'reviewcorrectness',
+        'reviewmaxmarks',
+        'reviewmarks',
+        'reviewspecificfeedback',
+        'reviewgeneralfeedback',
+        'reviewrightanswer',
+        'reviewoverallfeedback',
+    ];
+    foreach ($reviewfields as $reviewfield) {
+        $assert('objective capstone hides ' . $reviewfield, property_exists($capstone, $reviewfield)
+            && (int)$capstone->{$reviewfield} === 0);
     }
-    $assert('objective capstone review policy exposes review controls to the verifier',
-        $reviewfields > 0);
 
     // Both open skills require the final teacher-entered rubric grade, not a view or upload.
     foreach (['writing', 'speaking'] as $skill) {
