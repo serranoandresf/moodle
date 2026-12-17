@@ -340,6 +340,192 @@ function umi_english_quality_fix_b2_ambiguous_item(): string {
         . '; exactly one correct option; no question attempts existed.';
 }
 
+/**
+ * Verify the EFFECTIVE assessment configuration after the common institutional
+ * gates have been applied. Course builders run their own integrity checks earlier,
+ * against formative defaults; this second pass proves what Moodle will actually
+ * enforce at the end of the deployment.
+ *
+ * @param stdClass $course Moodle course.
+ * @param string $level A1-C2.
+ * @return array Verification totals and failure descriptions.
+ */
+function umi_english_quality_verify_effective_assessment_state(stdClass $course, string $level): array {
+    global $CFG, $DB;
+
+    require_once($CFG->libdir . '/gradelib.php');
+    require_once($CFG->dirroot . '/grade/grading/lib.php');
+    require_once($CFG->dirroot . '/grade/grading/form/rubric/lib.php');
+    require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
+
+    $checks = [];
+    $failures = [];
+    $assert = static function(string $label, bool $passed) use (&$checks, &$failures): void {
+        $checks[$label] = $passed;
+        if (!$passed) {
+            $failures[] = $label;
+        }
+    };
+    $getcm = static function(string $idnumber) use ($DB, $course): stdClass {
+        return $DB->get_record('course_modules', [
+            'course' => $course->id,
+            'idnumber' => $idnumber,
+        ], '*', MUST_EXIST);
+    };
+    $gradeitem = static function(string $module, int $instanceid) {
+        return \\grade_item::fetch([
+            'itemtype' => 'mod',
+            'itemmodule' => $module,
+            'iteminstance' => $instanceid,
+            'itemnumber' => 0,
+        ]);
+    };
+    $gradepasses = static function($item, float $maximum, float $passmark): bool {
+        return $item
+            && abs((float)$item->grademax - $maximum) < 0.001
+            && abs((float)$item->gradepass - $passmark) < 0.001;
+    };
+    $cmgradecompletion = static function(stdClass $cm): bool {
+        return (int)$cm->completion === COMPLETION_TRACKING_AUTOMATIC
+            && (int)$cm->completiongradeitemnumber === 0
+            && (int)$cm->completionpassgrade === 1;
+    };
+    $hascriterion = static function(stdClass $cm) use ($course): bool {
+        return (bool)\\completion_criteria_activity::fetch([
+            'course' => $course->id,
+            'moduleinstance' => (int)$cm->id,
+        ]);
+    };
+    $hasrubric = static function(stdClass $cm): bool {
+        $manager = get_grading_manager(
+            \\context_module::instance((int)$cm->id),
+            'mod_assign',
+            'submissions'
+        );
+        $controller = $manager->get_controller('rubric');
+        return $controller && (bool)$controller->get_definition(true);
+    };
+
+    // Confirm every unit quiz and Writing task after all shared quality gates ran.
+    for ($unit = 1; $unit <= 6; $unit++) {
+        $unitnumber = sprintf('%02d', $unit);
+        $quizcm = $getcm('UDO-ENG-' . $level . '-Q-U' . $unitnumber);
+        $quiz = $DB->get_record('quiz', ['id' => $quizcm->instance], '*', MUST_EXIST);
+        $quizgrade = $gradeitem('quiz', (int)$quiz->id);
+        $assert('unit ' . $unit . ' quiz remains unlimited practice', (int)$quiz->attempts === 0);
+        $assert('unit ' . $unit . ' quiz retains 70/100 pass gate',
+            $gradepasses($quizgrade, 100.0, 70.0));
+        $assert('unit ' . $unit . ' quiz completes only on passing grade',
+            $cmgradecompletion($quizcm));
+        $assert('unit ' . $unit . ' quiz is included in course completion', $hascriterion($quizcm));
+
+        $writingcm = $getcm('UDO-ENG-' . $level . '-U' . $unitnumber . '-WRITING');
+        $writing = $DB->get_record('assign', ['id' => $writingcm->instance], '*', MUST_EXIST);
+        $writinggrade = $gradeitem('assign', (int)$writing->id);
+        $assert('unit ' . $unit . ' Writing requires teacher grade 11.2/16',
+            $gradepasses($writinggrade, 16.0, 11.2));
+        $assert('unit ' . $unit . ' Writing submission alone does not complete',
+            (int)$writing->completionsubmit === 0 && $cmgradecompletion($writingcm));
+        $assert('unit ' . $unit . ' Writing has an active rubric',
+            $hasrubric($writingcm));
+        $assert('unit ' . $unit . ' Writing is included in course completion',
+            $hascriterion($writingcm));
+    }
+
+    // Verify the final objective exam's post-gate state, not earlier pilot defaults.
+    $capstonecm = $getcm('UDO-ENG-' . $level . '-Q-ACHIEVEMENT');
+    $capstone = $DB->get_record('quiz', ['id' => $capstonecm->instance], '*', MUST_EXIST);
+    $capstonegrade = $gradeitem('quiz', (int)$capstone->id);
+    $assert('objective capstone is a single controlled attempt', (int)$capstone->attempts === 1);
+    $assert('objective capstone uses highest-grade deferred feedback',
+        (int)$capstone->grademethod === QUIZ_GRADEHIGHEST
+            && (string)$capstone->preferredbehaviour === 'deferredfeedback');
+    $assert('objective capstone shuffles answers', (int)$capstone->shuffleanswers === 1);
+    $assert('objective capstone has 75/100 pass gate',
+        $gradepasses($capstonegrade, 100.0, 75.0));
+    $assert('objective capstone completes only on passing grade',
+        $cmgradecompletion($capstonecm));
+    $assert('objective capstone is included in course completion',
+        $hascriterion($capstonecm));
+
+    $reviewfields = 0;
+    foreach (['attempt', 'correctness', 'marks', 'specificfeedback', 'generalfeedback',
+        'rightanswer', 'overallfeedback'] as $reviewfield) {
+        foreach (['during', 'immediately', 'open', 'closed'] as $when) {
+            $field = $reviewfield . $when;
+            if (property_exists($capstone, $field)) {
+                $reviewfields++;
+                $assert('objective capstone hides ' . $field, (int)$capstone->{$field} === 0);
+            }
+        }
+    }
+    $assert('objective capstone review policy exposes review controls to the verifier',
+        $reviewfields > 0);
+
+    // Both open skills require the final teacher-entered rubric grade, not a view or upload.
+    foreach (['writing', 'speaking'] as $skill) {
+        $skillcm = $getcm('UDO-ENG-' . $level . '-FINAL-' . strtoupper($skill));
+        $assignment = $DB->get_record('assign', ['id' => $skillcm->instance], '*', MUST_EXIST);
+        $skillgrade = $gradeitem('assign', (int)$assignment->id);
+        $assert('final ' . $skill . ' requires teacher grade 11.2/16',
+            $gradepasses($skillgrade, 16.0, 11.2));
+        $assert('final ' . $skill . ' uses grade-based completion',
+            $cmgradecompletion($skillcm));
+        $assert('final ' . $skill . ' has an active analytic rubric',
+            $hasrubric($skillcm));
+        $assert('final ' . $skill . ' is included in course completion',
+            $hascriterion($skillcm));
+        if ($skill === 'writing') {
+            $assert('final Writing does not auto-complete on submission',
+                (int)$assignment->completionsubmit === 0 && (int)$assignment->nosubmissions === 0);
+        } else {
+            $assert('final Speaking is teacher-observed without file submission',
+                (int)$assignment->nosubmissions === 1 && (int)$assignment->completionsubmit === 0);
+        }
+    }
+
+    // Academic sign-off is a separate hidden grade and cannot inflate student totals.
+    $approvalcm = $getcm('UDO-ENG-' . $level . '-CERT-APPROVAL');
+    $approval = $DB->get_record('assign', ['id' => $approvalcm->instance], '*', MUST_EXIST);
+    $approvalgrade = $gradeitem('assign', (int)$approval->id);
+    $assert('manual academic sign-off is hidden and excluded from student grade totals',
+        $approvalgrade
+            && abs((float)$approvalgrade->gradepass - 100.0) < 0.001
+            && (int)$approvalgrade->hidden === 1
+            && (float)$approvalgrade->aggregationcoef === 0.0
+            && (int)$approvalgrade->weightoverride === 1);
+    $assert('manual academic sign-off uses grade completion and has a course criterion',
+        $cmgradecompletion($approvalcm) && $hascriterion($approvalcm));
+
+    // Moodle's overall and activity criteria must both aggregate with ALL semantics.
+    $overallaggregation = \\completion_aggregation::fetch([
+        'course' => $course->id,
+        'criteriatype' => null,
+    ]);
+    $activityaggregation = \\completion_aggregation::fetch([
+        'course' => $course->id,
+        'criteriatype' => COMPLETION_CRITERIA_TYPE_ACTIVITY,
+    ]);
+    $assert('course completion requires all configured criteria',
+        $overallaggregation
+            && (int)$overallaggregation->method === COMPLETION_AGGREGATION_ALL);
+    $assert('activity completion requires all required activities',
+        $activityaggregation
+            && (int)$activityaggregation->method === COMPLETION_AGGREGATION_ALL);
+
+    if ($failures) {
+        throw new coding_exception(
+            'Post-gate assessment audit failed for ' . $level . ': ' . implode('; ', $failures)
+        );
+    }
+
+    return [
+        'passed' => count($checks),
+        'total' => count($checks),
+        'failures' => [],
+    ];
+}
+
 /** Run after all six course builders and the gated certificate activity builder. */
 function umi_english_apply_quality_gates(): void {
     global $CFG, $DB;
@@ -412,7 +598,14 @@ function umi_english_apply_quality_gates(): void {
         $activityaggregation->setMethod(COMPLETION_AGGREGATION_ALL);
         $activityaggregation->save();
 
+        // Course-builder reports run before this central policy is applied. Re-read
+        // Moodle's final stored state so deployment logs prove the effective gates.
+        $effectiveaudit = umi_english_quality_verify_effective_assessment_state($course, $level);
+
         rebuild_course_cache($course->id, true);
+        mtrace('umi: post-gate assessment audit passed=' . $effectiveaudit['passed'] . '/' . $effectiveaudit['total']
+            . '; objective attempt limit=1; objective pass=75/100; hidden sign-off; '
+            . 'teacher-assessed Writing/Speaking=11.2/16; completion aggregation=ALL.');
         mtrace('umi: assessment quality gates enforced; level=' . $level
             . '; grade-based components=' . count($requiredcmids)
             . '; hidden academic sign-off=' . $approvalcm->id
