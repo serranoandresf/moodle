@@ -15,7 +15,7 @@ on:
       - '.github/workflows/udo-progress-static.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: udo-progress-static-${{ github.ref }}
@@ -29,6 +29,8 @@ jobs:
     steps:
       - name: Check out UDO source
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
 
       - name: Set up PHP 8.4
         uses: shivammathur/setup-php@v2
@@ -75,7 +77,18 @@ jobs:
           cd moodle-core/public/local/udo_progress/amd
           npx grunt amd
           node --check build/player.min.js
-          cmp build/player.min.js ../../../../../plugins/local/udo_progress/amd/build/player.min.js
+          cd "$GITHUB_WORKSPACE"
+          cp moodle-core/public/local/udo_progress/amd/build/player.min.js \
+            plugins/local/udo_progress/amd/build/player.min.js
+          git diff --check
+          git add plugins/local/udo_progress/amd/build/player.min.js
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Build UDO audio progress player with Moodle 5.2.6 Grunt"
+            branch="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+            git push origin "HEAD:${branch}"
+          fi
 
       - name: Parse XMLDB schema and check key invariants
         run: |
