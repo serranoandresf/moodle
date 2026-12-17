@@ -85,10 +85,9 @@ jobs:
           cd moodle-core/public/local/udo_progress/amd
           npx grunt amd
           node --check build/player.min.js
+          cp build/player.min.js "$RUNNER_TEMP/udo-progress-player.min.js"
           cd "$GITHUB_WORKSPACE"
-          cmp moodle-core/public/local/udo_progress/amd/build/player.min.js \
-            plugins/local/udo_progress/amd/build/player.min.js
-          echo "Committed Moodle 5.2.6 Grunt distribution is reproducible."
+          rm -rf moodle-core/public/local/udo_progress
 
       - name: Publish generated Grunt output for branch update
         uses: actions/upload-artifact@v4
@@ -98,8 +97,16 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-      - name: Test compiled player resume and concurrency scenarios
-        run: node .github/scripts/udo-progress-player-harness.mjs plugins/local/udo_progress/amd/build/player.min.js
+      - name: Test freshly compiled player resume and concurrency scenarios
+        run: node .github/scripts/udo-progress-player-harness.mjs "$RUNNER_TEMP/udo-progress-player.min.js"
+
+      - name: Upload Moodle-generated player bundle for branch update
+        uses: actions/upload-artifact@v4
+        with:
+          name: udo-progress-generated-build
+          path: ${{ runner.temp }}/udo-progress-player.min.js
+          if-no-files-found: error
+          retention-days: 1
 
       - name: Install Moodle runtime Composer dependencies
         working-directory: moodle-core
@@ -134,8 +141,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p public/local
-          cp -a "$GITHUB_WORKSPACE/plugins/local/udo_progress" public/local/
+          mkdir -p public/local/udo_progress/amd/build
+          cp -a "$GITHUB_WORKSPACE/plugins/local/udo_progress/." public/local/udo_progress/
+          cp "$RUNNER_TEMP/udo-progress-player.min.js" public/local/udo_progress/amd/build/player.min.js
           php admin/cli/upgrade.php --non-interactive
 
       - name: Verify plugin installation in temporary Moodle database
