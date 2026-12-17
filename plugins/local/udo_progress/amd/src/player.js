@@ -28,9 +28,15 @@ import Ajax from 'core/ajax';
                 return null;
             }
             const data = JSON.parse(raw);
+            const baserevision = Number(data?.baserevision);
+            const filehash = String(data?.filehash || '');
             if (!data || !Number.isFinite(Number(data.position)) ||
                     !Number.isFinite(Number(data.duration)) ||
-                    !Number.isFinite(Number(data.updatedAt))) {
+                    Number(data.duration) < 0.1 || Number(data.duration) > 7200 ||
+                    !Number.isFinite(Number(data.updatedAt)) ||
+                    !Number.isInteger(baserevision) || baserevision < 0 ||
+                    !FILEHASH_PATTERN.test(filehash)) {
+                window.localStorage.removeItem(key);
                 return null;
             }
             return {
@@ -38,8 +44,8 @@ import Ajax from 'core/ajax';
                 duration: Math.max(0, Number(data.duration)),
                 playedseconds: Math.max(0, Math.min(86400, Number(data.playedseconds) || 0)),
                 updatedAt: Number(data.updatedAt),
-                filehash: String(data.filehash || ''),
-                baserevision: Math.max(0, Number(data.baserevision) || 0)
+                filehash,
+                baserevision
             };
         } catch (error) {
             return null;
@@ -62,7 +68,7 @@ import Ajax from 'core/ajax';
         const storageKey = 'udo:audio-progress:v2:' + userid + ':' + cmid + ':' + filename;
         const localPending = readPending(storageKey);
 
-        if (localPending && localPending.filehash && localPending.filehash !== expectedFilehash) {
+        if (localPending && localPending.filehash !== expectedFilehash) {
             try {
                 window.localStorage.removeItem(storageKey);
             } catch (error) {
@@ -70,8 +76,8 @@ import Ajax from 'core/ajax';
             }
         }
 
-        const usablePending = localPending &&
-            (!localPending.filehash || localPending.filehash === expectedFilehash) ? localPending : null;
+        const usablePending = localPending && localPending.filehash === expectedFilehash ?
+            localPending : null;
 
         let pendingPosition = usablePending ? usablePending.position : 0;
         let pendingDuration = usablePending ? usablePending.duration : 0;
