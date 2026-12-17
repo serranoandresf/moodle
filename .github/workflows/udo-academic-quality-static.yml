@@ -50,6 +50,30 @@ jobs:
               "Effective audit must run after activity completion aggregation is saved."
           )
 
+          capstone_start = source.find("function umi_english_quality_capstone_quiz")
+          capstone_end = source.find("function umi_english_quality_final_skill", capstone_start)
+          capstone = source[capstone_start:capstone_end]
+          audit = source[audit_start:runner_start]
+          review_fields = [
+              "reviewattempt",
+              "reviewcorrectness",
+              "reviewmaxmarks",
+              "reviewmarks",
+              "reviewspecificfeedback",
+              "reviewgeneralfeedback",
+              "reviewrightanswer",
+              "reviewoverallfeedback",
+          ]
+          for field in review_fields:
+              assert f"'{field}'" in capstone, f"Capstone does not configure Moodle review mask {field}."
+              assert f"'{field}'" in audit, f"Post-gate audit does not read Moodle review mask {field}."
+          assert "$quiz->{$reviewfield} = 0;" in capstone, (
+              "Every Moodle quiz review bitmask must be set to zero."
+          )
+          assert "$field = $reviewfield . $when;" not in source, (
+              "Per-window property names are not Moodle 5.2 quiz database fields."
+          )
+
           required_checks = [
               "unit ' . $unit . ' quiz remains unlimited practice",
               "gradepasses($quizgrade, 100.0, 70.0)",
