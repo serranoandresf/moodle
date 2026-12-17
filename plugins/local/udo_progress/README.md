@@ -34,15 +34,17 @@ This branch is a proposal and is not installed on the live campus. Do not merge 
 
 ## Checks run during draft review
 
-The following checks have been performed against the branch source. They are useful regression checks, but do not replace Moodle acceptance testing:
+GitHub Actions run 26 completed successfully against this branch. The workflow used a clean Moodle 5.2.6 checkout and temporary PostgreSQL 17; it did not connect to the production campus.
 
-- The exact ESM source parses in Node.js 22.
-- Moodle 5.2.6's own Grunt toolchain successfully transpiled/minified the ESM module into the AMD distribution file in `amd/build/player.min.js`; this generated file is committed to the branch.
-- GitHub Actions ran PHP lint on every plugin PHP file, the ESM syntax check, the actual Moodle 5.2.6 Grunt build, and XML/schema invariant checks successfully.
-- A controlled harness executing the exact AMD module passed these scenarios: a delayed first server read after playback starts; a matching offline retry; a stale second-device revision conflict; a changed media hash that discards the old retry; and a second save queued during an in-flight write using the revision returned by the first write.
+- PHP lint passed on every PHP file in the plugin, and the exact ESM source parsed in Node.js 22.
+- Moodle 5.2.6's Grunt toolchain generated the AMD distribution, and the clean generated file matched the committed `amd/build/player.min.js` byte-for-byte.
+- The compiled player passed all six deterministic cases: delayed first server read after playback starts; matching offline retry; offline retry restored before a Play action while the first server read is delayed; stale second-device revision conflict; changed media hash discarding an old retry; and a second save queued during an in-flight write using the revision returned by the first write.
+- A clean Moodle 5.2.6 installation with temporary PostgreSQL completed. Moodle's CLI upgrade installed `local_udo_progress` v2026121406, created `local_udo_media_progress`, loaded its privacy/AJAX/hook/observer classes, and registered the two AJAX functions, the footer hook, and both cleanup observers.
+- XMLDB XML well-formedness and the expected fields/index invariants passed.
+- Static checks verified explicit guest-session rejection in both AJAX endpoints. A real authenticated guest-session request still belongs to the remaining acceptance tests.
 - A static review of the six course builders found all 36 expected dialogue filenames and matching A1–C2 player wrappers.
 
-These checks do not execute Moodle's AJAX dispatcher, PHP, XMLDB installation/upgrade, real browser media stack, database locking or authenticated end-to-end student flows.
+These automated checks do not replace authenticated real-browser/device acceptance tests, Moodle privacy export/deletion exercises, concurrent database-lock testing under actual requests, or a backup/restore drill. The plugin remains uninstalled in production.
 
 ## Validation checklist before production
 
