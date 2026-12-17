@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - 'plugins/local/udo_progress/**'
+      - '.github/scripts/udo-progress-player-harness.mjs'
       - '.github/workflows/udo-progress-static.yml'
 permissions:
   contents: read
@@ -200,6 +201,50 @@ jobs:
           }
           echo "PASS: Moodle 5.2.6 installed local_udo_progress v" . $version .
               ", created its table, and loaded its classes and registrations." . PHP_EOL;
+          PHP
+
+      - name: Exercise UDO plugin schema upgrade from the earlier draft
+        working-directory: moodle-core
+        shell: bash
+        run: |
+          set -euo pipefail
+          php <<'PHP'
+          <?php
+          define("CLI_SCRIPT", true);
+          require "config.php";
+          global $DB;
+          $table = new xmldb_table("local_udo_media_progress");
+          $field = new xmldb_field("revision");
+          $dbman = $DB->get_manager();
+          if (!$dbman->field_exists($table, $field)) {
+              throw new RuntimeException("Cannot simulate the earlier schema: revision field is missing.");
+          }
+          $dbman->drop_field($table, $field);
+          $DB->set_field("config_plugins", "value", "2026121405", [
+              "plugin" => "local_udo_progress",
+              "name" => "version",
+          ]);
+          echo "Prepared previous plugin schema version 2026121405." . PHP_EOL;
+          PHP
+          php admin/cli/upgrade.php --non-interactive
+          php <<'PHP'
+          <?php
+          define("CLI_SCRIPT", true);
+          require "config.php";
+          global $DB;
+          $table = new xmldb_table("local_udo_media_progress");
+          $field = new xmldb_field("revision");
+          if (!$DB->get_manager()->field_exists($table, $field)) {
+              throw new RuntimeException("Upgrade did not restore the revision column.");
+          }
+          $version = $DB->get_field("config_plugins", "value", [
+              "plugin" => "local_udo_progress",
+              "name" => "version",
+          ], IGNORE_MISSING);
+          if ((int)$version !== 2026121406) {
+              throw new RuntimeException("Plugin upgrade did not advance to 2026121406.");
+          }
+          echo "PASS: previous draft schema upgraded to v" . $version . " with revision column restored." . PHP_EOL;
           PHP
 
       - name: Parse XMLDB schema and check key invariants
