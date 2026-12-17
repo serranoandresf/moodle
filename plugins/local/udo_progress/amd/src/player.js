@@ -266,6 +266,7 @@ import Ajax from 'core/ajax';
                 serverRevision = Math.max(0, Number(saved.revision || 0));
                 const localIsNewer = dirty && pendingFilehash === expectedFilehash &&
                     pendingBaseRevision === serverRevision;
+                const serverSupersedesLocal = dirty && !localIsNewer;
                 let resumePosition = Number(saved.position || 0);
 
                 if (localIsNewer) {
@@ -283,14 +284,24 @@ import Ajax from 'core/ajax';
                 // (for example, after a temporary network outage). Never let that
                 // late response be followed by a lower-position save that erases the
                 // already-confirmed server resume point.
-                if (Number.isFinite(resumePosition) && resumePosition > 1 &&
+                if (Number.isFinite(resumePosition) && resumePosition >= 0 &&
                         Number.isFinite(audio.duration) && audio.duration > 0.1) {
                     const resumeTarget = Math.min(resumePosition, Math.max(0, audio.duration - 0.25));
-                    if (resumeTarget > audio.currentTime + 1) {
+                    const needsServerRewind = serverSupersedesLocal &&
+                        Math.abs(resumeTarget - audio.currentTime) > 1;
+                    const needsResumeForward = !serverSupersedesLocal &&
+                        resumeTarget > audio.currentTime + 1;
+                    if (needsServerRewind || needsResumeForward) {
                         audio.currentTime = resumeTarget;
                         previousMediaTime = resumeTarget;
-                        status.textContent = 'Se recuperó el último avance guardado: ' +
-                            formatTime(resumeTarget) + '. Puedes continuar desde allí.';
+                        if (serverSupersedesLocal) {
+                            status.textContent = 'Otro dispositivo guardó un avance confirmado. ' +
+                                'Se descartó la cola antigua y se recuperó el punto del servidor: ' +
+                                formatTime(resumeTarget) + '.';
+                        } else {
+                            status.textContent = 'Se recuperó el último avance guardado: ' +
+                                formatTime(resumeTarget) + '. Puedes continuar desde allí.';
+                        }
                     }
                 }
             } catch (error) {
