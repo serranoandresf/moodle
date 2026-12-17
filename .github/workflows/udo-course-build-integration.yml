@@ -159,6 +159,7 @@ jobs:
           define('CLI_SCRIPT', true);
           require 'config.php';
           require_once($CFG->libdir . '/gradelib.php');
+          require_once($CFG->dirroot . '/completion/criteria/completion_criteria.php');
           require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
           require_once($CFG->dirroot . '/completion/completion_aggregation.php');
           global $DB;
