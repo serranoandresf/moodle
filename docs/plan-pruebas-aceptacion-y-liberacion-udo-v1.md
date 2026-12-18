@@ -67,6 +67,8 @@ Probar al menos cuentas independientes de Superadministrador, Administrador, Doc
 La aprobación académica final es un permiso distinto de la calificación ordinaria. Verificar que el docente de curso pueda calificar Writing/Speaking pero no otorgar el sign-off final; únicamente el Revisor académico designado para el nivel debe poder hacerlo. La cuenta superadministradora se prueba como operación excepcional auditada y nunca como sustituto de este rol.
 
 Verificar que:
+**Diseño de prueba de permisos:** validar el `mod/assign:grade` en contexto de actividad. `Prevent` debe quitar la autorización heredada al docente ordinario y `Allow` debe habilitarla al Revisor académico designado; `Prohibit` no debe usarse en esta combinación porque no admite excepción por otro rol. Probar una misma cuenta con dos roles para confirmar que el resultado coincide con la resolución de permisos de Moodle 5.2.
+
 - el estudiante solo acceda a cursos matriculados y sus propias calificaciones/evidencias;
 - no pueda editar cursos, ver bancos/llaves docentes, calificar ni aprobar certificados;
 - el docente solo acceda a los cursos asignados y pueda calificar tareas autorizadas;
