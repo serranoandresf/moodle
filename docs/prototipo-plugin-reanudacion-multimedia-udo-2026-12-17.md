@@ -59,7 +59,7 @@ La clave única relaciona usuario, actividad, nombre y hash del archivo. Un arch
 1. Al abrir una actividad Page visible, el plugin detecta audio/video servido desde el área protegida de archivos Moodle.
 2. Consulta al servidor la posición más reciente del usuario.
 3. Si existe un avance suficiente, ofrece reanudar desde ese punto.
-4. Durante la reproducción guarda cada 15 segundos y al pausar/finalizar.
+4. Durante la reproducción guarda cada 15 segundos y al pausar, al mover intencionalmente la posición tras haber iniciado la reproducción y al finalizar.
 5. Si otro dispositivo guardó una versión más reciente, el servicio devuelve un conflicto en vez de sobrescribirlo silenciosamente.
 6. Si la llamada falla, muestra que el progreso no está confirmado. La interfaz no convierte esa reproducción en una nota ni en finalización académica.
 
@@ -93,6 +93,7 @@ Se incluyó `tests/lint.sh` para ejecutar en un entorno de desarrollo que tenga 
 Pruebas funcionales obligatorias antes de liberar:
 - dos navegadores y dos dispositivos con el mismo usuario;
 - interrupción de red y pérdida de conexión;
+- búsqueda manual de posición mientras está pausado, sin convertirla en evidencia de Listening;
 - conflicto de dos dispositivos;
 - cambio de hash del archivo;
 - archivo no autorizado o usuario sin acceso;
