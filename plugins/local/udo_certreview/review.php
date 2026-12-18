@@ -167,6 +167,12 @@ if ($userid) {
             'class' => 'btn btn-warning',
         ]);
         echo html_writer::end_tag('form');
+    } else if ($activeapproval && $approvalstale) {
+        // The previous public certificate code must be invalidated before a fresh approval.
+        echo $OUTPUT->notification(
+            get_string('invalidatebefore_reapprove', 'local_udo_certreview'),
+            'warning'
+        );
     } else if ($activeapproval && !$approvalstale) {
         echo $OUTPUT->notification(
             get_string('approvalrecorded', 'local_udo_certreview') . ' #' . (int)$latest->id,
