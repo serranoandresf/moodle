@@ -1,6 +1,6 @@
 # local_udo_mediaresume — QA scaffold
 
-Status: ALPHA 0.1.0 (plugin version 2026121701) / QA branch only. Not installed in production.
+Status: ALPHA 0.1.0 (plugin version 2026121702) / QA branch only. Not installed in production.
 
 This local Moodle plugin prototype stores the last server-confirmed position of audio/video files embedded in Moodle Page activities. It is designed for the current UDO media layout (Moodle Page file area, itemid 0, root filename).
 
@@ -19,7 +19,8 @@ This local Moodle plugin prototype stores the last server-confirmed position of 
 ## Important limits
 
 - The current pilot builders store audio files at the root of Moodle Page file areas. Nested file paths are not supported by this first scaffold.
-- The current UDO builders use audio elements. The controller recognises video elements for future use, but the project does not yet have an approved video delivery path.
+- The current UDO Page builders use audio elements. The controller recognises video elements for future use, but the project does not yet have an approved video delivery path.
+- This first version tracks only files in a Moodle Page activity's `mod_page/content` file area. Audio embedded in Quiz question text (for example, the A2 achievement exam) is not tracked by this plugin; Moodle still stores the Quiz attempt, but this plugin does not resume the question-level audio position.
 - Browser-unload saves are best-effort only. The last server acknowledgement is authoritative. The periodic save interval is 15 seconds, so a sudden failure may lose up to one interval of unconfirmed playback.
 - Seeking to the end does not mark anything complete or award a grade.
 - A resource with a new content hash receives a separate progress record; an old position is never applied to a different media version.
