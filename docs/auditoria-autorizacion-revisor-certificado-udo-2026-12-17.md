@@ -36,6 +36,24 @@ La revisión no afirma que un estudiante pueda otorgarse la nota a sí mismo; es
 
 **Severidad:** bloqueante para emisión real de certificados.
 
+## 4.1 Diseño de permisos a validar en Moodle 5.2
+
+La API de acceso de Moodle resuelve permisos en un árbol de contextos (sistema, curso, actividad) y combina los roles asignados. Los permisos pueden heredarse o sobreescribirse en el contexto de la actividad. La documentación oficial especifica:
+- `CAP_PREVENT` retira el permiso de ese rol en el contexto, pero otro rol que tenga `CAP_ALLOW` puede otorgarlo de nuevo.
+- `CAP_PROHIBIT` es absoluto y no puede ser superado por otro rol.
+- Si en el mismo contexto se combina un rol con `ALLOW` y otro con `PREVENT`, prevalece `ALLOW`.
+
+Por lo tanto, la estrategia candidata para el sign-off es:
+1. Crear un rol separado **Revisor académico** con privilegios mínimos de consulta del curso y sin capacidad general para calificar actividades ordinarias.
+2. Asignar a esa persona el rol en el curso, después de aprobación institucional, para que pueda ver el expediente y las evidencias.
+3. En cada actividad `UDO-ENG-[nivel]-CERT-APPROVAL`, sobreescribir `mod/assign:grade`: aplicar `PREVENT` a los roles ordinarios que tengan autorización heredada para calificar y `ALLOW` al rol Revisor académico en ese contexto de actividad.
+4. No utilizar `PROHIBIT` en este diseño, porque también bloquearía a una persona que tuviera el rol de Revisor académico y otro rol docente.
+5. Mantener las cuentas de administración del sitio fuera del flujo ordinario; Moodle no convierte a un rol personalizado en límite absoluto para un administrador de sitio. Toda excepción administrativa debe quedar sometida a auditoría y revisión.
+
+Referencias técnicas oficiales: [Roles API Moodle 5.2](https://moodledev.io/docs/5.2/apis/subsystems/roles), [Access API Moodle 5.2](https://moodledev.io/docs/5.2/apis/subsystems/access) y [Override permissions](https://docs.moodle.org/500/en/Override_roles).
+
+**Límite:** este diseño no está implementado. Debe probarse en un Moodle 5.2.6 aislado, en particular la interacción entre `PREVENT` y `ALLOW`, el acceso del revisor a la actividad restringida por finalización y el comportamiento de cuentas administradoras. No aplicar overrides por conjetura en producción.
+
 ## 4. Solución requerida antes de liberar certificados
 
 1. Definir formalmente el rol **Revisor académico** y quién puede asignarlo.
