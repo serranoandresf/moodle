@@ -692,17 +692,30 @@ function umi_english_apply_quality_gates(): void {
         $approvalcm = $DB->get_record('course_modules', [
             'course' => $course->id, 'idnumber' => $approvalid,
         ], '*', MUST_EXIST);
-        $approval = $DB->get_record('assign', ['id' => $approvalcm->instance], '*', MUST_EXIST);
-        $approvalgrade = \grade_item::fetch([
-            'itemtype' => 'mod', 'itemmodule' => 'assign',
-            'iteminstance' => $approval->id, 'itemnumber' => 0,
+        $approvalmodule = $DB->get_field('modules', 'name', ['id' => $approvalcm->module], IGNORE_MISSING);
+        if ($approvalmodule !== 'page'
+            || (int)$approvalcm->completion !== COMPLETION_TRACKING_MANUAL
+            || (int)$approvalcm->completionview !== 0
+            || (int)$approvalcm->visible !== 0
+            || (int)$approvalcm->visibleoncoursepage !== 0
+            || !empty($approvalcm->availability)
+            || !empty($approvalcm->completiongradeitemnumber)
+            || (int)$approvalcm->completionpassgrade !== 0) {
+            throw new coding_exception('Academic approval marker is not a hidden unrestricted manual-completion Page in ' . $level . '.');
+        }
+        $approvalcontextid = context_module::instance((int)$approvalcm->id)->id;
+        $approvalroles = $DB->get_records('role');
+        $approvaltoggleprohibits = $DB->count_records('role_capabilities', [
+            'contextid' => $approvalcontextid,
+            'capability' => 'moodle/course:togglecompletion',
+            'permission' => CAP_PROHIBIT,
         ]);
-        if (!$approvalgrade
-            || abs((float)$approvalgrade->gradepass - 100.0) > 0.001
-            || (float)$approvalgrade->aggregationcoef !== 0.0
-            || (int)$approvalgrade->weightoverride !== 1
-            || (int)$approvalgrade->hidden === 0) {
-            throw new coding_exception('Manual academic sign-off is not protected from student totals in ' . $level . '.');
+        if ($approvaltoggleprohibits !== count($approvalroles)) {
+            throw new coding_exception('Academic approval marker can still be toggled by a normal role in ' . $level . '.');
+        }
+        $approvalpage = $DB->get_record('page', ['id' => $approvalcm->instance], '*', MUST_EXIST);
+        if (!str_contains((string)$approvalpage->content, 'local_udo_certreview')) {
+            throw new coding_exception('Academic approval marker does not explain the dedicated server-side reviewer workflow in ' . $level . '.');
         }
         umi_english_quality_ensure_criterion($course, $approvalcm);
 
