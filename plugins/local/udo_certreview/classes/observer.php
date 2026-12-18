@@ -199,8 +199,9 @@ final class observer {
      * @return int Number of issue records removed.
      */
     public static function revoke_residual_issues_for_student(\stdClass $course, int $userid, string $reason): int {
-        global $DB;
+        global $CFG, $DB;
 
+        require_once($CFG->libdir . '/completionlib.php');
         $level = review_manager::get_level($course);
         $certificatecm = $DB->get_record('course_modules', [
             'course' => (int)$course->id,
