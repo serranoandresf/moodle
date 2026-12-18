@@ -171,13 +171,12 @@ function umi_english_certificate_refresh_course_copy(
  * Ensure an A4 certificate template with student, level, issue date, unique code and QR.
  */
 /**
- * Create the academic approval gate.
+ * Create the hidden manual-completion marker for academic approval.
  *
- * Unit Writing submissions are evidence receipts and the final skill activities
- * require a teacher grade, but no institution-approved aggregate PASS threshold
- * exists in the curriculum package. Therefore certificate issuance additionally
- * requires an authorised academic reviewer to mark this hidden gate 100/100.
- * This grade is a one-bit approval flag, not a student score or course weighting.
+ * The dedicated local UDO Academic Review component records a server-side
+ * approval only after validating every prerequisite for the target learner.
+ * This marker is not a grade and must never be completed through a learner
+ * toggle or a normal Assignment grading form.
  */
 function umi_english_certificate_ensure_academic_approval(
     stdClass $course,
@@ -235,13 +234,23 @@ function umi_english_certificate_ensure_academic_approval(
         }
     }
 
-    // Hide any previously migrated Assignment record; it is retained only for
-    // historical traceability and is not a certificate prerequisite.
-    $legacycm = $DB->get_record('course_modules', [
-        'course' => $course->id,
-        'idnumber' => $legacyidnumber,
-    ], '*', IGNORE_MISSING);
-    if ($legacycm) {
+    // Hide all previously migrated Assignment records, including any suffixed
+    // idnumber created to avoid collisions. They are retained only for history.
+    $legacycms = $DB->get_records_select(
+        'course_modules',
+        'course = :courseid AND (idnumber = :legacyidnumber OR idnumber LIKE :legacysuffixed)',
+        [
+            'courseid' => $course->id,
+            'legacyidnumber' => $legacyidnumber,
+            'legacysuffixed' => $legacyidnumber . '-%',
+        ]
+    );
+    foreach ($legacycms as $legacycm) {
+        $legacymodulename = $DB->get_field('modules', 'name', ['id' => $legacycm->module], IGNORE_MISSING);
+        if ($legacymodulename !== 'assign') {
+            continue;
+        }
+
         $DB->set_field('course_modules', 'availability', null, ['id' => $legacycm->id]);
         $DB->set_field('course_modules', 'visible', 0, ['id' => $legacycm->id]);
         $DB->set_field('course_modules', 'visibleoncoursepage', 0, ['id' => $legacycm->id]);
