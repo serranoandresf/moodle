@@ -89,6 +89,8 @@ grep -Fq "get_string('approvalstale'" review.php
 
 grep -Fq "core_privacy" classes/privacy/provider.php
 grep -Fq "get_contexts_for_userid" classes/privacy/provider.php
+grep -Fq "courseid1" classes/privacy/provider.php
+grep -Fq "courseid2" classes/privacy/provider.php
 grep -Fq "get_users_in_context" classes/privacy/provider.php
 grep -Fq "export_user_data" classes/privacy/provider.php
 grep -Fq "delete_data_for_user" classes/privacy/provider.php
