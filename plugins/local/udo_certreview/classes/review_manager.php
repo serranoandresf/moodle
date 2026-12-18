@@ -221,6 +221,9 @@ class review_manager {
                 'finalgrade' => null,
                 'grademax' => null,
                 'gradepass' => null,
+                'gradetimemodified' => null,
+                'gradeusermodified' => null,
+                'completiontimemodified' => null,
                 'cmid' => null,
             ];
 
@@ -281,6 +284,8 @@ class review_manager {
                 continue;
             }
             $row['finalgrade'] = (float)$grade->finalgrade;
+            $row['gradetimemodified'] = (int)$grade->timemodified;
+            $row['gradeusermodified'] = (int)$grade->usermodified;
 
             $cmInfo = $modinfo->get_cm((int)$cm->id);
             $completion->update_state($cmInfo, COMPLETION_UNKNOWN, $userid);
@@ -309,6 +314,7 @@ class review_manager {
 
             $row['status'] = 'passed';
             $row['timecompleted'] = (int)$completiondata->timecompleted;
+            $row['completiontimemodified'] = (int)$completiondata->timemodified;
             $evidence[] = $row;
         }
 
@@ -402,11 +408,36 @@ class review_manager {
             }
         }
 
+        // Hash only the academic evidence identity and its current Moodle records.
+        // Reviewer identity, comment and review timestamp live in separate audit fields.
+        $evidenceidentity = [
+            'courseid' => (int)$course->id,
+            'courseidnumber' => (string)$course->idnumber,
+            'level' => $level,
+            'studentid' => $userid,
+            'policyversion' => self::POLICY_VERSION,
+            'activities' => $evidence,
+        ];
+        $evidencejson = json_encode($evidenceidentity, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if (!$evidencejson) {
+            $failures[] = 'Could not serialize the current academic evidence snapshot.';
+            $evidencejson = '{}';
+        }
+        $evidencehash = hash('sha256', $evidencejson);
+        $approvalstale = $latest
+            && $latest->decision === 'approve'
+            && $markerdata
+            && (int)$markerdata->completionstate === COMPLETION_COMPLETE
+            && !hash_equals((string)$latest->evidencehash, $evidencehash);
+
         return [
             'eligible' => !$failures,
             'level' => $level,
             'failures' => $failures,
             'evidence' => $evidence,
+            'evidencejson' => $evidencejson,
+            'evidencehash' => $evidencehash,
+            'approvalstale' => (bool)$approvalstale,
             'marker' => $marker,
             'markerdata' => $markerdata,
             'latestdecision' => $latest,
@@ -505,36 +536,31 @@ class review_manager {
             $markerinfo = $modinfo->get_cm((int)$marker->id);
             $markerdata = $completion->get_data($markerinfo, false, $userid);
 
-            if ($latest && $latest->decision === 'approve') {
-                if ((int)$markerdata->completionstate === COMPLETION_COMPLETE) {
-                    return [
-                        'saved' => true,
-                        'alreadyapproved' => true,
-                        'decisionid' => (int)$latest->id,
-                    ];
-                }
+            $markerstate = (int)$markerdata->completionstate;
+            $approvalstale = !empty($inspection['approvalstale']);
+
+            if ($latest && $latest->decision === 'approve'
+                && $markerstate === COMPLETION_COMPLETE
+                && !$approvalstale) {
+                return [
+                    'saved' => true,
+                    'alreadyapproved' => true,
+                    'decisionid' => (int)$latest->id,
+                ];
+            }
+
+            if ($markerstate !== COMPLETION_INCOMPLETE
+                && !($markerstate === COMPLETION_COMPLETE && $latest
+                    && $latest->decision === 'approve' && $approvalstale)) {
+                throw new \moodle_exception('markerblocked', 'local_udo_certreview');
+            }
+            if ($latest && $latest->decision === 'approve'
+                && $markerstate === COMPLETION_INCOMPLETE) {
                 throw new \moodle_exception('markerblocked', 'local_udo_certreview');
             }
 
-            if ((int)$markerdata->completionstate !== COMPLETION_INCOMPLETE) {
-                throw new \moodle_exception('markerblocked', 'local_udo_certreview');
-            }
-
-            $evidence = [
-                'courseid' => (int)$course->id,
-                'courseidnumber' => (string)$course->idnumber,
-                'level' => $level,
-                'studentid' => $userid,
-                'reviewerid' => (int)$USER->id,
-                'policyversion' => self::POLICY_VERSION,
-                'checkedat' => time(),
-                'activities' => $inspection['evidence'],
-            ];
-            $evidencejson = json_encode($evidence, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-            if (!$evidencejson) {
-                throw new \coding_exception('Could not serialize UDO approval evidence.');
-            }
-            $evidencehash = hash('sha256', $evidencejson);
+            $evidencejson = $inspection['evidencejson'];
+            $evidencehash = $inspection['evidencehash'];
             $comment = clean_param($comment, PARAM_TEXT);
             $comment = \core_text::substr($comment, 0, 2000);
 
@@ -555,6 +581,16 @@ class review_manager {
                     'timecreated' => time(),
                 ];
                 $decisionid = $DB->insert_record('local_udo_certreview', $decision);
+
+                // If academic grades/evidence changed after a prior approval, clear and
+                // reapply the marker in this transaction so the old approval is not reused.
+                if ($markerstate === COMPLETION_COMPLETE && $approvalstale) {
+                    $completion->update_state($markerinfo, COMPLETION_INCOMPLETE, $userid, false);
+                    $cleared = $completion->get_data($markerinfo, false, $userid);
+                    if ((int)$cleared->completionstate !== COMPLETION_INCOMPLETE) {
+                        throw new \coding_exception('Moodle could not clear a stale academic approval marker.');
+                    }
+                }
 
                 // Manual completion is updated through Moodle's supported API for the target student.
                 // No gradebook row or Assignment grade is written by this workflow.
