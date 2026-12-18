@@ -85,7 +85,7 @@ Se incluyó `tests/lint.sh` para ejecutar en un entorno de desarrollo que tenga 
 - `php -l` en todos los PHP del plugin;
 - parseo de `install.xml`;
 - `node --check` del AMD fuente y artefacto;
-- verificación de igualdad entre el AMD fuente y el artefacto cargado;
+- comprobación de existencia y sintaxis de los archivos AMD fuente y artefacto;
 - comprobación de que se declaren los dos servicios AJAX y de que el código no depende de `localStorage` o `sessionStorage`.
 
 Comprobaciones preliminares realizadas el 17/12/2026 sobre copias exactas recuperadas de la rama: `bash -n` del script de lint: **PASS**; parseo XML y comprobación estructural del archivo `install.xml` (tabla, campos requeridos y clave única): **PASS**. Estas pruebas no ejecutaron los comandos internos del lint ni validaron el esquema contra Moodle Core.
