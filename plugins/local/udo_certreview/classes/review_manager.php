@@ -618,8 +618,12 @@ class review_manager {
                     $observationvalid = preg_match('/observaci[oó]n:\\s*(.{20,})/isu', $feedbacktext, $observationmatch) === 1;
                     if ($datevalid) {
                         $dateparts = explode('-', $datematch[1]);
+                        $observationday = strtotime($datematch[1] . ' 00:00:00');
+                        $today = strtotime(date('Y-m-d') . ' 00:00:00');
                         $datevalid = checkdate((int)$dateparts[1], (int)$dateparts[2], (int)$dateparts[0])
-                            && strtotime($datematch[1] . ' 23:59:59') <= time();
+                            && $observationday !== false
+                            && $today !== false
+                            && $observationday <= $today;
                     }
                     if ($durationvalid) {
                         $durationvalid = (int)$durationmatch[1] >= 1 && (int)$durationmatch[1] <= 180;
