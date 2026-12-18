@@ -38,7 +38,7 @@ $string['privacy:metadata:local_udo_certreview:policyversion'] = 'Version of the
 $string['privacy:metadata:local_udo_certreview:sequence'] = 'Sequential decision number for the course and student.';
 $string['privacy:metadata:local_udo_certreview:previousid'] = 'Reference to the prior decision in the same record.';
 $string['privacy:exportpath'] = 'Academic review history';
-$string['privacy:deletedmarker'] = 'Deleting an approval decision also clears the student academic completion marker; any issued certificate requires separate review/revocation.';
+$string['privacy:deletedmarker'] = 'Deleting a student academic record clears the completion marker and removes Custom Certificate issue records to invalidate public codes. Downloaded PDF copies cannot be physically recalled.';
 
 $string['approvalstale'] = 'The previous approval no longer matches the current evidence or the learner no longer meets a requirement. It must not be treated as current.';
 $string['approvalinvalidated'] = 'The approval was invalidated, the marker returned to pending, and the Custom Certificate issue records were deleted. The public code no longer verifies. PDF copies already downloaded cannot be physically recalled.';
@@ -47,3 +47,5 @@ $string['invalidationreason'] = 'Reason for invalidation';
 $string['notinvalidatable'] = 'No current approval can be invalidated or the evidence still matches the approved snapshot.';
 $string['revalidationrequired'] = 'Evidence has changed since the last approval. Review every item again before recording a new decision.';
 $string['revalidateapprove'] = 'Revalidate and record approval';
+
+$string['taskrevalidateapprovals'] = 'Automatically revalidate UDO English approvals';
