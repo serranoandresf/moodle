@@ -74,7 +74,7 @@ El verificador solo lee/descarga el archivo y crea archivos temporales locales q
 ## 4. Pruebas realizadas aquí
 
 - `bash -n` sobre el nuevo script: **PASS**.
-- Prueba local sintética con un archivo tar.gz de muestra, una estructura `moodledata/filedir` y un comando `pg_restore` simulado: **PASS**.
+- Prueba local sintética con un archivo tar.gz de muestra, una estructura `moodledata/filedir` y un comando `pg_restore` simulado: **PASS**.\n- Pruebas negativas: se rechazó un archivo sin `moodledata/filedir`, un archivo gzip/tar corrupto y una clave de día no válida: **PASS**.
 - No se usó un archivo de producción, credenciales S3 ni la base de datos de la Universidad.
 - No se ha ejecutado el verificador dentro del contenedor de producción; la herramienta solo está en esta rama.
 - No se ha probado una restauración completa.
