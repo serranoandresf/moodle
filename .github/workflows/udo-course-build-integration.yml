@@ -10,6 +10,7 @@ on:
       - 'udo-english-certification-quality.php'
       - 'udo-english-certificates.php'
       - 'audio-scripts/**'
+      - '.github/scripts/**'
       - 'docs/umi-assessment-certification-controls-v1.md'
       - '.github/workflows/udo-course-build-integration.yml'
 
@@ -39,6 +40,9 @@ jobs:
     steps:
       - name: Check out UDO course builders
         uses: actions/checkout@v4
+
+      - name: Audit the six-level curriculum structure
+        run: python3 .github/scripts/udo-course-content-audit.py
 
       - name: Set up PHP 8.4
         uses: shivammathur/setup-php@v2
