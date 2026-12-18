@@ -128,7 +128,7 @@ if ($userid) {
     $latest = $inspection['latestdecision'];
     $markercomplete = $inspection['markerdata']
         && (int)$inspection['markerdata']->completionstate === COMPLETION_COMPLETE;
-    $activeapproval = $latest && $latest->decision === 'approve' && $markercomplete;
+    $activeapproval = $latest && $latest->decision === 'approve';
     $approvalstale = !empty($inspection['approvalstale']);
 
     if (!empty($inspection['failures'])) {
@@ -173,7 +173,7 @@ if ($userid) {
             get_string('invalidatebefore_reapprove', 'local_udo_certreview'),
             'warning'
         );
-    } else if ($activeapproval && !$approvalstale) {
+    } else if ($activeapproval && $markercomplete && !$approvalstale) {
         echo $OUTPUT->notification(
             get_string('approvalrecorded', 'local_udo_certreview') . ' #' . (int)$latest->id,
             'success'
