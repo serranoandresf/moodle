@@ -21,3 +21,5 @@ $string['progress_not_confirmed'] = 'The latest progress could not be confirmed.
 $string['newer_server_progress'] = 'Newer progress was confirmed on the server from another device.';
 $string['use_server_position'] = 'Use server position ({$a})';
 $string['locktimeout'] = 'The progress record could not be locked. Please try again.';
+
+$string['start_over_button'] = 'Start from the beginning';
