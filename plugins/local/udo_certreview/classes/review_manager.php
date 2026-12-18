@@ -653,6 +653,19 @@ class review_manager {
                 || !empty($marker->availability)) {
                 $failures[] = 'Academic marker is not a hidden, unrestricted manual-completion Page.';
             }
+            // Roles created after the builder ran must not inherit a working
+            // manual-completion toggle for this marker. Fail closed until the
+            // quality-gate builder reapplies CAP_PROHIBIT for the new role.
+            $rolecount = $DB->count_records('role');
+            $toggleprohibitcount = $DB->count_records('role_capabilities', [
+                'contextid' => \context_module::instance((int)$marker->id)->id,
+                'capability' => 'moodle/course:togglecompletion',
+                'permission' => CAP_PROHIBIT,
+            ]);
+            if ($toggleprohibitcount !== $rolecount) {
+                $failures[] = 'The manual completion toggle is not prohibited for every current Moodle role.';
+            }
+
             if (!\completion_criteria_activity::fetch([
                 'course' => $course->id,
                 'moduleinstance' => (int)$marker->id,
