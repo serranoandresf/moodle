@@ -132,8 +132,11 @@ function umi_english_quality_writing(stdClass $course, string $level, int $unit,
 
     $assignment->grade = 16;
     $assignment->completionsubmit = 0;
+    $assignment->nosubmissions = 0;
     $assignment->timemodified = time();
     $DB->update_record('assign', $assignment);
+    umi_english_quality_set_assign_plugin_config((int)$assignment->id, 'assignsubmission', 'onlinetext', 'enabled', '1');
+    umi_english_quality_set_assign_plugin_config((int)$assignment->id, 'assignsubmission', 'file', 'enabled', '0');
 
     umi_english_quality_set_grade_completion($course, $cm, 'assign', (int)$assignment->id, 16.0, 11.2, $idnumber);
     umi_english_quality_append_intro(
