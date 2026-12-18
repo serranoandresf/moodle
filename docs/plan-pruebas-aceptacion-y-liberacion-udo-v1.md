@@ -35,6 +35,8 @@ La producción observada tiene Moodle y PostgreSQL en estado online, una réplic
 4. Confirmar que la actividad conserva estado, nota, intentos, fecha y porcentaje de finalización; no debe aparecer como pendiente ni exigir repetición.
 5. Repetir con una tarea escrita enviada y calificada por un docente de prueba.
 6. Repetir después de cerrar/abrir navegador y borrar datos locales del sitio. La fuente del estado debe ser Moodle/servidor, no el almacenamiento local del navegador.
+7. Interrumpir un intento de cuestionario durante su ejecución y comprobar que las respuestas efectivamente guardadas se recuperan, sin inventar como confirmadas las respuestas que no llegaron al servidor.
+8. Verificar que la fecha, intento y nota originales no se duplican ni se reinician al cambiar de dispositivo.
 
 **Aprobación:** todas las evidencias siguen registradas y son coherentes en ambos dispositivos. Cualquier pérdida, duplicación de intento o regresión bloquea el lanzamiento.
 
@@ -45,8 +47,11 @@ La producción observada tiene Moodle y PostgreSQL en estado online, una réplic
 2. Registrar el comportamiento real de posición/reanudación; no asumir que una visita a la página equivale a completar la escucha o el video.
 3. Interrumpir la conexión antes y después de enviar una actividad. Distinguir explícitamente contenido no guardado de evidencia confirmada por el servidor.
 4. Volver a conectarse y comprobar que la actividad enviada no se repite y que la parte no enviada se identifica como pendiente.
+5. Reproducir 45–60 segundos, salir y reingresar con la misma cuenta desde otro dispositivo; confirmar que Moodle recupera la última posición **confirmada en servidor**.
+6. Adelantar manualmente el control hasta el final sin escuchar; comprobar que no se registra Listening completado por ese salto ni por abrir la página.
+7. Cambiar la versión del archivo y comprobar que una posición antigua no se aplica fuera de rango.
 
-**Aprobación:** una reproducción/visita no produce aprobación de examen; solo una evidencia válida y registrada completa la evaluación.
+**Aprobación:** una reproducción/visita no produce aprobación de examen; solo una evidencia válida y registrada completa la evaluación. La posición multimedia se recupera desde servidor y no depende exclusivamente de cookies o almacenamiento del navegador.
 
 ### QA-03 — Separación de roles y mínimo privilegio
 **Prioridad:** bloqueante.
@@ -141,6 +146,7 @@ No declarar el campus listo para estudiantes externos ni habilitar una certifica
 
 - [ ] QA-01 — recuperación del progreso en dos dispositivos.
 - [ ] QA-02 — reanudación multimedia y conectividad.
+- [ ] Progreso de audio/video guardado en servidor y reanudado en otro dispositivo; apertura de página no equivale a Listening completado.
 - [ ] QA-03 — permisos con cuentas independientes.
 - [ ] QA-04 — visibilidad, admisión y matrícula.
 - [ ] QA-05 — evaluación y calificación trazables.
@@ -164,7 +170,7 @@ Los seis cursos A1–C2 aparecen configurados con `visible=1`. El autorregistro 
 | ID de prueba | Ejecutor | Entorno | Fecha | Evidencia (captura/log/exportación) | Resultado | Incidencias |
 |---|---|---|---|---|---|---|
 | QA-01 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
-| QA-02 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
+| QA-02 | Pendiente / bloqueada por falta de mecanismo de reanudación | Staging aislado | Pendiente | Pendiente | No ejecutada | No hay captura/endpoint de posición multimedia en el código revisado |
 | QA-03 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
 | QA-04 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
 | QA-05 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
@@ -182,6 +188,7 @@ Los seis cursos A1–C2 aparecen configurados con `visible=1`. El autorregistro 
 - `udo-english-certification-quality.php`: umbrales y finalización basada en calificaciones.
 - `udo-english-certificates.php`: requisitos de finalización y autorización académica.
 - `docs/registro-riesgos-decisiones-udo.md`: decisiones y riesgos pendientes.
+- `docs/auditoria-persistencia-y-reanudacion-progreso-udo-2026-12-17.md`: persistencia nativa y brecha de reanudación multimedia.
 - `docs/auditoria-paquetes-b2-udo.md`, `docs/auditoria-paquetes-c1-udo.md` y matrices de trazabilidad: bloqueos curriculares y de importación.
 
 **Nota:** este plan se añade en una rama separada para revisión. No cambia `main`, no actualiza Railway y no modifica la base de datos de producción.
