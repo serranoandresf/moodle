@@ -794,12 +794,10 @@ class review_manager {
                FROM {local_udo_certreview}
               WHERE courseid = :courseid
                 AND userid = :userid
-                AND policyversion = :policyversion
-           ORDER BY sequence DESC',
+           ORDER BY policyversion DESC, sequence DESC, id DESC',
             [
                 'courseid' => $courseid,
                 'userid' => $userid,
-                'policyversion' => self::POLICY_VERSION,
             ],
             IGNORE_MULTIPLE
         );
