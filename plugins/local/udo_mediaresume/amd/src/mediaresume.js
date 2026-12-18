@@ -75,6 +75,7 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
         let lastSaveAttempt = 0;
         let hasStarted = false;
         let saving = false;
+        let savePending = false;
         let remoteConflict = null;
 
         const setStatus = (message) => status.replaceChildren(document.createTextNode(message));
@@ -130,7 +131,11 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
         };
 
         const save = async(force) => {
-            if (!hasStarted || saving || !contenthash || !Number.isFinite(media.duration) || media.duration <= 0) {
+            if (!hasStarted || !contenthash || !Number.isFinite(media.duration) || media.duration <= 0 || remoteConflict) {
+                return;
+            }
+            if (saving) {
+                savePending = true;
                 return;
             }
             const now = Date.now();
@@ -166,6 +171,14 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
                 setStatus(await getString('progress_not_confirmed', formatTime(lastConfirmedPosition)));
             } finally {
                 saving = false;
+                if (savePending) {
+                    savePending = false;
+                    // Flush one final position update after the current request settles.
+                    // A detected conflict or unavailable server never triggers an endless retry.
+                    if (!remoteConflict) {
+                        save(true);
+                    }
+                }
             }
         };
 
