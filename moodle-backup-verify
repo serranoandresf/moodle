@@ -42,8 +42,87 @@ grep -Fxq 'database.dump' "$tmp/archive.list" || {
   echo "backup verification failed: database.dump is absent" >&2
   exit 1
 }
-grep -Eq '^moodledata/filedir(/|$)' "$tmp/archive.list" || {
-  echo "backup verification failed: moodledata/filedir is absent" >&2
+# Moodle's content-addressed filedir stores regular files as two path
+# components below filedir/<first-two-hash-chars>/<content-hash>.
+grep -Eq '^moodledata/filedir/[^/]+/[^/]+
+
+# Extract only the database dump to a private temporary directory; never restore it.
+tar -xzf "$archive" -C "$tmp" database.dump
+[ -s "$tmp/database.dump" ] || {
+  echo "backup verification failed: database.dump is empty" >&2
+  exit 1
+}
+pg_restore --list "$tmp/database.dump" > "$tmp/postgres-toc.txt"
+grep -Eq '^(;   |; Dumped from database version|; Archive created at)' "$tmp/postgres-toc.txt" || {
+  echo "backup verification failed: PostgreSQL archive table of contents is not readable" >&2
+  exit 1
+}
+toc_entries=$(grep -c '^[0-9]' "$tmp/postgres-toc.txt" || true)
+[ "$toc_entries" -gt 0 ] || {
+  echo "backup verification failed: PostgreSQL dump contains no table-of-contents entries" >&2
+  exit 1
+}
+
+archive_bytes=$(wc -c < "$archive" | tr -d ' ')
+database_bytes=$(wc -c < "$tmp/database.dump" | tr -d ' ')
+archive_entries=$(grep -c . "$tmp/archive.list" || true)
+filedir_entries=$(grep -Ec '^moodledata/filedir/[^/]+/[^/]+
+
+echo "moodle-backup-verify: PASS"
+echo "archive_bytes=$archive_bytes"
+echo "archive_entries=$archive_entries"
+echo "database_dump_bytes=$database_bytes"
+echo "postgres_toc_entries=$toc_entries"
+echo "moodledata_filedir_entries=$filedir_entries"
+echo "sha256=$checksum"
+echo "LIMIT: this checks archive readability and the PostgreSQL dump TOC only."
+echo "LIMIT: it does not prove a full restore, database/file consistency, or app functionality."
+ "$tmp/archive.list" || {
+  echo "backup verification failed: no stored files found under moodledata/filedir" >&2
+  exit 1
+}
+
+# Extract only the database dump to a private temporary directory; never restore it.
+tar -xzf "$archive" -C "$tmp" database.dump
+[ -s "$tmp/database.dump" ] || {
+  echo "backup verification failed: database.dump is empty" >&2
+  exit 1
+}
+pg_restore --list "$tmp/database.dump" > "$tmp/postgres-toc.txt"
+grep -Eq '^(;   |; Dumped from database version|; Archive created at)' "$tmp/postgres-toc.txt" || {
+  echo "backup verification failed: PostgreSQL archive table of contents is not readable" >&2
+  exit 1
+}
+
+archive_bytes=$(wc -c < "$archive" | tr -d ' ')
+database_bytes=$(wc -c < "$tmp/database.dump" | tr -d ' ')
+archive_entries=$(grep -c . "$tmp/archive.list" || true)
+filedir_entries=$(grep -c '^moodledata/filedir/' "$tmp/archive.list" || true)
+checksum=$(sha256sum "$archive" | awk '{print $1}')
+
+echo "moodle-backup-verify: PASS"
+echo "archive_bytes=$archive_bytes"
+echo "archive_entries=$archive_entries"
+echo "database_dump_bytes=$database_bytes"
+echo "postgres_toc_entries=$(grep -c '^[0-9]' "$tmp/postgres-toc.txt" || true)"
+echo "moodledata_filedir_entries=$filedir_entries"
+echo "sha256=$checksum"
+echo "LIMIT: this checks archive readability and the PostgreSQL dump TOC only."
+echo "LIMIT: it does not prove a full restore, database/file consistency, or app functionality."
+ "$tmp/archive.list" || true)
+checksum=$(sha256sum "$archive" | awk '{print $1}')
+
+echo "moodle-backup-verify: PASS"
+echo "archive_bytes=$archive_bytes"
+echo "archive_entries=$archive_entries"
+echo "database_dump_bytes=$database_bytes"
+echo "postgres_toc_entries=$(grep -c '^[0-9]' "$tmp/postgres-toc.txt" || true)"
+echo "moodledata_filedir_entries=$filedir_entries"
+echo "sha256=$checksum"
+echo "LIMIT: this checks archive readability and the PostgreSQL dump TOC only."
+echo "LIMIT: it does not prove a full restore, database/file consistency, or app functionality."
+ "$tmp/archive.list" || {
+  echo "backup verification failed: no stored files found under moodledata/filedir" >&2
   exit 1
 }
 
