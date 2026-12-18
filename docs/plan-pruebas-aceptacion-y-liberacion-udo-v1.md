@@ -113,6 +113,19 @@ Verificar que:
 
 **Aprobación:** restauración exitosa, conteos y evidencias consistentes y acta de prueba archivada. La existencia de un archivo subido por sí sola no cumple esta prueba.
 
+### QA-09 — Migración de paquetes fuente y bancos de preguntas
+**Prioridad:** bloqueante antes de declarar un nivel íntegramente migrado.
+
+1. Fijar para cada una de las 36 unidades el paquete fuente aprobado, versión, responsable y hash de cada archivo.
+2. Construir un crosswalk entre cada ID de actividad fuente y su recurso/actividad Moodle. Separar páginas, lecturas, tareas, rúbricas, cuestionarios, audios, visuales y anexos de docente.
+3. Importar una copia de cada banco GIFT únicamente en un curso de prueba aislado; verificar conteos, IDs, categorías, codificación UTF-8, respuestas correctas, alternativas aceptadas, feedback y ausencia de duplicados.
+4. Reconciliar por ID el banco fuente con las preguntas ya creadas por los constructores. No importar a ciegas un GIFT que duplique o reemplace preguntas que tengan intentos.
+5. Resolver las discrepancias documentadas: A1.1/A1.3; umbrales alternativos en LEEME; estructura GIFT B2.2; consigna oral B2.3; discrepancias de etiquetas, IDs y ponderaciones B2; sumas `grade_or_weight` C1.1–C1.3; clasificación de B2.7–B2.10 como material suplementario u optativo.
+6. Comprobar que los medios de Listening/Speaking tienen archivo reproducible, transcripción coincidente, derechos/licencia, checksum, revisión editorial, alojamiento autorizado y funcionamiento móvil/escritorio. Un guion de texto o audio sintético de práctica no completa este control.
+7. Verificar que las claves de respuestas, rúbricas docentes, notas de profesor y material reservado no sean visibles desde una cuenta estudiante.
+
+**Aprobación:** 36 unidades con versión fuente y crosswalk completos; cada elemento requerido tiene estado aprobado/importado/probado o una excepción formal aprobada. Las discrepancias no resueltas mantienen la unidad en HOLD. Un conteo de archivos o un GIFT estructuralmente válido no demuestra calidad pedagógica ni adopción institucional.
+
 ### QA-08 — Seguridad, privacidad y accesibilidad
 **Prioridad:** alta/bloqueante según el hallazgo.
 
@@ -134,6 +147,7 @@ No declarar el campus listo para estudiantes externos ni habilitar una certifica
 - [ ] QA-06 — bloqueo y verificación de certificados.
 - [ ] QA-07 — restauración aislada desde copia real.
 - [ ] QA-08 — seguridad, privacidad y accesibilidad.
+- [ ] QA-09 — paquetes fuente, crosswalk, bancos GIFT y medios reconciliados para las 36 unidades.
 - [ ] Adopción formal de cada paquete curricular y verificación de derechos de uso.
 - [ ] Aprobación de reglas de evaluación, rúbricas, ponderaciones, apelación y personal evaluador.
 - [ ] Verificación jurídica de titular, ruta educativa y alcance de las constancias/certificados.
