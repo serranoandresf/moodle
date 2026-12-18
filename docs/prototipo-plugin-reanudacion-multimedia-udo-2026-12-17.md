@@ -12,7 +12,7 @@
 Se creó un plugin local para guardar y recuperar la última posición multimedia confirmada por Moodle. Está diseñado para los audios actualmente insertados en actividades Page de UDO y contempla elementos de video HTML5 cuando exista una ruta institucional aprobada.
 
 El plugin usa:
-- un hook de salida de Moodle para cargar el módulo AMD solo dentro de actividades Page visibles;
+- un hook de salida de Moodle; el callback invoca `js_call_amd()` con un argumento objeto anidado (`[['cmid' => $cmid]]`), como requiere el API de Moodle 5.2 para cargar el módulo AMD solo dentro de actividades Page visibles;
 - funciones Web Service/AJAX declaradas en `db/services.php`;
 - la API `core/ajax` del navegador;
 - una tabla propia en PostgreSQL;
