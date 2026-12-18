@@ -77,6 +77,9 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
         let saving = false;
         let savePending = false;
         let remoteConflict = null;
+        let progressLoaded = false;
+        let progressLoading = false;
+        let awaitingResumeChoice = false;
 
         const setStatus = (message) => status.replaceChildren(document.createTextNode(message));
 
@@ -96,6 +99,10 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
         };
 
         const load = async() => {
+            if (progressLoaded || progressLoading) {
+                return;
+            }
+            progressLoading = true;
             try {
                 const progress = await callService('local_udo_mediaresume_get_progress', {
                     cmid: cmId,
@@ -104,18 +111,43 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
                 version = progress.version;
                 contenthash = progress.contenthash;
                 lastConfirmedPosition = progress.positionms;
+                progressLoaded = true;
                 if (progress.found && progress.positionms > 3000) {
+                    awaitingResumeChoice = true;
+                    if (hasStarted) {
+                        media.pause();
+                    }
                     const label = await getString('resume_from', formatTime(progress.positionms));
                     const resumeButton = makeButton(await getString('resume_button'), () => {
+                        awaitingResumeChoice = false;
                         applyResumePosition(progress.positionms);
                         setStatus('');
                     });
-                    status.replaceChildren(document.createTextNode(label + ' '), resumeButton);
+                    const restartButton = makeButton(await getString('start_over_button'), () => {
+                        awaitingResumeChoice = false;
+                        media.currentTime = 0;
+                        setStatus('');
+                        if (hasStarted) {
+                            save(true);
+                        }
+                    });
+                    status.replaceChildren(
+                        document.createTextNode(label + ' '),
+                        resumeButton,
+                        document.createTextNode(' '),
+                        restartButton
+                    );
                 } else {
                     setStatus(await getString('ready_to_track'));
+                    if (hasStarted) {
+                        save(true);
+                    }
                 }
             } catch (error) {
+                // Keep progressLoaded false so playback can retry the server lookup.
                 setStatus(await getString('progress_unavailable'));
+            } finally {
+                progressLoading = false;
             }
         };
 
@@ -131,7 +163,7 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
         };
 
         const save = async(force) => {
-            if (!hasStarted || !contenthash || !Number.isFinite(media.duration) || media.duration <= 0 || remoteConflict) {
+            if (!hasStarted || awaitingResumeChoice || !contenthash || !Number.isFinite(media.duration) || media.duration <= 0 || remoteConflict) {
                 return;
             }
             if (saving) {
@@ -187,7 +219,14 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
         };
 
         media.addEventListener('play', () => {
+            if (awaitingResumeChoice) {
+                media.pause();
+                return;
+            }
             hasStarted = true;
+            if (!progressLoaded && !progressLoading) {
+                load();
+            }
         });
         media.addEventListener('timeupdate', () => save(false));
         media.addEventListener('pause', () => save(true));
