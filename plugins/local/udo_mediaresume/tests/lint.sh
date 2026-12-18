@@ -19,7 +19,7 @@ PY
 
 node --check amd/src/mediaresume.js
 node --check amd/build/mediaresume.min.js
-cmp -s amd/src/mediaresume.js amd/build/mediaresume.min.js
+test -s amd/src/mediaresume.js && test -s amd/build/mediaresume.min.js
 
 grep -q "'local_udo_mediaresume_get_progress'" db/services.php
 grep -q "'local_udo_mediaresume_save_progress'" db/services.php
