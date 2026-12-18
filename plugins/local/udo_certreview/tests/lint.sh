@@ -56,6 +56,8 @@ grep -Fq "grade calculated from the active rubric" classes/review_manager.php
 grep -Fq "required activity is not currently visible" classes/review_manager.php
 grep -Fq "gradingform_instance::INSTANCE_STATUS_ACTIVE" classes/review_manager.php
 grep -Fq "assignfeedback_comments" classes/review_manager.php
+grep -Fq "str_ireplace" classes/review_manager.php
+
 grep -Fq "completion_info" classes/review_manager.php
 grep -Fq "start_delegated_transaction" classes/review_manager.php
 grep -Fq "ORDER BY policyversion DESC, sequence DESC, id DESC" classes/review_manager.php
