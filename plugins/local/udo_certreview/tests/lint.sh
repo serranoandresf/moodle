@@ -52,6 +52,8 @@ grep -Fq "Writing submission was edited after its saved teacher grade" classes/r
 grep -Fq "timemodified" classes/review_manager.php
 
 grep -Fq "rubriccomputedgrade" classes/review_manager.php
+grep -Fq "rubricdefinitionhash" classes/review_manager.php
+
 grep -Fq "grade calculated from the active rubric" classes/review_manager.php
 grep -Fq "required activity is not currently visible" classes/review_manager.php
 grep -Fq "gradingform_instance::INSTANCE_STATUS_ACTIVE" classes/review_manager.php
