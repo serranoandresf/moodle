@@ -97,8 +97,9 @@ Verificar que:
 3. Completar los requisitos con calificaciones aprobatorias; comprobar que Writing y Speaking tienen calificación humana válida.
 4. Sin la autorización académica final de un revisor autorizado, el certificado debe seguir bloqueado.
 5. Con autorización válida, comprobar PDF, nombre, nivel, fecha, código único, QR y verificación pública del código.
-6. Verificar que no se divulguen listas de estudiantes ni datos de certificados ajenos.
-7. Confirmar que el texto indique que acredita finalización institucional y no equivale a título oficial, acreditación MCER, IELTS o TOEFL.
+6. Verificar que la actividad sea visible tras cumplir las condiciones y que la primera página del PDF tenga emisor, título, nombre del estudiante, nivel, fecha, código de verificación, QR y declaración de alcance institucional.
+7. Verificar que no se divulguen listas de estudiantes ni datos de certificados ajenos.
+8. Confirmar que el texto indique que acredita finalización institucional y no equivale a título oficial, acreditación MCER, IELTS o TOEFL.
 
 **Aprobación:** no hay emisión prematura, no hay código duplicado y cada certificado puede verificarse sin exponer información innecesaria.
 
