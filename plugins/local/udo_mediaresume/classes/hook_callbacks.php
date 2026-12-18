@@ -66,7 +66,7 @@ class hook_callbacks {
         $PAGE->requires->js_call_amd(
             'local_udo_mediaresume/mediaresume',
             'init',
-            [['cmid' => $cmid]]
+            [['cmid' => $cmid, 'contextid' => (int)$PAGE->context->id]]
         );
     }
 }
