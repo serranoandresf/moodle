@@ -43,7 +43,7 @@ Moodle is installed from the command line on first boot, with an admin password 
 
 **Updates.** Bump `MOODLE_VERSION` and its checksum in the `Dockerfile` and redeploy. The start script runs Moodle's command-line upgrade before serving the new release, and visitors see the "starting" page while it runs. Take a backup first (below).
 
-**Backups.** Every night at 03:00 UTC the database dump and the data directory (without caches) go to the Backups bucket as `moodle-<Weekday>.tar.gz`, so the last seven days are kept. Run `moodle-backup` from `railway ssh` for an extra one before a risky change, and `moodle-restore Mon` to restore the backup of that day. Clear `S3_BUCKET` to turn nightly backups off.
+**Backups.** Every night at 03:00 UTC the database dump and the data directory (without caches) go to the Backups bucket as `moodle-<Weekday>.tar.gz`, so the last seven days are kept. Run `moodle-backup` from `railway ssh` for an extra one before a risky change. Before any restore, use `moodle-backup-verify Mon` to check that the selected archive is readable and its PostgreSQL dump has a readable table of contents. This verification is read-only; it does not prove a full restore or database/file consistency. **Never run `moodle-restore` on production as a test:** it drops the database schema and replaces the Moodledata directory. Test recovery only in an isolated environment with separate data. Clear `S3_BUCKET` to turn nightly backups off.
 
 **Command line.** `moodle <script>` runs any of Moodle's CLI scripts as the web server user, for example `moodle purge_caches`, `moodle maintenance --enable` or `moodle reset_password`.
 
