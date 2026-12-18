@@ -4,6 +4,37 @@
 **Alcance:** revisión técnica del Moodle desplegado, materiales curriculares disponibles en la biblioteca del proyecto y requisitos oficiales colombianos consultados.  
 **Naturaleza:** auditoría de preparación; no constituye concepto jurídico ni acredita a la institución o al programa.
 
+## Addendum de revisión técnica — 17 de diciembre de 2026
+
+Esta actualización sustituye el estado operativo anterior cuando se refiera a la producción actual; conserva las secciones históricas fechadas para no borrar la evolución del expediente.
+
+### Estado de infraestructura observado
+- El despliegue activo de Moodle corresponde al commit `95adba103ac3472f0f61ab65f1ef453712ff624e` de la rama `main`, con estado Railway `SUCCESS` (15/12/2026 03:20 UTC).
+- En la consulta del 17/12/2026, Moodle y PostgreSQL estaban `Online`, con una réplica en ejecución cada uno, cero alertas críticas, cero advertencias, cero fallos recientes dentro de la ventana consultada y sin cambios pendientes de despliegue.
+- Este estado confirma que los servicios estaban operativos en el momento de la consulta; no demuestra disponibilidad histórica continua, aceptación de estudiantes ni funcionamiento integral del currículo.
+
+### Cambios y nuevos hallazgos de QA
+- Se creó la rama separada `qa/acceptance-closeout-2026-12-17`; no se integró a `main` ni se desplegó en Railway.
+- Se identificó que las comprobaciones `passed/total` de los constructores de curso se ejecutan antes de aplicar los gates finales de certificación. Se añadió en QA una función `umi_english_quality_audit_post_gate_final_state()` que vuelve a consultar las condiciones persistidas de A1–C2 después de los gates. Está pendiente ejecutar esa comprobación en un entorno Moodle de prueba; no existe todavía un resultado de ejecución real de esta nueva función.
+- Se detectó que el código de aprobación académica oculta el ítem de nota y lo excluye de la ponderación, pero los archivos revisados no demuestran que el permiso de calificar esa actividad esté limitado a un rol Revisor académico. **La emisión real de certificados permanece bloqueada hasta probar y restringir ese permiso.**
+- Se añadió en QA el ejecutable `moodle-backup-verify` para comprobar legibilidad del archivo y del índice de un dump PostgreSQL antes de cualquier restauración. Es un control parcial: no demuestra consistencia de la base con `moodledata`, ni una restauración completa. La rama no está desplegada.
+- La restauración `moodle-restore` es destructiva: elimina el esquema público de PostgreSQL y sustituye el contenido del directorio `moodledata`. No debe probarse sobre producción. La existencia de copias diarias no sustituye un simulacro de restauración aislado.
+
+### Estado curricular que sigue limitando la certificación
+- Los bancos GIFT A1 consolidados (270 práctica y 120 evaluación) no están verificados como importados a producción ni reconciliados ID por ID con los cuestionarios creados por el constructor.
+- Los materiales A2–C2 disponibles continúan documentados como paquetes piloto de montaje; no existe evidencia de que los GIFT fuente completos se hayan importado como bancos y actividades Moodle aceptadas.
+- Las auditorías de origen registran guiones de Listening sin medios de audio en varios paquetes; las voces sintéticas del Moodle son medios locales de práctica, no exámenes externos validados ni demostración de diversidad de acentos.
+- Writing y Speaking finales dependen de calificación humana. No se ha completado una prueba end-to-end con cuentas independientes de estudiante, docente y revisor.
+- Los seis cursos figuran configurados como visibles. La matrícula manual, el autorregistro deshabilitado y el acceso invitado oculto no sustituyen pruebas de exposición anónima y permisos efectivos.
+
+### Dictamen vigente
+
+**Se mantiene NO APTO para certificación oficial o certificación de competencia MCER, y HOLD para emisión institucional real hasta completar los controles técnicos, académicos y de autorización pendientes.** Los cursos pueden seguir utilizándose como pilotos internos de desarrollo y autoestudio bajo las condiciones publicadas, sin presentarlos como programas acreditados ni como garantía de nivel MCER.
+
+No se modificó la base de datos de producción, no se desplegó la rama de QA, no se emitieron certificados y no se contrataron servicios ni planes de pago.
+
+---
+
 ## Dictamen ejecutivo
 
 **NO APTO, por ahora, para emitir certificados de competencia lingüística ni certificados académicos con reconocimiento oficial.**
