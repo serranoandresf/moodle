@@ -57,6 +57,18 @@ grep -Fq "mod_customcert\\service\\issue_repository" classes/review_manager.php
 grep -Fq "delete_for_certificate" classes/review_manager.php
 grep -Fq "mod_customcert\\event\\issue_deleted" classes/review_manager.php
 grep -Fq "certificate_revocations" classes/review_manager.php
+grep -Fq "user_graded" db/events.php
+grep -Fq "assessable_submitted" db/events.php
+grep -Fq "submission_graded" db/events.php
+grep -Fq "attempt_submitted" db/events.php
+grep -Fq "observer::user_graded" classes/observer.php
+grep -Fq "observer::assessable_submitted" classes/observer.php
+grep -Fq "observer::submission_graded" classes/observer.php
+grep -Fq "observer::attempt_submitted" classes/observer.php
+grep -Fq "revalidate_approvals" db/tasks.php
+grep -Fq "SELECT r.id, r.courseid" classes/task/revalidate_approvals.php
+grep -Fq "AUTOMATIC SYSTEM INVALIDATION" classes/review_manager.php
+grep -Fq "certificateissuesrevoked" classes/review_manager.php
 grep -Fq "evidencehash" classes/review_manager.php
 
 grep -Fq "require_sesskey()" review.php
