@@ -53,6 +53,10 @@ grep -Fq "completion_info" classes/review_manager.php
 grep -Fq "start_delegated_transaction" classes/review_manager.php
 grep -Fq "get_lock(" classes/review_manager.php
 grep -Fq "invalidate_stale_approval" classes/review_manager.php
+grep -Fq "mod_customcert\\service\\issue_repository" classes/review_manager.php
+grep -Fq "delete_for_certificate" classes/review_manager.php
+grep -Fq "mod_customcert\\event\\issue_deleted" classes/review_manager.php
+grep -Fq "certificate_revocations" classes/review_manager.php
 grep -Fq "evidencehash" classes/review_manager.php
 
 grep -Fq "require_sesskey()" review.php
