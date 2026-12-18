@@ -51,6 +51,18 @@ class hook_callbacks {
             return;
         }
 
+        $PAGE->requires->strings_for_js([
+            'resume_from',
+            'resume_button',
+            'start_over_button',
+            'resume_near_end',
+            'ready_to_track',
+            'progress_unavailable',
+            'progress_saved',
+            'progress_not_confirmed',
+            'newer_server_progress',
+            'use_server_position',
+        ], 'local_udo_mediaresume');
         $PAGE->requires->js_call_amd(
             'local_udo_mediaresume/mediaresume',
             'init',
