@@ -9,8 +9,28 @@ function umi_english_quality_append_intro(string $table, int $instanceid, string
     global $DB;
     $record = $DB->get_record($table, ['id' => $instanceid], '*', MUST_EXIST);
     $intro = (string)($record->intro ?? '');
-    if (!str_contains($intro, $marker)) {
-        $record->intro = rtrim($intro) . "\n\n" . $marker . $html;
+    $markerposition = strpos($intro, $marker);
+    if ($markerposition === false) {
+        $updatedintro = rtrim($intro) . "\n\n" . $marker . $html;
+    } else {
+        // Replace the marked block on subsequent runs, preserving any later
+        // independent UDO marker blocks and the original activity introduction.
+        $suffixposition = strpos($intro, "\n\n<!-- UMI_", $markerposition + strlen($marker));
+        if ($suffixposition === false) {
+            $suffixposition = strlen($intro);
+        } else {
+            $suffixposition += 2;
+        }
+        $prefix = substr($intro, 0, $markerposition);
+        $suffix = substr($intro, $suffixposition);
+        $updatedintro = $prefix . $marker . $html;
+        if ($suffix !== '') {
+            $updatedintro .= "\n\n" . $suffix;
+        }
+    }
+
+    if ($updatedintro !== $intro) {
+        $record->intro = $updatedintro;
         if (property_exists($record, 'introformat')) {
             $record->introformat = FORMAT_HTML;
         }
@@ -141,7 +161,7 @@ function umi_english_quality_writing(stdClass $course, string $level, int $unit,
     umi_english_quality_set_grade_completion($course, $cm, 'assign', (int)$assignment->id, 16.0, 11.2, $idnumber);
     umi_english_quality_append_intro(
         'assign', (int)$assignment->id, '<!-- UMI_WRITING_PASS_GATE_V1 -->',
-        '<h3>Condición de aprobación</h3><p>La tarea se considera aprobada únicamente cuando un docente aplica la rúbrica analítica activa y registra al menos <strong>11,2/16 (70%)</strong>. Enviar el texto no completa el requisito. La rúbrica y el umbral requieren ratificación formal de la autoridad académica; no son una validación externa del MCER.</p>'
+        '<h3>Condición de aprobación</h3><p>La tarea se considera aprobada únicamente cuando el estudiante envía su producción original en el campo de texto en línea y un docente completa todos los criterios de la rúbrica analítica activa. La calificación guardada debe coincidir con la nota que Moodle calcula desde esa rúbrica y alcanzar al menos <strong>11,2/16 (70%)</strong>. Enviar el texto, calificar manualmente sin la rúbrica o conservar una nota de un intento anterior no completa el requisito. La rúbrica y el umbral requieren ratificación formal de la autoridad académica; no son una validación externa del MCER.</p>'
     );
     umi_english_quality_ensure_criterion($course, $cm);
     $criteria[] = (int)$cm->id;
@@ -270,8 +290,8 @@ function umi_english_quality_final_skill(stdClass $course, string $level, string
 
     umi_english_quality_set_grade_completion($course, $cm, 'assign', (int)$assignment->id, 16.0, 11.2, $idnumber);
     $extra = $type === 'speaking'
-        ? '<p><strong>Evidencia oral:</strong> el docente debe realizar una interacción oral en vivo. En la retroalimentación de Moodle debe completar los cuatro campos siguientes con información verificable: <strong>Fecha:</strong> AAAA-MM-DD; <strong>Duración:</strong> minutos; <strong>Evaluador:</strong> nombre/identificador institucional; <strong>Observación:</strong> resumen de la interacción y desempeño observado. No se debe aprobar sin observar al estudiante hablando y respondiendo; una página visitada o una nota sin esta constancia no constituye evidencia oral.</p>'
-        : '<p><strong>Evidencia escrita:</strong> el estudiante entrega una producción original mediante el campo de texto en línea; el docente aplica la rúbrica activa, registra la calificación y proporciona retroalimentación. Una entrega vacía o sin calificación aprobatoria no completa el requisito.</p>';
+        ? '<p><strong>Evidencia oral en vivo:</strong> el docente debe realizar una interacción oral y observar al estudiante hablar y responder. En el campo Comentarios de retroalimentación de Moodle debe escribir, en líneas separadas y con estos rótulos: <strong>Fecha:</strong> AAAA-MM-DD (fecha pasada y válida); <strong>Duración:</strong> número de minutos entre 1 y 180; <strong>Evaluador:</strong> nombre completo, nombre de usuario o ID Moodle exacto de la persona que guarda la calificación; <strong>Observación:</strong> descripción sustantiva de al menos 20 caracteres sobre la interacción y el desempeño observado. La rúbrica completa y la nota guardada deben coincidir con el cálculo de la rúbrica. Una página visitada, un guion leído o una nota sin esta constancia no constituye evidencia oral.</p>'
+        : '<p><strong>Evidencia escrita:</strong> el estudiante entrega una producción original mediante el campo de texto en línea. El docente completa todos los criterios de la rúbrica activa; la calificación guardada debe coincidir con la nota que Moodle calcula desde la rúbrica y alcanzar al menos <strong>11,2/16 (70%)</strong>. Una entrega vacía, una calificación manual que no coincida con la rúbrica o una nota de un intento distinto no completa el requisito.</p>';
     umi_english_quality_append_intro(
         'assign', (int)$assignment->id, '<!-- UMI_FINAL_SKILL_GATE_V2 -->',
         '<h3>Condición de aprobación</h3><p>Se exige una calificación docente mínima de <strong>11,2/16 (70%)</strong> en la rúbrica activa. El docente debe registrar la decisión y retroalimentación. Este umbral procede del currículo fuente y requiere ratificación académica institucional.</p>' . $extra
