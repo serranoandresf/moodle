@@ -10,10 +10,10 @@ class hook_callbacks {
     /**
      * Add the AMD controller to an authenticated, visible Page activity.
      *
-     * @param \\core\\hook\\output\\before_standard_top_of_body_html_generation $hook
+     * @param \core\hook\output\before_standard_top_of_body_html_generation $hook
      */
     public static function before_standard_top_of_body_html_generation(
-        \\core\\hook\\output\\before_standard_top_of_body_html_generation $hook
+        \core\hook\output\before_standard_top_of_body_html_generation $hook
     ): void {
         global $DB, $PAGE, $USER;
 
@@ -46,7 +46,7 @@ class hook_callbacks {
             if (!$cminfo->uservisible) {
                 return;
             }
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             // A restricted or deleted activity must not initialise the player controller.
             return;
         }
