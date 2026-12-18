@@ -340,6 +340,187 @@ function umi_english_quality_fix_b2_ambiguous_item(): string {
         . '; exactly one correct option; no question attempts existed.';
 }
 
+/**
+ * Independently re-read the final Moodle state after every progression and certificate
+ * gate has been applied. Builder checks run earlier and are not a substitute for this.
+ *
+ * This audit does not certify academic validity, legal recognition, reviewer identity,
+ * or live learner acceptance. It only verifies persisted technical configuration.
+ */
+function umi_english_quality_audit_post_gate_final_state(): array {
+    global $CFG, $DB;
+
+    require_once($CFG->libdir . '/gradelib.php');
+    require_once($CFG->dirroot . '/grade/grading/lib.php');
+    require_once($CFG->dirroot . '/grade/grading/form/rubric/lib.php');
+    require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
+    require_once($CFG->dirroot . '/completion/completion_aggregation.php');
+
+    $checks = 0;
+    $failures = [];
+    $assert = static function(string $label, bool $passed) use (&$checks, &$failures): void {
+        $checks++;
+        if (!$passed) {
+            $failures[] = $label;
+        }
+    };
+
+    $getcm = static function(stdClass $course, string $idnumber) use ($DB): stdClass {
+        return $DB->get_record('course_modules', [
+            'course' => $course->id,
+            'idnumber' => $idnumber,
+        ], '*', MUST_EXIST);
+    };
+    $getgrade = static function(string $module, int $instanceid) {
+        return \grade_item::fetch([
+            'itemtype' => 'mod',
+            'itemmodule' => $module,
+            'iteminstance' => $instanceid,
+            'itemnumber' => 0,
+        ]);
+    };
+    $hasrubric = static function(stdClass $cm): bool {
+        $manager = get_grading_manager(context_module::instance((int)$cm->id), 'mod_assign', 'submissions');
+        $controller = $manager->get_controller('rubric');
+        return $controller && (bool)$controller->get_definition(true);
+    };
+    $hascriterion = static function(stdClass $course, stdClass $cm): bool {
+        return (bool)\completion_criteria_activity::fetch([
+            'course' => $course->id,
+            'moduleinstance' => (int)$cm->id,
+        ]);
+    };
+    $gradeMatches = static function($grade, float $maximum, float $passmark): bool {
+        return $grade
+            && abs((float)$grade->grademax - $maximum) < 0.001
+            && abs((float)$grade->gradepass - $passmark) < 0.001;
+    };
+    $cmUsesPassingGrade = static function(stdClass $cm): bool {
+        return (int)$cm->completion === COMPLETION_TRACKING_AUTOMATIC
+            && (int)$cm->completiongradeitemnumber === 0
+            && (int)$cm->completionpassgrade === 1;
+    };
+
+    foreach (['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as $level) {
+        $course = $DB->get_record('course', ['idnumber' => 'UDO-ENG-' . $level], '*', MUST_EXIST);
+        $assert($level . ': course completion tracking enabled', (int)$course->enablecompletion === 1);
+
+        $requiredids = [];
+        for ($unit = 1; $unit <= 6; $unit++) {
+            $unitid = sprintf('%02d', $unit);
+            $quizcm = $getcm($course, 'UDO-ENG-' . $level . '-Q-U' . $unitid);
+            $quiz = $DB->get_record('quiz', ['id' => $quizcm->instance], '*', MUST_EXIST);
+            $quizgrade = $getgrade('quiz', (int)$quiz->id);
+            $assert($level . ' unit ' . $unit . ': 12 questions', (int)$DB->count_records('quiz_slots', ['quizid' => $quiz->id]) === 12);
+            $assert($level . ' unit ' . $unit . ': persisted quiz threshold 70/100', $gradeMatches($quizgrade, 100.0, 70.0));
+            $assert($level . ' unit ' . $unit . ': unlimited practice attempts', (int)$quiz->attempts === 0);
+            $assert($level . ' unit ' . $unit . ': completion requires passing grade', $cmUsesPassingGrade($quizcm));
+            $assert($level . ' unit ' . $unit . ': completion criterion exists', $hascriterion($course, $quizcm));
+            $requiredids[] = (int)$quizcm->id;
+
+            $writingcm = $getcm($course, 'UDO-ENG-' . $level . '-U' . $unitid . '-WRITING');
+            $writing = $DB->get_record('assign', ['id' => $writingcm->instance], '*', MUST_EXIST);
+            $writinggrade = $getgrade('assign', (int)$writing->id);
+            $assert($level . ' unit ' . $unit . ': Writing scale 0-16/pass 11.2', $gradeMatches($writinggrade, 16.0, 11.2));
+            $assert($level . ' unit ' . $unit . ': Writing submission alone does not complete', (int)$writing->completionsubmit === 0);
+            $assert($level . ' unit ' . $unit . ': Writing requires passing grade', $cmUsesPassingGrade($writingcm));
+            $assert($level . ' unit ' . $unit . ': active analytic rubric', $hasrubric($writingcm));
+            $assert($level . ' unit ' . $unit . ': completion criterion exists', $hascriterion($course, $writingcm));
+            $requiredids[] = (int)$writingcm->id;
+        }
+
+        if ($level === 'A1') {
+            $practicecm = $getcm($course, 'UDO-ENG-A1-Q-FINAL');
+            $practicequiz = $DB->get_record('quiz', ['id' => $practicecm->instance], '*', MUST_EXIST);
+            $practicegrade = $getgrade('quiz', (int)$practicequiz->id);
+            $assert('A1 integrative review: persisted threshold 75/100', $gradeMatches($practicegrade, 100.0, 75.0));
+            $assert('A1 integrative review: unlimited attempts', (int)$practicequiz->attempts === 0);
+            $assert('A1 integrative review: completion requires passing grade', $cmUsesPassingGrade($practicecm));
+            $assert('A1 integrative review: completion criterion exists', $hascriterion($course, $practicecm));
+            $requiredids[] = (int)$practicecm->id;
+        }
+
+        $capstonecm = $getcm($course, 'UDO-ENG-' . $level . '-Q-ACHIEVEMENT');
+        $capstone = $DB->get_record('quiz', ['id' => $capstonecm->instance], '*', MUST_EXIST);
+        $capstonegrade = $getgrade('quiz', (int)$capstone->id);
+        $assert($level . ': achievement exam has 15 questions', (int)$DB->count_records('quiz_slots', ['quizid' => $capstone->id]) === 15);
+        $assert($level . ': achievement exam has one attempt', (int)$capstone->attempts === 1);
+        $assert($level . ': achievement exam grade threshold 75/100', $gradeMatches($capstonegrade, 100.0, 75.0));
+        $assert($level . ': achievement exam completion requires passing grade', $cmUsesPassingGrade($capstonecm));
+        $assert($level . ': achievement exam completion criterion exists', $hascriterion($course, $capstonecm));
+        $requiredids[] = (int)$capstonecm->id;
+
+        foreach (['writing' => 0, 'speaking' => 1] as $skill => $nosubmissions) {
+            $skillcm = $getcm($course, 'UDO-ENG-' . $level . '-FINAL-' . strtoupper($skill));
+            $skillassignment = $DB->get_record('assign', ['id' => $skillcm->instance], '*', MUST_EXIST);
+            $skillgrade = $getgrade('assign', (int)$skillassignment->id);
+            $assert($level . ' final ' . $skill . ': scale 0-16/pass 11.2', $gradeMatches($skillgrade, 16.0, 11.2));
+            $assert($level . ' final ' . $skill . ': submission mode matches assessment', (int)$skillassignment->nosubmissions === $nosubmissions);
+            $assert($level . ' final ' . $skill . ': submission alone does not complete', (int)$skillassignment->completionsubmit === 0);
+            $assert($level . ' final ' . $skill . ': completion requires passing grade', $cmUsesPassingGrade($skillcm));
+            $assert($level . ' final ' . $skill . ': active analytic rubric', $hasrubric($skillcm));
+            $assert($level . ' final ' . $skill . ': completion criterion exists', $hascriterion($course, $skillcm));
+            $requiredids[] = (int)$skillcm->id;
+        }
+
+        $approvalcm = $getcm($course, 'UDO-ENG-' . $level . '-CERT-APPROVAL');
+        $approval = $DB->get_record('assign', ['id' => $approvalcm->instance], '*', MUST_EXIST);
+        $approvalgrade = $getgrade('assign', (int)$approval->id);
+        $assert($level . ': academic sign-off is staff-only/no student submission', (int)$approval->nosubmissions === 1);
+        $assert($level . ': academic sign-off pass mark 100/100', $gradeMatches($approvalgrade, 100.0, 100.0));
+        $assert($level . ': academic sign-off hidden from learner grade reports', $approvalgrade && (int)$approvalgrade->hidden === 1);
+        $assert($level . ': academic sign-off excluded from grade weighting',
+            $approvalgrade && (int)$approvalgrade->weightoverride === 1
+            && abs((float)$approvalgrade->aggregationcoef) < 0.001);
+        $assert($level . ': academic sign-off completion requires passing grade', $cmUsesPassingGrade($approvalcm));
+        $assert($level . ': academic sign-off completion criterion exists', $hascriterion($course, $approvalcm));
+        $requiredids[] = (int)$approvalcm->id;
+
+        $overall = $DB->get_record_sql(
+            'SELECT * FROM {course_completion_aggr_methd} WHERE course = :course AND criteriatype IS NULL',
+            ['course' => $course->id],
+            IGNORE_MISSING
+        );
+        $activity = $DB->get_record('course_completion_aggr_methd', [
+            'course' => $course->id,
+            'criteriatype' => COMPLETION_CRITERIA_TYPE_ACTIVITY,
+        ], '*', IGNORE_MISSING);
+        $assert($level . ': overall course completion aggregation is ALL',
+            $overall && (int)$overall->method === COMPLETION_AGGREGATION_ALL);
+        $assert($level . ': activity completion aggregation is ALL',
+            $activity && (int)$activity->method === COMPLETION_AGGREGATION_ALL);
+
+        $certificatecm = $getcm($course, 'UDO-ENG-' . $level . '-CERT');
+        $certificate = $DB->get_record('customcert', ['id' => $certificatecm->instance], '*', MUST_EXIST);
+        $assert($level . ': automatic certificate issuance enabled', (int)$certificate->issueautomatically === 1);
+        $assert($level . ': public code verification enabled', (int)$certificate->verifyany === 1);
+
+        $availability = json_decode((string)$certificatecm->availability, true);
+        $actualcmids = [];
+        foreach (($availability['c'] ?? []) as $condition) {
+            if (($condition['type'] ?? '') === 'completion' && (int)($condition['e'] ?? 0) === 1) {
+                $actualcmids[] = (int)$condition['cm'];
+            }
+        }
+        $expectedcmids = array_values(array_unique($requiredids));
+        sort($actualcmids);
+        sort($expectedcmids);
+        $assert($level . ': certificate is gated by every required activity and sign-off',
+            ($availability['op'] ?? '') === '&' && $actualcmids === $expectedcmids);
+    }
+
+    mtrace('udo: post-gate final-state audit: ' . ($checks - count($failures)) . '/' . $checks
+        . ' checks passed; failures=' . count($failures) . '.');
+    if ($failures) {
+        foreach ($failures as $failure) {
+            mtrace('udo: POST-GATE AUDIT FAIL: ' . $failure);
+        }
+        throw new coding_exception('Post-gate final-state audit failed: ' . implode('; ', array_slice($failures, 0, 12)));
+    }
+
+    return ['passed' => $checks, 'total' => $checks, 'failures' => []];
+}
+
 /** Run after all six course builders and the gated certificate activity builder. */
 function umi_english_apply_quality_gates(): void {
     global $CFG, $DB;
@@ -421,5 +602,11 @@ function umi_english_apply_quality_gates(): void {
 
     $b2result = umi_english_quality_fix_b2_ambiguous_item();
     mtrace('umi: B2 item QA: ' . $b2result);
+
+    // Re-read persisted records after every grade, completion, availability and
+    // certificate rule has been applied. Do not rely on earlier builder counts.
+    $postgateaudit = umi_english_quality_audit_post_gate_final_state();
+    mtrace('udo: final-state verification complete; passed=' . $postgateaudit['passed']
+        . '/' . $postgateaudit['total'] . '.');
     mtrace('umi: six-level technical gates configured; legal registration, policy ratification, validated MCER exams, staff authorization and live learner/teacher QA remain separate release conditions.');
 }
