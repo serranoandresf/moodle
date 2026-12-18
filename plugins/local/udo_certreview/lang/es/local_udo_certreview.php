@@ -41,7 +41,7 @@ $string['privacy:exportpath'] = 'Historial de revisión académica';
 $string['privacy:deletedmarker'] = 'La eliminación de una decisión aprobatoria también deja sin completar el marcador académico del estudiante; cualquier certificado emitido requiere revisión/revocación por un procedimiento separado.';
 
 $string['approvalstale'] = 'La aprobación previa ya no coincide con las evidencias actuales o el alumno dejó de cumplir algún requisito. No debe tratarse como una aprobación vigente.';
-$string['approvalinvalidated'] = 'Se invalidó la aprobación y el marcador volvió a pendiente. Un certificado PDF/código emitido anteriormente requiere revocación separada.';
+$string['approvalinvalidated'] = 'Se invalidó la aprobación, el marcador volvió a pendiente y se eliminaron los registros de emisión de Custom Certificate. El código público ya no verifica. Las copias PDF que alguien haya descargado no pueden retirarse físicamente.';
 $string['invalidate'] = 'Invalidar aprobación previa';
 $string['invalidationreason'] = 'Motivo de la invalidación';
 $string['notinvalidatable'] = 'No se encontró una aprobación vigente que pueda invalidarse o las evidencias siguen coincidiendo.';
