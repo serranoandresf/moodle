@@ -3,25 +3,7 @@
 // Run after the plugin is installed in a disposable Moodle 5.2.6 database.
 define('CLI_SCRIPT', true);
 define('AJAX_SCRIPT', true);
-// The test follows the plugin install/upgrade CLI step in the same disposable job.
-// Moodle may retain its short-lived upgraderunning marker; allow this QA harness
-// to continue while still exercising require_login() and the external API checks.
-define('NO_UPGRADE_CHECK', true);
 require __DIR__ . '/config.php';
-
-// The official CLI upgrade has completed. It can leave its short-lived marker
-// in the disposable database for frontend orchestration; remove it now that the
-// test has installed the plugin and exercised the schema migration.
-if (!empty($CFG->upgraderunning)) {
-    // Persist zero rather than deleting the key: any later config reload must see
-    // an inactive marker too, not a cached positive value from the CLI upgrade.
-    set_config('upgraderunning', 0);
-    $CFG->upgraderunning = 0;
-}
-if (\core\setup::is_upgrade_running()) {
-    throw new RuntimeException('The disposable Moodle test site still reports an active upgrade.');
-}
-echo "PASS: disposable Moodle upgrade marker is inactive before API tests." . PHP_EOL;
 
 require_once($CFG->dirroot . '/course/lib.php');
 require_once($CFG->dirroot . '/course/modlib.php');
