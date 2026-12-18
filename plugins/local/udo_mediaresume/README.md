@@ -12,7 +12,7 @@ This local Moodle plugin prototype stores the last server-confirmed position of 
 - Stores progress in PostgreSQL by user, course module, filename and Moodle content hash.
 - Uses optimistic version numbers and Moodle locks so one device cannot silently overwrite a newer server-confirmed position.
 - Shows the last confirmed position and asks the learner to choose Resume or Start from the beginning when progress exists. A saved point at the very end is offered as a replay-from-start action, not as an immediate seek to the end.
-- Retries the initial progress lookup when connectivity returns and displays a warning when a save fails or another device has newer progress.
+- Preloads the required language strings into the page so connection errors can still be shown without a second translation request; retries the initial progress lookup when connectivity returns and displays a warning when a save fails or another device has newer progress.
 - Does not award grades, mark activity completion, or treat a media page view as Listening evidence.
 - Implements Moodle Privacy API metadata, export and deletion.
 
