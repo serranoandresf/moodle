@@ -124,6 +124,221 @@ final class observer {
     }
 
     /**
+     * Guard the moment Custom Certificate creates a public issue/code.
+     *
+     * @param \mod_customcert\event\issue_created $event
+     */
+    public static function issue_created(\mod_customcert\event\issue_created $event): void {
+        global $DB;
+
+        $userid = (int)$event->relateduserid;
+        $cmid = (int)$event->contextinstanceid;
+        if ($userid <= 0 || $cmid <= 0) {
+            return;
+        }
+
+        $cm = $DB->get_record('course_modules', ['id' => $cmid], '*', IGNORE_MISSING);
+        if (!$cm || $DB->get_field('modules', 'name', ['id' => $cm->module], IGNORE_MISSING) !== 'customcert') {
+            return;
+        }
+
+        $course = get_course((int)$cm->course, IGNORE_MISSING);
+        if (!$course || !preg_match('/^UDO-ENG-(A1|A2|B1|B2|C1|C2)$/', (string)$course->idnumber)
+            || (string)$cm->idnumber !== (string)$course->idnumber . '-CERT') {
+            return;
+        }
+
+        $latest = review_manager::get_latest_decision((int)$course->id, $userid);
+        if ($latest && $latest->decision === 'approve') {
+            // A certificate is valid only while the approved snapshot and the
+            // hidden manual marker still agree with the learner's live records.
+            $inspection = review_manager::inspect_student($course, $userid, false);
+            $markercomplete = !empty($inspection['markerdata'])
+                && (int)$inspection['markerdata']->completionstate === COMPLETION_COMPLETE;
+            if (!empty($inspection['eligible'])
+                && empty($inspection['approvalstale'])
+                && $markercomplete) {
+                return;
+            }
+
+            review_manager::invalidate_stale_approval(
+                $course,
+                $userid,
+                'Custom Certificate issue was created while the current academic approval or evidence was no longer valid.',
+                true
+            );
+            return;
+        }
+
+        // No current approval exists (or the latest decision is already revoke).
+        // Remove the just-created public code and every other residual issue.
+        self::revoke_residual_issues_for_student(
+            $course,
+            $userid,
+            'Custom Certificate attempted to issue a certificate without a current UDO academic approval.'
+        );
+    }
+
+    /**
+     * Remove residual Custom Certificate issue rows for a learner whose latest
+     * UDO decision is not an active approval. The audit preserves code hashes,
+     * never the raw public verification codes.
+     *
+     * @param \stdClass $course
+     * @param int $userid
+     * @param string $reason
+     * @return int Number of issue records removed.
+     */
+    public static function revoke_residual_issues_for_student(\stdClass $course, int $userid, string $reason): int {
+        global $DB;
+
+        $level = review_manager::get_level($course);
+        $certificatecm = $DB->get_record('course_modules', [
+            'course' => (int)$course->id,
+            'idnumber' => 'UDO-ENG-' . $level . '-CERT',
+        ], '*', IGNORE_MISSING);
+        if (!$certificatecm
+            || $DB->get_field('modules', 'name', ['id' => $certificatecm->module], IGNORE_MISSING) !== 'customcert') {
+            return 0;
+        }
+
+        $customcert = $DB->get_record('customcert', [
+            'id' => (int)$certificatecm->instance,
+            'course' => (int)$course->id,
+        ], '*', IGNORE_MISSING);
+        if (!$customcert) {
+            return 0;
+        }
+
+        $lockfactory = \core\lock\lock_config::get_lock_factory('local_udo_certreview');
+        $lockname = 'course' . (int)$course->id . '_user' . $userid . '_policy' . review_manager::POLICY_VERSION;
+        $lock = $lockfactory->get_lock($lockname, 10);
+        if (!$lock) {
+            throw new \moodle_exception('locktimeout', 'local_udo_certreview');
+        }
+
+        try {
+            $latest = review_manager::get_latest_decision((int)$course->id, $userid);
+            if ($latest && $latest->decision === 'approve') {
+                // A concurrently-created legitimate approval supersedes this cleanup.
+                $inspection = review_manager::inspect_student($course, $userid, false);
+                $markercomplete = !empty($inspection['markerdata'])
+                    && (int)$inspection['markerdata']->completionstate === COMPLETION_COMPLETE;
+                if (!empty($inspection['eligible'])
+                    && empty($inspection['approvalstale'])
+                    && $markercomplete) {
+                    return 0;
+                }
+                // Release the lock before calling the normal invalidation path,
+                // which takes the same per-student lock itself.
+                $lock->release();
+                $lock = null;
+                $result = review_manager::invalidate_stale_approval(
+                    $course,
+                    $userid,
+                    $reason,
+                    true
+                );
+                return !empty($result['saved']) ? (int)($result['certificateissuesrevoked'] ?? 0) : 0;
+            }
+
+            $issues = $DB->get_records('customcert_issues', [
+                'customcertid' => (int)$customcert->id,
+                'userid' => $userid,
+            ], 'id ASC');
+            if (!$issues) {
+                return 0;
+            }
+
+            $revokedissues = [];
+            foreach ($issues as $issue) {
+                $revokedissues[] = [
+                    'issueid' => (int)$issue->id,
+                    'customcertid' => (int)$issue->customcertid,
+                    'codehash' => !empty($issue->code) ? hash('sha256', (string)$issue->code) : null,
+                    'timecreated' => (int)$issue->timecreated,
+                ];
+            }
+            $evidencejson = json_encode([
+                'courseid' => (int)$course->id,
+                'courseidnumber' => (string)$course->idnumber,
+                'level' => $level,
+                'studentid' => $userid,
+                'policyversion' => review_manager::POLICY_VERSION,
+                'automatic_certificate_issue_block' => $revokedissues,
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            if (!$evidencejson) {
+                throw new \coding_exception('Could not serialize the unapproved certificate issue evidence.');
+            }
+
+            $transaction = $DB->start_delegated_transaction();
+            try {
+                // If the marker has somehow remained complete after a revoke,
+                // clear it before deleting the public issue rows.
+                $marker = $DB->get_record('course_modules', [
+                    'course' => (int)$course->id,
+                    'idnumber' => 'UDO-ENG-' . $level . '-CERT-APPROVAL',
+                ], '*', IGNORE_MISSING);
+                if ($marker && (int)$marker->completion === COMPLETION_TRACKING_MANUAL
+                    && (int)$course->enablecompletion === 1) {
+                    $completion = new \completion_info($course);
+                    $modinfo = get_fast_modinfo($course, $userid);
+                    $markerinfo = $modinfo->get_cm((int)$marker->id);
+                    $markerdata = $completion->get_data($markerinfo, false, $userid);
+                    if ((int)$markerdata->completionstate !== COMPLETION_INCOMPLETE) {
+                        $completion->update_state($markerinfo, COMPLETION_INCOMPLETE, $userid, false);
+                        $confirmed = $completion->get_data($markerinfo, false, $userid);
+                        if ((int)$confirmed->completionstate !== COMPLETION_INCOMPLETE) {
+                            throw new \coding_exception('Moodle did not clear a certificate marker for an unapproved issue.');
+                        }
+                    }
+                }
+
+                $repository = new \mod_customcert\service\issue_repository();
+                $certificatecontext = \context_module::instance((int)$certificatecm->id);
+                foreach ($issues as $issue) {
+                    $repository->delete_for_certificate((int)$issue->id, (int)$customcert->id);
+                    if ($DB->record_exists('customcert_issues', ['id' => (int)$issue->id])) {
+                        throw new \coding_exception('Custom Certificate issue remained in the public verification store.');
+                    }
+                    $deleted = \mod_customcert\event\issue_deleted::create([
+                        'objectid' => (int)$issue->id,
+                        'context' => $certificatecontext,
+                        'relateduserid' => $userid,
+                    ]);
+                    $deleted->trigger();
+                }
+
+                $sequence = $latest ? (int)$latest->sequence + 1 : 1;
+                $decision = (object)[
+                    'courseid' => (int)$course->id,
+                    'userid' => $userid,
+                    'reviewerid' => 0,
+                    'policyversion' => review_manager::POLICY_VERSION,
+                    'sequence' => $sequence,
+                    'decision' => 'revoke',
+                    'reviewcomment' => 'AUTOMATIC SYSTEM INVALIDATION: ' . clean_param($reason, PARAM_TEXT),
+                    'evidencejson' => $evidencejson,
+                    'evidencehash' => hash('sha256', $evidencejson),
+                    'previousid' => $latest ? (int)$latest->id : null,
+                    'timecreated' => time(),
+                ];
+                $DB->insert_record('local_udo_certreview', $decision);
+                $transaction->allow_commit();
+            } catch (\Throwable $exception) {
+                $transaction->rollback($exception);
+                throw $exception;
+            }
+
+            return count($issues);
+        } finally {
+            if ($lock) {
+                $lock->release();
+            }
+        }
+    }
+
+    /**
      * Invalidate an approved UDO record if current assessment evidence changed.
      *
      * @param \stdClass $cm
