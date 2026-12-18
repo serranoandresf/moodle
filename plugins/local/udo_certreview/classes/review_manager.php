@@ -585,8 +585,15 @@ class review_manager {
                         'assignment' => (int)$assignment->id,
                         'grade' => (int)$assigngrade->id,
                     ], '*', IGNORE_MISSING);
+                    $feedbackhtml = $feedback
+                        ? str_ireplace(
+                            ['</p>', '</div>', '</li>', '<br>', '<br/>', '<br />'],
+                            "\n",
+                            (string)$feedback->commenttext
+                        )
+                        : '';
                     $feedbacktext = $feedback ? trim(html_entity_decode(
-                        strip_tags((string)$feedback->commenttext),
+                        strip_tags($feedbackhtml),
                         ENT_QUOTES | ENT_HTML5,
                         'UTF-8'
                     )) : '';
