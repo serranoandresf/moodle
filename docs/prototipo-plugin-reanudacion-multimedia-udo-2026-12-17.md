@@ -92,6 +92,7 @@ Se incluyó `tests/lint.sh` para ejecutar en un entorno de desarrollo que tenga 
 
 Pruebas funcionales obligatorias antes de liberar:
 - dos navegadores y dos dispositivos con el mismo usuario;
+- URL de archivo tanto en formato slash-arguments como `?file=`;
 - interrupción de red y pérdida de conexión;
 - búsqueda manual de posición mientras está pausado, sin convertirla en evidencia de Listening;
 - conflicto de dos dispositivos;
