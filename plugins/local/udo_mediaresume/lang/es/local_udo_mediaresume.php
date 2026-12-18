@@ -21,3 +21,5 @@ $string['progress_not_confirmed'] = 'No se pudo confirmar el último avance. Úl
 $string['newer_server_progress'] = 'Existe un avance más reciente confirmado desde otro dispositivo.';
 $string['use_server_position'] = 'Usar avance del servidor ({$a})';
 $string['locktimeout'] = 'No se pudo bloquear el registro de progreso. Vuelve a intentarlo.';
+
+$string['start_over_button'] = 'Empezar desde el inicio';
