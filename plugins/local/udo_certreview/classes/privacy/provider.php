@@ -83,11 +83,11 @@ class provider implements
             'userid',
             'SELECT userid
                FROM {local_udo_certreview}
-              WHERE courseid = :courseid
+              WHERE courseid = :courseid AND userid > 0
              UNION
              SELECT reviewerid AS userid
                FROM {local_udo_certreview}
-              WHERE courseid = :courseid',
+              WHERE courseid = :courseid AND reviewerid > 0',
             [
                 'courseid' => $context->instanceid,
             ]
@@ -175,16 +175,56 @@ class provider implements
     }
 
     /**
-     * Delete the user's target and reviewer records from each approved course context.
+     * Delete this user's target-student records and anonymise their reviewer
+     * identity in other learners' retained academic decisions.
      *
-     * Any marker whose only audit evidence is being erased is returned to incomplete.
-     * Already issued PDF credentials are not revoked by this operation.
+     * @param \stdClass $course
+     * @param int $userid
+     */
+    private static function erase_user_in_course(\stdClass $course, int $userid): void {
+        global $DB;
+
+        $targetrecords = $DB->get_records('local_udo_certreview', [
+            'courseid' => $course->id,
+            'userid' => $userid,
+        ], 'sequence ASC, id ASC');
+        if ($targetrecords) {
+            \local_udo_certreview\review_manager::clear_marker_for_student($course, $userid);
+            $DB->delete_records('local_udo_certreview', [
+                'courseid' => $course->id,
+                'userid' => $userid,
+            ]);
+        }
+
+        // An erased reviewer must not erase another learner's academic decision
+        // or clear that learner's certificate marker. Keep the decision, but
+        // remove the reviewer's identity and free-text comment from the record.
+        $reviewrecords = $DB->get_records('local_udo_certreview', [
+            'courseid' => $course->id,
+            'reviewerid' => $userid,
+        ], 'sequence ASC, id ASC');
+        foreach ($reviewrecords as $record) {
+            $evidence = json_decode((string)$record->evidencejson, true);
+            if (is_array($evidence) && array_key_exists('reviewerid', $evidence)) {
+                unset($evidence['reviewerid']);
+                $record->evidencejson = json_encode(
+                    $evidence,
+                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                );
+            }
+            $record->evidencehash = hash('sha256', (string)$record->evidencejson);
+            $record->reviewerid = 0;
+            $record->reviewcomment = '[Reviewer identity removed under approved privacy request]';
+            $DB->update_record('local_udo_certreview', $record);
+        }
+    }
+
+    /**
+     * Apply privacy erasure to every approved course context for one user.
      *
      * @param approved_contextlist $contextlist
      */
     public static function delete_data_for_user(approved_contextlist $contextlist): void {
-        global $DB;
-
         if (!$contextlist->count()) {
             return;
         }
@@ -196,45 +236,18 @@ class provider implements
             }
 
             $course = get_course((int)$context->instanceid, IGNORE_MISSING);
-            if (!$course) {
-                continue;
+            if ($course) {
+                self::erase_user_in_course($course, $userid);
             }
-
-            $targets = $DB->get_fieldset_sql(
-                "SELECT DISTINCT userid
-                   FROM {local_udo_certreview}
-                  WHERE courseid = :courseid
-                    AND (userid = :targetid OR reviewerid = :reviewerid)",
-                [
-                    'courseid' => $course->id,
-                    'targetid' => $userid,
-                    'reviewerid' => $userid,
-                ]
-            );
-            foreach ($targets as $targetid) {
-                \local_udo_certreview\review_manager::clear_marker_for_student($course, (int)$targetid);
-            }
-
-            $DB->delete_records_select(
-                'local_udo_certreview',
-                'courseid = :courseid AND (userid = :targetid OR reviewerid = :reviewerid)',
-                [
-                    'courseid' => $course->id,
-                    'targetid' => $userid,
-                    'reviewerid' => $userid,
-                ]
-            );
         }
     }
 
     /**
-     * Delete target/reviewer data for the approved user list in a course context.
+     * Apply privacy erasure to all users in one approved course context.
      *
      * @param approved_userlist $userlist
      */
     public static function delete_data_for_users(approved_userlist $userlist): void {
-        global $DB;
-
         $context = $userlist->get_context();
         if ($context->contextlevel !== CONTEXT_COURSE) {
             return;
@@ -246,30 +259,7 @@ class provider implements
         }
 
         foreach ($userlist->get_userids() as $userid) {
-            $targets = $DB->get_fieldset_sql(
-                "SELECT DISTINCT userid
-                   FROM {local_udo_certreview}
-                  WHERE courseid = :courseid
-                    AND (userid = :targetid OR reviewerid = :reviewerid)",
-                [
-                    'courseid' => $course->id,
-                    'targetid' => $userid,
-                    'reviewerid' => $userid,
-                ]
-            );
-            foreach ($targets as $targetid) {
-                \local_udo_certreview\review_manager::clear_marker_for_student($course, (int)$targetid);
-            }
-
-            $DB->delete_records_select(
-                'local_udo_certreview',
-                'courseid = :courseid AND (userid = :targetid OR reviewerid = :reviewerid)',
-                [
-                    'courseid' => $course->id,
-                    'targetid' => $userid,
-                    'reviewerid' => $userid,
-                ]
-            );
+            self::erase_user_in_course($course, (int)$userid);
         }
     }
 }
