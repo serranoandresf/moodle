@@ -1,9 +1,9 @@
 <?php
+use local_udo_certreview\review_manager;
+
 require(__DIR__ . '/../../config.php');
 
 require_login();
-
-use local_udo_certreview\review_manager;
 
 $context = context_system::instance();
 $PAGE->set_context($context);
