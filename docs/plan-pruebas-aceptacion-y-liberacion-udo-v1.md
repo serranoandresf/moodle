@@ -48,8 +48,11 @@ La producción observada tiene Moodle y PostgreSQL en estado online, una réplic
 3. Interrumpir la conexión antes y después de enviar una actividad. Distinguir explícitamente contenido no guardado de evidencia confirmada por el servidor.
 4. Volver a conectarse y comprobar que la actividad enviada no se repite y que la parte no enviada se identifica como pendiente.
 5. Reproducir 45–60 segundos, salir y reingresar con la misma cuenta desde otro dispositivo; confirmar que Moodle recupera la última posición **confirmada en servidor**.
-6. Adelantar manualmente el control hasta el final sin escuchar; comprobar que no se registra Listening completado por ese salto ni por abrir la página.
-7. Cambiar la versión del archivo y comprobar que una posición antigua no se aplica fuera de rango.
+6. Cuando exista una posición previa, comprobar que se ofrece reanudar o empezar desde cero; elegir inicio y confirmar que el servidor actualiza la posición a cero.
+7. Reproducir mientras la consulta inicial aún está pendiente; al llegar una respuesta con progreso previo, el reproductor debe pausar y presentar la elección, sin sobrescribir el registro anterior.
+8. Fallar la consulta por falta de red, recuperar conexión y comprobar que la consulta se reintenta.
+9. Adelantar manualmente el control hasta el final sin escuchar; comprobar que no se registra Listening completado por ese salto ni por abrir la página.
+10. Cambiar la versión del archivo y comprobar que una posición antigua no se aplica fuera de rango.
 
 **Aprobación:** una reproducción/visita no produce aprobación de examen; solo una evidencia válida y registrada completa la evaluación. La posición multimedia se recupera desde servidor y no depende exclusivamente de cookies o almacenamiento del navegador.
 
