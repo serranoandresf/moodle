@@ -7,7 +7,7 @@ This local Moodle plugin prototype stores the last server-confirmed position of 
 ## What it does
 
 - Registers an AMD controller only on visible Page activities for authenticated, non-guest users who can view the activity.
-- Detects HTML5 audio/video sources served from the Moodle Page file area.
+- Detects HTML5 audio/video sources served from the Moodle Page file area, whether Moodle uses slash-argument URLs or the `?file=` URL form.
 - Uses Moodle core/ajax external services, not a custom unauthenticated endpoint.
 - Stores progress in PostgreSQL by user, course module, filename and Moodle content hash.
 - Uses optimistic version numbers and Moodle locks so one device cannot silently overwrite a newer server-confirmed position.
@@ -27,7 +27,7 @@ This local Moodle plugin prototype stores the last server-confirmed position of 
 
 ## Manual QA matrix
 
-1. Open a Page containing an audio file while logged in as a normal student.
+1. Open a Page containing an audio file while logged in as a normal student; test both slash-argument and `?file=` Moodle URL formats where the server supports them.
 2. Play for 45–60 seconds and pause. Confirm the UI reports a server acknowledgement.
 3. Open the same Page as the same student on a second browser/device. Resume from the last confirmed point.
 4. Keep both devices open. Save progress on the first; attempt a stale save from the second. The stale client must receive a conflict and must not overwrite the newer record.
