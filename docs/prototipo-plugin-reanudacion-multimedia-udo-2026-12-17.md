@@ -58,10 +58,10 @@ La clave única relaciona usuario, actividad, nombre y hash del archivo. Un arch
 
 1. Al abrir una actividad Page visible, el plugin detecta audio/video servido desde el área protegida de archivos Moodle.
 2. Consulta al servidor la posición más reciente del usuario.
-3. Si existe un avance suficiente, ofrece reanudar desde ese punto.
+3. Si existe un avance suficiente, pausa la reproducción si ya había comenzado y ofrece elegir entre reanudar desde ese punto o empezar desde cero.
 4. Durante la reproducción guarda cada 15 segundos y al pausar, al mover intencionalmente la posición tras haber iniciado la reproducción y al finalizar.
 5. Si otro dispositivo guardó una versión más reciente, el servicio devuelve un conflicto en vez de sobrescribirlo silenciosamente.
-6. Si la llamada falla, muestra que el progreso no está confirmado. La interfaz no convierte esa reproducción en una nota ni en finalización académica.
+6. Si la llamada falla, muestra que el progreso no está confirmado y vuelve a intentar la consulta al recuperar conectividad o al iniciar de nuevo la reproducción. La interfaz no convierte esa reproducción en una nota ni en finalización académica.
 
 **Limitación inevitable:** un cierre abrupto puede perder hasta el intervalo de 15 segundos que aún no haya sido confirmado por el servidor. El sistema solo anuncia como guardado aquello que respondió con confirmación.
 
@@ -96,6 +96,8 @@ Pruebas funcionales obligatorias antes de liberar:
 - interrupción de red y pérdida de conexión;
 - búsqueda manual de posición mientras está pausado, sin convertirla en evidencia de Listening;
 - conflicto de dos dispositivos;
+- consulta inicial fallida y recuperación con evento online;
+- elección explícita de reanudar o empezar de nuevo y confirmación de reinicio en servidor;
 - cambio de hash del archivo;
 - archivo no autorizado o usuario sin acceso;
 - exportación y borrado por Privacy API;
