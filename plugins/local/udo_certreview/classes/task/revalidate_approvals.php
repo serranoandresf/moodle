@@ -26,12 +26,18 @@ final class revalidate_approvals extends \core\task\scheduled_task {
         $sql = "SELECT r.id, r.courseid, r.userid, r.policyversion, r.sequence, r.decision
                   FROM {local_udo_certreview} r
                  WHERE r.decision IN ('approve', 'revoke')
-                   AND r.sequence = (
-                       SELECT MAX(r2.sequence)
+                   AND r.policyversion = (
+                       SELECT MAX(r2.policyversion)
                          FROM {local_udo_certreview} r2
                         WHERE r2.courseid = r.courseid
                           AND r2.userid = r.userid
-                          AND r2.policyversion = r.policyversion
+                   )
+                   AND r.sequence = (
+                       SELECT MAX(r3.sequence)
+                         FROM {local_udo_certreview} r3
+                        WHERE r3.courseid = r.courseid
+                          AND r3.userid = r.userid
+                          AND r3.policyversion = r.policyversion
                    )
               ORDER BY r.courseid ASC, r.userid ASC";
         $approvals = $DB->get_records_sql($sql);
