@@ -77,7 +77,26 @@ Implementar un pequeño plugin local Moodle, por ejemplo `local_udo_mediaresume`
 - No reemplazar los intentos Quiz, la rúbrica Writing ni la observación oral.
 - No almacenar audio/video en la base de datos; los archivos permanecen en el área Moodle/volumen y la base guarda únicamente referencias y progreso.
 
-## 5. Pruebas de aceptación requeridas
+## 5. Prototipo local creado en QA — 17 de diciembre de 2026
+
+Se preparó el plugin Alpha `local_udo_mediaresume` bajo `plugins/local/udo_mediaresume/` en la rama de QA. El prototipo implementa:
+- `db/install.xml`: tabla propia para usuario, actividad, nombre/hash del archivo, posición, duración, versión y fecha.
+- `db/services.php` y clases `external`: consulta/guardado usando servicios AJAX autenticados de Moodle.
+- Validación del usuario actual, permiso `mod/page:view`, visibilidad de la actividad, pertenencia del archivo al área Page y hash actual del recurso.
+- Versionado optimista y bloqueo Moodle para que una actualización antigua no sobrescriba silenciosamente la posición confirmada desde otro dispositivo.
+- AMD JS con pausa, progreso periódico, reanudación iniciada por el alumno y avisos de guardado/conflicto/no confirmación.
+- Privacy API con metadatos, exportación y borrado.
+- Artefacto AMD en `amd/build`, README y `tests/lint.sh`.
+
+También se añadió al Dockerfile de la rama un paso para ejecutar `php -l` sobre los PHP del plugin en una futura construcción.
+
+**Estado real:** prototipo de código en QA; no está instalado, no ha pasado por una construcción completa, no se ejecutó `tests/lint.sh`, no se llamó a los servicios AJAX desde Moodle y no hay prueba real entre dispositivos. Por lo tanto, MED-01 sigue sin aprobarse y no debe afirmarse que la reanudación esté ya disponible para estudiantes.
+
+El prototipo guarda únicamente el último punto confirmado por el servidor. No usa `localStorage` como fuente de verdad, no marca el curso ni la actividad como completados, y no genera nota Listening. Si el navegador se cierra antes de que el servidor confirme el último intervalo, ese intervalo puede perderse; la interfaz debe mostrar solo confirmaciones reales.
+
+[Ver el prototipo y la especificación técnica](https://github.com/serranoandresf/moodle/tree/qa/acceptance-closeout-2026-12-17/plugins/local/udo_mediaresume).
+
+## 6. Pruebas de aceptación requeridas
 
 | ID | Caso | Resultado esperado |
 |---|---|---|
@@ -94,7 +113,7 @@ Implementar un pequeño plugin local Moodle, por ejemplo `local_udo_mediaresume`
 | MED-11 | Restaurar backup en entorno aislado | Se recuperan tanto los registros de progreso como los recursos referenciados |
 | MED-12 | Reproducir con móvil/teclado/lector | Controles accesibles y posición sincronizada sin romper la reproducción |
 
-## 6. Pruebas de recuperación de actividades nativas
+## 7. Pruebas de recuperación de actividades nativas
 
 Además de la prueba multimedia, ejecutar con cuentas ficticias:
 - iniciar un Quiz, responder varias preguntas, cerrar el navegador y volver a abrir el intento;
@@ -104,7 +123,7 @@ Además de la prueba multimedia, ejecutar con cuentas ficticias:
 - verificar el estado de finalización, notas e intentos en otro navegador y dispositivo;
 - confirmar que un envío fallido no se presenta como recibido y no obliga a repetir una entrega que sí quedó registrada.
 
-## 7. Decisión y estado de liberación
+## 8. Decisión y estado de liberación
 
 - **Base de datos y volumen persistentes:** presentes por configuración.
 - **Quiz/entrega/calificación en servidor:** mecanismos nativos configurados, pruebas de aceptación pendientes.
@@ -114,4 +133,4 @@ Además de la prueba multimedia, ejecutar con cuentas ficticias:
 - **No repetir actividades registradas:** objetivo aún no aprobado hasta ejecutar pruebas E2E con cuentas independientes.
 - **Certificación:** la vista de página o la reproducción del audio no pueden ser evidencia de Listening aprobado.
 
-**Decisión:** mantener MED-01–MED-12 y las pruebas nativas como bloqueantes para declarar cumplido el requisito de continuidad del progreso. Diseñar e implementar el plugin local en esta rama o en una rama de desarrollo, probarlo aislado y desplegarlo únicamente después de aprobación; no contratar servicios de video, voz, almacenamiento o analítica de pago.
+**Decisión:** mantener MED-01–MED-12 y las pruebas nativas como bloqueantes para declarar cumplido el requisito de continuidad del progreso. El prototipo local ya está en la rama QA; debe pasar el linter, instalación en Moodle aislado y pruebas funcionales antes de cualquier integración o despliegue. No contratar servicios de video, voz, almacenamiento o analítica de pago.
