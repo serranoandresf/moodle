@@ -539,6 +539,18 @@ class review_manager {
                     continue;
                 }
 
+                // Moodle's rubric instance calculates the grade that should
+                // be pushed to the Assignment gradebook. Do not accept a separate
+                // manual grade that happens to pass while the rubric scores lower.
+                $rubricgrade = $rubricinstance->get_grade();
+                if (!is_numeric($rubricgrade)
+                    || (float)$rubricgrade < 0
+                    || abs((float)$rubricgrade - (float)$assigngrade->grade) > 0.001) {
+                    $failures[] = $spec['idnumber'] . ': the Assignment grade does not match the grade calculated from the active rubric.';
+                    $evidence[] = $row;
+                    continue;
+                }
+
                 $rubricfingerprint = [];
                 foreach ($definitioncriteria as $criterionid => $criterion) {
                     $filling = $filledcriteria[$criterionid];
@@ -553,6 +565,7 @@ class review_manager {
                 $rubricfingerprintjson = json_encode($rubricfingerprint, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                 $row['rubricfillinghash'] = hash('sha256', (string)$rubricfingerprintjson);
 
+                $row['rubriccomputedgrade'] = (float)$rubricgrade;
                 $row['rubricdefinitionid'] = (int)$definition->id;
                 $row['rubricinstanceid'] = (int)$rubricinstance->get_id();
                 $row['rubricraterid'] = (int)$rubricinstance->get_data('raterid');
