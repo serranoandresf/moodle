@@ -23,9 +23,9 @@ final class revalidate_approvals extends \core\task\scheduled_task {
     public function execute(): void {
         global $DB;
 
-        $sql = "SELECT r.id, r.courseid, r.userid, r.policyversion, r.sequence
+        $sql = "SELECT r.id, r.courseid, r.userid, r.policyversion, r.sequence, r.decision
                   FROM {local_udo_certreview} r
-                 WHERE r.decision = :decision
+                 WHERE r.decision IN ('approve', 'revoke')
                    AND r.sequence = (
                        SELECT MAX(r2.sequence)
                          FROM {local_udo_certreview} r2
@@ -34,7 +34,7 @@ final class revalidate_approvals extends \core\task\scheduled_task {
                           AND r2.policyversion = r.policyversion
                    )
               ORDER BY r.courseid ASC, r.userid ASC";
-        $approvals = $DB->get_records_sql($sql, ['decision' => 'approve']);
+        $approvals = $DB->get_records_sql($sql);
 
         $checked = 0;
         $invalidated = 0;
@@ -45,6 +45,21 @@ final class revalidate_approvals extends \core\task\scheduled_task {
             }
 
             $checked++;
+            if ($approval->decision === 'revoke') {
+                $residual = \local_udo_certreview\observer::revoke_residual_issues_for_student(
+                    $course,
+                    (int)$approval->userid,
+                    'Scheduled reconciliation found a Custom Certificate issue after a recorded UDO revocation.'
+                );
+                if ($residual > 0) {
+                    $invalidated += $residual;
+                    mtrace('UDO certreview: removed ' . $residual
+                        . ' residual public certificate issue(s) after revoke for course '
+                        . (int)$approval->courseid . ', target user ' . (int)$approval->userid . '.');
+                }
+                continue;
+            }
+
             $inspection = \local_udo_certreview\review_manager::inspect_student(
                 $course,
                 (int)$approval->userid,
