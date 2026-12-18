@@ -59,6 +59,11 @@ grep -Fq "mod_customcert\\service\\issue_repository" classes/review_manager.php
 grep -Fq "delete_for_certificate" classes/review_manager.php
 grep -Fq "mod_customcert\\event\\issue_deleted" classes/review_manager.php
 grep -Fq "certificate_revocations" classes/review_manager.php
+grep -Fq "issue_created" db/events.php
+grep -Fq "observer::issue_created" db/events.php
+grep -Fq "revoke_residual_issues_for_student" classes/observer.php
+grep -Fq "decision IN ('approve', 'revoke')" classes/task/revalidate_approvals.php
+grep -Fq "issue_created" classes/observer.php
 grep -Fq "user_graded" db/events.php
 grep -Fq "assessable_submitted" db/events.php
 grep -Fq "submission_graded" db/events.php
