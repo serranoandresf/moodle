@@ -79,6 +79,21 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
 
         const setStatus = (message) => status.replaceChildren(document.createTextNode(message));
 
+        const applyResumePosition = (positionms) => {
+            const requested = Math.max(0, positionms);
+            if (Number.isFinite(media.duration) && media.duration > 0) {
+                const durationms = Math.floor(media.duration * 1000);
+                // A saved position at the very end is more useful as a replay-from-start action.
+                if (requested >= durationms - 1500) {
+                    media.currentTime = 0;
+                    return;
+                }
+                media.currentTime = Math.min(requested, Math.max(0, durationms - 1000)) / 1000;
+                return;
+            }
+            media.currentTime = requested / 1000;
+        };
+
         const load = async() => {
             try {
                 const progress = await callService('local_udo_mediaresume_get_progress', {
@@ -91,7 +106,7 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
                 if (progress.found && progress.positionms > 3000) {
                     const label = await getString('resume_from', formatTime(progress.positionms));
                     const resumeButton = makeButton(await getString('resume_button'), () => {
-                        media.currentTime = progress.positionms / 1000;
+                        applyResumePosition(progress.positionms);
                         setStatus('');
                     });
                     status.replaceChildren(document.createTextNode(label + ' '), resumeButton);
@@ -107,7 +122,7 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
             if (!remoteConflict) {
                 return;
             }
-            media.currentTime = remoteConflict.positionms / 1000;
+            applyResumePosition(remoteConflict.positionms);
             version = remoteConflict.version;
             lastConfirmedPosition = remoteConflict.positionms;
             remoteConflict = null;
