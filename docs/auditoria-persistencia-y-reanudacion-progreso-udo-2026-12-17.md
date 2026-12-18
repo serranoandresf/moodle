@@ -65,9 +65,10 @@ Implementar un pequeño plugin local Moodle, por ejemplo `local_udo_mediaresume`
 3. **Consulta de reanudación:** función externa autenticada que devuelve la última posición y versión para el usuario y recurso actuales.
 4. **Guardado periódico:** eventos HTML5 `timeupdate`, `pause`, `seeked` y `ended` llaman a un endpoint Moodle autenticado con token/sesión válida. Guardar cada intervalo razonable y al pausar, sin enviar peticiones por cada milisegundo.
 5. **Recuperación:** al cargar la página, consultar al servidor y continuar desde la posición guardada; ofrecer “Reanudar” o “Volver al inicio”. La fuente de verdad es el servidor, no `localStorage` o cookies.
-6. **Conectividad:** si se pierde conexión, informar que la posición no está confirmada por el servidor. Se puede encolar temporalmente una actualización local, pero solo queda confirmada cuando Moodle responde y la guarda.
-7. **Finalización pedagógica:** no marcar completado por abrir el recurso ni por adelantar el control al final. Registrar por separado último punto, tiempo reproducido y finalización de práctica. La regla de finalización debe aprobarse por nivel y no equivale a calificación o dominio MCER.
-8. **Privacidad:** guardar solo usuario, actividad, recurso y métricas mínimas; no registrar hábitos adicionales ni telemetría de terceros. Aplicar permisos, borrado/retención y auditoría.
+6. **Conectividad:** si se pierde conexión, informar que la posición no está confirmada por el servidor y reintentar la consulta inicial al recuperar conexión.
+7. **Conflictos y decisión de reanudación:** con un avance anterior, el alumno elige reanudar o empezar desde cero. Si una actualización está en curso, los eventos forzados de pausa/búsqueda dejan una última posición pendiente y se vacían al terminar la petición, sin bucle de reintentos ni sobrescritura del conflicto. Se puede encolar temporalmente una actualización local, pero solo queda confirmada cuando Moodle responde y la guarda.
+8. **Finalización pedagógica:** no marcar completado por abrir el recurso ni por adelantar el control al final. Registrar por separado último punto, tiempo reproducido y finalización de práctica. La regla de finalización debe aprobarse por nivel y no equivale a calificación o dominio MCER.
+9. **Privacidad:** guardar solo usuario, actividad, recurso y métricas mínimas; no registrar hábitos adicionales ni telemetría de terceros. Aplicar permisos, borrado/retención y auditoría.
 
 ### 4.2 Qué no debe hacer el plugin
 
