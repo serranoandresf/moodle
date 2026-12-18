@@ -135,7 +135,11 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
                 return;
             }
             if (saving) {
-                savePending = true;
+                // Only forced events (pause/seeked/ended/pagehide) queue a flush.
+                // Frequent timeupdate events are covered by the next 15-second save.
+                if (force) {
+                    savePending = true;
+                }
                 return;
             }
             const now = Date.now();
