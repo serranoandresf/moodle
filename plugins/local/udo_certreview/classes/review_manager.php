@@ -442,6 +442,11 @@ class review_manager {
                         $evidence[] = $row;
                         continue;
                     }
+                    if ((int)$assigngrade->attemptnumber !== (int)$submission->attemptnumber) {
+                        $failures[] = $spec['idnumber'] . ': the saved teacher grade/rubric belongs to a different Assignment attempt than the latest Writing submission.';
+                        $evidence[] = $row;
+                        continue;
+                    }
 
                     $textconfig = $DB->get_record('assign_plugin_config', [
                         'assignment' => (int)$assignment->id,
