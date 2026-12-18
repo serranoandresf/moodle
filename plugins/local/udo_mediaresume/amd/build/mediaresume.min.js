@@ -14,7 +14,7 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
 
     const callService = (methodname, args) => Ajax.call([{methodname, args}])[0];
 
-    const getFilenameFromMediaUrl = (rawUrl) => {
+    const getFilenameFromMediaUrl = (rawUrl, expectedContextId) => {
         try {
             const url = new URL(rawUrl, window.location.href);
             // Only track files delivered by this Moodle origin; external media URLs are ignored.
@@ -31,7 +31,13 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
             }
 
             const moduleIndex = parts.indexOf('mod_page');
-            if (moduleIndex < 0 || parts[moduleIndex + 1] !== 'content' || parts[moduleIndex + 2] !== '0') {
+            if (moduleIndex < 1 || parts[moduleIndex + 1] !== 'content' || parts[moduleIndex + 2] !== '0') {
+                return null;
+            }
+
+            // A same-named file in another Page context must never share resume state.
+            const urlContextId = Number(parts[moduleIndex - 1]);
+            if (!Number.isSafeInteger(urlContextId) || urlContextId !== Number(expectedContextId)) {
                 return null;
             }
 
@@ -63,10 +69,10 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
         return button;
     };
 
-    const setupMedia = async(cmId, media) => {
+    const setupMedia = async(cmId, contextId, media) => {
         const sourceElement = media.querySelector('source');
         const source = media.currentSrc || (sourceElement && sourceElement.src) || media.src;
-        const filename = getFilenameFromMediaUrl(source);
+        const filename = getFilenameFromMediaUrl(source, contextId);
         if (!filename || media.dataset.udoMediaresumeReady === '1') {
             return;
         }
@@ -273,11 +279,11 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
         }
     };
 
-    const init = ({cmid}) => {
-        if (!cmid || !document.querySelector('audio, video')) {
+    const init = ({cmid, contextid}) => {
+        if (!cmid || !contextid || !document.querySelector('audio, video')) {
             return;
         }
-        document.querySelectorAll('audio, video').forEach((media) => setupMedia(cmid, media));
+        document.querySelectorAll('audio, video').forEach((media) => setupMedia(cmid, contextid, media));
     };
 
     return {init};
