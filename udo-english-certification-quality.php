@@ -516,7 +516,7 @@ function umi_english_quality_audit_post_gate_final_state(): array {
             ], '*', IGNORE_MISSING);
             $assert($level . ' unit ' . $unit . ': online text enabled and file uploads disabled',
                 $writingtextconfig && (string)$writingtextconfig->value === '1'
-                && (!$writingfileconfig || (string)$writingfileconfig->value === '0'));
+                && $writingfileconfig && (string)$writingfileconfig->value === '0');
             $assert($level . ' unit ' . $unit . ': active analytic rubric', $hasrubric($writingcm));
             $assert($level . ' unit ' . $unit . ': completion criterion exists', $hascriterion($course, $writingcm));
             $requiredids[] = (int)$writingcm->id;
@@ -587,11 +587,11 @@ function umi_english_quality_audit_post_gate_final_state(): array {
             if ($skill === 'writing') {
                 $assert($level . ' final Writing: online text only', $skilltextconfig
                     && (string)$skilltextconfig->value === '1'
-                    && (!$skillfileconfig || (string)$skillfileconfig->value === '0'));
+                    && $skillfileconfig && (string)$skillfileconfig->value === '0');
             } else {
                 $assert($level . ' final Speaking: no student submission plugins and teacher comments enabled',
-                    (!$skilltextconfig || (string)$skilltextconfig->value === '0')
-                    && (!$skillfileconfig || (string)$skillfileconfig->value === '0')
+                    $skilltextconfig && (string)$skilltextconfig->value === '0'
+                    && $skillfileconfig && (string)$skillfileconfig->value === '0'
                     && $skillcommentsconfig && (string)$skillcommentsconfig->value === '1');
             }
             $assert($level . ' final ' . $skill . ': completion requires passing grade', $cmUsesPassingGrade($skillcm));
