@@ -61,6 +61,9 @@ function udo_progress_as(stdClass $user): void {
 }
 
 $admin = get_admin();
+\core\session\manager::set_user($admin);
+reload_all_capabilities();
+
 try {
     $course = create_course((object)[
         'category' => (int)$DB->get_field('course_categories', 'id', ['id' => 1], MUST_EXIST),
