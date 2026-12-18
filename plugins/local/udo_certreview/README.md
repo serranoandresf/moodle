@@ -42,7 +42,7 @@ Do not grant `moodle/course:ignoreavailabilityrestrictions` as a way to expose t
 - The plugin has not been installed in a Moodle 5.2.6 database or exercised with independent student/teacher/reviewer accounts.
 - The builder migration, access capabilities, evidence gates, completion API calls, concurrency and Privacy API need integration testing in an existing free/local Moodle test environment.
 - The AMD/media-resume prototype is separate; neither plugin is active in production.
-- Revocation of an already issued Custom Certificate PDF and its public verification code is **not implemented**. Resetting the manual marker blocks future issuance but does not make a previously issued PDF or code become invalid. This remains a hard release blocker until the public verification path checks a UDO revocation registry or another verified revocation mechanism.
+- The stale-approval invalidation path now deletes every matching `customcert_issues` record through the pinned Custom Certificate `issue_repository` API and triggers its `issue_deleted` event. The pinned public verifier queries `customcert_issues`, so a deleted code should stop verifying. This logic is **not runtime-tested**; QA must prove the public verification page rejects the old code and the audit record retains the issue ID/code hash. A downloaded PDF file cannot be physically recalled, although its QR/code will no longer verify.
 - The policy version and thresholds are copied from current builders; institutional ratification is still pending.
 - No legal authority to award official degrees or external CEFR/MCER certification is established by this plugin.
 
