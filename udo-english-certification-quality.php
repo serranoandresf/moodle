@@ -499,6 +499,21 @@ function umi_english_quality_audit_post_gate_final_state(): array {
             $assert($level . ' unit ' . $unit . ': Writing scale 0-16/pass 11.2', $gradeMatches($writinggrade, 16.0, 11.2));
             $assert($level . ' unit ' . $unit . ': Writing submission alone does not complete', (int)$writing->completionsubmit === 0);
             $assert($level . ' unit ' . $unit . ': Writing requires passing grade', $cmUsesPassingGrade($writingcm));
+            $writingtextconfig = $DB->get_record('assign_plugin_config', [
+                'assignment' => (int)$writing->id,
+                'plugin' => 'onlinetext',
+                'subtype' => 'assignsubmission',
+                'name' => 'enabled',
+            ], '*', IGNORE_MISSING);
+            $writingfileconfig = $DB->get_record('assign_plugin_config', [
+                'assignment' => (int)$writing->id,
+                'plugin' => 'file',
+                'subtype' => 'assignsubmission',
+                'name' => 'enabled',
+            ], '*', IGNORE_MISSING);
+            $assert($level . ' unit ' . $unit . ': online text enabled and file uploads disabled',
+                $writingtextconfig && (string)$writingtextconfig->value === '1'
+                && (!$writingfileconfig || (string)$writingfileconfig->value === '0'));
             $assert($level . ' unit ' . $unit . ': active analytic rubric', $hasrubric($writingcm));
             $assert($level . ' unit ' . $unit . ': completion criterion exists', $hascriterion($course, $writingcm));
             $requiredids[] = (int)$writingcm->id;
@@ -548,6 +563,34 @@ function umi_english_quality_audit_post_gate_final_state(): array {
             $assert($level . ' final ' . $skill . ': scale 0-16/pass 11.2', $gradeMatches($skillgrade, 16.0, 11.2));
             $assert($level . ' final ' . $skill . ': submission mode matches assessment', (int)$skillassignment->nosubmissions === $nosubmissions);
             $assert($level . ' final ' . $skill . ': submission alone does not complete', (int)$skillassignment->completionsubmit === 0);
+            $skilltextconfig = $DB->get_record('assign_plugin_config', [
+                'assignment' => (int)$skillassignment->id,
+                'plugin' => 'onlinetext',
+                'subtype' => 'assignsubmission',
+                'name' => 'enabled',
+            ], '*', IGNORE_MISSING);
+            $skillfileconfig = $DB->get_record('assign_plugin_config', [
+                'assignment' => (int)$skillassignment->id,
+                'plugin' => 'file',
+                'subtype' => 'assignsubmission',
+                'name' => 'enabled',
+            ], '*', IGNORE_MISSING);
+            $skillcommentsconfig = $DB->get_record('assign_plugin_config', [
+                'assignment' => (int)$skillassignment->id,
+                'plugin' => 'comments',
+                'subtype' => 'assignfeedback',
+                'name' => 'enabled',
+            ], '*', IGNORE_MISSING);
+            if ($skill === 'writing') {
+                $assert($level . ' final Writing: online text only', $skilltextconfig
+                    && (string)$skilltextconfig->value === '1'
+                    && (!$skillfileconfig || (string)$skillfileconfig->value === '0'));
+            } else {
+                $assert($level . ' final Speaking: no student submission plugins and teacher comments enabled',
+                    (!$skilltextconfig || (string)$skilltextconfig->value === '0')
+                    && (!$skillfileconfig || (string)$skillfileconfig->value === '0')
+                    && $skillcommentsconfig && (string)$skillcommentsconfig->value === '1');
+            }
             $assert($level . ' final ' . $skill . ': completion requires passing grade', $cmUsesPassingGrade($skillcm));
             $assert($level . ' final ' . $skill . ': active analytic rubric', $hasrubric($skillcm));
             $assert($level . ' final ' . $skill . ': completion criterion exists', $hascriterion($course, $skillcm));
@@ -581,6 +624,38 @@ function umi_english_quality_audit_post_gate_final_state(): array {
         $assert($level . ': academic approval marker is included in course completion criteria',
             $hascriterion($course, $approvalcm));
         $requiredids[] = (int)$approvalcm->id;
+
+        // Previously used Assignment sign-off activities must remain archived and
+        // inaccessible after their migration to the hidden manual Page marker.
+        $legacyidnumber = 'UDO-ENG-' . $level . '-CERT-APPROVAL-LEGACY';
+        $legacycms = $DB->get_records_select(
+            'course_modules',
+            'course = :courseid AND idnumber LIKE :legacyidnumber',
+            [
+                'courseid' => $course->id,
+                'legacyidnumber' => $legacyidnumber . '%',
+            ]
+        );
+        foreach ($legacycms as $legacycm) {
+            $legacytype = $DB->get_field('modules', 'name', ['id' => $legacycm->module], IGNORE_MISSING);
+            if ($legacytype !== 'assign') {
+                continue;
+            }
+            $legacycontextid = context_module::instance((int)$legacycm->id)->id;
+            $rolecount = $DB->count_records('role');
+            $gradeprohibits = $DB->count_records('role_capabilities', [
+                'contextid' => $legacycontextid,
+                'capability' => 'mod/assign:grade',
+                'permission' => CAP_PROHIBIT,
+            ]);
+            $assert($level . ': legacy Assignment sign-off hidden and removed from completion',
+                (int)$legacycm->visible === 0
+                && (int)$legacycm->visibleoncoursepage === 0
+                && (int)$legacycm->completion === COMPLETION_TRACKING_NONE
+                && empty($legacycm->availability));
+            $assert($level . ': legacy Assignment sign-off cannot be graded by any role',
+                $gradeprohibits === $rolecount);
+        }
 
         $overall = $DB->get_record_sql(
             'SELECT * FROM {course_completion_aggr_methd} WHERE course = :course AND criteriatype IS NULL',
