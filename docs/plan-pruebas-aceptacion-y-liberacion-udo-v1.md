@@ -81,10 +81,11 @@ Verificar que:
 1. Confirmar que los cuestionarios de unidad requieren la nota mínima configurada.
 2. Confirmar que enviar Writing no completa la actividad por sí solo: requiere rúbrica activa y calificación docente aprobatoria.
 3. Confirmar que Speaking exige evidencia oral auténtica observada/evaluada; el texto-guion o la lectura de una transcripción no constituyen prueba.
-4. Confirmar que el examen final tiene el número de intentos configurado y que la calificación aprobatoria se conserva.
+4. Confirmar que el examen final tiene el número de intentos configurado, la calificación aprobatoria y opciones de revisión configuradas con los campos reales de Moodle 5.2: ninguna clave, corrección, nota ni retroalimentación se revela durante/después del intento; comprobar los valores persistidos `reviewattempt` y `review*`.
 5. Comprobar la exclusión del ítem oculto de autorización académica de los totales visibles del estudiante.
-6. Tras ejecutar todas las reglas de calidad, revisar el resultado independiente `post-gate final-state audit`. Debe volver a leer la configuración persistida de los seis niveles y no limitarse a reutilizar los conteos de los constructores. Si existe un fallo, no liberar el nivel y conservar el detalle del registro.
-7. Resolver discrepancias curriculares de GIFT, ponderaciones y criterios pendientes antes de etiquetar un nivel como listo.
+6. Comprobar que la actividad de aprobación académica queda bloqueada hasta que todas las evidencias del estudiante estén completadas, y que el certificado exige todas esas actividades más el sign-off.
+7. Tras ejecutar todas las reglas de calidad, revisar el resultado independiente `post-gate final-state audit`. Debe volver a leer la configuración persistida de los seis niveles y no limitarse a reutilizar los conteos de los constructores. Si existe un fallo, no liberar el nivel y conservar el detalle del registro.
+8. Resolver discrepancias curriculares de GIFT, ponderaciones y criterios pendientes antes de etiquetar un nivel como listo.
 
 **Aprobación:** cada decisión de progreso o promoción puede rastrearse a un resultado de evaluación válido, a una rúbrica y a un calificador autorizado.
 
