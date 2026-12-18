@@ -7,7 +7,7 @@ This local Moodle plugin prototype stores the last server-confirmed position of 
 ## What it does
 
 - Registers an AMD controller only on visible Page activities for authenticated, non-guest users who can view the activity.
-- Detects HTML5 audio/video sources served from the Moodle Page file area, whether Moodle uses slash-argument URLs or the `?file=` URL form.
+- Detects HTML5 audio/video sources served from the same Moodle origin and Page file area, whether Moodle uses slash-argument URLs or the `?file=` URL form. External-domain media is ignored.
 - Uses Moodle core/ajax external services, not a custom unauthenticated endpoint.
 - Stores progress in PostgreSQL by user, course module, filename and Moodle content hash.
 - Uses optimistic version numbers and Moodle locks so one device cannot silently overwrite a newer server-confirmed position.
