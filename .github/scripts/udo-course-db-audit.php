@@ -159,7 +159,7 @@ function udo_audit_certificates(): int {
 /** Capture stable resource totals to prove that a second deployment is idempotent. */
 function udo_audit_snapshot(): array {
     global $DB;
-    $moduleids = $DB->get_records_menu('modules', null, '', 'name,id');
+    $moduleNames = $DB->get_records_menu('modules', null, '', 'id,name');
     $result = [];
     foreach (['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as $level) {
         $course = udo_audit_course($level);
@@ -168,7 +168,7 @@ function udo_audit_snapshot(): array {
         $modulecontexts = [];
         $rubriccount = 0;
         foreach ($cms as $cm) {
-            $modname = array_search((int)$cm->module, array_map('intval', $moduleids), true);
+            $modname = $moduleNames[(int)$cm->module] ?? null;
             if ($modname !== false && isset($idsbytype[$modname])) {
                 $idsbytype[$modname][] = (int)$cm->instance;
             }
