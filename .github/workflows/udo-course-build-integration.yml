@@ -1,0 +1,400 @@
+name: UDO A1-C2 Moodle 5.2.6 integration build
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'udo-configure.php'
+      - 'udo-english-*.php'
+      - 'udo-english-certification-quality.php'
+      - 'udo-english-certificates.php'
+      - 'audio-scripts/**'
+      - '.github/scripts/**'
+      - 'docs/umi-assessment-certification-controls-v1.md'
+      - '.github/workflows/udo-course-build-integration.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    name: Build and audit all six UDO English courses
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: moodle
+          POSTGRES_USER: moodle
+          POSTGRES_PASSWORD: test-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U moodle -d moodle"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - name: Check out UDO course builders
+        uses: actions/checkout@v4
+
+      - name: Audit the six-level curriculum structure
+        run: python3 .github/scripts/udo-course-content-audit.py
+
+      - name: Set up PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pgsql, intl, gd, zip, exif, sodium, xml, mbstring, curl, soap, fileinfo
+          ini-values: max_input_vars=5000, memory_limit=512M, max_execution_time=600
+          coverage: none
+
+      - name: Install audio-generation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends espeak-ng ffmpeg
+
+      - name: Generate UDO English audio assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /usr/local/share/udo-audio
+          for level in a1 a2 b1 b2 c1 c2; do
+            sudo bash "audio-scripts/generate-${level}-audio.sh"
+          done
+          count=$(find /usr/local/share/udo-audio -maxdepth 1 -type f -name '*.mp3' | wc -l)
+          test "$count" -eq 46
+          find /usr/local/share/udo-audio -maxdepth 1 -type f -name '*.mp3' -size +0c | wc -l | grep -qx 46
+          python3 - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          files = sorted(Path("/usr/local/share/udo-audio").glob("*.mp3"))
+          assert len(files) == 46, f"Expected 46 MP3 files, found {len(files)}"
+          total_seconds = 0.0
+          for path in files:
+              result = subprocess.run(
+                  [
+                      "ffprobe", "-v", "error", "-select_streams", "a:0",
+                      "-show_entries", "stream=codec_name,sample_rate,channels",
+                      "-show_entries", "format=duration", "-of", "json", str(path),
+                  ],
+                  check=True, capture_output=True, text=True,
+              )
+              probe = json.loads(result.stdout)
+              streams = probe.get("streams", [])
+              assert streams, f"No audio stream in {path.name}"
+              stream = streams[0]
+              duration = float(probe["format"]["duration"])
+              assert stream.get("codec_name") == "mp3", f"Wrong codec: {path.name}"
+              assert int(stream.get("sample_rate", 0)) == 22050, f"Wrong sample rate: {path.name}"
+              assert int(stream.get("channels", 0)) == 1, f"Wrong channel count: {path.name}"
+              assert 3.0 < duration < 900.0, f"Implausible duration {duration}: {path.name}"
+              subprocess.run(
+                  ["ffmpeg", "-v", "error", "-i", str(path), "-f", "null", "-"],
+                  check=True, capture_output=True,
+              )
+              total_seconds += duration
+          print(f"PASS: 46 MP3s decoded; mono 22.05 kHz; total duration {total_seconds:.1f}s.")
+          PY
+          echo "PASS: generated 46 non-empty lesson and achievement MP3 files."
+
+      - name: Check out Moodle 5.2.6
+        uses: actions/checkout@v4
+        with:
+          repository: moodle/moodle
+          ref: v5.2.6
+          path: moodle-core
+
+      - name: Check out pinned Custom Certificate plugin
+        uses: actions/checkout@v4
+        with:
+          repository: mdjnelson/moodle-mod_customcert
+          ref: 0bb261441e65cb020e2361aea234482f0850409e
+          path: customcert-source
+
+      - name: Install Moodle PHP dependencies and UDO modules
+        working-directory: moodle-core
+        env:
+          COMPOSER_NO_INTERACTION: 1
+          COMPOSER_NO_AUDIT: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          composer install --no-dev --prefer-dist --no-interaction --no-progress
+          mkdir -p public/mod/customcert
+          cp -a "$GITHUB_WORKSPACE/customcert-source/." public/mod/customcert/
+
+          scripts=(
+            udo-configure.php
+            udo-english-a1.php
+            udo-english-a1-audio.php
+            udo-english-a1-open-assessments.php
+            udo-english-a1-assessments.php
+            udo-english-a1-final-assessment.php
+            udo-english-a2.php
+            udo-english-b1.php
+            udo-english-b2.php
+            udo-english-c1.php
+            udo-english-c2.php
+            udo-english-certificates.php
+            udo-english-certification-quality.php
+          )
+          for script in "${scripts[@]}"; do
+            cp "$GITHUB_WORKSPACE/$script" "admin/cli/$script"
+            php -l "admin/cli/$script"
+          done
+
+      - name: Install clean Moodle 5.2.6 with temporary PostgreSQL
+        working-directory: moodle-core
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/udo-moodledata"
+          php admin/cli/install.php \
+            --lang=es \
+            --wwwroot=http://localhost \
+            --dataroot="$RUNNER_TEMP/udo-moodledata" \
+            --dbtype=pgsql \
+            --dbhost=127.0.0.1 \
+            --dbport=5432 \
+            --dbname=moodle \
+            --dbuser=moodle \
+            --dbpass=test-only-password \
+            --fullname="UDO Integration QA" \
+            --shortname="UDO QA" \
+            --adminuser=admin \
+            --adminpass="QATest-2026-Strong!" \
+            --adminemail=admin@example.invalid \
+            --non-interactive \
+            --agree-license
+
+      - name: Install Custom Certificate and upgrade Moodle
+        working-directory: moodle-core
+        run: php admin/cli/upgrade.php --non-interactive
+
+      - name: Run the exact UDO site/course configurator
+        working-directory: moodle-core
+        shell: bash
+        run: |
+          set -euo pipefail
+          php admin/cli/udo-configure.php 2>&1 | tee "$RUNNER_TEMP/udo-configure.log"
+          audits=$(grep -c 'umi: post-gate assessment audit passed=' "$RUNNER_TEMP/udo-configure.log")
+          test "$audits" -eq 6
+          echo "PASS: post-gate assessment audit ran for all six levels."
+
+      - name: Verify effective Moodle records and no certificates issued
+        working-directory: moodle-core
+        shell: bash
+        run: |
+          php <<'PHP'
+          <?php
+          define('CLI_SCRIPT', true);
+          require 'config.php';
+          require_once($CFG->libdir . '/gradelib.php');
+          require_once($CFG->libdir . '/completionlib.php');
+          require_once($CFG->dirroot . '/mod/quiz/lib.php');
+          require_once($CFG->dirroot . '/grade/grading/lib.php');
+          require_once($CFG->dirroot . '/grade/grading/form/rubric/lib.php');
+          require_once($CFG->dirroot . '/completion/criteria/completion_criteria.php');
+          require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
+          require_once($CFG->dirroot . '/completion/completion_aggregation.php');
+          global $DB;
+
+          $reviewfields = [
+              'reviewattempt',
+              'reviewcorrectness',
+              'reviewmaxmarks',
+              'reviewmarks',
+              'reviewspecificfeedback',
+              'reviewgeneralfeedback',
+              'reviewrightanswer',
+              'reviewoverallfeedback',
+          ];
+          foreach (['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as $level) {
+              $course = $DB->get_record('course', ['idnumber' => 'UDO-ENG-' . $level], '*', MUST_EXIST);
+              $getcm = static function(string $idnumber) use ($DB, $course): stdClass {
+                  return $DB->get_record('course_modules', [
+                      'course' => $course->id,
+                      'idnumber' => $idnumber,
+                  ], '*', MUST_EXIST);
+              };
+              $hasCriterion = static function(stdClass $cm) use ($course): bool {
+                  return (bool)completion_criteria_activity::fetch([
+                      'course' => $course->id,
+                      'moduleinstance' => (int)$cm->id,
+                  ]);
+              };
+              $getGrade = static function(string $module, int $instance) {
+                  return grade_item::fetch([
+                      'itemtype' => 'mod',
+                      'itemmodule' => $module,
+                      'iteminstance' => $instance,
+                      'itemnumber' => 0,
+                  ]);
+              };
+              $hasActiveRubric = static function(stdClass $cm): bool {
+                  $manager = get_grading_manager(
+                      context_module::instance((int)$cm->id),
+                      'mod_assign',
+                      'submissions'
+                  );
+                  $controller = $manager->get_controller('rubric');
+                  return $controller && (bool)$controller->get_definition(true);
+              };
+              $assertGrade = static function($item, float $max, float $pass, string $label): void {
+                  if (!$item || abs((float)$item->grademax - $max) > 0.001
+                      || abs((float)$item->gradepass - $pass) > 0.001) {
+                      throw new RuntimeException('Grade gate failed: ' . $label);
+                  }
+              };
+
+              // Independently read back all six formative quizzes and six teacher-marked
+              // unit Writing tasks after the configurator has applied its shared rules.
+              for ($unit = 1; $unit <= 6; $unit++) {
+                  $unitnumber = sprintf('%02d', $unit);
+                  $unitQuizCm = $getcm('UDO-ENG-' . $level . '-Q-U' . $unitnumber);
+                  $unitQuiz = $DB->get_record('quiz', ['id' => $unitQuizCm->instance], '*', MUST_EXIST);
+                  $unitQuizGrade = $getGrade('quiz', (int)$unitQuiz->id);
+                  $unitQuestionCount = $DB->count_records('quiz_slots', ['quizid' => $unitQuiz->id]);
+                  if ($unitQuestionCount !== 12) {
+                      throw new RuntimeException('Expected 12 unit questions for ' . $level . '/' . $unitnumber
+                          . ', found ' . $unitQuestionCount);
+                  }
+                  $assertGrade($unitQuizGrade, 100.0, 70.0, $level . ' unit quiz ' . $unitnumber);
+                  if ((int)$unitQuiz->attempts !== 0
+                      || (int)$unitQuizCm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                      || (int)$unitQuizCm->completiongradeitemnumber !== 0
+                      || (int)$unitQuizCm->completionpassgrade !== 1
+                      || !$hasCriterion($unitQuizCm)) {
+                      throw new RuntimeException('Unit quiz attempt/completion gate failed for ' . $level . '/' . $unitnumber);
+                  }
+
+                  $writingCm = $getcm('UDO-ENG-' . $level . '-U' . $unitnumber . '-WRITING');
+                  $writing = $DB->get_record('assign', ['id' => $writingCm->instance], '*', MUST_EXIST);
+                  $writingGrade = $getGrade('assign', (int)$writing->id);
+                  $assertGrade($writingGrade, 16.0, 11.2, $level . ' unit Writing ' . $unitnumber);
+                  if ((int)$writing->completionsubmit !== 0
+                      || (int)$writingCm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                      || (int)$writingCm->completiongradeitemnumber !== 0
+                      || (int)$writingCm->completionpassgrade !== 1
+                      || !$hasActiveRubric($writingCm)
+                      || !$hasCriterion($writingCm)) {
+                      throw new RuntimeException('Unit Writing teacher-gate/completion failed for ' . $level . '/' . $unitnumber);
+                  }
+              }
+
+              // Final Writing and Speaking must be passed by a teacher's rubric grade.
+              foreach (['WRITING', 'SPEAKING'] as $skill) {
+                  $skillCm = $getcm('UDO-ENG-' . $level . '-FINAL-' . $skill);
+                  $skillAssignment = $DB->get_record('assign', ['id' => $skillCm->instance], '*', MUST_EXIST);
+                  $skillGrade = $getGrade('assign', (int)$skillAssignment->id);
+                  $assertGrade($skillGrade, 16.0, 11.2, $level . ' final ' . $skill);
+                  $expectedNoSubmissions = $skill === 'SPEAKING' ? 1 : 0;
+                  if ((int)$skillAssignment->completionsubmit !== 0
+                      || (int)$skillAssignment->nosubmissions !== $expectedNoSubmissions
+                      || (int)$skillCm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                      || (int)$skillCm->completiongradeitemnumber !== 0
+                      || (int)$skillCm->completionpassgrade !== 1
+                      || !$hasActiveRubric($skillCm)
+                      || !$hasCriterion($skillCm)) {
+                      throw new RuntimeException('Final teacher-assessed skill gate failed for ' . $level . '/' . $skill);
+                  }
+              }
+
+              // Manual academic sign-off is an independent hidden gate, not part of
+              // the student's weighted total; it still has its own completion criterion.
+              $approvalCm = $getcm('UDO-ENG-' . $level . '-CERT-APPROVAL');
+              $approval = $DB->get_record('assign', ['id' => $approvalCm->instance], '*', MUST_EXIST);
+              $approvalGrade = $getGrade('assign', (int)$approval->id);
+              if (!$approvalGrade || abs((float)$approvalGrade->gradepass - 100.0) > 0.001
+                  || (int)$approvalGrade->hidden !== 1
+                  || abs((float)$approvalGrade->aggregationcoef) > 0.001
+                  || (int)$approvalGrade->weightoverride !== 1
+                  || (int)$approvalCm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                  || (int)$approvalCm->completiongradeitemnumber !== 0
+                  || (int)$approvalCm->completionpassgrade !== 1
+                  || !$hasCriterion($approvalCm)) {
+                  throw new RuntimeException('Hidden academic sign-off gate failed for ' . $level);
+              }
+
+              $capstonecm = $getcm('UDO-ENG-' . $level . '-Q-ACHIEVEMENT');
+              $quiz = $DB->get_record('quiz', ['id' => $capstonecm->instance], '*', MUST_EXIST);
+              $grade = grade_item::fetch([
+                  'itemtype' => 'mod',
+                  'itemmodule' => 'quiz',
+                  'iteminstance' => $quiz->id,
+                  'itemnumber' => 0,
+              ]);
+              $capstoneQuestionCount = $DB->count_records('quiz_slots', ['quizid' => $quiz->id]);
+              if ($capstoneQuestionCount !== 15) {
+                  throw new RuntimeException('Expected 15 capstone questions for ' . $level
+                      . ', found ' . $capstoneQuestionCount);
+              }
+              if ((int)$quiz->attempts !== 1 || (int)$quiz->grademethod !== (int)QUIZ_GRADEHIGHEST
+                  || (string)$quiz->preferredbehaviour !== 'deferredfeedback'
+                  || (int)$quiz->shuffleanswers !== 1
+                  || !$grade || abs((float)$grade->grademax - 100.0) > 0.001
+                  || abs((float)$grade->gradepass - 75.0) > 0.001
+                  || (int)$capstonecm->completiongradeitemnumber !== 0
+                  || (int)$capstonecm->completionpassgrade !== 1) {
+                  throw new RuntimeException('Effective achievement quiz gate failed for ' . $level);
+              }
+              foreach ($reviewfields as $field) {
+                  if (!property_exists($quiz, $field) || (int)$quiz->{$field} !== 0) {
+                      throw new RuntimeException('Quiz review bitmask ' . $field . ' is not closed for ' . $level);
+                  }
+              }
+              if (!completion_criteria_activity::fetch([
+                  'course' => $course->id,
+                  'moduleinstance' => (int)$capstonecm->id,
+              ])) {
+                  throw new RuntimeException('Capstone is missing the course completion criterion for ' . $level);
+              }
+              $overall = completion_aggregation::fetch([
+                  'course' => $course->id,
+                  'criteriatype' => null,
+              ]);
+              $activities = completion_aggregation::fetch([
+                  'course' => $course->id,
+                  'criteriatype' => COMPLETION_CRITERIA_TYPE_ACTIVITY,
+              ]);
+              if (!$overall || (int)$overall->method !== COMPLETION_AGGREGATION_ALL
+                  || !$activities || (int)$activities->method !== COMPLETION_AGGREGATION_ALL) {
+                  throw new RuntimeException('ALL course completion aggregation failed for ' . $level);
+              }
+              echo 'PASS: ' . $level . ' capstone, eight review masks and ALL aggregation.' . PHP_EOL;
+          }
+
+          if (!$DB->get_manager()->table_exists('customcert_issues')
+              || $DB->count_records('customcert_issues') !== 0) {
+              throw new RuntimeException('Unexpected certificate issuance in a no-student integration build.');
+          }
+          echo "PASS: no student certificate was issued by the course build." . PHP_EOL;
+          PHP
+
+      - name: Verify all audio attachments and certificate availability; snapshot course resources
+        working-directory: moodle-core
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp "$GITHUB_WORKSPACE/.github/scripts/udo-course-db-audit.php" ./udo-course-db-audit.php
+          php -l ./udo-course-db-audit.php
+          php ./udo-course-db-audit.php verify
+          php ./udo-course-db-audit.php snapshot > "$RUNNER_TEMP/udo-course-resource-counts-before.json"
+          python3 -m json.tool "$RUNNER_TEMP/udo-course-resource-counts-before.json" >/dev/null
+          echo "PASS: pre-rerun resource-count baseline saved for all six courses."
+
+      - name: Re-run UDO configurator and prove deployment idempotency
+        working-directory: moodle-core
+        shell: bash
+        run: |
+          set -euo pipefail
+          php admin/cli/udo-configure.php 2>&1 | tee "$RUNNER_TEMP/udo-configure-second-run.log"
+          audits=$(grep -c 'umi: post-gate assessment audit passed=' "$RUNNER_TEMP/udo-configure-second-run.log")
+          test "$audits" -eq 6
+          php ./udo-course-db-audit.php compare "$RUNNER_TEMP/udo-course-resource-counts-before.json"
