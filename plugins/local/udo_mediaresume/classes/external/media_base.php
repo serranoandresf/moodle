@@ -1,5 +1,5 @@
 <?php
-namespace local_udo_mediaresume\\external;
+namespace local_udo_mediaresume\external;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -25,7 +25,7 @@ abstract class media_base extends external_api {
         global $DB, $USER;
 
         if ($filename === '' || clean_param($filename, PARAM_FILE) !== $filename || str_contains($filename, '/')) {
-            throw new \\invalid_parameter_exception('Invalid media filename.');
+            throw new \invalid_parameter_exception('Invalid media filename.');
         }
 
         $cm = get_coursemodule_from_id('page', $cmid, 0, false, MUST_EXIST);
@@ -44,13 +44,13 @@ abstract class media_base extends external_api {
 
         $page = $DB->get_record('page', ['id' => $cm->instance], 'id, content', MUST_EXIST);
         if (!str_contains((string)$page->content, $filename)) {
-            throw new \\invalid_parameter_exception('The media file is not referenced by this Page activity.');
+            throw new \invalid_parameter_exception('The media file is not referenced by this Page activity.');
         }
 
         $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
         $allowed = ['mp3', 'm4a', 'aac', 'ogg', 'oga', 'wav', 'mp4', 'webm', 'ogv'];
         if (!in_array($extension, $allowed, true)) {
-            throw new \\invalid_parameter_exception('This file type is not supported by media resume.');
+            throw new \invalid_parameter_exception('This file type is not supported by media resume.');
         }
 
         // Current UDO audio builders store media at the root of the Page file area.
@@ -63,7 +63,7 @@ abstract class media_base extends external_api {
             $filename
         );
         if (!$file || $file->is_directory()) {
-            throw new \\invalid_parameter_exception('The referenced media file does not exist.');
+            throw new \invalid_parameter_exception('The referenced media file does not exist.');
         }
 
         return [$cm, $context, $file];
