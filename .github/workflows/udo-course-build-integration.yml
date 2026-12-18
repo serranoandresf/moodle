@@ -64,6 +64,39 @@ jobs:
           count=$(find /usr/local/share/udo-audio -maxdepth 1 -type f -name '*.mp3' | wc -l)
           test "$count" -eq 46
           find /usr/local/share/udo-audio -maxdepth 1 -type f -name '*.mp3' -size +0c | wc -l | grep -qx 46
+          python3 - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          files = sorted(Path("/usr/local/share/udo-audio").glob("*.mp3"))
+          assert len(files) == 46, f"Expected 46 MP3 files, found {len(files)}"
+          total_seconds = 0.0
+          for path in files:
+              result = subprocess.run(
+                  [
+                      "ffprobe", "-v", "error", "-select_streams", "a:0",
+                      "-show_entries", "stream=codec_name,sample_rate,channels",
+                      "-show_entries", "format=duration", "-of", "json", str(path),
+                  ],
+                  check=True, capture_output=True, text=True,
+              )
+              probe = json.loads(result.stdout)
+              streams = probe.get("streams", [])
+              assert streams, f"No audio stream in {path.name}"
+              stream = streams[0]
+              duration = float(probe["format"]["duration"])
+              assert stream.get("codec_name") == "mp3", f"Wrong codec: {path.name}"
+              assert int(stream.get("sample_rate", 0)) == 22050, f"Wrong sample rate: {path.name}"
+              assert int(stream.get("channels", 0)) == 1, f"Wrong channel count: {path.name}"
+              assert 3.0 < duration < 900.0, f"Implausible duration {duration}: {path.name}"
+              subprocess.run(
+                  ["ffmpeg", "-v", "error", "-i", str(path), "-f", "null", "-"],
+                  check=True, capture_output=True,
+              )
+              total_seconds += duration
+          print(f"PASS: 46 MP3s decoded; mono 22.05 kHz; total duration {total_seconds:.1f}s.")
+          PY
           echo "PASS: generated 46 non-empty lesson and achievement MP3 files."
 
       - name: Check out Moodle 5.2.6
@@ -329,3 +362,25 @@ jobs:
           }
           echo "PASS: no student certificate was issued by the course build." . PHP_EOL;
           PHP
+
+      - name: Verify all audio attachments and certificate availability; snapshot course resources
+        working-directory: moodle-core
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp "$GITHUB_WORKSPACE/.github/scripts/udo-course-db-audit.php" ./udo-course-db-audit.php
+          php -l ./udo-course-db-audit.php
+          php ./udo-course-db-audit.php verify
+          php ./udo-course-db-audit.php snapshot > "$RUNNER_TEMP/udo-course-resource-counts-before.json"
+          python3 -m json.tool "$RUNNER_TEMP/udo-course-resource-counts-before.json" >/dev/null
+          echo "PASS: pre-rerun resource-count baseline saved for all six courses."
+
+      - name: Re-run UDO configurator and prove deployment idempotency
+        working-directory: moodle-core
+        shell: bash
+        run: |
+          set -euo pipefail
+          php admin/cli/udo-configure.php 2>&1 | tee "$RUNNER_TEMP/udo-configure-second-run.log"
+          audits=$(grep -c 'umi: post-gate assessment audit passed=' "$RUNNER_TEMP/udo-configure-second-run.log")
+          test "$audits" -eq 6
+          php ./udo-course-db-audit.php compare "$RUNNER_TEMP/udo-course-resource-counts-before.json"
