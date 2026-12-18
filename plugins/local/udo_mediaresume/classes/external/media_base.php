@@ -58,34 +58,25 @@ abstract class media_base extends external_api {
         // element. A filename appearing in ordinary page text, an unused
         // attachment, or another attribute is not sufficient authorization.
         // UDO's Page builders store embedded media as @@PLUGINFILE@@/filename.
+        if (!self::is_media_embedded_in_page((string)$page->content, $filename)) {
+            throw new \invalid_parameter_exception('The media file is not embedded by an audio/video element in this Page activity.');
+        }
+    }
+
+    /**
+     * Confirm an exact @@PLUGINFILE@@ reference in an HTML5 media src attribute.
+     *
+     * @param string $pagecontent Stored Moodle Page HTML.
+     * @param string $filename Validated root-level file name.
+     * @return bool
+     */
+    protected static function is_media_embedded_in_page(string $pagecontent, string $filename): bool {
         $referencepattern = '~<(?:audio|video|source)\b[^>]*\s+src\s*=\s*["\']'
             . '@@PLUGINFILE@@/' . preg_quote($filename, '~')
             . '(?:[?#][^"\']*)?["\']~i';
-        if (!preg_match($referencepattern, (string)$page->content)) {
-            throw new \invalid_parameter_exception('The media file is not embedded by an audio/video element in this Page activity.');
-        }
-
-        $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
-        $allowed = ['mp3', 'm4a', 'aac', 'ogg', 'oga', 'wav', 'mp4', 'webm', 'ogv'];
-        if (!in_array($extension, $allowed, true)) {
-            throw new \invalid_parameter_exception('This file type is not supported by media resume.');
-        }
-
-        // Current UDO audio builders store media at the root of the Page file area.
-        $file = get_file_storage()->get_file(
-            $context->id,
-            'mod_page',
-            'content',
-            0,
-            '/',
-            $filename
-        );
-        if (!$file || $file->is_directory()) {
-            throw new \invalid_parameter_exception('The referenced media file does not exist.');
-        }
-
-        return [$cm, $context, $file];
+        return preg_match($referencepattern, $pagecontent) === 1;
     }
+
 
     /**
      * Build a safe zero-position response for a media resource without saved progress.
