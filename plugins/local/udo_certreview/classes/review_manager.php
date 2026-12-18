@@ -347,17 +347,23 @@ class review_manager {
             }
 
             if ($marker) {
-                $expectedids = array_map(static fn(array $spec): int => (int)self::get_cm_by_idnumber(
-                    (int)$course->id,
-                    $spec['idnumber']
-                )->id, self::get_prerequisite_specs($level));
+                $expectedids = [];
+                foreach (self::get_prerequisite_specs($level) as $spec) {
+                    $requiredcm = self::get_cm_by_idnumber((int)$course->id, $spec['idnumber']);
+                    if (!$requiredcm) {
+                        continue;
+                    }
+                    $expectedids[] = (int)$requiredcm->id;
+                }
+                $expectedcount = count(self::get_prerequisite_specs($level));
                 $expectedids[] = (int)$marker->id;
                 $expectedids = array_values(array_unique($expectedids));
                 sort($expectedids);
 
                 $availability = json_decode((string)$certificate->availability, true);
                 $actualids = [];
-                $valid = is_array($availability)
+                $valid = count($expectedids) === $expectedcount + 1
+                    && is_array($availability)
                     && ($availability['op'] ?? null) === '&'
                     && isset($availability['c'])
                     && is_array($availability['c'])
@@ -431,6 +437,32 @@ class review_manager {
             IGNORE_MULTIPLE
         );
         return $record ?: null;
+    }
+
+    /**
+     * Clear the manual completion marker when an approval is removed through
+     * an approved privacy-erasure request.
+     *
+     * @param \stdClass $course
+     * @param int $userid
+     * @return bool
+     */
+    public static function clear_marker_for_student(\stdClass $course, int $userid): bool {
+        global $DB, $CFG;
+
+        require_once($CFG->libdir . '/completionlib.php');
+        $level = self::get_level($course);
+        $marker = self::get_cm_by_idnumber((int)$course->id, 'UDO-ENG-' . $level . '-CERT-APPROVAL');
+        if (!$marker || (int)$marker->completion !== COMPLETION_TRACKING_MANUAL) {
+            return false;
+        }
+
+        $modinfo = get_fast_modinfo($course, $userid);
+        $markerinfo = $modinfo->get_cm((int)$marker->id);
+        $completion = new \completion_info($course);
+        $completion->update_state($markerinfo, COMPLETION_INCOMPLETE, $userid, false);
+        $data = $completion->get_data($markerinfo, false, $userid);
+        return (int)$data->completionstate === COMPLETION_INCOMPLETE;
     }
 
     /**
