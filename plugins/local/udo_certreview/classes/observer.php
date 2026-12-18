@@ -161,12 +161,21 @@ final class observer {
                 return;
             }
 
-            review_manager::invalidate_stale_approval(
+            $result = review_manager::invalidate_stale_approval(
                 $course,
                 $userid,
                 'Custom Certificate issue was created while the current academic approval or evidence was no longer valid.',
                 true
             );
+            if (empty($result['saved'])) {
+                // Another process may have completed the revocation while this
+                // issue-created event was waiting for the per-student lock.
+                self::revoke_residual_issues_for_student(
+                    $course,
+                    $userid,
+                    'Custom Certificate issue remained after a concurrent UDO revocation.'
+                );
+            }
             return;
         }
 
