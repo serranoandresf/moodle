@@ -512,21 +512,31 @@ function umi_english_quality_audit_post_gate_final_state(): array {
         }
 
         $approvalcm = $getcm($course, 'UDO-ENG-' . $level . '-CERT-APPROVAL');
-        $approval = $DB->get_record('assign', ['id' => $approvalcm->instance], '*', MUST_EXIST);
-        $approvalgrade = $getgrade('assign', (int)$approval->id);
-        $expectedApprovalIds = array_values(array_unique($requiredids));
-        sort($expectedApprovalIds);
-        $actualApprovalIds = $completionAvailabilityIds((string)$approvalcm->availability);
-        $assert($level . ': academic sign-off requires all learner evidence first',
-            $actualApprovalIds !== null && $actualApprovalIds === $expectedApprovalIds);
-        $assert($level . ': academic sign-off is staff-only/no student submission', (int)$approval->nosubmissions === 1);
-        $assert($level . ': academic sign-off pass mark 100/100', $gradeMatches($approvalgrade, 100.0, 100.0));
-        $assert($level . ': academic sign-off hidden from learner grade reports', $approvalgrade && (int)$approvalgrade->hidden === 1);
-        $assert($level . ': academic sign-off excluded from grade weighting',
-            $approvalgrade && (int)$approvalgrade->weightoverride === 1
-            && abs((float)$approvalgrade->aggregationcoef) < 0.001);
-        $assert($level . ': academic sign-off completion requires passing grade', $cmUsesPassingGrade($approvalcm));
-        $assert($level . ': academic sign-off completion criterion exists', $hascriterion($course, $approvalcm));
+        $approvalmodule = $DB->get_field('modules', 'name', ['id' => $approvalcm->module], IGNORE_MISSING);
+        $approvalpage = $approvalmodule === 'page'
+            ? $DB->get_record('page', ['id' => $approvalcm->instance], '*', IGNORE_MISSING)
+            : false;
+        $assert($level . ': academic sign-off uses a Page marker, not a graded Assignment', $approvalmodule === 'page' && (bool)$approvalpage);
+        $assert($level . ': academic sign-off marker uses manual completion',
+            (int)$approvalcm->completion === COMPLETION_TRACKING_MANUAL
+            && (int)$approvalcm->completionview === 0
+            && empty($approvalcm->completiongradeitemnumber)
+            && (int)$approvalcm->completionpassgrade === 0);
+        $assert($level . ': academic sign-off marker is hidden and has no availability gate of its own',
+            (int)$approvalcm->visible === 0
+            && (int)$approvalcm->visibleoncoursepage === 0
+            && empty($approvalcm->availability));
+        $markercontextid = context_module::instance((int)$approvalcm->id)->id;
+        $markerroles = $DB->get_records('role');
+        $toggleprohibits = $DB->count_records('role_capabilities', [
+            'contextid' => $markercontextid,
+            'capability' => 'moodle/course:togglecompletion',
+            'permission' => CAP_PROHIBIT,
+        ]);
+        $assert($level . ': manual completion toggle prohibited for every current role',
+            $toggleprohibits === count($markerroles));
+        $assert($level . ': academic approval marker is included in course completion criteria',
+            $hascriterion($course, $approvalcm));
         $requiredids[] = (int)$approvalcm->id;
 
         $overall = $DB->get_record_sql(
