@@ -41,7 +41,12 @@ grep -Fq "'hook' => \core\hook\output\before_standard_top_of_body_html_generatio
 grep -Fq "media.addEventListener('seeked'" amd/src/mediaresume.js
 grep -Fq "window.addEventListener('online'" amd/src/mediaresume.js
 grep -Fq "getString('start_over_button')" amd/src/mediaresume.js
+grep -Fq "getString('resume_near_end')" amd/src/mediaresume.js
 grep -Fq "savePending" amd/src/mediaresume.js
+grep -Fq "start_over_button" lang/es/local_udo_mediaresume.php
+grep -Fq "start_over_button" lang/en/local_udo_mediaresume.php
+grep -Fq "resume_near_end" lang/es/local_udo_mediaresume.php
+grep -Fq "resume_near_end" lang/en/local_udo_mediaresume.php
 grep -Fq "self::validate_context(\$context);" classes/external/media_base.php
 
 node --check amd/src/mediaresume.js
