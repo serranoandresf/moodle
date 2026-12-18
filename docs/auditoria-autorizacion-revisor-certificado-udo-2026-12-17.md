@@ -54,11 +54,25 @@ Referencias técnicas oficiales: [Roles API Moodle 5.2](https://moodledev.io/doc
 
 **Límite:** este diseño no está implementado. Debe probarse en un Moodle 5.2.6 aislado, en particular la interacción entre `PREVENT` y `ALLOW`, el acceso del revisor a la actividad restringida por finalización y el comportamiento de cuentas administradoras. No aplicar overrides por conjetura en producción.
 
+## 3.1 Bloqueo adicional: disponibilidad del Assignment y acceso del Revisor
+
+La revisión directa del código Moodle 5.2 confirma que la actividad actual de aprobación tiene un conflicto de disponibilidad para quien debe revisarla:
+
+- `mod/assign/view.php` llama `require_login($course, true, $cm)` antes de mostrar la actividad.
+- `cm_info::update_user_visible()` calcula la visibilidad para el usuario actual. Si la actividad no está disponible para ese usuario, solo se considera visible si tiene `moodle/course:ignoreavailabilityrestrictions`; si está oculta, requiere además `moodle/course:viewhiddenactivities`.
+- La disponibilidad del sign-off se define mediante la finalización de las actividades del alumno objetivo. El revisor no ha cursado esas unidades como alumno y, por ello, puede no satisfacer los mismos prerequisitos.
+- La capacidad `mod/assign:grade` permite que el rol de profesor, profesor editor o manager califique en el contexto de la actividad. El método `assign::save_grade()` exige esa capacidad, pero no vuelve a comprobar los prerequisitos del alumno objetivo antes de aplicar la nota.
+
+Por tanto, el diseño candidato basado únicamente en un override `PREVENT/ALLOW` no resuelve el flujo: para abrir la actividad, el revisor podría necesitar `ignoreavailabilityrestrictions`; al obtener acceso a una tarea Assignment y permiso de calificar, podría aprobar antes de que las evidencias del alumno estén completas. El certificado puede seguir bloqueado por las demás condiciones, pero el visto bueno anticipado podría quedar pregrabado y producir emisión automática cuando el alumno termine los demás requisitos.
+
+**Conclusión:** la aprobación debe trasladarse a una cola/acción de revisión independiente que compruebe en el servidor el estado del alumno objetivo en el momento de aprobar. La propuesta técnica está detallada en [Diseño de aprobación académica segura](https://github.com/serranoandresf/moodle/blob/qa/acceptance-closeout-2026-12-17/docs/diseno-flujo-aprobacion-academica-segura-udo-2026-12-17.md). No se debe aplicar un permiso de ignorar disponibilidad como solución aislada.
+
 ## 4. Solución requerida antes de liberar certificados
 
 1. Definir formalmente el rol **Revisor académico** y quién puede asignarlo.
-2. Restringir la actividad de aprobación final para que solo cuentas con ese rol puedan calificarla. La implementación debe respetar la resolución de permisos de Moodle en el contexto de la actividad; no basta con ocultar la nota o escribir la instrucción en la descripción.
-3. Impedir que el rol docente ordinario, responsable de contenido o estudiante registre el aprobado final, salvo que además tenga una autorización explícita y documentada de Revisor académico.
+2. Diseñar e implementar un flujo/cola de aprobación independiente del formulario estándar de calificación de Assignment; debe comprobar los prerequisitos del alumno objetivo en el servidor justo antes de registrar la decisión.
+3. Reservar una capability propia de aprobación para el Revisor y retirar el permiso ordinario de sign-off a los roles docentes; no conceder `moodle/course:ignoreavailabilityrestrictions` como sustituto de la validación de prerequisitos.
+4. Impedir que el docente ordinario, responsable de contenido o estudiante registre el aprobado final, salvo que tenga autorización formal de Revisor y use la acción protegida que realiza la validación de servidor.
 4. Mantener separadas las tareas docentes de Writing/Speaking y la aprobación administrativa final.
 5. Registrar quién aprobó, cuándo, calificación, retroalimentación y evidencia/referencia documental de la decisión.
 6. Verificar el bloqueo del certificado antes y después de la aprobación, con cuentas ficticias en staging aislado.
