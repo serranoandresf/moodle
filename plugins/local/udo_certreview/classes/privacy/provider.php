@@ -81,13 +81,17 @@ class provider implements
 
         $userlist->add_from_sql(
             'userid',
-            'SELECT userid FROM {local_udo_certreview} WHERE courseid = :courseid',
-            ['courseid' => $context->instanceid]
-        );
-        $userlist->add_from_sql(
-            'reviewerid',
-            'SELECT reviewerid FROM {local_udo_certreview} WHERE courseid = :courseid',
-            ['courseid' => $context->instanceid]
+            'SELECT userid
+               FROM {local_udo_certreview}
+              WHERE courseid = :courseid
+             UNION
+             SELECT reviewerid AS userid
+               FROM {local_udo_certreview}
+              WHERE courseid = :courseid',
+            [
+                'courseid' => $context->instanceid,
+                'courseid2' => $context->instanceid,
+            ]
         );
     }
 
@@ -159,10 +163,8 @@ class provider implements
 
         $course = get_course((int)$context->instanceid, IGNORE_MISSING);
         if ($course) {
-            $userids = $DB->get_fieldset_select(
-                'local_udo_certreview',
-                'DISTINCT userid',
-                'courseid = :courseid',
+            $userids = $DB->get_fieldset_sql(
+                'SELECT DISTINCT userid FROM {local_udo_certreview} WHERE courseid = :courseid',
                 ['courseid' => $course->id]
             );
             foreach ($userids as $userid) {
