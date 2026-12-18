@@ -29,18 +29,22 @@ abstract class media_base extends external_api {
         }
 
         $cm = get_coursemodule_from_id('page', $cmid, 0, false, MUST_EXIST);
-        $course = get_course((int)$cm->course);
-        $modinfo = get_fast_modinfo($course, $USER->id);
-        $cminfo = $modinfo->get_cm($cmid);
+        $context = context_module::instance($cmid);
 
-        require_login($course, false, $cminfo);
-        if (isguestuser() || !$cminfo->uservisible) {
+        // Establish the current user's context before reading activity content or files.
+        self::validate_context($context);
+        $course = get_course((int)$cm->course);
+        require_login($course, false, $cm);
+        if (isguestuser()) {
             throw new moodle_exception('requireloginerror', 'error');
         }
-
-        $context = context_module::instance($cmid);
-        self::validate_context($context);
         require_capability('mod/page:view', $context);
+
+        $modinfo = get_fast_modinfo($course, $USER->id);
+        $cminfo = $modinfo->get_cm($cmid);
+        if (!$cminfo->uservisible) {
+            throw new moodle_exception('requireloginerror', 'error');
+        }
 
         $page = $DB->get_record('page', ['id' => $cm->instance], 'id, content', MUST_EXIST);
         if (!str_contains((string)$page->content, $filename)) {
