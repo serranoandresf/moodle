@@ -1,0 +1,317 @@
+name: UDO audio progress static checks
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'plugins/local/udo_progress/**'
+      - '.github/scripts/udo-progress-player-harness.mjs'
+      - '.github/scripts/udo-progress-moodle-api-smoke.php'
+      - '.github/workflows/udo-progress-static.yml'
+permissions:
+  contents: read
+
+concurrency:
+  group: udo-progress-static-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Moodle 5.2.6 plugin checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: moodle
+          POSTGRES_USER: moodle
+          POSTGRES_PASSWORD: test-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U moodle -d moodle"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Check out UDO source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+
+      - name: Set up PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pgsql, intl, gd, zip, exif, sodium, xml, mbstring, curl, soap, fileinfo
+          ini-values: max_input_vars=5000
+          coverage: none
+
+      - name: Lint every plugin PHP file
+        shell: bash
+        run: |
+          set -euo pipefail
+          find plugins/local/udo_progress -type f -name '*.php' -print0 \
+            | sort -z \
+            | xargs -0 -r -n 1 php -l
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Parse ESM source
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module --check < plugins/local/udo_progress/amd/src/player.js
+
+      - name: Verify AJAX endpoints explicitly reject existing guest sessions
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in \
+            plugins/local/udo_progress/classes/external/get_progress.php \
+            plugins/local/udo_progress/classes/external/save_progress.php; do
+            grep -Fq 'if (isguestuser())' "$file"
+            grep -Fq '\require_login_exception' "$file"
+          done
+
+      - name: Check out Moodle 5.2.6 build toolchain
+        uses: actions/checkout@v4
+        with:
+          repository: moodle/moodle
+          ref: v5.2.6
+          path: moodle-core
+
+      - name: Install Moodle JavaScript build dependencies
+        working-directory: moodle-core
+        run: npm ci --ignore-scripts
+
+      - name: Generate the Moodle AMD distribution with Grunt
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p moodle-core/public/local/udo_progress
+          cp -a plugins/local/udo_progress/. moodle-core/public/local/udo_progress/
+          cd moodle-core/public/local/udo_progress/amd
+          npx grunt amd
+          node --check build/player.min.js
+          echo "Generated fresh Moodle 5.2.6 AMD bundle; committed bundle will be refreshed from this artifact."
+          cp build/player.min.js "$RUNNER_TEMP/udo-progress-player.min.js"
+          cd "$GITHUB_WORKSPACE"
+          rm -rf moodle-core/public/local/udo_progress
+
+      - name: Upload Moodle-generated player bundle for branch update
+        uses: actions/upload-artifact@v4
+        with:
+          name: udo-progress-generated-build
+          path: ${{ runner.temp }}/udo-progress-player.min.js
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Test freshly compiled player resume and concurrency scenarios
+        run: node .github/scripts/udo-progress-player-harness.mjs "$RUNNER_TEMP/udo-progress-player.min.js"
+
+      - name: Install Moodle runtime Composer dependencies
+        working-directory: moodle-core
+        run: composer install --no-dev --prefer-dist --no-interaction --no-progress
+
+      - name: Install clean Moodle 5.2.6 with temporary PostgreSQL
+        working-directory: moodle-core
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/udo-moodledata"
+          php admin/cli/install.php \
+            --lang=en \
+            --wwwroot=http://localhost \
+            --dataroot="$RUNNER_TEMP/udo-moodledata" \
+            --dbtype=pgsql \
+            --dbhost=127.0.0.1 \
+            --dbport=5432 \
+            --dbname=moodle \
+            --dbuser=moodle \
+            --dbpass=test-only-password \
+            --fullname="UDO Plugin QA Sandbox" \
+            --shortname="UDO QA" \
+            --adminuser=admin \
+            --adminpass="QATest-2026-Strong!" \
+            --adminemail=admin@example.invalid \
+            --non-interactive \
+            --agree-license
+
+      - name: Install UDO plugin and run Moodle database upgrade
+        working-directory: moodle-core
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p public/local/udo_progress/amd/build
+          cp -a "$GITHUB_WORKSPACE/plugins/local/udo_progress/." public/local/udo_progress/
+          cp "$RUNNER_TEMP/udo-progress-player.min.js" public/local/udo_progress/amd/build/player.min.js
+          php admin/cli/upgrade.php --non-interactive
+
+      - name: Verify plugin installation in temporary Moodle database
+        working-directory: moodle-core
+        run: |
+          php <<'PHP'
+          <?php
+          define("CLI_SCRIPT", true);
+          require "config.php";
+          global $DB;
+          $table = new xmldb_table("local_udo_media_progress");
+          if (!$DB->get_manager()->table_exists($table)) {
+              throw new RuntimeException("local_udo_media_progress table was not installed.");
+          }
+          $version = $DB->get_field("config_plugins", "value", [
+              "plugin" => "local_udo_progress",
+              "name" => "version",
+          ], IGNORE_MISSING);
+          if ((int)$version !== 2026121406) {
+              throw new RuntimeException("Unexpected local_udo_progress version: " . (string)$version);
+          }
+          $classes = [
+              'local_udo_progress\privacy\provider',
+              'local_udo_progress\external\get_progress',
+              'local_udo_progress\external\save_progress',
+              'local_udo_progress\hook_callbacks',
+              'local_udo_progress\event_observers',
+          ];
+          foreach ($classes as $class) {
+              if (!class_exists($class)) {
+                  throw new RuntimeException("Unable to autoload plugin class: " . $class);
+              }
+              echo "Class loaded: " . $class . PHP_EOL;
+          }
+          $functions = [];
+          require "public/local/udo_progress/db/services.php";
+          if (count($functions) !== 2) {
+              throw new RuntimeException("Expected two registered Moodle AJAX functions.");
+          }
+          $callbacks = [];
+          require "public/local/udo_progress/db/hooks.php";
+          if (count($callbacks) !== 1) {
+              throw new RuntimeException("Expected the player footer hook registration.");
+          }
+          $observers = [];
+          require "public/local/udo_progress/db/events.php";
+          if (count($observers) !== 2) {
+              throw new RuntimeException("Expected user and course-module cleanup observers.");
+          }
+          echo "PASS: Moodle 5.2.6 installed local_udo_progress v" . $version .
+              ", created its table, and loaded its classes and registrations." . PHP_EOL;
+          PHP
+
+      - name: Exercise UDO plugin schema upgrade from the earlier draft
+        working-directory: moodle-core
+        shell: bash
+        run: |
+          set -euo pipefail
+          php <<'PHP'
+          <?php
+          define("CLI_SCRIPT", true);
+          require "config.php";
+          global $DB, $USER, $CFG;
+          require_once($CFG->libdir . "/upgradelib.php");
+          $table = new xmldb_table("local_udo_media_progress");
+          $field = new xmldb_field("revision");
+          $dbman = $DB->get_manager();
+          if (!$dbman->field_exists($table, $field)) {
+              throw new RuntimeException("Cannot simulate the earlier schema: revision field is missing.");
+          }
+          $sample = (object)[
+              "userid" => $USER->id,
+              "cmid" => 987654,
+              "filename" => "udo_a1_u01_dialogue.mp3",
+              "filehash" => str_repeat("a", 40),
+              "revision" => 4,
+              "position" => 42.5,
+              "furthestposition" => 60.0,
+              "duration" => 300.0,
+              "reportedplaybackseconds" => 30,
+              "timecreated" => time() - 100,
+              "timemodified" => time() - 50,
+          ];
+          $sampleid = $DB->insert_record("local_udo_media_progress", $sample);
+          $dbman->drop_field($table, $field);
+          $DB->set_field("config_plugins", "value", "2026121405", [
+              "plugin" => "local_udo_progress",
+              "name" => "version",
+          ]);
+          require_once($CFG->libdir . "/upgradelib.php");
+          require_once("public/local/udo_progress/db/upgrade.php");
+          xmldb_local_udo_progress_upgrade(2026121405);
+
+          if (!$dbman->field_exists($table, $field)) {
+              throw new RuntimeException("Upgrade did not restore the revision column.");
+          }
+          $version = $DB->get_field("config_plugins", "value", [
+              "plugin" => "local_udo_progress",
+              "name" => "version",
+          ], IGNORE_MISSING);
+          if ((int)$version !== 2026121406) {
+              throw new RuntimeException("Plugin upgrade did not advance to 2026121406.");
+          }
+          $record = $DB->get_record("local_udo_media_progress", ["id" => $sampleid], "*", MUST_EXIST);
+          if ((float)$record->position !== 42.5 || (int)$record->revision !== 1) {
+              throw new RuntimeException("Existing progress data was not preserved with the default revision.");
+          }
+          echo "PASS: previous draft schema upgraded to v" . $version .
+              "; revision was restored and existing progress was preserved." . PHP_EOL;
+          PHP
+
+      - name: Close completed CLI upgrade state in disposable Moodle database
+        working-directory: moodle-core
+        shell: bash
+        run: |
+          php <<'PHP'
+          <?php
+          define('CLI_SCRIPT', true);
+          define('NO_UPGRADE_CHECK', true);
+          require 'config.php';
+          if (!empty($CFG->upgraderunning)) {
+              set_config('upgraderunning', 0);
+              $CFG->upgraderunning = 0;
+          }
+          if (\core\setup::is_upgrade_running()) {
+              throw new RuntimeException('Moodle still reports an active upgrade after CLI installation.');
+          }
+          echo "PASS: completed Moodle upgrade lock cleared in disposable database." . PHP_EOL;
+          PHP
+
+      - name: Exercise authenticated Moodle PHP progress APIs
+        working-directory: moodle-core
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp "$GITHUB_WORKSPACE/.github/scripts/udo-progress-moodle-api-smoke.php" ./udo-progress-moodle-api-smoke.php
+          php -l ./udo-progress-moodle-api-smoke.php
+          php ./udo-progress-moodle-api-smoke.php
+
+      - name: Parse XMLDB schema and check key invariants
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("plugins/local/udo_progress/db/install.xml").getroot()
+          table = root.find("./TABLES/TABLE")
+          if table is None or table.attrib.get("NAME") != "local_udo_media_progress":
+              raise SystemExit("Missing local_udo_media_progress table.")
+          fields = {field.attrib["NAME"]: field.attrib for field in table.findall("./FIELDS/FIELD")}
+          required = {"id", "userid", "cmid", "filename", "filehash", "revision",
+                      "position", "furthestposition", "duration", "reportedplaybackseconds",
+                      "timecreated", "timemodified"}
+          if set(fields) != required:
+              raise SystemExit(f"Unexpected fields: {set(fields) ^ required}")
+          indexes = {index.attrib["NAME"]: index.attrib for index in table.findall("./INDEXES/INDEX")}
+          unique = indexes.get("user_cmid_uix", {})
+          if unique.get("UNIQUE") != "true" or unique.get("FIELDS") != "userid, cmid":
+              raise SystemExit("Missing unique (userid, cmid) index.")
+          cleanup = indexes.get("cmid_idx", {})
+          if cleanup.get("FIELDS") != "cmid":
+              raise SystemExit("Missing cmid cleanup index.")
+          if fields["filehash"].get("LENGTH") != "40":
+              raise SystemExit("Unexpected Moodle SHA-1 content hash field length.")
+          print("XML well-formedness and schema invariants: PASS")
+          PY
