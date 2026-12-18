@@ -58,13 +58,18 @@ final class observer {
      * @param \mod_assign\event\assessable_submitted $event
      */
     public static function assessable_submitted(\mod_assign\event\assessable_submitted $event): void {
-        if (empty($event->relateduserid)) {
+        // Moodle omits relateduserid when the learner submits their own work.
+        // In that case the event actor (userid) is also the submission owner.
+        $targetuserid = !empty($event->relateduserid)
+            ? (int)$event->relateduserid
+            : (int)$event->userid;
+        if ($targetuserid <= 0) {
             return;
         }
 
         self::invalidate_cmid(
             (int)$event->contextinstanceid,
-            (int)$event->relateduserid,
+            $targetuserid,
             'A learner submitted or edited Assignment evidence.'
         );
     }
@@ -367,8 +372,13 @@ final class observer {
             return;
         }
 
-        $expectedprefix = (string)$course->idnumber . '-';
-        if (!str_starts_with((string)$cm->idnumber, $expectedprefix)) {
+        // Only changes to the exact evidence modules used by the approval
+        // policy invalidate a certificate; auxiliary learning activities do not.
+        $requiredids = array_map(
+            static fn(array $spec): string => (string)$spec['idnumber'],
+            review_manager::get_prerequisite_specs(substr((string)$course->idnumber, strlen('UDO-ENG-')))
+        );
+        if (!in_array((string)$cm->idnumber, $requiredids, true)) {
             return;
         }
 
