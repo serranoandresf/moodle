@@ -151,22 +151,6 @@ Revisar TLS, recuperación de contraseña, MFA, sesiones, límites de intentos, 
 
 **Aprobación:** 36 unidades con versión fuente y crosswalk completos; cada elemento requerido tiene estado aprobado/importado/probado o una excepción formal aprobada. Las discrepancias no resueltas mantienen la unidad en HOLD. Un conteo de archivos o un GIFT estructuralmente válido no demuestra calidad pedagógica ni adopción institucional.
 
-### QA-11 — Flujo seguro de aprobación académica y marcador de finalización
-**Prioridad:** bloqueante para emitir certificados.
-
-1. El marcador de aprobación debe usar finalización manual y permanecer oculto al estudiante; no puede ser auto-completado desde la interfaz.
-2. Probar que la cuenta estudiante no puede invocar `course/togglecompletion.php` sobre el CM marcador.
-3. Probar que docente, revisor y manager ordinarios tampoco pueden conceder el sign-off mediante la pantalla Assignment ni el servicio estándar de calificación; el marcador debe tener `mod/assign:grade = PROHIBIT` si se conserva esa actividad.
-4. Probar que solo la acción local de Revisor, con capability propia, permite iniciar una aprobación.
-5. Intentar aprobar a un alumno incompleto: el servidor debe volver a leer cada prerequisite y rechazar la operación, incluso si el navegador manipula el botón o la cola.
-6. Completar el alumno: el revisor autorizado debe registrar identidad, fecha, decisión, política y referencias de evidencia; el componente debe actualizar el estado manual de finalización del marcador mediante `completion_info::update_state()`.
-7. Verificar que Custom Certificate y el curso no completan mientras falte el marcador, y que se habilitan solo después de la decisión autorizada.
-8. Repetir la acción para la misma persona: no debe crearse una segunda aprobación silenciosa; toda corrección/revocación debe conservar historial.
-9. Revocar una aprobación y verificar el comportamiento de certificados ya emitidos; el PDF/código de verificación debe pasar al estado revocado según el procedimiento aprobado.
-10. Simular dos revisores concurrentes y conflicto de actualización; solo una decisión efectiva debe quedar registrada.
-
-**Aprobación:** ningún usuario puede otorgar el sign-off por la interfaz Assignment o el control de finalización manual; solo la acción local validada en servidor, con evidencia y auditoría, cambia el marcador. Pruebas completas en Moodle 5.2.6 aislado.
-
 ### QA-10 — Instalación y aceptación del plugin de reanudación multimedia
 **Prioridad:** bloqueante para declarar reanudación multimedia disponible.
 
@@ -184,6 +168,22 @@ Revisar TLS, recuperación de contraseña, MFA, sesiones, límites de intentos, 
 12. Exportar y borrar el progreso por Privacy API y verificar que no se borren calificaciones ni intentos nativos de Moodle.
 
 **Aprobación:** instalación limpia, pruebas de seguridad/privacidad, conectividad y dos dispositivos superadas, con logs y evidencias archivadas. La creación del plugin o una prueba de sintaxis no constituye aceptación funcional. El plugin sigue en Alpha y no está instalado en producción.
+
+### QA-11 — Flujo seguro de aprobación académica y marcador de finalización
+**Prioridad:** bloqueante para emitir certificados.
+
+1. El marcador de aprobación debe usar finalización manual y permanecer oculto al estudiante; no puede ser auto-completado desde la interfaz.
+2. Probar que la cuenta estudiante no puede invocar `course/togglecompletion.php` sobre el CM marcador.
+3. Probar que docente, revisor y manager ordinarios tampoco pueden conceder el sign-off mediante la pantalla Assignment ni el servicio estándar de calificación; el marcador debe tener `mod/assign:grade = PROHIBIT` si se conserva esa actividad.
+4. Probar que solo la acción local de Revisor, con capability propia, permite iniciar una aprobación.
+5. Intentar aprobar a un alumno incompleto: el servidor debe volver a leer cada prerequisite y rechazar la operación, incluso si el navegador manipula el botón o la cola.
+6. Completar el alumno: el revisor autorizado debe registrar identidad, fecha, decisión, política y referencias de evidencia; el componente debe actualizar el estado manual de finalización del marcador mediante `completion_info::update_state()`.
+7. Verificar que Custom Certificate y el curso no completan mientras falte el marcador, y que se habilitan solo después de la decisión autorizada.
+8. Repetir la acción para la misma persona: no debe crearse una segunda aprobación silenciosa; toda corrección/revocación debe conservar historial.
+9. Revocar una aprobación y verificar el comportamiento de certificados ya emitidos; el PDF/código de verificación debe pasar al estado revocado según el procedimiento aprobado.
+10. Simular dos revisores concurrentes y conflicto de actualización; solo una decisión efectiva debe quedar registrada.
+
+**Aprobación:** ningún usuario puede otorgar el sign-off por la interfaz Assignment o el control de finalización manual; solo la acción local validada en servidor, con evidencia y auditoría, cambia el marcador. Pruebas completas en Moodle 5.2.6 aislado.
 
 ## 4. Gate de liberación
 
