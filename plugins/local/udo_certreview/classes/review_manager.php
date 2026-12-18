@@ -287,6 +287,179 @@ class review_manager {
             $row['gradetimemodified'] = (int)$grade->timemodified;
             $row['gradeusermodified'] = (int)$grade->usermodified;
 
+            // Confirm the grade comes from a real submitted Moodle assessment,
+            // not from a gradebook-only override without learner evidence.
+            if ($spec['module'] === 'quiz') {
+                $quizgrade = $DB->get_record('quiz_grades', [
+                    'quiz' => (int)$cm->instance,
+                    'userid' => $userid,
+                ], '*', IGNORE_MISSING);
+                $finishedattempts = $DB->get_records('quiz_attempts', [
+                    'quiz' => (int)$cm->instance,
+                    'userid' => $userid,
+                    'state' => 'finished',
+                    'preview' => 0,
+                ], 'attempt DESC, timemodified DESC');
+                if (!$quizgrade || !$finishedattempts) {
+                    $failures[] = $spec['idnumber'] . ': no submitted, non-preview Quiz attempt and Quiz grade record were found.';
+                    $evidence[] = $row;
+                    continue;
+                }
+                if (abs((float)$quizgrade->grade - (float)$grade->finalgrade) > 0.001) {
+                    $failures[] = $spec['idnumber'] . ': gradebook final grade does not match Moodle Quiz grade.';
+                    $evidence[] = $row;
+                    continue;
+                }
+                $latestattempt = reset($finishedattempts);
+                $row['quizgrade'] = (float)$quizgrade->grade;
+                $row['quizgradetimemodified'] = (int)$quizgrade->timemodified;
+                $row['finishedattemptcount'] = count($finishedattempts);
+                $row['latestattemptid'] = (int)$latestattempt->id;
+                $row['latestattemptnumber'] = (int)$latestattempt->attempt;
+                $row['latestattempttimefinish'] = (int)$latestattempt->timefinish;
+                $quiz = $DB->get_record('quiz', ['id' => $cm->instance], '*', MUST_EXIST);
+                if (str_ends_with($spec['idnumber'], '-Q-ACHIEVEMENT')
+                    && ((int)$quiz->attempts !== 1 || count($finishedattempts) !== 1)) {
+                    $failures[] = $spec['idnumber'] . ': the achievement exam must have exactly one configured and completed attempt.';
+                    $evidence[] = $row;
+                    continue;
+                }
+            } else {
+                $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', MUST_EXIST);
+                $assigngrades = $DB->get_records('assign_grades', [
+                    'assignment' => (int)$assignment->id,
+                    'userid' => $userid,
+                ], 'attemptnumber DESC, timemodified DESC');
+                $assigngrade = $assigngrades ? reset($assigngrades) : false;
+                if (!$assigngrade || $assigngrade->grade === null
+                    || (int)$assigngrade->grader <= 0
+                    || (int)$assigngrade->timemodified <= 0
+                    || abs((float)$assigngrade->grade - (float)$grade->finalgrade) > 0.001) {
+                    $failures[] = $spec['idnumber'] . ': no matching Assignment grade record from an identified grader.';
+                    $evidence[] = $row;
+                    continue;
+                }
+                $row['assignmentgradeid'] = (int)$assigngrade->id;
+                $row['assignmentattemptnumber'] = (int)$assigngrade->attemptnumber;
+                $row['assignmentgraderid'] = (int)$assigngrade->grader;
+                $row['assignmentgradetime'] = (int)$assigngrade->timemodified;
+                $row['assignmentrawgrade'] = (float)$assigngrade->grade;
+
+                $isspeaking = str_ends_with($spec['idnumber'], '-FINAL-SPEAKING');
+                if ($isspeaking) {
+                    if ((int)$assignment->nosubmissions !== 1) {
+                        $failures[] = $spec['idnumber'] . ': final Speaking must be configured as a human-observed, no-upload activity.';
+                        $evidence[] = $row;
+                        continue;
+                    }
+                } else {
+                    if ((int)$assignment->nosubmissions !== 0) {
+                        $failures[] = $spec['idnumber'] . ': written assessment must accept a student submission.';
+                        $evidence[] = $row;
+                        continue;
+                    }
+                    $submission = $DB->get_record('assign_submission', [
+                        'assignment' => (int)$assignment->id,
+                        'userid' => $userid,
+                        'latest' => 1,
+                    ], '*', IGNORE_MISSING);
+                    if (!$submission || $submission->status !== ASSIGN_SUBMISSION_STATUS_SUBMITTED
+                        || (int)$submission->timemodified <= 0) {
+                        $failures[] = $spec['idnumber'] . ': the latest Writing submission is not submitted.';
+                        $evidence[] = $row;
+                        continue;
+                    }
+                    $row['submissionid'] = (int)$submission->id;
+                    $row['submissionattempt'] = (int)$submission->attemptnumber;
+                    $row['submissiontimemodified'] = (int)$submission->timemodified;
+                    $row['submissionstatus'] = (string)$submission->status;
+                }
+
+                $manager = get_grading_manager(
+                    \context_module::instance((int)$cm->id),
+                    'mod_assign',
+                    'submissions'
+                );
+                $controller = $manager->get_controller('rubric');
+                $definition = $controller ? $controller->get_definition(true) : false;
+                if (!$controller || $manager->get_active_method() !== 'rubric'
+                    || !$definition || empty($definition->id)
+                    || empty($definition->rubric_criteria) || !is_array($definition->rubric_criteria)) {
+                    $failures[] = $spec['idnumber'] . ': no active, defined analytic rubric is attached to this assessment.';
+                    $evidence[] = $row;
+                    continue;
+                }
+
+                $rubricinstance = $controller->get_current_instance(
+                    (int)$assigngrade->grader,
+                    (int)$assigngrade->id
+                );
+                if (!$rubricinstance
+                    || (int)$rubricinstance->get_status() !== \gradingform_instance::INSTANCE_STATUS_ACTIVE
+                    || (int)$rubricinstance->get_data('definitionid') !== (int)$definition->id
+                    || (int)$rubricinstance->get_data('itemid') !== (int)$assigngrade->id
+                    || (int)$rubricinstance->get_data('raterid') !== (int)$assigngrade->grader) {
+                    $failures[] = $spec['idnumber'] . ': no active completed rubric instance from the grader attached to the saved grade.';
+                    $evidence[] = $row;
+                    continue;
+                }
+
+                $rubricfilling = $rubricinstance->get_rubric_filling(true);
+                $filledcriteria = $rubricfilling['criteria'] ?? [];
+                $definitioncriteria = $definition->rubric_criteria;
+                $rubriccomplete = count($filledcriteria) === count($definitioncriteria);
+                if ($rubriccomplete) {
+                    foreach ($definitioncriteria as $criterionid => $criterion) {
+                        $filling = $filledcriteria[$criterionid] ?? null;
+                        $levelid = $filling['levelid'] ?? null;
+                        if (!$filling || empty($levelid) || !isset($criterion['levels'][$levelid])) {
+                            $rubriccomplete = false;
+                            break;
+                        }
+                    }
+                }
+                if (!$rubriccomplete) {
+                    $failures[] = $spec['idnumber'] . ': the analytic rubric has missing criteria or unselected levels.';
+                    $evidence[] = $row;
+                    continue;
+                }
+
+                $row['rubricdefinitionid'] = (int)$definition->id;
+                $row['rubricinstanceid'] = (int)$rubricinstance->get_id();
+                $row['rubricraterid'] = (int)$rubricinstance->get_data('raterid');
+                $row['rubrictimemodified'] = (int)$rubricinstance->get_data('timemodified');
+                $row['rubricfilledcriteria'] = count($filledcriteria);
+                $row['rubrictotalcriteria'] = count($definitioncriteria);
+
+                if ($isspeaking) {
+                    $feedback = $DB->get_record('assignfeedback_comments', [
+                        'assignment' => (int)$assignment->id,
+                        'grade' => (int)$assigngrade->id,
+                    ], '*', IGNORE_MISSING);
+                    $feedbacktext = $feedback ? trim(html_entity_decode(
+                        strip_tags((string)$feedback->commenttext),
+                        ENT_QUOTES | ENT_HTML5,
+                        'UTF-8'
+                    )) : '';
+                    $feedbacknormalised = strtolower($feedbacktext);
+                    $requiredlabels = ['fecha:', 'duración:', 'evaluador:', 'observación:'];
+                    $feedbackcomplete = core_text::strlen($feedbacktext) >= 40;
+                    foreach ($requiredlabels as $requiredlabel) {
+                        if (strpos($feedbacknormalised, $requiredlabel) === false) {
+                            $feedbackcomplete = false;
+                        }
+                    }
+                    if (!$feedback || !$feedbackcomplete) {
+                        $failures[] = $spec['idnumber'] . ': Speaking requires structured teacher observation feedback (fecha, duración, evaluador y observación).';
+                        $evidence[] = $row;
+                        continue;
+                    }
+                    $row['speakingfeedbackhash'] = hash('sha256', $feedbacktext);
+                    $row['speakingfeedbacklength'] = core_text::strlen($feedbacktext);
+                    $row['speakingfeedbackformat'] = (int)$feedback->commentformat;
+                }
+            }
+
             $cmInfo = $modinfo->get_cm((int)$cm->id);
             $completion->update_state($cmInfo, COMPLETION_UNKNOWN, $userid);
             $completiondata = $completion->get_data($cmInfo, false, $userid);
