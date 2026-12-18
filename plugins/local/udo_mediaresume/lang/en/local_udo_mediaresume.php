@@ -23,3 +23,5 @@ $string['use_server_position'] = 'Use server position ({$a})';
 $string['locktimeout'] = 'The progress record could not be locked. Please try again.';
 
 $string['start_over_button'] = 'Start from the beginning';
+
+$string['resume_near_end'] = 'The saved position is near the end of this resource. You can replay it from the beginning.';
