@@ -1,23 +1,23 @@
 <?php
-namespace local_udo_mediaresume\\privacy;
+namespace local_udo_mediaresume\privacy;
 
 defined('MOODLE_INTERNAL') || die();
 
 use context;
-use core_privacy\\local\\metadata\\collection;
-use core_privacy\\local\\request\\approved_contextlist;
-use core_privacy\\local\\request\\approved_userlist;
-use core_privacy\\local\\request\\contextlist;
-use core_privacy\\local\\request\\userlist;
-use core_privacy\\local\\request\\writer;
+use core_privacy\local\metadata\collection;
+use core_privacy\local\request\approved_contextlist;
+use core_privacy\local\request\approved_userlist;
+use core_privacy\local\request\contextlist;
+use core_privacy\local\request\userlist;
+use core_privacy\local\request\writer;
 
 /**
  * Exports and deletes per-user media resume records.
  */
 class provider implements
-    \\core_privacy\\local\\metadata\\provider,
-    \\core_privacy\\local\\request\\plugin\\provider,
-    \\core_privacy\\local\\request\\core_userlist_provider {
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\plugin\provider,
+    \core_privacy\local\request\core_userlist_provider {
 
     /**
      * @param collection $collection
