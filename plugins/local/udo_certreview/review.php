@@ -31,13 +31,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'approve') {
         if (!empty($result['failures'])) {
             $message .= ' ' . implode(' ', array_map('s', $result['failures']));
         }
-        redirect($url, $message, null, \\core\\output\\notification::NOTIFY_ERROR);
+        redirect($url, $message, null, \core\output\notification::NOTIFY_ERROR);
     }
     redirect(
         $url,
         get_string('approvalrecorded', 'local_udo_certreview'),
         null,
-        \\core\\output\\notification::NOTIFY_SUCCESS
+        \core\output\notification::NOTIFY_SUCCESS
     );
 }
 
@@ -50,13 +50,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'invalidate') {
         if (!empty($result['failures'])) {
             $message .= ' ' . implode(' ', array_map('s', $result['failures']));
         }
-        redirect($url, $message, null, \\core\\output\\notification::NOTIFY_ERROR);
+        redirect($url, $message, null, \core\output\notification::NOTIFY_ERROR);
     }
     redirect(
         $url,
         get_string('approvalinvalidated', 'local_udo_certreview'),
         null,
-        \\core\\output\\notification::NOTIFY_SUCCESS
+        \core\output\notification::NOTIFY_SUCCESS
     );
 }
 
@@ -131,84 +131,48 @@ if ($userid) {
     $activeapproval = $latest && $latest->decision === 'approve' && $markercomplete;
     $approvalstale = !empty($inspection['approvalstale']);
 
-    if ($activeapproval && ($approvalstale || empty($inspection['eligible']))) {
-        echo $OUTPUT->notification(
-            get_string('approvalstale', 'local_udo_certreview'),
-            'warning'
-        );
-        echo html_writer::start_tag('form', [
-            'method' => 'post',
-            'action' => (new moodle_url('/local/udo_certreview/review.php'))->out(false),
-            'class' => 'mb-3',
-        ]);
-        echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'courseid', 'value' => $courseid]);
-        echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'userid', 'value' => $userid]);
-        echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'action', 'value' => 'invalidate']);
-        echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
-        echo html_writer::tag('label', get_string('invalidationreason', 'local_udo_certreview'), ['for' => 'id_invalidation_reason']);
-        echo html_writer::tag('textarea', '', [
-            'id' => 'id_invalidation_reason',
-            'name' => 'reviewcomment',
-            'rows' => 3,
-            'maxlength' => 2000,
-            'class' => 'form-control mb-2',
-        ]);
-        echo html_writer::empty_tag('input', [
-            'type' => 'submit',
-            'value' => get_string('invalidate', 'local_udo_certreview'),
-            'class' => 'btn btn-warning',
-        ]);
-        echo html_writer::end_tag('form');
-    }
-
-    $latest = $inspection['latestdecision'];
-    $markercomplete = $inspection['markerdata']
-        && (int)$inspection['markerdata']->completionstate === COMPLETION_COMPLETE;
-    $activeapproval = $latest && $latest->decision === 'approve' && $markercomplete;
-    $approvalstale = !empty($inspection['approvalstale']);
-
-    if ($activeapproval && ($approvalstale || empty($inspection['eligible']))) {
-        echo $OUTPUT->notification(
-            get_string('approvalstale', 'local_udo_certreview'),
-            'warning'
-        );
-        echo html_writer::start_tag('form', [
-            'method' => 'post',
-            'action' => (new moodle_url('/local/udo_certreview/review.php'))->out(false),
-            'class' => 'mb-3',
-        ]);
-        echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'courseid', 'value' => $courseid]);
-        echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'userid', 'value' => $userid]);
-        echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'action', 'value' => 'invalidate']);
-        echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
-        echo html_writer::tag('label', get_string('invalidationreason', 'local_udo_certreview'), ['for' => 'id_invalidation_reason']);
-        echo html_writer::tag('textarea', '', [
-            'id' => 'id_invalidation_reason',
-            'name' => 'reviewcomment',
-            'rows' => 3,
-            'maxlength' => 2000,
-            'class' => 'form-control mb-2',
-        ]);
-        echo html_writer::empty_tag('input', [
-            'type' => 'submit',
-            'value' => get_string('invalidate', 'local_udo_certreview'),
-            'class' => 'btn btn-warning',
-        ]);
-        echo html_writer::end_tag('form');
-    }
-
     if (!empty($inspection['failures'])) {
         echo $OUTPUT->notification(
             get_string('ineligible', 'local_udo_certreview') . ' ' .
             implode(' ', array_map('s', $inspection['failures'])),
             'warning'
         );
+    }
+
+    if ($activeapproval && ($approvalstale || empty($inspection['eligible']))) {
+        echo $OUTPUT->notification(
+            get_string('approvalstale', 'local_udo_certreview'),
+            'warning'
+        );
+        echo html_writer::start_tag('form', [
+            'method' => 'post',
+            'action' => (new moodle_url('/local/udo_certreview/review.php'))->out(false),
+            'class' => 'mb-3',
+        ]);
+        echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'courseid', 'value' => $courseid]);
+        echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'userid', 'value' => $userid]);
+        echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'action', 'value' => 'invalidate']);
+        echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
+        echo html_writer::tag('label', get_string('invalidationreason', 'local_udo_certreview'), ['for' => 'id_invalidation_reason']);
+        echo html_writer::tag('textarea', '', [
+            'id' => 'id_invalidation_reason',
+            'name' => 'reviewcomment',
+            'rows' => 3,
+            'maxlength' => 2000,
+            'class' => 'form-control mb-2',
+        ]);
+        echo html_writer::empty_tag('input', [
+            'type' => 'submit',
+            'value' => get_string('invalidate', 'local_udo_certreview'),
+            'class' => 'btn btn-warning',
+        ]);
+        echo html_writer::end_tag('form');
     } else if ($activeapproval && !$approvalstale) {
         echo $OUTPUT->notification(
             get_string('approvalrecorded', 'local_udo_certreview') . ' #' . (int)$latest->id,
             'success'
         );
-    } else {
+    } else if (!empty($inspection['eligible'])) {
         if ($approvalstale) {
             echo $OUTPUT->notification(
                 get_string('revalidationrequired', 'local_udo_certreview'),
