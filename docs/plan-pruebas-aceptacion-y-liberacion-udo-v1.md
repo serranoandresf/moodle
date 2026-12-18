@@ -1,0 +1,166 @@
+# Plan de pruebas de aceptación y liberación — UDO Moodle
+
+**Versión:** 1.0  
+**Fecha de corte de evidencia:** 17 de diciembre de 2026  
+**Rama:** `qa/acceptance-closeout-2026-12-17`  
+**Estado:** plan de QA; no es evidencia de ejecución ni autorización de publicación.
+
+## 1. Propósito y reglas de seguridad
+
+Este plan convierte los requisitos de cierre del campus en pruebas reproducibles. Se aplica primero en un entorno de prueba aislado. No se debe restaurar una copia encima de producción, crear cuentas reales de estudiantes para ensayos, emitir certificados de prueba con datos reales ni activar compras/planes/servicios sin autorización expresa.
+
+La producción observada tiene Moodle y PostgreSQL en estado online, una réplica activa por servicio, volúmenes persistentes montados y cero alertas críticas o advertencias en el chequeo del 17/12/2026. El despliegue activo de Moodle corresponde al commit `95adba103ac3472f0f61ab65f1ef453712ff624e`. No había cambios pendientes en Railway.
+
+## 2. Evidencia disponible y límites
+
+| Área | Evidencia observada | Lo que todavía no demuestra |
+|---|---|---|
+| Ejecución | Moodle y PostgreSQL Online; 1/1 réplicas; sin fallos recientes ni alertas | Disponibilidad continua fuera de la ventana observada |
+| Persistencia | `moodle-volume` en `/var/moodledata`; `postgres-volume` en `/var/lib/postgresql/data` | Restauración funcional a partir de copia |
+| Backups de aplicación | Siete subidas al bucket `Backups`, del 11 al 17/12/2026, de 3,1 a 14 MB | Integridad del archivo descargado y restauración en entorno separado |
+| Errores HTTP | Sin respuestas 5xx en la consulta de logs realizada anteriormente | Pruebas completas de navegación, autenticación y carga |
+| Niveles de inglés | Scripts A1–C2 ejecutaron verificaciones de integridad en el último arranque del 15/12/2026 | Validación humana del currículo, medición MCER y aceptación por estudiantes/docentes |
+| Certificados | Actividad Custom Certificate y gate de autorización académica configurados para seis niveles | Emisión/validación de extremo a extremo y autorización jurídica/académica |
+| Acceso | Autorregistro público deshabilitado y acceso invitado oculto, según logs de configuración | Pruebas reales con cuenta estudiante/docente independiente |
+| Costos | No se modificó el plan ni se compraron servicios en esta revisión | La consulta de uso/costos de Railway no estaba habilitada; no se ha certificado el costo facturado |
+
+## 3. Pruebas críticas de aceptación
+
+### QA-01 — Recuperación del progreso entre sesiones y dispositivos
+**Prioridad:** bloqueante.
+
+1. Crear una cuenta de prueba no privilegiada, con rol Estudiante, en un entorno aislado.
+2. Matricularla en un curso de prueba y completar una actividad con evidencia persistida (por ejemplo, un cuestionario enviado y calificado).
+3. Cerrar sesión; abrir una sesión limpia en otro navegador/dispositivo e iniciar sesión con la misma cuenta.
+4. Confirmar que la actividad conserva estado, nota, intentos, fecha y porcentaje de finalización; no debe aparecer como pendiente ni exigir repetición.
+5. Repetir con una tarea escrita enviada y calificada por un docente de prueba.
+6. Repetir después de cerrar/abrir navegador y borrar datos locales del sitio. La fuente del estado debe ser Moodle/servidor, no el almacenamiento local del navegador.
+
+**Aprobación:** todas las evidencias siguen registradas y son coherentes en ambos dispositivos. Cualquier pérdida, duplicación de intento o regresión bloquea el lanzamiento.
+
+### QA-02 — Reanudación multimedia y conectividad
+**Prioridad:** alta.
+
+1. Abrir una lección con audio/video de prueba y comprobar que el reproductor funciona en escritorio y móvil.
+2. Registrar el comportamiento real de posición/reanudación; no asumir que una visita a la página equivale a completar la escucha o el video.
+3. Interrumpir la conexión antes y después de enviar una actividad. Distinguir explícitamente contenido no guardado de evidencia confirmada por el servidor.
+4. Volver a conectarse y comprobar que la actividad enviada no se repite y que la parte no enviada se identifica como pendiente.
+
+**Aprobación:** una reproducción/visita no produce aprobación de examen; solo una evidencia válida y registrada completa la evaluación.
+
+### QA-03 — Separación de roles y mínimo privilegio
+**Prioridad:** bloqueante.
+
+Probar al menos cuentas independientes de Superadministrador, Administrador, Docente/Revisor y Estudiante. El usuario administrador del sitio inscrito como estudiante en los pilotos sirve para vista previa, pero no sustituye una cuenta estudiante genuina porque el privilegio global puede alterar la experiencia.
+
+Verificar que:
+- el estudiante solo acceda a cursos matriculados y sus propias calificaciones/evidencias;
+- no pueda editar cursos, ver bancos/llaves docentes, calificar ni aprobar certificados;
+- el docente solo acceda a los cursos asignados y pueda calificar tareas autorizadas;
+- el revisor/autoridad académica pueda registrar la aprobación final, con trazabilidad;
+- las cuentas administrativas tengan MFA cuando esté disponible y no se usen para cursar ni calificar como prueba de aceptación.
+
+**Aprobación:** ninguna cuenta obtiene funciones fuera de su matriz de permisos.
+
+### QA-04 — Visibilidad, matrícula y admisiones
+**Prioridad:** bloqueante antes de admitir estudiantes.
+
+1. Revisar la visibilidad de los seis cursos A1–C2 y de sus categorías.
+2. Probar una ventana privada sin sesión: no debe exponer recursos restringidos, bancos de preguntas, entregas, datos de alumnos ni documentos de personal.
+3. Confirmar que el registro público/guest siga deshabilitado.
+4. Simular creación, revisión, aprobación/rechazo y matrícula manual de una cuenta ficticia; verificar que solo el estado aprobado habilite la matrícula.
+5. Verificar que A2–C2 se presenten como pilotos mientras la adopción de sus paquetes fuente siga pendiente.
+
+**Aprobación:** los contenidos piloto no se anuncian como oferta académica aprobada; la admisión y matrícula quedan restringidas a cuentas autorizadas.
+
+### QA-05 — Evaluaciones y calificaciones
+**Prioridad:** bloqueante para certificación.
+
+1. Confirmar que los cuestionarios de unidad requieren la nota mínima configurada.
+2. Confirmar que enviar Writing no completa la actividad por sí solo: requiere rúbrica activa y calificación docente aprobatoria.
+3. Confirmar que Speaking exige evidencia oral auténtica observada/evaluada; el texto-guion o la lectura de una transcripción no constituyen prueba.
+4. Confirmar que el examen final tiene el número de intentos configurado y que la calificación aprobatoria se conserva.
+5. Comprobar la exclusión del ítem oculto de autorización académica de los totales visibles del estudiante.
+6. Resolver discrepancias curriculares de GIFT, ponderaciones y criterios pendientes antes de etiquetar un nivel como listo.
+
+**Aprobación:** cada decisión de progreso o promoción puede rastrearse a un resultado de evaluación válido, a una rúbrica y a un calificador autorizado.
+
+### QA-06 — Certificados: bloqueo y verificación
+**Prioridad:** bloqueante antes de activar emisión real.
+
+1. Usar exclusivamente una cuenta y datos sintéticos en entorno de prueba.
+2. Intentar abrir/emitir el certificado sin aprobar todos los requisitos: debe permanecer bloqueado.
+3. Completar los requisitos con calificaciones aprobatorias; comprobar que Writing y Speaking tienen calificación humana válida.
+4. Sin la autorización académica final de un revisor autorizado, el certificado debe seguir bloqueado.
+5. Con autorización válida, comprobar PDF, nombre, nivel, fecha, código único, QR y verificación pública del código.
+6. Verificar que no se divulguen listas de estudiantes ni datos de certificados ajenos.
+7. Confirmar que el texto indique que acredita finalización institucional y no equivale a título oficial, acreditación MCER, IELTS o TOEFL.
+
+**Aprobación:** no hay emisión prematura, no hay código duplicado y cada certificado puede verificarse sin exponer información innecesaria.
+
+### QA-07 — Copia y restauración
+**Prioridad:** bloqueante para continuidad.
+
+1. Descargar una copia reciente desde el bucket a un entorno de prueba protegido.
+2. Verificar que el archivo se puede listar/abrir, que contiene el dump PostgreSQL y `moodledata`, y que no está vacío o truncado.
+3. Restaurar en un entorno aislado con base de datos y volumen separados; nunca sobre producción durante la aceptación.
+4. Comprobar inicio de sesión de cuentas ficticias, cursos, actividades, archivos, notas, intentos y finalización.
+5. Ejecutar las tareas de cron y revisar logs; documentar tiempo de recuperación y cualquier limitación.
+6. Repetir una restauración con la copia anterior para probar un punto de recuperación alterno.
+
+**Aprobación:** restauración exitosa, conteos y evidencias consistentes y acta de prueba archivada. La existencia de un archivo subido por sí sola no cumple esta prueba.
+
+### QA-08 — Seguridad, privacidad y accesibilidad
+**Prioridad:** alta/bloqueante según el hallazgo.
+
+Revisar TLS, recuperación de contraseña, MFA, sesiones, límites de intentos, permisos de archivos, segregación de datos, exportación y eliminación, políticas de retención, tratamiento de datos sensibles, subtítulos/transcripciones, navegación por teclado, contraste, lector de pantalla y uso móvil.
+
+**Aprobación:** hallazgos críticos resueltos y controles/documentos aprobados por el responsable competente.
+
+## 4. Gate de liberación
+
+No declarar el campus listo para estudiantes externos ni habilitar una certificación real hasta que estén aprobados y evidenciados todos los siguientes puntos:
+
+- [ ] QA-01 — recuperación del progreso en dos dispositivos.
+- [ ] QA-02 — reanudación multimedia y conectividad.
+- [ ] QA-03 — permisos con cuentas independientes.
+- [ ] QA-04 — visibilidad, admisión y matrícula.
+- [ ] QA-05 — evaluación y calificación trazables.
+- [ ] QA-06 — bloqueo y verificación de certificados.
+- [ ] QA-07 — restauración aislada desde copia real.
+- [ ] QA-08 — seguridad, privacidad y accesibilidad.
+- [ ] Adopción formal de cada paquete curricular y verificación de derechos de uso.
+- [ ] Aprobación de reglas de evaluación, rúbricas, ponderaciones, apelación y personal evaluador.
+- [ ] Verificación jurídica de titular, ruta educativa y alcance de las constancias/certificados.
+- [ ] Aprobación escrita de cualquier gasto o compromiso financiero; por defecto, no contratar ni cambiar planes.
+
+## 5. Hallazgo a resolver antes de la siguiente prueba
+
+Los seis cursos A1–C2 aparecen configurados con `visible=1`. El autorregistro público está deshabilitado y el acceso invitado oculto, pero eso no sustituye la prueba de acceso con sesión anónima y con cuenta de estudiante. A2–C2 están descritos en los expedientes internos como pilotos con adopción curricular pendiente. Se debe verificar la exposición pública y la matrícula restringida antes de convocar estudiantes.
+
+## 6. Registro de ejecución
+
+| ID de prueba | Ejecutor | Entorno | Fecha | Evidencia (captura/log/exportación) | Resultado | Incidencias |
+|---|---|---|---|---|---|---|
+| QA-01 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
+| QA-02 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
+| QA-03 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
+| QA-04 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
+| QA-05 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
+| QA-06 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
+| QA-07 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
+| QA-08 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
+
+## 7. Fuentes internas revisadas
+
+- `README.md`: arquitectura, cron, backups, restore y operación.
+- `Dockerfile`, `config.php`, `railway-entrypoint.sh`: runtime y arranque.
+- `moodle-backup`, `moodle-restore`: copia y restauración de la base de datos y `moodledata`.
+- `udo-configure.php`: identidad UDO, ajustes generales, categorías y orquestación de cursos.
+- `udo-english-a1.php` y `udo-english-a2.php` a `udo-english-c2.php`: construcción y comprobaciones de los niveles.
+- `udo-english-certification-quality.php`: umbrales y finalización basada en calificaciones.
+- `udo-english-certificates.php`: requisitos de finalización y autorización académica.
+- `docs/registro-riesgos-decisiones-udo.md`: decisiones y riesgos pendientes.
+- `docs/auditoria-paquetes-b2-udo.md`, `docs/auditoria-paquetes-c1-udo.md` y matrices de trazabilidad: bloqueos curriculares y de importación.
+
+**Nota:** este plan se añade en una rama separada para revisión. No cambia `main`, no actualiza Railway y no modifica la base de datos de producción.
