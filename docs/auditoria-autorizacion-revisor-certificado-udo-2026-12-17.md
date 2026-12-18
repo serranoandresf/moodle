@@ -67,6 +67,8 @@ Por tanto, el diseño candidato basado únicamente en un override `PREVENT/ALLOW
 
 **Conclusión:** la aprobación debe trasladarse a una cola/acción de revisión independiente que compruebe en el servidor el estado del alumno objetivo en el momento de aprobar. La propuesta técnica está detallada en [Diseño de aprobación académica segura](https://github.com/serranoandresf/moodle/blob/qa/acceptance-closeout-2026-12-17/docs/diseno-flujo-aprobacion-academica-segura-udo-2026-12-17.md). No se debe aplicar un permiso de ignorar disponibilidad como solución aislada.
 
+La solución preferida usa un marcador de finalización manual y oculto, sin calificación directa: `mod/assign:grade = PROHIBIT` y `moodle/course:togglecompletion = PROHIBIT` en el CM del marcador; el componente local, no la pantalla Assignment, registra la aprobación y usa `completion_info::update_state()` después de verificar los prerequisitos del alumno. Este flujo debe probarse en Moodle aislado y requiere un procedimiento separado para revocar certificados que ya hayan sido emitidos.
+
 ## 4. Solución requerida antes de liberar certificados
 
 1. Definir formalmente el rol **Revisor académico** y quién puede asignarlo.
