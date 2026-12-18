@@ -68,6 +68,9 @@ grep -Fq "revoke_residual_issues_for_student" classes/observer.php
 grep -Fq "decision IN ('approve', 'revoke')" classes/task/revalidate_approvals.php
 grep -Fq "issue_created" classes/observer.php
 grep -Fq "user_graded" db/events.php
+grep -Fq "event->userid" classes/observer.php
+grep -Fq "get_prerequisite_specs" classes/observer.php
+grep -Fq "approval_marker_reset" classes/observer.php
 grep -Fq "assessable_submitted" db/events.php
 grep -Fq "submission_graded" db/events.php
 grep -Fq "attempt_submitted" db/events.php
