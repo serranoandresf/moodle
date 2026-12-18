@@ -192,6 +192,44 @@ function umi_english_quality_capstone_quiz(stdClass $course, string $level, arra
     $criteria[] = (int)$cm->id;
 }
 
+/**
+ * Ensure an Assignment plugin instance option is explicitly stored.
+ *
+ * @param int $assignmentid
+ * @param string $subtype
+ * @param string $plugin
+ * @param string $name
+ * @param string $value
+ */
+function umi_english_quality_set_assign_plugin_config(
+    int $assignmentid,
+    string $subtype,
+    string $plugin,
+    string $name,
+    string $value
+): void {
+    global $DB;
+
+    $conditions = [
+        'assignment' => $assignmentid,
+        'subtype' => $subtype,
+        'plugin' => $plugin,
+        'name' => $name,
+    ];
+    $record = $DB->get_record('assign_plugin_config', $conditions, '*', IGNORE_MISSING);
+    if ($record) {
+        if ((string)$record->value !== $value) {
+            $record->value = $value;
+            $DB->update_record('assign_plugin_config', $record);
+        }
+        return;
+    }
+
+    $record = (object)$conditions;
+    $record->value = $value;
+    $DB->insert_record('assign_plugin_config', $record);
+}
+
 /** Require a teacher-awarded pass in final Writing or live observed Speaking. */
 function umi_english_quality_final_skill(stdClass $course, string $level, string $type, array &$criteria): void {
     global $CFG, $DB;
@@ -216,18 +254,23 @@ function umi_english_quality_final_skill(stdClass $course, string $level, string
     if ($type === 'writing') {
         $assignment->nosubmissions = 0;
         $assignment->completionsubmit = 0;
+        umi_english_quality_set_assign_plugin_config((int)$assignment->id, 'assignsubmission', 'onlinetext', 'enabled', '1');
+        umi_english_quality_set_assign_plugin_config((int)$assignment->id, 'assignsubmission', 'file', 'enabled', '0');
     } else {
         $assignment->nosubmissions = 1;
         $assignment->completionsubmit = 0;
+        umi_english_quality_set_assign_plugin_config((int)$assignment->id, 'assignsubmission', 'onlinetext', 'enabled', '0');
+        umi_english_quality_set_assign_plugin_config((int)$assignment->id, 'assignsubmission', 'file', 'enabled', '0');
+        umi_english_quality_set_assign_plugin_config((int)$assignment->id, 'assignfeedback', 'comments', 'enabled', '1');
     }
     $DB->update_record('assign', $assignment);
 
     umi_english_quality_set_grade_completion($course, $cm, 'assign', (int)$assignment->id, 16.0, 11.2, $idnumber);
     $extra = $type === 'speaking'
-        ? '<p><strong>Evidencia oral:</strong> el docente debe realizar una interacción oral en vivo y registrar fecha, duración, identidad del evaluador y notas de la rúbrica en la retroalimentación de Moodle. Una transcripción o una página consultada no es evidencia de Speaking. No se debe aprobar sin observar al estudiante hablando y respondiendo.</p>'
-        : '<p><strong>Evidencia escrita:</strong> el estudiante entrega una producción original; el docente aplica la rúbrica activa, registra la calificación y proporciona retroalimentación. Una entrega sin calificación aprobatoria no completa el requisito.</p>';
+        ? '<p><strong>Evidencia oral:</strong> el docente debe realizar una interacción oral en vivo. En la retroalimentación de Moodle debe completar los cuatro campos siguientes con información verificable: <strong>Fecha:</strong> AAAA-MM-DD; <strong>Duración:</strong> minutos; <strong>Evaluador:</strong> nombre/identificador institucional; <strong>Observación:</strong> resumen de la interacción y desempeño observado. No se debe aprobar sin observar al estudiante hablando y respondiendo; una página visitada o una nota sin esta constancia no constituye evidencia oral.</p>'
+        : '<p><strong>Evidencia escrita:</strong> el estudiante entrega una producción original mediante el campo de texto en línea; el docente aplica la rúbrica activa, registra la calificación y proporciona retroalimentación. Una entrega vacía o sin calificación aprobatoria no completa el requisito.</p>';
     umi_english_quality_append_intro(
-        'assign', (int)$assignment->id, '<!-- UMI_FINAL_SKILL_GATE_V1 -->',
+        'assign', (int)$assignment->id, '<!-- UMI_FINAL_SKILL_GATE_V2 -->',
         '<h3>Condición de aprobación</h3><p>Se exige una calificación docente mínima de <strong>11,2/16 (70%)</strong> en la rúbrica activa. El docente debe registrar la decisión y retroalimentación. Este umbral procede del currículo fuente y requiere ratificación académica institucional.</p>' . $extra
     );
     umi_english_quality_ensure_criterion($course, $cm);
