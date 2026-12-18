@@ -11,6 +11,8 @@ This component implements a separate academic review page for UDO English course
 - A reviewer cannot approve their own record. A person with the grading capability is not eligible to be certified as a learner in the same course.
 - Reviewer identity comes from Moodle's authenticated session; no reviewer ID is accepted from the browser.
 - Before approval, the server rereads each activity, grade item, final grade, Quiz attempt, Assignment submission, rubric instance/filling, Speaking feedback and per-user completion state.
+- Moodle event observers react to a new/edited Assignment submission, a graded Assignment, a submitted Quiz attempt, or a gradebook change/override. If approved evidence changes, they automatically clear the manual marker, delete public Custom Certificate issue rows through the pinned plugin API, and append a system revocation decision.
+- A scheduled Moodle task revalidates every current approval every 15 minutes as a safety net for changes that do not emit an assessment event. It uses the site's existing Moodle cron; it creates no separate process or external service.
 - Every grade must be at/above the configured threshold and must not be overridden or excluded in the gradebook.
 - Each Quiz prerequisite needs a real, finished, non-preview attempt and a matching Moodle Quiz grade.
 - Each Writing prerequisite needs a submitted Moodle online-text record with nontrivial text, a matching Assignment grade and an active rubric instance whose every criterion has a selected level.
@@ -38,11 +40,11 @@ Do not grant `moodle/course:ignoreavailabilityrestrictions` as a way to expose t
 ## Validation status and blockers
 
 - Code exists in the isolated QA branch only.
-- `tests/lint.sh` has not yet been run against this plugin tree.
+- `tests/lint.sh` is included but has not yet been run against the complete plugin tree in this environment.
 - The plugin has not been installed in a Moodle 5.2.6 database or exercised with independent student/teacher/reviewer accounts.
 - The builder migration, access capabilities, evidence gates, completion API calls, concurrency and Privacy API need integration testing in an existing free/local Moodle test environment.
 - The AMD/media-resume prototype is separate; neither plugin is active in production.
-- The stale-approval invalidation path now deletes every matching `customcert_issues` record through the pinned Custom Certificate `issue_repository` API and triggers its `issue_deleted` event. The pinned public verifier queries `customcert_issues`, so a deleted code should stop verifying. This logic is **not runtime-tested**; QA must prove the public verification page rejects the old code and the audit record retains the issue ID/code hash. A downloaded PDF file cannot be physically recalled, although its QR/code will no longer verify.
+- The stale-approval invalidation path deletes matching `customcert_issues` records through the pinned Custom Certificate `issue_repository` API and triggers its `issue_deleted` event. The pinned public verifier reads that table, so the old code should stop verifying. The event-observer and scheduled-task paths are **not runtime-tested**; QA must prove public verification rejects an old code and the audit record keeps its issue ID/code hash. A downloaded PDF file cannot be physically recalled, although its QR/code will no longer verify.
 - The policy version and thresholds are copied from current builders; institutional ratification is still pending.
 - No legal authority to award official degrees or external CEFR/MCER certification is established by this plugin.
 
@@ -58,6 +60,8 @@ Do not grant `moodle/course:ignoreavailabilityrestrictions` as a way to expose t
 8. Evidence changes after approval are detected by hash; stale marker can be invalidated or revalidated with a new audit sequence.
 9. Two simultaneous reviewers cannot create duplicate effective decisions.
 10. Privacy export/deletion handles both target and reviewer identities.
-11. A previously issued certificate must be invalidated in the public verifier when a revocation decision is recorded; this test is currently **NOT IMPLEMENTED / NOT PASSABLE**.
+11. After invalidation, the public Custom Certificate verifier rejects the old code and the audit trail retains the issue ID/code hash.
+12. New/edited Writing submissions, new Quiz attempts and teacher grade changes automatically invalidate a previously approved record and remove its public code.
+13. A manual grade/configuration change without a direct assessment event is detected by the 15-minute Moodle cron reconciliation task.
 
 No production deployment or paid external service is required for this code prototype.
