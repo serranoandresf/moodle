@@ -823,17 +823,18 @@ class review_manager {
         try {
             $inspection = self::inspect_student($course, $userid, !$system);
             $latest = self::get_latest_decision((int)$course->id, $userid);
-            if (!$latest || $latest->decision !== 'approve'
-                || !$inspection['marker']
-                || !$inspection['markerdata']
-                || (int)$inspection['markerdata']->completionstate !== COMPLETION_COMPLETE) {
+            if (!$latest || $latest->decision !== 'approve') {
                 return [
                     'saved' => false,
-                    'failures' => ['No active approval marker and audit decision were found.'],
+                    'failures' => ['No current approval audit decision was found.'],
                 ];
             }
 
-            $mustinvalidate = empty($inspection['eligible']) || !empty($inspection['approvalstale']);
+            $markercurrentcomplete = !empty($inspection['markerdata'])
+                && (int)$inspection['markerdata']->completionstate === COMPLETION_COMPLETE;
+            $mustinvalidate = empty($inspection['eligible'])
+                || !empty($inspection['approvalstale'])
+                || !$markercurrentcomplete;
             if (!$mustinvalidate) {
                 return [
                     'saved' => false,
@@ -843,8 +844,11 @@ class review_manager {
 
             $marker = $inspection['marker'];
             $completion = new \completion_info($course);
-            $modinfo = get_fast_modinfo($course, $userid);
-            $markerinfo = $modinfo->get_cm((int)$marker->id);
+            $markerinfo = null;
+            if ($marker) {
+                $modinfo = get_fast_modinfo($course, $userid);
+                $markerinfo = $modinfo->get_cm((int)$marker->id);
+            }
             $evidencejson = $inspection['evidencejson'] ?? '{}';
             $evidence = json_decode((string)$evidencejson, true);
             if (!is_array($evidence)) {
@@ -898,10 +902,12 @@ class review_manager {
 
             $transaction = $DB->start_delegated_transaction();
             try {
-                $completion->update_state($markerinfo, COMPLETION_INCOMPLETE, $userid, false);
-                $confirmed = $completion->get_data($markerinfo, false, $userid);
-                if ((int)$confirmed->completionstate !== COMPLETION_INCOMPLETE) {
-                    throw new \coding_exception('Moodle did not confirm clearing the stale approval marker.');
+                if ($markerinfo) {
+                    $completion->update_state($markerinfo, COMPLETION_INCOMPLETE, $userid, false);
+                    $confirmed = $completion->get_data($markerinfo, false, $userid);
+                    if ((int)$confirmed->completionstate !== COMPLETION_INCOMPLETE) {
+                        throw new \coding_exception('Moodle did not confirm clearing the stale approval marker.');
+                    }
                 }
 
                 $issuerepository = new \mod_customcert\service\issue_repository();
