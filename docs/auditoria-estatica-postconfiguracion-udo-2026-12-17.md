@@ -67,26 +67,25 @@ Sin embargo, en el código revisado no encontré una comprobación posterior equ
 - la lectura posterior de la agregación de finalización `ALL`;
 - la coincidencia final entre la disponibilidad de cada certificado y todos sus prerrequisitos efectivos.
 
-## 4. Corrección técnica recomendada
+## 4. Corrección de verificación añadida en QA
 
-Añadir una función de auditoría de estado final que se ejecute **después** de `umi_english_apply_quality_gates()`, o al final de esa función, y que falle de forma explícita si un valor esperado no coincide. No debe basarse en los resultados de los constructores ejecutados previamente.
+Se añadió `umi_english_quality_audit_post_gate_final_state()` en `udo-english-certification-quality.php` y se invoca al final de `umi_english_apply_quality_gates()`, después de aplicar las reglas de evaluación, finalización, agregación y corrección B2.
 
-La auditoría posterior debe consultar nuevamente desde la base de datos, para A1, A2, B1, B2, C1 y C2:
+La nueva rutina vuelve a consultar los registros persistidos y verifica para A1–C2:
 
-1. **Seis cuestionarios de unidad:** 12 preguntas cada uno, nota mínima 70/100 y finalización automática dependiente de la calificación aprobatoria.
-2. **Seis Writing de unidad:** rúbrica activa, escala 0–16, nota mínima 11,2 y `completionsubmit = 0`; el envío no debe equivaler a aprobación.
-3. **Examen de logro:** 15 preguntas, duración prevista del nivel, una sola oportunidad, nota mínima 75/100 y finalización basada en la nota.
-4. **Writing final:** entrega de texto habilitada, rúbrica activa, escala 0–16 y nota mínima 11,2.
-5. **Speaking final:** sin envío de archivo/texto como sustituto de la observación oral; rúbrica activa y calificación docente mínima de 11,2/16. La retroalimentación debe poder registrar identidad del evaluador, fecha, duración y evidencia observada.
-6. **Autorización académica:** actividad separada del estudiante, disponible solo tras completar los requisitos y con control de rol/permisos para que solo el revisor autorizado pueda aprobarla.
-7. **Finalización del curso:** agregación `ALL` y criterios de actividad correspondientes a todas las evidencias exigidas.
-8. **Certificado:** actividad Custom Certificate presente, disponibilidad lógica que incluya todos los prerrequisitos y autorización académica, elementos de plantilla completos y verificación por código/QR. Debe mantenerse la declaración de que es una constancia institucional de finalización, no un título oficial ni una certificación externa MCER/IELTS/TOEFL.
+1. Seis cuestionarios de unidad por nivel: 12 preguntas, nota mínima 70/100, intentos ilimitados y finalización condicionada a la nota aprobatoria.
+2. Seis tareas Writing por nivel: escala 0–16, nota mínima 11,2, rúbrica analítica activa y envío por sí solo no marca finalización.
+3. Cuestionario de logro: 15 preguntas, umbral 75/100, una sola oportunidad y finalización basada en nota.
+4. Writing y Speaking finales: umbral 11,2/16, rúbrica activa y configuración de envío acorde con la destreza evaluada.
+5. Control de aprobación final: nota 100/100, sin entrega del estudiante, oculto en el libro de calificaciones, ponderación cero y criterio de finalización.
+6. Agregación general del curso y agregación de actividades en modo `ALL`.
+7. Certificado Custom Certificate: emisión automática, verificación por código y disponibilidad condicionada a todas las actividades requeridas y al control de aprobación.
 
-El registro de arranque debe separar claramente dos resultados:
-- `builder_integrity`: estructura creada por cada constructor;
-- `post_gate_final_state`: valores leídos y confirmados después de aplicar todos los gates.
+La rutina emite un conteo propio `post-gate final-state audit`; si encuentra desviaciones registra cada fallo y lanza una excepción para impedir que se dé por correcta la configuración.
 
-Solo el segundo debe considerarse evidencia de que la configuración final técnica está lista para pasar a las pruebas funcionales.
+**Límite:** esto verifica parámetros técnicos y relaciones registradas en la base. No verifica quién tiene permiso para otorgar la aprobación académica, no sustituye pruebas funcionales ni valida contenidos o decisiones académicas. El hallazgo de autorización del Revisor continúa abierto.
+
+**Estado:** el código y el informe están en la rama de QA; no se ha ejecutado contra la base de producción. No presentar el nuevo conteo como aprobado hasta que se ejecute y supere en un entorno de prueba controlado.
 
 ## 5. Otras condiciones que continúan abiertas
 
