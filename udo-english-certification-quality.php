@@ -165,14 +165,21 @@ function umi_english_quality_capstone_quiz(stdClass $course, string $level, arra
     $quiz->shuffleanswers = 1;
     $quiz->completionminattempts = 0;
     $quiz->completionattemptsexhausted = 0;
-    foreach (['attempt', 'correctness', 'marks', 'specificfeedback', 'generalfeedback',
-        'rightanswer', 'overallfeedback'] as $reviewfield) {
-        foreach (['during', 'immediately', 'open', 'closed'] as $when) {
-            $field = $reviewfield . $when;
-            if (property_exists($quiz, $field)) {
-                $quiz->{$field} = 0;
-            }
-        }
+    // Moodle 5.2 stores review settings as bitmasks, not separate
+    // attemptduring/attemptimmediately properties. Keep only the attempt
+    // itself visible while it is in progress; reveal no result, marks,
+    // correctness, answer key or feedback during/after submission.
+    $quiz->reviewattempt = \mod_quiz\question\display_options::DURING;
+    foreach ([
+        'reviewcorrectness',
+        'reviewmaxmarks',
+        'reviewmarks',
+        'reviewspecificfeedback',
+        'reviewgeneralfeedback',
+        'reviewrightanswer',
+        'reviewoverallfeedback',
+    ] as $reviewfield) {
+        $quiz->{$reviewfield} = 0;
     }
     $quiz->timemodified = time();
     $DB->update_record('quiz', $quiz);
@@ -446,6 +453,22 @@ function umi_english_quality_audit_post_gate_final_state(): array {
         $assert($level . ': achievement exam has 15 questions', (int)$DB->count_records('quiz_slots', ['quizid' => $capstone->id]) === 15);
         $assert($level . ': achievement exam has one attempt', (int)$capstone->attempts === 1);
         $assert($level . ': achievement exam grade threshold 75/100', $gradeMatches($capstonegrade, 100.0, 75.0));
+        $reviewoptions = [
+            'reviewattempt' => \mod_quiz\question\display_options::DURING,
+            'reviewcorrectness' => 0,
+            'reviewmaxmarks' => 0,
+            'reviewmarks' => 0,
+            'reviewspecificfeedback' => 0,
+            'reviewgeneralfeedback' => 0,
+            'reviewrightanswer' => 0,
+            'reviewoverallfeedback' => 0,
+        ];
+        foreach ($reviewoptions as $field => $expected) {
+            $assert($level . ': achievement exam ' . $field . ' stored as ' . $expected,
+                property_exists($capstone, $field) && (int)$capstone->{$field} === $expected);
+        }
+        $assert($level . ': achievement exam uses deferred feedback',
+            (string)$capstone->preferredbehaviour === 'deferredfeedback');
         $assert($level . ': achievement exam completion requires passing grade', $cmUsesPassingGrade($capstonecm));
         $assert($level . ': achievement exam completion criterion exists', $hascriterion($course, $capstonecm));
         $requiredids[] = (int)$capstonecm->id;
