@@ -415,8 +415,8 @@ class review_manager {
                         'subtype' => 'assignfeedback',
                         'name' => 'enabled',
                     ], '*', IGNORE_MISSING);
-                    if (($textconfig && (string)$textconfig->value === '1')
-                        || ($fileconfig && (string)$fileconfig->value === '1')
+                    if (!$textconfig || (string)$textconfig->value !== '0'
+                        || !$fileconfig || (string)$fileconfig->value !== '0'
                         || !$feedbackconfig || (string)$feedbackconfig->value !== '1') {
                         $failures[] = $spec['idnumber'] . ': Speaking must prohibit student uploads and enable teacher observation feedback.';
                         $evidence[] = $row;
@@ -453,7 +453,7 @@ class review_manager {
                         'name' => 'enabled',
                     ], '*', IGNORE_MISSING);
                     if (!$textconfig || (string)$textconfig->value !== '1'
-                        || ($fileconfig && (string)$fileconfig->value === '1')) {
+                        || !$fileconfig || (string)$fileconfig->value !== '0') {
                         $failures[] = $spec['idnumber'] . ': Writing must use Moodle online text and not an unreviewed file-upload path.';
                         $evidence[] = $row;
                         continue;
