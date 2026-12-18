@@ -58,11 +58,11 @@ abstract class media_base extends external_api {
         // element. A filename appearing in ordinary page text, an unused
         // attachment, or another attribute is not sufficient authorization.
         // UDO's Page builders store embedded media as @@PLUGINFILE@@/filename.
-        $referencepattern = '~<(?:audio|video|source)\\b[^>]*\\bsrc\\s*=\\s*([\\\'])'
+        $referencepattern = '~<(?:audio|video|source)\b[^>]*\bsrc\s*=\s*["\']'
             . '@@PLUGINFILE@@/' . preg_quote($filename, '~')
-            . '(?:[?#][^\\\']*)?\\1~i';
+            . '(?:[?#][^"\']*)?["\']~i';
         if (!preg_match($referencepattern, (string)$page->content)) {
-            throw new \\invalid_parameter_exception('The media file is not embedded by an audio/video element in this Page activity.');
+            throw new \invalid_parameter_exception('The media file is not embedded by an audio/video element in this Page activity.');
         }
 
         $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
