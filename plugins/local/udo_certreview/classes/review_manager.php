@@ -736,6 +736,102 @@ class review_manager {
     }
 
     /**
+     * Invalidate a prior approval when the target learner's current evidence
+     * no longer matches the approved snapshot or no longer passes the policy.
+     *
+     * This clears the marker and appends a revoke decision. It does not delete
+     * or revoke a Custom Certificate PDF/public code that was already issued.
+     *
+     * @param \stdClass $course
+     * @param int $userid
+     * @param string $reason
+     * @return array
+     */
+    public static function invalidate_stale_approval(\stdClass $course, int $userid, string $reason = ''): array {
+        global $CFG, $DB, $USER;
+
+        require_once($CFG->libdir . '/completionlib.php');
+        require_capability('local/udo_certreview:approve', \context_course::instance((int)$course->id));
+
+        $lockfactory = \core\lock\lock_config::get_lock_factory('local_udo_certreview');
+        $lockname = 'course' . (int)$course->id . '_user' . $userid . '_policy' . self::POLICY_VERSION;
+        $lock = $lockfactory->get_lock($lockname, 10);
+        if (!$lock) {
+            throw new \moodle_exception('locktimeout', 'local_udo_certreview');
+        }
+
+        try {
+            $inspection = self::inspect_student($course, $userid);
+            $latest = self::get_latest_decision((int)$course->id, $userid);
+            if (!$latest || $latest->decision !== 'approve'
+                || !$inspection['marker']
+                || !$inspection['markerdata']
+                || (int)$inspection['markerdata']->completionstate !== COMPLETION_COMPLETE) {
+                return [
+                    'saved' => false,
+                    'failures' => ['No active approval marker and audit decision were found.'],
+                ];
+            }
+
+            $mustinvalidate = empty($inspection['eligible']) || !empty($inspection['approvalstale']);
+            if (!$mustinvalidate) {
+                return [
+                    'saved' => false,
+                    'failures' => ['The current evidence still matches the approved snapshot and passes the current policy.'],
+                ];
+            }
+
+            $marker = $inspection['marker'];
+            $completion = new \completion_info($course);
+            $modinfo = get_fast_modinfo($course, $userid);
+            $markerinfo = $modinfo->get_cm((int)$marker->id);
+            $evidencejson = $inspection['evidencejson'] ?? '{}';
+            $evidencehash = $inspection['evidencehash'] ?? hash('sha256', '{}');
+            $reason = clean_param($reason, PARAM_TEXT);
+            $reason = \core_text::substr($reason, 0, 2000);
+            if ($reason === '') {
+                $reason = 'Approval invalidated because current evidence no longer matches the approved snapshot or no longer meets the configured policy.';
+            }
+
+            $transaction = $DB->start_delegated_transaction();
+            try {
+                $completion->update_state($markerinfo, COMPLETION_INCOMPLETE, $userid, false);
+                $confirmed = $completion->get_data($markerinfo, false, $userid);
+                if ((int)$confirmed->completionstate !== COMPLETION_INCOMPLETE) {
+                    throw new \coding_exception('Moodle did not confirm clearing the stale approval marker.');
+                }
+
+                $decision = (object)[
+                    'courseid' => (int)$course->id,
+                    'userid' => $userid,
+                    'reviewerid' => (int)$USER->id,
+                    'policyversion' => self::POLICY_VERSION,
+                    'sequence' => (int)$latest->sequence + 1,
+                    'decision' => 'revoke',
+                    'reviewcomment' => $reason,
+                    'evidencejson' => $evidencejson,
+                    'evidencehash' => $evidencehash,
+                    'previousid' => (int)$latest->id,
+                    'timecreated' => time(),
+                ];
+                $decisionid = $DB->insert_record('local_udo_certreview', $decision);
+                $transaction->allow_commit();
+            } catch (\Throwable $exception) {
+                $transaction->rollback($exception);
+                throw $exception;
+            }
+
+            return [
+                'saved' => true,
+                'decisionid' => (int)$decisionid,
+                'certificateissuedrevocationrequired' => true,
+            ];
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
      * Clear the manual completion marker when an approval is removed through
      * an approved privacy-erasure request.
      *
