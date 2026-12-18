@@ -83,13 +83,14 @@ class provider implements
             'userid',
             'SELECT userid
                FROM {local_udo_certreview}
-              WHERE courseid = :courseid AND userid > 0
+              WHERE courseid = :courseid1 AND userid > 0
              UNION
              SELECT reviewerid AS userid
                FROM {local_udo_certreview}
-              WHERE courseid = :courseid AND reviewerid > 0',
+              WHERE courseid = :courseid2 AND reviewerid > 0',
             [
-                'courseid' => $context->instanceid,
+                'courseid1' => $context->instanceid,
+                'courseid2' => $context->instanceid,
             ]
         );
     }
@@ -168,10 +169,62 @@ class provider implements
             );
             foreach ($userids as $userid) {
                 \local_udo_certreview\review_manager::clear_marker_for_student($course, (int)$userid);
+                self::revoke_certificate_issues_for_student($course, (int)$userid);
             }
         }
 
         $DB->delete_records('local_udo_certreview', ['courseid' => $context->instanceid]);
+    }
+
+    /**
+     * Delete Custom Certificate issue records for a UDO learner, invalidating
+     * their public verification codes using the pinned plugin's repository.
+     *
+     * @param \stdClass $course
+     * @param int $userid
+     */
+    private static function revoke_certificate_issues_for_student(\stdClass $course, int $userid): void {
+        global $DB;
+
+        $level = \local_udo_certreview\review_manager::get_level($course);
+        $cm = $DB->get_record('course_modules', [
+            'course' => (int)$course->id,
+            'idnumber' => 'UDO-ENG-' . $level . '-CERT',
+        ], '*', IGNORE_MISSING);
+        if (!$cm || $DB->get_field('modules', 'name', ['id' => $cm->module], IGNORE_MISSING) !== 'customcert') {
+            return;
+        }
+
+        $certificate = $DB->get_record('customcert', [
+            'id' => (int)$cm->instance,
+            'course' => (int)$course->id,
+        ], '*', IGNORE_MISSING);
+        if (!$certificate) {
+            return;
+        }
+
+        $issues = $DB->get_records('customcert_issues', [
+            'customcertid' => (int)$certificate->id,
+            'userid' => $userid,
+        ], 'id ASC');
+        if (!$issues) {
+            return;
+        }
+
+        $repository = new \mod_customcert\service\issue_repository();
+        $context = \context_module::instance((int)$cm->id);
+        foreach ($issues as $issue) {
+            $repository->delete_for_certificate((int)$issue->id, (int)$certificate->id);
+            if ($DB->record_exists('customcert_issues', ['id' => (int)$issue->id])) {
+                throw new \coding_exception('Custom Certificate issue was not removed during approved privacy erasure.');
+            }
+            $event = \mod_customcert\event\issue_deleted::create([
+                'objectid' => (int)$issue->id,
+                'context' => $context,
+                'relateduserid' => $userid,
+            ]);
+            $event->trigger();
+        }
     }
 
     /**
@@ -190,6 +243,7 @@ class provider implements
         ], 'sequence ASC, id ASC');
         if ($targetrecords) {
             \local_udo_certreview\review_manager::clear_marker_for_student($course, $userid);
+            self::revoke_certificate_issues_for_student($course, $userid);
             $DB->delete_records('local_udo_certreview', [
                 'courseid' => $course->id,
                 'userid' => $userid,
