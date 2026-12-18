@@ -23,7 +23,7 @@ final class revalidate_approvals extends \core\task\scheduled_task {
     public function execute(): void {
         global $DB;
 
-        $sql = "SELECT r.courseid, r.userid, r.policyversion, r.sequence
+        $sql = "SELECT r.id, r.courseid, r.userid, r.policyversion, r.sequence
                   FROM {local_udo_certreview} r
                  WHERE r.decision = :decision
                    AND r.sequence = (
