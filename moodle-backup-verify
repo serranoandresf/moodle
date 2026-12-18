@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Read-only integrity check for a Moodle backup archive.
+# This validates the compressed archive and PostgreSQL dump TOC without restoring
+# or modifying the live database, Moodledata volume, or bucket object.
+set -Eeuo pipefail
+umask 077
+
+usage() {
+  echo "usage: moodle-backup-verify <Mon|Tue|Wed|Thu|Fri|Sat|Sun|/path/to/moodle-Day.tar.gz>" >&2
+  exit 2
+}
+
+source=${1:-}
+[ -n "$source" ] || usage
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+archive=
+
+if [ -f "$source" ]; then
+  archive=$source
+else
+  case "$source" in
+    Mon|Tue|Wed|Thu|Fri|Sat|Sun) ;;
+    *) usage ;;
+  esac
+  : "${S3_BUCKET:?S3_BUCKET is required to download a named backup}"
+  : "${S3_ENDPOINT:?S3_ENDPOINT is required to download a named backup}"
+  : "${S3_ACCESS_KEY_ID:?S3_ACCESS_KEY_ID is required}"
+  : "${S3_SECRET_ACCESS_KEY:?S3_SECRET_ACCESS_KEY is required}"
+  archive="$tmp/moodle-$source.tar.gz"
+  curl -fsS --aws-sigv4 "aws:amz:${S3_REGION:-auto}:s3" \
+    -u "$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY" \
+    -o "$archive" "https://$S3_BUCKET.${S3_ENDPOINT#https://}/moodle-$source.tar.gz"
+fi
+
+[ -s "$archive" ] || { echo "backup verification failed: archive is missing or empty" >&2; exit 1; }
+
+# Listing the complete gzip/tar stream checks its compressed stream and tar headers.
+tar -tzf "$archive" > "$tmp/archive.list"
+grep -Fxq 'database.dump' "$tmp/archive.list" || {
+  echo "backup verification failed: database.dump is absent" >&2
+  exit 1
+}
+grep -Eq '^moodledata/filedir(/|$)' "$tmp/archive.list" || {
+  echo "backup verification failed: moodledata/filedir is absent" >&2
+  exit 1
+}
+
+# Extract only the database dump to a private temporary directory; never restore it.
+tar -xzf "$archive" -C "$tmp" database.dump
+[ -s "$tmp/database.dump" ] || {
+  echo "backup verification failed: database.dump is empty" >&2
+  exit 1
+}
+pg_restore --list "$tmp/database.dump" > "$tmp/postgres-toc.txt"
+grep -Eq '^(;   |; Dumped from database version|; Archive created at)' "$tmp/postgres-toc.txt" || {
+  echo "backup verification failed: PostgreSQL archive table of contents is not readable" >&2
+  exit 1
+}
+
+archive_bytes=$(wc -c < "$archive" | tr -d ' ')
+database_bytes=$(wc -c < "$tmp/database.dump" | tr -d ' ')
+archive_entries=$(grep -c . "$tmp/archive.list" || true)
+filedir_entries=$(grep -c '^moodledata/filedir/' "$tmp/archive.list" || true)
+checksum=$(sha256sum "$archive" | awk '{print $1}')
+
+echo "moodle-backup-verify: PASS"
+echo "archive_bytes=$archive_bytes"
+echo "archive_entries=$archive_entries"
+echo "database_dump_bytes=$database_bytes"
+echo "postgres_toc_entries=$(grep -c '^[0-9]' "$tmp/postgres-toc.txt" || true)"
+echo "moodledata_filedir_entries=$filedir_entries"
+echo "sha256=$checksum"
+echo "LIMIT: this checks archive readability and the PostgreSQL dump TOC only."
+echo "LIMIT: it does not prove a full restore, database/file consistency, or app functionality."
