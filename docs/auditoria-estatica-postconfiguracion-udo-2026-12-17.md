@@ -83,6 +83,16 @@ La nueva rutina vuelve a consultar los registros persistidos y verifica para A1�
 
 La rutina emite un conteo propio `post-gate final-state audit`; si encuentra desviaciones registra cada fallo y lanza una excepción para impedir que se dé por correcta la configuración.
 
+### Corrección adicional: opciones de revisión del examen final
+
+La inspección de la API y el esquema de Moodle 5.2 confirmó que las opciones de revisión del cuestionario se almacenan como máscaras de bits en los campos `reviewattempt`, `reviewcorrectness`, `reviewmaxmarks`, `reviewmarks`, `reviewspecificfeedback`, `reviewgeneralfeedback`, `reviewrightanswer` y `reviewoverallfeedback`. El código anterior intentaba escribir propiedades independientes (`attemptduring`, `attemptimmediately`, etc.) que no son los campos persistidos de Moodle; por ello no garantizaba el cierre de la retroalimentación.
+
+En la rama QA se corrigió a la representación de Moodle: `reviewattempt` conserva únicamente el bit `DURING` para mostrar al estudiante sus propias respuestas mientras realiza el examen; los campos de corrección, nota, respuesta correcta y retroalimentación quedan en cero durante la revisión posterior. El gate ahora vuelve a leer y comprobar esos campos, además de exigir `deferredfeedback`. Esto protege la clave y la retroalimentación posterior al intento, sin ocultar lo que el estudiante está contestando durante el examen.
+
+También se añadió una comprobación de disponibilidad exacta de la actividad de aprobación académica: debe depender de toda la evidencia del estudiante y solo después habilitar el sign-off. La disponibilidad del certificado se comprueba contra esa misma lista más el propio sign-off. El control es lógico y técnico; no sustituye la restricción de permisos del Revisor académico, que sigue bloqueada y pendiente de pruebas.
+
+**Validación:** las constantes y campos se contrastaron con el código y documentación de Moodle 5.2. La rutina PHP todavía no se ha ejecutado en una instancia Moodle de staging; no declarar el gate aprobado hasta esa ejecución.
+
 **Límite:** esto verifica parámetros técnicos y relaciones registradas en la base. No verifica quién tiene permiso para otorgar la aprobación académica, no sustituye pruebas funcionales ni valida contenidos o decisiones académicas. El hallazgo de autorización del Revisor continúa abierto.
 
 **Estado:** el código y el informe están en la rama de QA; no se ha ejecutado contra la base de producción. No presentar el nuevo conteo como aprobado hasta que se ejecute y supere en un entorno de prueba controlado.
