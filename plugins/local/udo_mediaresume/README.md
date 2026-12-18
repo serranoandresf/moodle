@@ -1,6 +1,6 @@
 # local_udo_mediaresume — QA scaffold
 
-Status: ALPHA / QA branch only. Not installed in production.
+Status: ALPHA 0.1.0 (plugin version 2026121701) / QA branch only. Not installed in production.
 
 This local Moodle plugin prototype stores the last server-confirmed position of audio/video files embedded in Moodle Page activities. It is designed for the current UDO media layout (Moodle Page file area, itemid 0, root filename).
 
