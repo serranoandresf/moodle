@@ -131,7 +131,8 @@ class review_manager {
 
         $context = \context_module::instance((int)$firstwriting->id);
         return is_enrolled($context, $userid, 'mod/assign:submit', true)
-            && has_capability('mod/assign:submit', $context, $userid, false);
+            && has_capability('mod/assign:submit', $context, $userid, false)
+            && !has_capability('mod/assign:grade', $context, $userid, false);
     }
 
     /**
@@ -164,7 +165,8 @@ class review_manager {
 
         $candidates = [];
         foreach ($enrolled as $student) {
-            if (has_capability('mod/assign:submit', $context, $student->id, false)) {
+            if (has_capability('mod/assign:submit', $context, $student->id, false)
+                && !has_capability('mod/assign:grade', $context, $student->id, false)) {
                 $candidates[$student->id] = $student;
             }
         }
@@ -187,7 +189,7 @@ class review_manager {
      * @return array
      */
     public static function inspect_student(\stdClass $course, int $userid): array {
-        global $CFG, $DB;
+        global $CFG, $DB, $USER;
 
         require_once($CFG->libdir . '/gradelib.php');
         require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
@@ -203,7 +205,10 @@ class review_manager {
             $failures[] = 'Course completion tracking is disabled.';
         }
         if (!self::is_eligible_student($course, $userid)) {
-            $failures[] = 'The target user is not an active enrolled learner for this course.';
+            $failures[] = 'The target user is not an active enrolled learner or has grading privileges in this course.';
+        }
+        if (isset($USER->id) && (int)$USER->id === $userid) {
+            $failures[] = 'A reviewer cannot approve their own academic record.';
         }
 
         $completion = new \completion_info($course);
@@ -278,15 +283,22 @@ class review_manager {
             $row['grademax'] = (float)$gradeitem->grademax;
             $row['gradepass'] = (float)$gradeitem->gradepass;
             $grade = $gradeitem->get_final($userid);
-            if (!$grade || $grade->finalgrade === null || (float)$grade->finalgrade < (float)$gradeitem->gradepass) {
+            if (!$grade || $grade->finalgrade === null
+                || (float)$grade->finalgrade < (float)$gradeitem->gradepass
+                || !empty($grade->overridden)
+                || !empty($grade->excluded)) {
                 $row['finalgrade'] = $grade && $grade->finalgrade !== null ? (float)$grade->finalgrade : null;
-                $failures[] = $spec['idnumber'] . ': student does not have a final grade at or above the pass mark.';
+                $row['gradeoverridden'] = $grade ? (int)$grade->overridden : null;
+                $row['gradeexcluded'] = $grade ? (int)$grade->excluded : null;
+                $failures[] = $spec['idnumber'] . ': no valid unoverridden final grade at or above the pass mark was found.';
                 $evidence[] = $row;
                 continue;
             }
             $row['finalgrade'] = (float)$grade->finalgrade;
             $row['gradetimemodified'] = (int)$grade->timemodified;
             $row['gradeusermodified'] = (int)$grade->usermodified;
+            $row['gradeoverridden'] = (int)$grade->overridden;
+            $row['gradeexcluded'] = (int)$grade->excluded;
 
             // Confirm the grade comes from a real submitted Moodle assessment,
             // not from a gradebook-only override without learner evidence.
