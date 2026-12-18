@@ -1,5 +1,5 @@
 <?php
-namespace local_udo_mediaresume\\external;
+namespace local_udo_mediaresume\external;
 
 defined('MOODLE_INTERNAL') || die();
 
