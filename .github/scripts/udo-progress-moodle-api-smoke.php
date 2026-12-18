@@ -3,6 +3,10 @@
 // Run after the plugin is installed in a disposable Moodle 5.2.6 database.
 define('CLI_SCRIPT', true);
 define('AJAX_SCRIPT', true);
+// The test follows the plugin install/upgrade CLI step in the same disposable job.
+// Moodle may retain its short-lived upgraderunning marker; allow this QA harness
+// to continue while still exercising require_login() and the external API checks.
+define('NO_UPGRADE_CHECK', true);
 require __DIR__ . '/config.php';
 require_once($CFG->dirroot . '/course/lib.php');
 require_once($CFG->dirroot . '/course/modlib.php');
