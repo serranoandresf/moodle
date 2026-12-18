@@ -117,12 +117,11 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
                     if (hasStarted) {
                         media.pause();
                     }
-                    const label = await getString('resume_from', formatTime(progress.positionms));
-                    const resumeButton = makeButton(await getString('resume_button'), () => {
-                        awaitingResumeChoice = false;
-                        applyResumePosition(progress.positionms);
-                        setStatus('');
-                    });
+                    const durationms = Number.isFinite(media.duration) ? Math.floor(media.duration * 1000) : 0;
+                    const nearEnd = durationms > 0 && progress.positionms >= durationms - 1500;
+                    const label = nearEnd
+                        ? await getString('resume_near_end')
+                        : await getString('resume_from', formatTime(progress.positionms));
                     const restartButton = makeButton(await getString('start_over_button'), () => {
                         awaitingResumeChoice = false;
                         hasStarted = true;
@@ -130,12 +129,22 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
                         setStatus('');
                         save(true);
                     });
-                    status.replaceChildren(
-                        document.createTextNode(label + ' '),
-                        resumeButton,
-                        document.createTextNode(' '),
-                        restartButton
-                    );
+                    if (nearEnd) {
+                        // A position at the end is not useful to resume; offer replay from zero.
+                        status.replaceChildren(document.createTextNode(label + ' '), restartButton);
+                    } else {
+                        const resumeButton = makeButton(await getString('resume_button'), () => {
+                            awaitingResumeChoice = false;
+                            applyResumePosition(progress.positionms);
+                            setStatus('');
+                        });
+                        status.replaceChildren(
+                            document.createTextNode(label + ' '),
+                            resumeButton,
+                            document.createTextNode(' '),
+                            restartButton
+                        );
+                    }
                 } else {
                     setStatus(await getString('ready_to_track'));
                     if (hasStarted) {
