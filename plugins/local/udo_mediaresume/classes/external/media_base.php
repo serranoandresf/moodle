@@ -4,7 +4,7 @@ namespace local_udo_mediaresume\external;
 defined('MOODLE_INTERNAL') || die();
 
 use context_module;
-use external_api;
+use core_external\external_api;
 use moodle_exception;
 
 /**
