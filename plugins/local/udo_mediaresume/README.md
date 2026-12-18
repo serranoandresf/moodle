@@ -23,7 +23,7 @@ This local Moodle plugin prototype stores the last server-confirmed position of 
 - Browser-unload saves are best-effort only. The last server acknowledgement is authoritative. The periodic save interval is 15 seconds, so a sudden failure may lose up to one interval of unconfirmed playback.
 - Seeking to the end does not mark anything complete or award a grade.
 - A resource with a new content hash receives a separate progress record; an old position is never applied to a different media version.
-- This scaffold has not yet been tested against a live Moodle 5.2.6 database. It must pass PHP/JS lint, install, AJAX, privacy and cross-device tests in an isolated environment before deployment.
+- The AMD build artifact is checked in under amd/build for the Moodle production loader. This scaffold has not yet been tested against a live Moodle 5.2.6 database. It must pass PHP/JS lint, install, AJAX, privacy and cross-device tests in an isolated environment before deployment.
 
 ## Manual QA matrix
 
