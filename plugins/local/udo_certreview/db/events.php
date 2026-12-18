@@ -22,4 +22,9 @@ $observers = [
         'callback' => '\\local_udo_certreview\\observer::attempt_submitted',
         'priority' => 9999,
     ],
+    [
+        'eventname' => '\\mod_customcert\\event\\issue_created',
+        'callback' => '\\local_udo_certreview\\observer::issue_created',
+        'priority' => 9999,
+    ],
 ];
