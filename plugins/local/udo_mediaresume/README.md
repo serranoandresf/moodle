@@ -11,8 +11,8 @@ This local Moodle plugin prototype stores the last server-confirmed position of 
 - Uses Moodle core/ajax external services, not a custom unauthenticated endpoint.
 - Stores progress in PostgreSQL by user, course module, filename and Moodle content hash.
 - Uses optimistic version numbers and Moodle locks so one device cannot silently overwrite a newer server-confirmed position.
-- Shows the last confirmed position and offers a user-initiated resume action.
-- Displays a warning when a save fails or another device has newer progress.
+- Shows the last confirmed position and asks the learner to choose Resume or Start from the beginning when progress exists.
+- Retries the initial progress lookup when connectivity returns and displays a warning when a save fails or another device has newer progress.
 - Does not award grades, mark activity completion, or treat a media page view as Listening evidence.
 - Implements Moodle Privacy API metadata, export and deletion.
 
@@ -31,7 +31,9 @@ This local Moodle plugin prototype stores the last server-confirmed position of 
 2. Play for 45–60 seconds and pause. Confirm the UI reports a server acknowledgement.
 3. Open the same Page as the same student on a second browser/device. Resume from the last confirmed point.
 4. Keep both devices open. Save progress on the first; attempt a stale save from the second. The stale client must receive a conflict and must not overwrite the newer record.
-5. Disconnect the network while playing. The UI must report that the last update was not confirmed.
+5. Disconnect the network while playing. The UI must report that the last update was not confirmed; restore connectivity and confirm the initial lookup can be retried.
+6. When previous progress exists, choose Start from the beginning; confirm that zero is saved to the server and the old position is not offered again.
+7. Start playback while the initial lookup is still pending; when progress is found, playback must pause and the learner must choose Resume or Start from the beginning.
 6. Replace the file with different content. The old position must not be applied to the new content hash.
 7. Seek to the end without listening. No grade or activity completion may be generated.
 8. Export and delete user data through Moodle's Privacy API.
