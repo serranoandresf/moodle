@@ -13,9 +13,33 @@ find . -type f -name '*.php' -print0 | xargs -0 -n1 php -l
 python3 - install.xml <<'PY'
 import sys
 import xml.etree.ElementTree as ET
-ET.parse(sys.argv[1])
-print("XMLDB install.xml: PASS")
+
+root = ET.parse(sys.argv[1]).getroot()
+table = root.find(".//TABLE[@NAME='local_udo_mediaresume']")
+assert table is not None, "progress table is missing"
+
+fields = {field.attrib["NAME"] for field in table.findall("./FIELDS/FIELD")}
+required = {
+    "userid", "cmid", "filename", "contenthash", "positionms",
+    "durationms", "version", "timemodified",
+}
+assert required <= fields, f"missing fields: {sorted(required - fields)}"
+
+keys = table.findall("./KEYS/KEY")
+assert any(
+    key.attrib.get("TYPE") == "unique"
+    and key.attrib.get("FIELDS") == "userid, cmid, filename, contenthash"
+    for key in keys
+), "per-user/per-resource unique key is missing"
+
+print("XMLDB install.xml structure: PASS")
 PY
+
+grep -Fq 'use core_external\\external_api;' classes/external/media_base.php
+grep -Fq 'use core_external\\external_function_parameters;' classes/external/get_progress.php
+grep -Fq "'hook' => \\core\\hook\\output\\before_standard_top_of_body_html_generation::class" db/hooks.php
+grep -Fq "media.addEventListener('seeked'" amd/src/mediaresume.js
+grep -Fq "self::validate_context(\$context);" classes/external/media_base.php
 
 node --check amd/src/mediaresume.js
 node --check amd/build/mediaresume.min.js
