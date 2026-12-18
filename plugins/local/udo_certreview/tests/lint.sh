@@ -56,6 +56,7 @@ grep -Fq "rubricdefinitionhash" classes/review_manager.php
 
 grep -Fq "grade calculated from the active rubric" classes/review_manager.php
 grep -Fq "required activity is not currently visible" classes/review_manager.php
+grep -Fq "get_active_method() !== 'rubric'" classes/review_manager.php
 grep -Fq "gradingform_instance::INSTANCE_STATUS_ACTIVE" classes/review_manager.php
 grep -Fq "assignfeedback_comments" classes/review_manager.php
 grep -Fq "str_ireplace" classes/review_manager.php
