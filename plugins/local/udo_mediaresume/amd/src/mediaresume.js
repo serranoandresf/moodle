@@ -83,6 +83,7 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
         let remoteConflict = null;
         let progressLoaded = false;
         let progressLoading = false;
+        let lastLoadAttempt = 0;
         let awaitingResumeChoice = false;
 
         const setStatus = (message) => status.replaceChildren(document.createTextNode(message));
@@ -102,10 +103,15 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
             media.currentTime = requested / 1000;
         };
 
-        const load = async() => {
+        const load = async(force) => {
             if (progressLoaded || progressLoading) {
                 return;
             }
+            const now = Date.now();
+            if (!force && now - lastLoadAttempt < saveIntervalMs) {
+                return;
+            }
+            lastLoadAttempt = now;
             progressLoading = true;
             try {
                 const progress = await callService('local_udo_mediaresume_get_progress', {
@@ -242,10 +248,15 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
         });
         window.addEventListener('online', () => {
             if (!progressLoaded && !progressLoading) {
-                load();
+                load(true);
             }
         });
-        media.addEventListener('timeupdate', () => save(false));
+        media.addEventListener('timeupdate', () => {
+            if (!progressLoaded && !progressLoading) {
+                load(false);
+            }
+            save(false);
+        });
         media.addEventListener('pause', () => save(true));
         // Persist an intentional seek while paused; this is resume preference only, not Listening evidence.
         media.addEventListener('seeked', () => save(true));
