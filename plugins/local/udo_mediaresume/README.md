@@ -32,6 +32,8 @@ This local Moodle plugin prototype stores the last server-confirmed position of 
 3. Open the same Page as the same student on a second browser/device. Resume from the last confirmed point.
 4. Keep both devices open. Save progress on the first; attempt a stale save from the second. The stale client must receive a conflict and must not overwrite the newer record.
 5. Disconnect the network while playing. The UI must report that the last update was not confirmed; restore connectivity and confirm the initial lookup can be retried.
+6. If a saved position exists, use Start from the beginning; confirm the server records position zero.
+7. Pause or seek while a save request is in flight; confirm one final forced position is saved after the current request settles.
 6. When previous progress exists, choose Start from the beginning; confirm that zero is saved to the server and the old position is not offered again.
 7. Start playback while the initial lookup is still pending; when progress is found, playback must pause and the learner must choose Resume or Start from the beginning.
 6. Replace the file with different content. The old position must not be applied to the new content hash.
