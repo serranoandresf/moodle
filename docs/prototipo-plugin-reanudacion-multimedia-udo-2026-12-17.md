@@ -20,7 +20,7 @@ El plugin usa:
 - control de concurrencia por versión y bloqueo Moodle;
 - la API de privacidad para describir, exportar y eliminar los datos.
 
-Moodle recomienda `core/ajax` para interacciones nuevas y exige declarar servicios disponibles para AJAX en `db/services.php`. El hook de salida permite a un plugin añadir recursos a la página. La API de privacidad obliga a documentar y exportar/eliminar los datos personales almacenados por los plugins. <CITE_AJAX> <CITE_HOOK> <CITE_PRIVACY>
+Moodle recomienda `core/ajax` para interacciones nuevas y exige declarar servicios disponibles para AJAX en `db/services.php`. El hook de salida permite a un plugin añadir recursos a la página. La API de privacidad obliga a documentar y exportar/eliminar los datos personales almacenados por los plugins. [AJAX de Moodle 5.2](https://moodledev.io/docs/5.2/guides/javascript/ajax), [hook de salida de Moodle](https://github.com/moodle/moodle/blob/MOODLE_502_STABLE/public/lib/classes/hook/output/before_standard_top_of_body_html_generation.php) y [API de privacidad de Moodle 5.2](https://moodledev.io/docs/5.2/apis/subsystems/privacy).
 
 ## 2. Archivos añadidos
 
