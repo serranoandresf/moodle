@@ -47,14 +47,17 @@ class provider implements
      */
     public static function get_contexts_for_userid(int $userid): contextlist {
         $contextlist = new contextlist();
-        $sql = "SELECT ctx.id
+        $sql = "SELECT DISTINCT ctx.id
                   FROM {context} ctx
                   JOIN {course_modules} cm ON cm.id = ctx.instanceid
+                  JOIN {modules} m ON m.id = cm.module
                   JOIN {local_udo_mediaresume} p ON p.cmid = cm.id
                  WHERE ctx.contextlevel = :contextlevel
+                   AND m.name = :modulename
                    AND p.userid = :userid";
         $contextlist->add_from_sql($sql, [
             'contextlevel' => CONTEXT_MODULE,
+            'modulename' => 'page',
             'userid' => $userid,
         ]);
         return $contextlist;
