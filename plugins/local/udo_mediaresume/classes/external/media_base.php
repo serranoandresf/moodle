@@ -24,7 +24,13 @@ abstract class media_base extends external_api {
     protected static function get_validated_media_file(int $cmid, string $filename): array {
         global $DB, $USER;
 
-        if ($filename === '' || clean_param($filename, PARAM_FILE) !== $filename || str_contains($filename, '/')) {
+        if ($filename === ''
+            || clean_param($filename, PARAM_FILE) !== $filename
+            || strlen($filename) > 255
+            || str_contains($filename, '/')
+            || str_contains($filename, '\\')
+            || in_array($filename, ['.', '..'], true)
+            || basename($filename) !== $filename) {
             throw new \invalid_parameter_exception('Invalid media filename.');
         }
 
@@ -47,8 +53,16 @@ abstract class media_base extends external_api {
         }
 
         $page = $DB->get_record('page', ['id' => $cm->instance], 'id, content', MUST_EXIST);
-        if (!str_contains((string)$page->content, $filename)) {
-            throw new \invalid_parameter_exception('The media file is not referenced by this Page activity.');
+
+        // Only track a file actually used as the src of an HTML5 audio/video
+        // element. A filename appearing in ordinary page text, an unused
+        // attachment, or another attribute is not sufficient authorization.
+        // UDO's Page builders store embedded media as @@PLUGINFILE@@/filename.
+        $referencepattern = '~<(?:audio|video|source)\\b[^>]*\\bsrc\\s*=\\s*([\\\'])'
+            . '@@PLUGINFILE@@/' . preg_quote($filename, '~')
+            . '(?:[?#][^\\\']*)?\\1~i';
+        if (!preg_match($referencepattern, (string)$page->content)) {
+            throw new \\invalid_parameter_exception('The media file is not embedded by an audio/video element in this Page activity.');
         }
 
         $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
