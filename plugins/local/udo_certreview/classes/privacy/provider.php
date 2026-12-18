@@ -90,7 +90,6 @@ class provider implements
               WHERE courseid = :courseid',
             [
                 'courseid' => $context->instanceid,
-                'courseid2' => $context->instanceid,
             ]
         );
     }
