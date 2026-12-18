@@ -49,6 +49,8 @@ grep -Fq "get_lock(" classes/external/save_progress.php
 grep -Fq "expectedversion" classes/external/save_progress.php
 grep -Fq "completion" classes/external/save_progress.php
 grep -Fq "'contextid' => (int)$PAGE->context->id" classes/hook_callbacks.php
+grep -Fq "urlContextId" amd/src/mediaresume.js
+grep -Fq "contextid' => (int)$PAGE->context->id" classes/hook_callbacks.php
 grep -Fq "expectedContextId" amd/src/mediaresume.js
 grep -Fq "lastLoadAttempt" amd/src/mediaresume.js
 grep -Fq "newer_server_progress" amd/src/mediaresume.js
