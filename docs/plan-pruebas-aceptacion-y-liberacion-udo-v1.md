@@ -53,6 +53,8 @@ La producción observada tiene Moodle y PostgreSQL en estado online, una réplic
 
 **Aprobación:** una reproducción/visita no produce aprobación de examen; solo una evidencia válida y registrada completa la evaluación. La posición multimedia se recupera desde servidor y no depende exclusivamente de cookies o almacenamiento del navegador.
 
+El prototipo `local_udo_mediaresume` existe en la rama QA, pero no está instalado. Antes de ejecutar estas pruebas debe pasar `plugins/local/udo_mediaresume/tests/lint.sh` y comprobarse su instalación en un Moodle 5.2.6 de pruebas. El resultado de la prueba solo puede marcarse PASS con evidencia del navegador y del registro servidor; la presencia del código no cuenta como ejecución.
+
 ### QA-03 — Separación de roles y mínimo privilegio
 **Prioridad:** bloqueante.
 
@@ -133,6 +135,20 @@ Verificar que:
 
 **Aprobación:** 36 unidades con versión fuente y crosswalk completos; cada elemento requerido tiene estado aprobado/importado/probado o una excepción formal aprobada. Las discrepancias no resueltas mantienen la unidad en HOLD. Un conteo de archivos o un GIFT estructuralmente válido no demuestra calidad pedagógica ni adopción institucional.
 
+### QA-10 — Instalación y aceptación del plugin de reanudación multimedia
+**Prioridad:** bloqueante para declarar reanudación multimedia disponible.
+
+1. Ejecutar `bash plugins/local/udo_mediaresume/tests/lint.sh` en un entorno de desarrollo con PHP, Node y Python.
+2. Instalar el plugin en un Moodle 5.2.6 aislado; comprobar XMLDB, descubrimiento de servicios y carga del AMD.
+3. Probar consulta/guardado con estudiante autenticado y denegación con invitado, usuario sin matrícula/acceso o actividad oculta.
+4. Confirmar que un audio se reanuda en otro dispositivo desde la última confirmación y que el recurso con hash distinto empieza sin heredar posición.
+5. Simular dos dispositivos con versión obsoleta: el servidor debe devolver conflicto y conservar la última versión.
+6. Interrumpir la red: la interfaz debe distinguir el último guardado confirmado de cualquier avance local no confirmado.
+7. Adelantar el reproductor al final: no debe generar calificación ni completar una actividad de Listening.
+8. Exportar y borrar el progreso por Privacy API y verificar que no se borren las calificaciones ni intentos nativos de Moodle.
+
+**Aprobación:** instalación limpia, pruebas de seguridad/privacidad y de dos dispositivos superadas, con logs y evidencias archivadas. La creación del plugin o una prueba de sintaxis no constituye aceptación funcional.
+
 ### QA-08 — Seguridad, privacidad y accesibilidad
 **Prioridad:** alta/bloqueante según el hallazgo.
 
@@ -156,6 +172,7 @@ No declarar el campus listo para estudiantes externos ni habilitar una certifica
 - [ ] QA-07 — restauración aislada desde copia real.
 - [ ] QA-08 — seguridad, privacidad y accesibilidad.
 - [ ] QA-09 — paquetes fuente, crosswalk, bancos GIFT y medios reconciliados para las 36 unidades.
+- [ ] QA-10 — plugin de reanudación multimedia instalado y probado en Moodle aislado.
 - [ ] Adopción formal de cada paquete curricular y verificación de derechos de uso.
 - [ ] Aprobación de reglas de evaluación, rúbricas, ponderaciones, apelación y personal evaluador.
 - [ ] Verificación jurídica de titular, ruta educativa y alcance de las constancias/certificados.
@@ -177,6 +194,7 @@ Los seis cursos A1–C2 aparecen configurados con `visible=1`. El autorregistro 
 | QA-06 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
 | QA-07 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
 | QA-08 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
+| QA-10 | Prototipo en QA; ejecución pendiente | Moodle 5.2.6 aislado | Pendiente | Pendiente | No ejecutada | El código no está instalado ni validado en runtime |
 
 ## 7. Fuentes internas revisadas
 
