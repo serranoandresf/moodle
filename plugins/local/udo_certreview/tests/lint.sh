@@ -52,6 +52,8 @@ grep -Fq "assignfeedback_comments" classes/review_manager.php
 grep -Fq "completion_info" classes/review_manager.php
 grep -Fq "start_delegated_transaction" classes/review_manager.php
 grep -Fq "get_lock(" classes/review_manager.php
+grep -Fq "existing approval and any issued certificate must be invalidated before a new approval" classes/review_manager.php
+grep -Fq "The manual completion toggle is not prohibited for every current Moodle role." classes/review_manager.php
 grep -Fq "invalidate_stale_approval" classes/review_manager.php
 grep -Fq "mod_customcert\\service\\issue_repository" classes/review_manager.php
 grep -Fq "delete_for_certificate" classes/review_manager.php
