@@ -90,16 +90,33 @@ La tabla de aprobación debe conservar:
 
 No guardar datos personales superfluos ni contenido íntegro de Writing/Speaking en la tabla de aprobación; las evidencias deben seguir en las actividades académicas originales.
 
-### 3.4 Integración con el certificado
+### 3.4 Marcador de aprobación y finalización Moodle
+
+La evidencia de aprobación debe guardarse en la tabla del componente local, pero el Custom Certificate necesita un requisito Moodle comprobable. La opción preferida es conservar una actividad marcador oculta, con seguimiento de finalización manual, dentro de las condiciones de disponibilidad del certificado y del criterio de finalización `ALL`.
+
+La actividad no debe admitir una calificación directa:
+- En el contexto de ese CM, configurar `mod/assign:grade = CAP_PROHIBIT` para impedir que cualquier rol use la pantalla Assignment estándar para conceder el sign-off.
+- Configurar `moodle/course:togglecompletion = CAP_PROHIBIT` en el marcador para impedir que un alumno lo marque por sí mismo desde el endpoint estándar de Moodle.
+- Ocultar el marcador a estudiantes y no ofrecerles un enlace directo. La cola de revisión vive en una página local independiente, protegida por `local/udo_certreview:approve`.
+- El servicio del componente local registra la decisión y, tras comprobar los prerequisitos del alumno, llama a la API soportada `completion_info::update_state($cm, COMPLETION_COMPLETE, $studentid)` sobre el módulo con tracking manual. No debe actualizar `course_modules_completion` directamente ni llamar a `assign::save_grade()`.
+
+Moodle 5.2 documenta que `completion_info::update_state()` acepta `COMPLETION_COMPLETE` y `COMPLETION_INCOMPLETE` para un evento manual; con `$override=false`, no usa la capability de override de un curso. El endpoint local, sin embargo, debe exigir su propia capability y volver a validar al estudiante objetivo. La UI nativa para marcar manualmente exige `moodle/course:togglecompletion`, por lo que el override absoluto en el marcador impide el autocumplimiento normal. Los administradores del sitio pueden tener capacidades de emergencia y deben tratarse fuera del flujo ordinario, con registro y auditoría.
+
+Esta estrategia conserva el vínculo con el certificado mediante el ID del módulo y su completion state, sin usar la nota Assignment como autorización. Si el proyecto decide mantener el Assignment actual como marcador, debe cambiarlo a tracking manual y no permitir calificación directa; alternativamente, crear un marcador Page manual con el mismo papel de prerequisite.
+
+### 3.5 Integración con el certificado
 
 El Custom Certificate debe continuar bloqueado hasta que se cumplan:
 - todas las actividades académicas exigidas;
 - aprobación específica del estudiante por el flujo de Revisor;
 - cualquier autorización institucional adicional que haya sido ratificada.
 
-La integración técnica final puede emitir un estado de finalización controlado por el componente local o por una interfaz oficial soportada de Moodle. **No se debe modificar directamente la base de datos del gradebook ni forzar una nota de Assignment sin pasar por un API soportado.** Antes de construir la integración se debe verificar la API de finalización y su comportamiento en Moodle 5.2.6 de prueba.
+La actividad marcador debe ser uno de los requisitos de disponibilidad del certificado y de la finalización del curso en modo `ALL`. El plugin registra el sign-off y actualiza el estado de finalización mediante la API Moodle; **no debe modificar directamente la base de datos del gradebook ni forzar una nota de Assignment**.
 
-### 3.5 Permisos y acceso
+Si un sign-off se revoca después de la emisión, la revocación requiere un procedimiento separado que también revoque/invalide la credencial publicada y su verificación. No asumir que poner el marcador en incompleto elimina un certificado PDF ya emitido.
+
+
+### 3.6 Permisos y acceso
 
 - Estudiante: no puede ver la cola, aprobar, rechazar ni consultar expedientes de otros.
 - Docente ordinario: puede calificar Writing/Speaking asignados; no puede aprobar el sign-off ni acceder a la acción de Revisor.
