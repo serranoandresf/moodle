@@ -38,6 +38,7 @@ PY
 grep -Fq 'use core_external\external_api;' classes/external/media_base.php
 grep -Fq 'use core_external\external_function_parameters;' classes/external/get_progress.php
 grep -Fq "'hook' => \core\hook\output\before_standard_top_of_body_html_generation::class" db/hooks.php
+grep -Fq "url.origin !== window.location.origin" amd/src/mediaresume.js
 grep -Fq "media.addEventListener('seeked'" amd/src/mediaresume.js
 grep -Fq "window.addEventListener('online'" amd/src/mediaresume.js
 grep -Fq "getString('start_over_button')" amd/src/mediaresume.js
