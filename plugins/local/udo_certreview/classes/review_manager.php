@@ -193,6 +193,7 @@ class review_manager {
         require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
         require_once($CFG->dirroot . '/grade/grading/lib.php');
         require_once($CFG->dirroot . '/grade/grading/form/rubric/lib.php');
+        require_once($CFG->dirroot . '/mod/assign/locallib.php');
 
         $level = self::get_level($course);
         $failures = [];
@@ -369,10 +370,47 @@ class review_manager {
                         $evidence[] = $row;
                         continue;
                     }
+
+                    $textconfig = $DB->get_record('assign_plugin_config', [
+                        'assignment' => (int)$assignment->id,
+                        'plugin' => 'onlinetext',
+                        'subtype' => 'assignsubmission',
+                        'name' => 'enabled',
+                    ], '*', IGNORE_MISSING);
+                    $fileconfig = $DB->get_record('assign_plugin_config', [
+                        'assignment' => (int)$assignment->id,
+                        'plugin' => 'file',
+                        'subtype' => 'assignsubmission',
+                        'name' => 'enabled',
+                    ], '*', IGNORE_MISSING);
+                    if (!$textconfig || (string)$textconfig->value !== '1'
+                        || ($fileconfig && (string)$fileconfig->value === '1')) {
+                        $failures[] = $spec['idnumber'] . ': Writing must use Moodle online text and not an unreviewed file-upload path.';
+                        $evidence[] = $row;
+                        continue;
+                    }
+
+                    $onlinetext = $DB->get_record('assignsubmission_onlinetext', [
+                        'assignment' => (int)$assignment->id,
+                        'submission' => (int)$submission->id,
+                    ], '*', IGNORE_MISSING);
+                    $writingtext = $onlinetext ? trim(html_entity_decode(
+                        strip_tags((string)$onlinetext->onlinetext),
+                        ENT_QUOTES | ENT_HTML5,
+                        'UTF-8'
+                    )) : '';
+                    if (!$onlinetext || core_text::strlen($writingtext) < 10) {
+                        $failures[] = $spec['idnumber'] . ': the submitted Writing evidence has no readable online text.';
+                        $evidence[] = $row;
+                        continue;
+                    }
+
                     $row['submissionid'] = (int)$submission->id;
                     $row['submissionattempt'] = (int)$submission->attemptnumber;
                     $row['submissiontimemodified'] = (int)$submission->timemodified;
                     $row['submissionstatus'] = (string)$submission->status;
+                    $row['writingtexthash'] = hash('sha256', $writingtext);
+                    $row['writingtextlength'] = core_text::strlen($writingtext);
                 }
 
                 $manager = get_grading_manager(
@@ -423,6 +461,20 @@ class review_manager {
                     $evidence[] = $row;
                     continue;
                 }
+
+                $rubricfingerprint = [];
+                foreach ($definitioncriteria as $criterionid => $criterion) {
+                    $filling = $filledcriteria[$criterionid];
+                    $remark = trim((string)($filling['remark'] ?? ''));
+                    $rubricfingerprint[] = [
+                        'criterionid' => (int)$criterionid,
+                        'levelid' => (int)$filling['levelid'],
+                        'remarkhash' => $remark !== '' ? hash('sha256', $remark) : '',
+                        'remarklength' => core_text::strlen($remark),
+                    ];
+                }
+                $rubricfingerprintjson = json_encode($rubricfingerprint, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                $row['rubricfillinghash'] = hash('sha256', (string)$rubricfingerprintjson);
 
                 $row['rubricdefinitionid'] = (int)$definition->id;
                 $row['rubricinstanceid'] = (int)$rubricinstance->get_id();
