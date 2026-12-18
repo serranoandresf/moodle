@@ -17,11 +17,20 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
     const getFilenameFromMediaUrl = (rawUrl) => {
         try {
             const url = new URL(rawUrl, window.location.href);
-            const parts = url.pathname.split('/').filter(Boolean).map((part) => decodeURIComponent(part));
+            let parts;
+
+            // Moodle may serve file URLs as slash arguments or as a ?file= query.
+            if (url.searchParams.has('file')) {
+                parts = url.searchParams.get('file').split('/').filter(Boolean);
+            } else {
+                parts = url.pathname.split('/').filter(Boolean).map((part) => decodeURIComponent(part));
+            }
+
             const moduleIndex = parts.indexOf('mod_page');
             if (moduleIndex < 0 || parts[moduleIndex + 1] !== 'content' || parts[moduleIndex + 2] !== '0') {
                 return null;
             }
+
             // UDO Page resources currently store media files at the root of the file area.
             if (parts.length !== moduleIndex + 4) {
                 return null;
