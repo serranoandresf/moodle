@@ -88,9 +88,11 @@ Se incluyó `tests/lint.sh` para ejecutar en un entorno de desarrollo que tenga 
 - verificación de igualdad entre el AMD fuente y el artefacto cargado;
 - comprobación de que se declaren los dos servicios AJAX y de que el código no depende de `localStorage` o `sessionStorage`.
 
+Comprobaciones preliminares realizadas el 17/12/2026 sobre copias exactas recuperadas de la rama: `bash -n` del script de lint: **PASS**; parseo XML y comprobación estructural del archivo `install.xml` (tabla, campos requeridos y clave única): **PASS**. Estas pruebas no ejecutaron los comandos internos del lint ni validaron el esquema contra Moodle Core.
+
 **No se afirma que el script ya haya pasado**: el plugin está guardado en el repositorio, pero esta sesión no tiene una copia local del repositorio para ejecutarlo y no se ha instalado en Moodle. El archivo de `amd/build` es provisional y debe regenerarse con Grunt en el repositorio Moodle antes de cualquier uso en producción. El Dockerfile QA incorpora una comprobación `php -l` de todos los PHP del plugin para una construcción futura, aún no ejecutada.
 
-Pruebas funcionales obligatorias antes de liberar:
+Pruebas pendientes y obligatorias antes de liberar (aún no ejecutadas):
 - dos navegadores y dos dispositivos con el mismo usuario;
 - URL de archivo tanto en formato slash-arguments como `?file=`;
 - interrupción de red y pérdida de conexión;
