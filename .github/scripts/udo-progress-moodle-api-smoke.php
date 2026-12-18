@@ -3,12 +3,14 @@
 // Run after the plugin is installed in a disposable Moodle 5.2.6 database.
 define('CLI_SCRIPT', true);
 define('AJAX_SCRIPT', true);
-require __DIR__ . '/../moodle-core/config.php';
+require __DIR__ . '/config.php';
 require_once($CFG->dirroot . '/course/lib.php');
 require_once($CFG->dirroot . '/course/modlib.php');
 require_once($CFG->dirroot . '/user/lib.php');
 require_once($CFG->dirroot . '/enrol/locallib.php');
 require_once($CFG->dirroot . '/lib/enrollib.php');
+require_once($CFG->libdir . '/resourcelib.php');
+require_once($CFG->libdir . '/completionlib.php');
 
 use local_udo_progress\external\get_progress;
 use local_udo_progress\external\save_progress;
@@ -63,7 +65,7 @@ function udo_progress_as(stdClass $user): void {
 $admin = get_admin();
 try {
     $course = create_course((object)[
-        'category' => (int)$CFG->defaultrequestcategory,
+        'category' => (int)$DB->get_field('course_categories', 'id', ['id' => 1], MUST_EXIST),
         'fullname' => 'UDO progress API smoke test',
         'shortname' => 'UDO-PROGRESS-API-QA',
         'idnumber' => 'UDO-ENG-A1',
@@ -103,8 +105,8 @@ try {
         'groupmode' => 0,
         'groupingid' => 0,
     ];
-    $createdpage = add_moduleinfo($moduleinfo, $course);
-    $cmid = (int)$createdpage->coursemodule;
+    [$createdcm, $savedmoduleinfo] = add_moduleinfo($moduleinfo, $course);
+    $cmid = (int)$createdcm->id;
     $cm = get_coursemodule_from_id('page', $cmid, (int)$course->id, false, MUST_EXIST);
     $context = context_module::instance($cmid);
     $storage = get_file_storage();
