@@ -844,7 +844,46 @@ class review_manager {
             $modinfo = get_fast_modinfo($course, $userid);
             $markerinfo = $modinfo->get_cm((int)$marker->id);
             $evidencejson = $inspection['evidencejson'] ?? '{}';
-            $evidencehash = $inspection['evidencehash'] ?? hash('sha256', '{}');
+            $evidence = json_decode((string)$evidencejson, true);
+            if (!is_array($evidence)) {
+                $evidence = ['rawevidence' => (string)$evidencejson];
+            }
+
+            // Custom Certificate's supported verification page joins its public
+            // code directly to customcert_issues. Delete the matching issue via
+            // the plugin repository and retain only its id/code hash in our UDO
+            // audit record, so the former public code no longer verifies.
+            $certificatecm = self::get_cm_by_idnumber(
+                (int)$course->id,
+                'UDO-ENG-' . $inspection['level'] . '-CERT'
+            );
+            if (!$certificatecm
+                || $DB->get_field('modules', 'name', ['id' => $certificatecm->module], IGNORE_MISSING) !== 'customcert') {
+                throw new \moodle_exception('technicalerror', 'local_udo_certreview');
+            }
+            $customcert = $DB->get_record('customcert', [
+                'id' => (int)$certificatecm->instance,
+                'course' => (int)$course->id,
+            ], '*', MUST_EXIST);
+            $issuedcertificates = $DB->get_records('customcert_issues', [
+                'customcertid' => (int)$customcert->id,
+                'userid' => $userid,
+            ], 'id ASC');
+            $revokedissues = [];
+            foreach ($issuedcertificates as $issue) {
+                $revokedissues[] = [
+                    'issueid' => (int)$issue->id,
+                    'customcertid' => (int)$issue->customcertid,
+                    'codehash' => !empty($issue->code) ? hash('sha256', (string)$issue->code) : null,
+                    'timecreated' => (int)$issue->timecreated,
+                ];
+            }
+            $evidence['certificate_revocations'] = $revokedissues;
+            $evidencejson = json_encode($evidence, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            if (!$evidencejson) {
+                throw new \coding_exception('Could not serialize certificate revocation audit evidence.');
+            }
+            $evidencehash = hash('sha256', $evidencejson);
             $reason = clean_param($reason, PARAM_TEXT);
             $reason = \core_text::substr($reason, 0, 2000);
             if ($reason === '') {
@@ -857,6 +896,21 @@ class review_manager {
                 $confirmed = $completion->get_data($markerinfo, false, $userid);
                 if ((int)$confirmed->completionstate !== COMPLETION_INCOMPLETE) {
                     throw new \coding_exception('Moodle did not confirm clearing the stale approval marker.');
+                }
+
+                $issuerepository = new \mod_customcert\service\issue_repository();
+                $certificatecontext = \context_module::instance((int)$certificatecm->id);
+                foreach ($issuedcertificates as $issue) {
+                    $issuerepository->delete_for_certificate((int)$issue->id, (int)$customcert->id);
+                    if ($DB->record_exists('customcert_issues', ['id' => (int)$issue->id])) {
+                        throw new \coding_exception('Custom Certificate issue was not removed from the public verification store.');
+                    }
+                    $event = \mod_customcert\event\issue_deleted::create([
+                        'objectid' => (int)$issue->id,
+                        'context' => $certificatecontext,
+                        'relateduserid' => $userid,
+                    ]);
+                    $event->trigger();
                 }
 
                 $decision = (object)[
@@ -882,7 +936,9 @@ class review_manager {
             return [
                 'saved' => true,
                 'decisionid' => (int)$decisionid,
-                'certificateissuedrevocationrequired' => true,
+                'certificateissuesrevoked' => count($issuedcertificates),
+                'publicverificationinvalidated' => true,
+                'downloadedpdfcopiesrecallable' => false,
             ];
         } finally {
             $lock->release();
