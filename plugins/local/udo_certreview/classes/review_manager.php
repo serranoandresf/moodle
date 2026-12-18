@@ -781,7 +781,7 @@ class review_manager {
     }
 
     /**
-     * Fetch the latest approval audit row for the current policy version.
+     * Fetch the latest audit decision across all policy versions for this course and learner.
      *
      * @param int $courseid
      * @param int $userid
