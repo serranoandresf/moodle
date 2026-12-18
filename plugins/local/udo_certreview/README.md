@@ -2,57 +2,62 @@
 
 Status: **ALPHA / QA branch only. Not installed in production.**
 
-This component implements a separate academic review page for UDO English courses. It deliberately does not grade the existing Assignment sign-off. Instead, it validates all of the target student's required evidence and then completes a hidden manual-completion Page marker through Moodle's Completion API.
+This component implements a separate academic review page for UDO English courses. It does not grade the old Assignment sign-off. It validates the target learner's evidence on the server and then completes a hidden manual-completion Page marker through Moodle's Completion API.
 
-## Security model
+## Security and evidence model
 
-- Course-level capability: `local/udo_certreview:approve`. It has no default archetype grants; an institution administrator must create/assign the Revisor académico role and grant this capability to that role in the specific UDO course.
-- The target student is always selected from active course enrolments and must be able to submit course Assignments.
-- The reviewer identity comes from Moodle's authenticated session. No reviewer ID is accepted from the browser.
-- Before approval, the server rereads every required course module, grade item, final grade, rubric and per-user completion state.
-- Every required graded activity must show `COMPLETION_COMPLETE_PASS`, not merely a viewed page, submitted assignment or grade value without completion.
-- The course marker must be a hidden, unrestricted Page with manual completion, and it must be included in course completion criteria.
-- The Custom Certificate must require exactly all learner evidence plus the marker.
-- Approval is recorded in an audit table with student, reviewer, policy version, sequence, timestamp, comment, evidence JSON and SHA-256 hash.
-- A Moodle lock and database transaction prevent concurrent duplicate decisions and ensure the marker update and audit row either both succeed or both roll back.
-- The reviewer uses a separate page; it does not need to open the marker activity or ignore its availability restrictions.
+- Course-level capability: `local/udo_certreview:approve`. It has no default archetype grants. An institution administrator must create/assign the Revisor académico role and grant this capability only in the relevant UDO course.
+- Target students are drawn from active course enrolments who can submit UDO Writing tasks. Prior review subjects remain visible in the queue even if their role/enrolment changes, so an old approval can still be invalidated.
+- A reviewer cannot approve their own record. A person with the grading capability is not eligible to be certified as a learner in the same course.
+- Reviewer identity comes from Moodle's authenticated session; no reviewer ID is accepted from the browser.
+- Before approval, the server rereads each activity, grade item, final grade, Quiz attempt, Assignment submission, rubric instance/filling, Speaking feedback and per-user completion state.
+- Every grade must be at/above the configured threshold and must not be overridden or excluded in the gradebook.
+- Each Quiz prerequisite needs a real, finished, non-preview attempt and a matching Moodle Quiz grade.
+- Each Writing prerequisite needs a submitted Moodle online-text record with nontrivial text, a matching Assignment grade and an active rubric instance whose every criterion has a selected level.
+- Final Speaking is a no-upload Assignment: the teacher must complete the rubric and structured Moodle comments with a valid past date, duration, evaluator matching the authenticated grader, and a substantive observation.
+- The certificate marker must be a hidden, unrestricted Page with manual completion and a course-completion criterion. The Custom Certificate availability condition must be the AND of all exact academic prerequisites plus that marker.
+- The local approval action uses its own course capability, a Moodle lock, a delegated DB transaction, the evidence hash and a unique sequence. It never writes Assignment or Gradebook grades.
+- Moodle's `completion_info::update_state()` sets the marker for the target student only after server-side validation.
+- If a previously approved evidence record changes or becomes invalid, the UI allows an authorized reviewer to invalidate the approval. The marker returns to incomplete and an append-only `revoke` decision is recorded. If evidence still passes but changed, the reviewer must revalidate it before restoring the marker.
+- Privacy API exports and deletes data where a user was the target student or the reviewer.
 
-## Required deployment preparation (not performed)
+## Marker migration
 
-The existing UDO approval Assignment must be migrated to a hidden legacy item, and a new hidden Page marker with the same stable ID number `UDO-ENG-[level]-CERT-APPROVAL` must be created with manual completion. The old Assignment must be removed from course completion criteria. A builder change in the QA branch is intended to perform this migration idempotently.
+The certificate builder migrates the old hidden, graded Assignment sign-off to a legacy idnumber and removes it from course completion. It creates a hidden Page marker with the stable idnumber `UDO-ENG-[level]-CERT-APPROVAL`, manual completion, no availability rule and no grade. It prohibits the native manual-completion toggle for all roles that exist at migration time. Legacy Assignment grading is prohibited for existing roles. Post-gate checks require these conditions.
 
-For the Page marker, the builder must set `moodle/course:togglecompletion = CAP_PROHIBIT` for every existing role in that module context. Students and ordinary staff must not be able to mark it themselves; the local component changes completion only after a server-side approval decision. No direct gradebook or Assignment grade write is used.
+Do not grant `moodle/course:ignoreavailabilityrestrictions` as a way to expose the old Assignment; the separate review queue is the only supported path.
 
 ## Reviewer setup
 
-1. In a Moodle 5.2.6 test site, create a custom role named **Revisor académico UDO** with the normal course visibility needed for the review queue.
-2. Grant only `local/udo_certreview:approve` in the relevant English course. Do not grant `moodle/course:ignoreavailabilityrestrictions` as a workaround.
-3. Assign the reviewer in that course only after institutional authorization.
-4. Open `/local/udo_certreview/index.php`, select the relevant English course and student.
-5. Inspect every evidence row; the server will not enable approval if any prerequisite, grade threshold, rubric, completion state, marker or certificate condition fails.
+1. In a Moodle 5.2.6 test site, create a custom role named **Revisor académico UDO**.
+2. Grant only `local/udo_certreview:approve` in the relevant English course, after formal institutional authorization.
+3. Assign the reviewer in that course only.
+4. Open `/local/udo_certreview/index.php`, select the level and target student.
+5. Review every evidence row. The server will reject any missing, invalid, overridden, incomplete or misconfigured prerequisite.
 
-## Important limits
+## Validation status and blockers
 
-- This component is a code prototype. It has not been installed on a Moodle database, run against real learner records, linted with PHP/Node, or tested for permission combinations.
-- The approval marker builder is updated in the QA branch but production is unchanged.
-- The plugin records approvals but does not yet implement a formal certificate revocation workflow. Revoke/invalidation of already issued Custom Certificate PDFs and public verification codes remains a separate release blocker.
-- Data retention, legal basis, and handling of personal academic audit data require institutional approval.
-- The current policy version and thresholds are copied from the code gates and have not been formally ratified by the institution.
-- A successful code path does not establish legal authority to issue recognized academic degrees or external CEFR/MCER certification.
+- Code exists in the isolated QA branch only.
+- `tests/lint.sh` has not yet been run against this plugin tree.
+- The plugin has not been installed in a Moodle 5.2.6 database or exercised with independent student/teacher/reviewer accounts.
+- The builder migration, access capabilities, evidence gates, completion API calls, concurrency and Privacy API need integration testing in an existing free/local Moodle test environment.
+- The AMD/media-resume prototype is separate; neither plugin is active in production.
+- Revocation of an already issued Custom Certificate PDF and its public verification code is **not implemented**. Resetting the manual marker blocks future issuance but does not make a previously issued PDF or code become invalid. This remains a hard release blocker until the public verification path checks a UDO revocation registry or another verified revocation mechanism.
+- The policy version and thresholds are copied from current builders; institutional ratification is still pending.
+- No legal authority to award official degrees or external CEFR/MCER certification is established by this plugin.
 
-## Manual QA
+## Manual QA matrix
 
-1. A student cannot access the review queue or approve themselves.
-2. A regular teacher can grade Writing/Speaking but cannot access the reviewer action.
-3. A reviewer sees only courses where the capability has been granted.
-4. Any missing quiz attempt, below-pass grade, missing rubric or incomplete activity blocks approval.
-5. Editing POST fields or calling the handler without the capability does not bypass checks.
-6. An incomplete student cannot receive approval even when the reviewer has access to the review queue.
-7. A complete student can be approved once; repeated clicks are idempotent.
-8. Two reviewers acting at the same time cannot create duplicate decisions.
-9. The audit row stores the reviewer identity and evidence hash; the Page marker is completed through Moodle's supported API.
-10. Certificate availability changes only after the marker is complete.
-11. Direct Assignment grading and the student's manual completion toggle are blocked on the marker.
-12. Privacy export/deletion and certificate revocation require separate acceptance tests.
+1. Student cannot access the review queue or approve themselves.
+2. Regular teacher may grade assigned Writing/Speaking but cannot access the reviewer action.
+3. Reviewer can access only courses where the dedicated capability is granted.
+4. Missing Quiz attempt, below-pass grade, overridden/excluded grade, missing online text, missing rubric criterion or incomplete Moodle activity blocks approval.
+5. Writing file upload cannot substitute for the expected online-text evidence.
+6. Speaking without a matching grader identity, valid past observation date, duration and substantive notes blocks approval.
+7. Manipulated POST fields or direct endpoint calls without the capability do not bypass the checks.
+8. Evidence changes after approval are detected by hash; stale marker can be invalidated or revalidated with a new audit sequence.
+9. Two simultaneous reviewers cannot create duplicate effective decisions.
+10. Privacy export/deletion handles both target and reviewer identities.
+11. A previously issued certificate must be invalidated in the public verifier when a revocation decision is recorded; this test is currently **NOT IMPLEMENTED / NOT PASSABLE**.
 
-No production deployment or paid external service is required to create or test this code in an already available free/local Moodle test environment.
+No production deployment or paid external service is required for this code prototype.
