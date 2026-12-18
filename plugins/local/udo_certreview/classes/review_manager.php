@@ -1024,13 +1024,24 @@ class review_manager {
                 ];
             }
 
-            if ($markerstate !== COMPLETION_INCOMPLETE
-                && !($markerstate === COMPLETION_COMPLETE && $latest
-                    && $latest->decision === 'approve' && $approvalstale)) {
+            // A stale approval may already have an issued Custom Certificate.
+            // It must be explicitly invalidated first so its public code is removed
+            // before a new approval can create another certificate issue.
+            if ($latest && $latest->decision === 'approve'
+                && $markerstate === COMPLETION_COMPLETE && $approvalstale) {
+                return [
+                    'saved' => false,
+                    'alreadyapproved' => false,
+                    'failures' => [
+                        'The existing approval and any issued certificate must be invalidated before a new approval can be recorded.',
+                    ],
+                ];
+            }
+
+            if ($markerstate !== COMPLETION_INCOMPLETE) {
                 throw new \moodle_exception('markerblocked', 'local_udo_certreview');
             }
-            if ($latest && $latest->decision === 'approve'
-                && $markerstate === COMPLETION_INCOMPLETE) {
+            if ($latest && $latest->decision === 'approve') {
                 throw new \moodle_exception('markerblocked', 'local_udo_certreview');
             }
 
@@ -1057,16 +1068,8 @@ class review_manager {
                 ];
                 $decisionid = $DB->insert_record('local_udo_certreview', $decision);
 
-                // If academic grades/evidence changed after a prior approval, clear and
-                // reapply the marker in this transaction so the old approval is not reused.
-                if ($markerstate === COMPLETION_COMPLETE && $approvalstale) {
-                    $completion->update_state($markerinfo, COMPLETION_INCOMPLETE, $userid, false);
-                    $cleared = $completion->get_data($markerinfo, false, $userid);
-                    if ((int)$cleared->completionstate !== COMPLETION_INCOMPLETE) {
-                        throw new \coding_exception('Moodle could not clear a stale academic approval marker.');
-                    }
-                }
-
+                // This is either a first approval or a new approval after the
+                // previous marker and Custom Certificate issue have been revoked.
                 // Manual completion is updated through Moodle's supported API for the target student.
                 // No gradebook row or Assignment grade is written by this workflow.
                 $completion->update_state($markerinfo, COMPLETION_COMPLETE, $userid, false);
