@@ -132,7 +132,8 @@ class review_manager {
         $context = \context_module::instance((int)$firstwriting->id);
         return is_enrolled($context, $userid, 'mod/assign:submit', true)
             && has_capability('mod/assign:submit', $context, $userid, false)
-            && !has_capability('mod/assign:grade', $context, $userid, false);
+            && !has_capability('mod/assign:grade', $context, $userid, false)
+            && !has_capability('local/udo_certreview:approve', $context, $userid, false);
     }
 
     /**
@@ -167,7 +168,8 @@ class review_manager {
         $candidates = [];
         foreach ($enrolled as $student) {
             if (has_capability('mod/assign:submit', $context, $student->id, false)
-                && !has_capability('mod/assign:grade', $context, $student->id, false)) {
+                && !has_capability('mod/assign:grade', $context, $student->id, false)
+                && !has_capability('local/udo_certreview:approve', $context, $student->id, false)) {
                 $candidates[$student->id] = $student;
             }
         }
