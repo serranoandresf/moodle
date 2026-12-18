@@ -150,6 +150,8 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
         });
         media.addEventListener('timeupdate', () => save(false));
         media.addEventListener('pause', () => save(true));
+        // Persist an intentional seek while paused; this is resume preference only, not Listening evidence.
+        media.addEventListener('seeked', () => save(true));
         media.addEventListener('ended', () => save(true));
         window.addEventListener('pagehide', () => {
             // Best-effort only. The last server acknowledgement remains authoritative.
