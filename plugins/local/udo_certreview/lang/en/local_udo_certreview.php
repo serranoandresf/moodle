@@ -41,7 +41,7 @@ $string['privacy:exportpath'] = 'Academic review history';
 $string['privacy:deletedmarker'] = 'Deleting an approval decision also clears the student academic completion marker; any issued certificate requires separate review/revocation.';
 
 $string['approvalstale'] = 'The previous approval no longer matches the current evidence or the learner no longer meets a requirement. It must not be treated as current.';
-$string['approvalinvalidated'] = 'The approval was invalidated and the marker returned to pending. A previously issued PDF/code requires separate revocation.';
+$string['approvalinvalidated'] = 'The approval was invalidated, the marker returned to pending, and the Custom Certificate issue records were deleted. The public code no longer verifies. PDF copies already downloaded cannot be physically recalled.';
 $string['invalidate'] = 'Invalidate previous approval';
 $string['invalidationreason'] = 'Reason for invalidation';
 $string['notinvalidatable'] = 'No current approval can be invalidated or the evidence still matches the approved snapshot.';
