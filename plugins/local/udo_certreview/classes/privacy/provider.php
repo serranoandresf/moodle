@@ -218,12 +218,9 @@ class provider implements
             if ($DB->record_exists('customcert_issues', ['id' => (int)$issue->id])) {
                 throw new \coding_exception('Custom Certificate issue was not removed during approved privacy erasure.');
             }
-            $event = \mod_customcert\event\issue_deleted::create([
-                'objectid' => (int)$issue->id,
-                'context' => $context,
-                'relateduserid' => $userid,
-            ]);
-            $event->trigger();
+            // Do not create a new event containing the user's identifier during
+            // an approved privacy erasure. The issue row deletion itself removes
+            // the code from the public verifier.
         }
     }
 
