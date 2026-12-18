@@ -7,6 +7,7 @@ on:
     paths:
       - 'plugins/local/udo_progress/**'
       - '.github/scripts/udo-progress-player-harness.mjs'
+      - '.github/scripts/udo-progress-moodle-api-smoke.php'
       - '.github/workflows/udo-progress-static.yml'
 permissions:
   contents: read
@@ -260,6 +261,15 @@ jobs:
           echo "PASS: previous draft schema upgraded to v" . $version .
               "; revision was restored and existing progress was preserved." . PHP_EOL;
           PHP
+
+      - name: Exercise authenticated Moodle PHP progress APIs
+        working-directory: moodle-core
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp "$GITHUB_WORKSPACE/.github/scripts/udo-progress-moodle-api-smoke.php" ./udo-progress-moodle-api-smoke.php
+          php -l ./udo-progress-moodle-api-smoke.php
+          php ./udo-progress-moodle-api-smoke.php
 
       - name: Parse XMLDB schema and check key invariants
         run: |
