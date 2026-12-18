@@ -269,7 +269,7 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
         if (media.readyState >= 1) {
             load();
         } else {
-            media.addEventListener('loadedmetadata', load, {once: true});
+            media.addEventListener('loadedmetadata', () => load(true), {once: true});
         }
     };
 
