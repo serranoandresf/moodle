@@ -123,34 +123,34 @@ try {
     udo_progress_enrol($course, $student2);
 
     udo_progress_as($student1);
-    $initial = \\local_udo_progress\\external\\get_progress::execute($cmid, $filename);
+    $initial = \local_udo_progress\external\get_progress::execute($cmid, $filename);
     udo_progress_assert($initial['position'] === 0.0 && $initial['revision'] === 0,
         'A new student must start with an empty server progress record.');
 
-    $first = \\local_udo_progress\\external\\save_progress::execute($cmid, $filename, $filehashv1, 0, 42.5, 300.0, 8);
+    $first = \local_udo_progress\external\save_progress::execute($cmid, $filename, $filehashv1, 0, 42.5, 300.0, 8);
     udo_progress_assert($first['saved'] && !$first['conflict'] && $first['revision'] === 1,
         'First server save did not create revision 1.');
 
-    $readback = \\local_udo_progress\\external\\get_progress::execute($cmid, $filename);
+    $readback = \local_udo_progress\external\get_progress::execute($cmid, $filename);
     udo_progress_assert($readback['position'] === 42.5 && $readback['revision'] === 1,
         'Progress did not persist server-side after the first save.');
 
-    $second = \\local_udo_progress\\external\\save_progress::execute($cmid, $filename, $filehashv1, 1, 70.0, 300.0, 8);
+    $second = \local_udo_progress\external\save_progress::execute($cmid, $filename, $filehashv1, 1, 70.0, 300.0, 8);
     udo_progress_assert($second['saved'] && $second['revision'] === 2,
         'Second server save did not advance the revision to 2.');
 
     // Model another device writing from the older revision it originally read.
-    $stale = \\local_udo_progress\\external\\save_progress::execute($cmid, $filename, $filehashv1, 1, 25.0, 300.0, 4);
+    $stale = \local_udo_progress\external\save_progress::execute($cmid, $filename, $filehashv1, 1, 25.0, 300.0, 4);
     udo_progress_assert(!$stale['saved'] && $stale['conflict'] && $stale['position'] === 70.0
         && $stale['revision'] === 2,
         'A stale second-device write overwrote a newer server position.');
-    $authoritative = \\local_udo_progress\\external\\get_progress::execute($cmid, $filename);
+    $authoritative = \local_udo_progress\external\get_progress::execute($cmid, $filename);
     udo_progress_assert($authoritative['position'] === 70.0 && $authoritative['revision'] === 2,
         'The newer server revision was not preserved after a conflict.');
 
     // A different student must never read the first student's progress.
     udo_progress_as($student2);
-    $otherstudent = \\local_udo_progress\\external\\get_progress::execute($cmid, $filename);
+    $otherstudent = \local_udo_progress\external\get_progress::execute($cmid, $filename);
     udo_progress_assert($otherstudent['position'] === 0.0 && $otherstudent['revision'] === 0,
         'Progress leaked between two different student accounts.');
 
@@ -166,20 +166,20 @@ try {
         'filename' => $filename,
     ], 'test-only-audio-payload-v2');
     $filehashv2 = $filev2->get_contenthash();
-    $afterreplacement = \\local_udo_progress\\external\\get_progress::execute($cmid, $filename);
+    $afterreplacement = \local_udo_progress\external\get_progress::execute($cmid, $filename);
     udo_progress_assert($afterreplacement['position'] === 0.0 && $afterreplacement['revision'] === 0
         && $filehashv2 !== $filehashv1,
         'A replaced media file incorrectly restored its old playback position.');
 
     $oldhashrejected = false;
     try {
-        \\local_udo_progress\\external\\save_progress::execute($cmid, $filename, $filehashv1, 2, 80.0, 300.0, 4);
+        \local_udo_progress\external\save_progress::execute($cmid, $filename, $filehashv1, 2, 80.0, 300.0, 4);
     } catch (invalid_parameter_exception $exception) {
         $oldhashrejected = true;
     }
     udo_progress_assert($oldhashrejected, 'A write using the previous media hash was accepted.');
 
-    $newmedia = \\local_udo_progress\\external\\save_progress::execute($cmid, $filename, $filehashv2, 0, 12.0, 300.0, 5);
+    $newmedia = \local_udo_progress\external\save_progress::execute($cmid, $filename, $filehashv2, 0, 12.0, 300.0, 5);
     udo_progress_assert($newmedia['saved'] && $newmedia['position'] === 12.0
         && $newmedia['revision'] === 3,
         'A new media version could not start a fresh progress history.');
@@ -192,7 +192,7 @@ try {
     udo_progress_as($guest);
     $guestblocked = false;
     try {
-        \\local_udo_progress\\external\\get_progress::execute($cmid, $filename);
+        \local_udo_progress\external\get_progress::execute($cmid, $filename);
     } catch (require_login_exception $exception) {
         $guestblocked = true;
     }
