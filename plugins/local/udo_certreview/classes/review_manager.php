@@ -220,7 +220,7 @@ class review_manager {
      * @param int $userid
      * @return array
      */
-    public static function inspect_student(\stdClass $course, int $userid): array {
+    public static function inspect_student(\stdClass $course, int $userid, bool $checkreviewerself = true): array {
         global $CFG, $DB, $USER;
 
         require_once($CFG->libdir . '/gradelib.php');
@@ -239,7 +239,7 @@ class review_manager {
         if (!self::is_eligible_student($course, $userid)) {
             $failures[] = 'The target user is not an active enrolled learner or has grading privileges in this course.';
         }
-        if (isset($USER->id) && (int)$USER->id === $userid) {
+        if ($checkreviewerself && isset($USER->id) && (int)$USER->id === $userid) {
             $failures[] = 'A reviewer cannot approve their own academic record.';
         }
 
@@ -805,11 +805,13 @@ class review_manager {
      * @param string $reason
      * @return array
      */
-    public static function invalidate_stale_approval(\stdClass $course, int $userid, string $reason = ''): array {
+    public static function invalidate_stale_approval(\stdClass $course, int $userid, string $reason = '', bool $system = false): array {
         global $CFG, $DB, $USER;
 
         require_once($CFG->libdir . '/completionlib.php');
-        require_capability('local/udo_certreview:approve', \context_course::instance((int)$course->id));
+        if (!$system) {
+            require_capability('local/udo_certreview:approve', \context_course::instance((int)$course->id));
+        }
 
         $lockfactory = \core\lock\lock_config::get_lock_factory('local_udo_certreview');
         $lockname = 'course' . (int)$course->id . '_user' . $userid . '_policy' . self::POLICY_VERSION;
@@ -819,7 +821,7 @@ class review_manager {
         }
 
         try {
-            $inspection = self::inspect_student($course, $userid);
+            $inspection = self::inspect_student($course, $userid, !$system);
             $latest = self::get_latest_decision((int)$course->id, $userid);
             if (!$latest || $latest->decision !== 'approve'
                 || !$inspection['marker']
@@ -887,7 +889,11 @@ class review_manager {
             $reason = clean_param($reason, PARAM_TEXT);
             $reason = \core_text::substr($reason, 0, 2000);
             if ($reason === '') {
-                $reason = 'Approval invalidated because current evidence no longer matches the approved snapshot or no longer meets the configured policy.';
+                $reason = $system
+                    ? 'AUTOMATIC SYSTEM INVALIDATION: academic evidence changed after the prior approval or the target learner no longer meets the policy.'
+                    : 'Approval invalidated because current evidence no longer matches the approved snapshot or no longer meets the configured policy.';
+            } else if ($system) {
+                $reason = 'AUTOMATIC SYSTEM INVALIDATION: ' . $reason;
             }
 
             $transaction = $DB->start_delegated_transaction();
@@ -916,7 +922,7 @@ class review_manager {
                 $decision = (object)[
                     'courseid' => (int)$course->id,
                     'userid' => $userid,
-                    'reviewerid' => (int)$USER->id,
+                    'reviewerid' => $system ? 0 : (int)$USER->id,
                     'policyversion' => self::POLICY_VERSION,
                     'sequence' => (int)$latest->sequence + 1,
                     'decision' => 'revoke',
