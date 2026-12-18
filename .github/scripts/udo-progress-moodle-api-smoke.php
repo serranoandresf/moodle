@@ -18,7 +18,7 @@ if (!empty($CFG->upgraderunning)) {
     set_config('upgraderunning', 0);
     $CFG->upgraderunning = 0;
 }
-if (\\core\\setup::is_upgrade_running()) {
+if (\core\setup::is_upgrade_running()) {
     throw new RuntimeException('The disposable Moodle test site still reports an active upgrade.');
 }
 echo "PASS: disposable Moodle upgrade marker is inactive before API tests." . PHP_EOL;
