@@ -53,6 +53,8 @@ La producción observada tiene Moodle y PostgreSQL en estado online, una réplic
 
 Probar al menos cuentas independientes de Superadministrador, Administrador, Docente/Revisor y Estudiante. El usuario administrador del sitio inscrito como estudiante en los pilotos sirve para vista previa, pero no sustituye una cuenta estudiante genuina porque el privilegio global puede alterar la experiencia.
 
+La aprobación académica final es un permiso distinto de la calificación ordinaria. Verificar que el docente de curso pueda calificar Writing/Speaking pero no otorgar el sign-off final; únicamente el Revisor académico designado para el nivel debe poder hacerlo. La cuenta superadministradora se prueba como operación excepcional auditada y nunca como sustituto de este rol.
+
 Verificar que:
 - el estudiante solo acceda a cursos matriculados y sus propias calificaciones/evidencias;
 - no pueda editar cursos, ver bancos/llaves docentes, calificar ni aprobar certificados;
@@ -81,7 +83,8 @@ Verificar que:
 3. Confirmar que Speaking exige evidencia oral auténtica observada/evaluada; el texto-guion o la lectura de una transcripción no constituyen prueba.
 4. Confirmar que el examen final tiene el número de intentos configurado y que la calificación aprobatoria se conserva.
 5. Comprobar la exclusión del ítem oculto de autorización académica de los totales visibles del estudiante.
-6. Resolver discrepancias curriculares de GIFT, ponderaciones y criterios pendientes antes de etiquetar un nivel como listo.
+6. Tras ejecutar todas las reglas de calidad, revisar el resultado independiente `post-gate final-state audit`. Debe volver a leer la configuración persistida de los seis niveles y no limitarse a reutilizar los conteos de los constructores. Si existe un fallo, no liberar el nivel y conservar el detalle del registro.
+7. Resolver discrepancias curriculares de GIFT, ponderaciones y criterios pendientes antes de etiquetar un nivel como listo.
 
 **Aprobación:** cada decisión de progreso o promoción puede rastrearse a un resultado de evaluación válido, a una rúbrica y a un calificador autorizado.
 
@@ -126,6 +129,8 @@ No declarar el campus listo para estudiantes externos ni habilitar una certifica
 - [ ] QA-03 — permisos con cuentas independientes.
 - [ ] QA-04 — visibilidad, admisión y matrícula.
 - [ ] QA-05 — evaluación y calificación trazables.
+- [ ] Auditoría `post-gate final-state audit` ejecutada y aprobada para A1–C2.
+- [ ] El permiso de aprobación final está limitado al Revisor académico autorizado; el docente ordinario no puede otorgar el sign-off.
 - [ ] QA-06 — bloqueo y verificación de certificados.
 - [ ] QA-07 — restauración aislada desde copia real.
 - [ ] QA-08 — seguridad, privacidad y accesibilidad.
