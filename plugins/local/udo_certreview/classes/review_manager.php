@@ -1,0 +1,550 @@
+<?php
+namespace local_udo_certreview;
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * Validates UDO English evidence and records a server-side academic approval.
+ *
+ * This class deliberately does not use Assignment grading to record sign-off.
+ * It only completes a hidden manual-completion Page marker after rechecking
+ * every learner prerequisite for the target student.
+ */
+class review_manager {
+    /** Current approval policy version. Bump when academic rules are formally changed. */
+    public const POLICY_VERSION = 1;
+
+    /**
+     * Return the UDO English level for a supported course.
+     *
+     * @param \stdClass $course
+     * @return string
+     */
+    public static function get_level(\stdClass $course): string {
+        if (!preg_match('/^UDO-ENG-(A1|A2|B1|B2|C1|C2)$/', (string)$course->idnumber, $matches)) {
+            throw new \moodle_exception('notudoenglish', 'local_udo_certreview');
+        }
+        return $matches[1];
+    }
+
+    /**
+     * Stable list of the learner-facing evidence requirements for one level.
+     *
+     * @param string $level
+     * @return array
+     */
+    public static function get_prerequisite_specs(string $level): array {
+        if (!in_array($level, ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'], true)) {
+            throw new \invalid_parameter_exception('Unsupported UDO English level.');
+        }
+
+        $prefix = 'UDO-ENG-' . $level . '-';
+        $specs = [];
+
+        for ($unit = 1; $unit <= 6; $unit++) {
+            $unitid = sprintf('%02d', $unit);
+            $specs[] = [
+                'idnumber' => $prefix . 'Q-U' . $unitid,
+                'module' => 'quiz',
+                'grademax' => 100.0,
+                'gradepass' => 70.0,
+                'label' => 'Quiz U' . $unitid,
+            ];
+            $specs[] = [
+                'idnumber' => $prefix . 'U' . $unitid . '-WRITING',
+                'module' => 'assign',
+                'grademax' => 16.0,
+                'gradepass' => 11.2,
+                'label' => 'Writing U' . $unitid,
+            ];
+        }
+
+        if ($level === 'A1') {
+            $specs[] = [
+                'idnumber' => $prefix . 'Q-FINAL',
+                'module' => 'quiz',
+                'grademax' => 100.0,
+                'gradepass' => 75.0,
+                'label' => 'A1 integrative review',
+            ];
+        }
+
+        $specs[] = [
+            'idnumber' => $prefix . 'Q-ACHIEVEMENT',
+            'module' => 'quiz',
+            'grademax' => 100.0,
+            'gradepass' => 75.0,
+            'label' => 'Achievement exam',
+        ];
+        $specs[] = [
+            'idnumber' => $prefix . 'FINAL-WRITING',
+            'module' => 'assign',
+            'grademax' => 16.0,
+            'gradepass' => 11.2,
+            'label' => 'Final Writing',
+        ];
+        $specs[] = [
+            'idnumber' => $prefix . 'FINAL-SPEAKING',
+            'module' => 'assign',
+            'grademax' => 16.0,
+            'gradepass' => 11.2,
+            'label' => 'Final Speaking',
+        ];
+
+        return $specs;
+    }
+
+    /**
+     * Find an activity module by course and idnumber.
+     *
+     * @param int $courseid
+     * @param string $idnumber
+     * @return \stdClass|null
+     */
+    private static function get_cm_by_idnumber(int $courseid, string $idnumber): ?\stdClass {
+        global $DB;
+        $cm = $DB->get_record('course_modules', [
+            'course' => $courseid,
+            'idnumber' => $idnumber,
+        ], '*', IGNORE_MISSING);
+        return $cm ?: null;
+    }
+
+    /**
+     * Determine whether a learner can submit an Assignment in this course.
+     *
+     * @param \stdClass $course
+     * @param int $userid
+     * @return bool
+     */
+    public static function is_eligible_student(\stdClass $course, int $userid): bool {
+        global $DB;
+
+        $level = self::get_level($course);
+        $firstwriting = self::get_cm_by_idnumber(
+            (int)$course->id,
+            'UDO-ENG-' . $level . '-U01-WRITING'
+        );
+        if (!$firstwriting) {
+            return false;
+        }
+
+        $context = \context_module::instance((int)$firstwriting->id);
+        return is_enrolled($context, $userid, 'mod/assign:submit', true)
+            && has_capability('mod/assign:submit', $context, $userid, false);
+    }
+
+    /**
+     * List active enrolled students who can submit UDO assignments.
+     *
+     * @param \stdClass $course
+     * @return array
+     */
+    public static function get_candidates(\stdClass $course): array {
+        $level = self::get_level($course);
+        $firstwriting = self::get_cm_by_idnumber(
+            (int)$course->id,
+            'UDO-ENG-' . $level . '-U01-WRITING'
+        );
+        if (!$firstwriting) {
+            return [];
+        }
+
+        $context = \context_module::instance((int)$firstwriting->id);
+        $enrolled = get_enrolled_users(
+            $context,
+            '',
+            0,
+            'u.id, u.firstname, u.lastname',
+            'u.lastname ASC, u.firstname ASC',
+            0,
+            0,
+            true
+        );
+
+        $candidates = [];
+        foreach ($enrolled as $student) {
+            if (has_capability('mod/assign:submit', $context, $student->id, false)) {
+                $candidates[$student->id] = $student;
+            }
+        }
+        return $candidates;
+    }
+
+    /**
+     * Inspect every required activity for a particular enrolled learner.
+     *
+     * A prerequisite passes only when:
+     * - The expected module/idnumber exists in this exact course.
+     * - Activity completion is automatic and based on the passing grade item.
+     * - The grade item has the expected max/pass values.
+     * - The student's actual final grade reaches the configured pass mark.
+     * - Moodle's recalculated per-user completion state is COMPLETE_PASS.
+     * - Assignment evidence has an active analytic rubric.
+     *
+     * @param \stdClass $course
+     * @param int $userid
+     * @return array
+     */
+    public static function inspect_student(\stdClass $course, int $userid): array {
+        global $CFG, $DB;
+
+        require_once($CFG->libdir . '/gradelib.php');
+        require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
+        require_once($CFG->dirroot . '/grade/grading/lib.php');
+        require_once($CFG->dirroot . '/grade/grading/form/rubric/lib.php');
+
+        $level = self::get_level($course);
+        $failures = [];
+        $evidence = [];
+
+        if ((int)$course->enablecompletion !== 1) {
+            $failures[] = 'Course completion tracking is disabled.';
+        }
+        if (!self::is_eligible_student($course, $userid)) {
+            $failures[] = 'The target user is not an active enrolled learner for this course.';
+        }
+
+        $completion = new \completion_info($course);
+        if (!$completion->is_enabled()) {
+            $failures[] = 'Moodle completion is not enabled for this course.';
+        }
+
+        $modinfo = get_fast_modinfo($course, $userid);
+        foreach (self::get_prerequisite_specs($level) as $spec) {
+            $row = [
+                'idnumber' => $spec['idnumber'],
+                'label' => $spec['label'],
+                'expectedmodule' => $spec['module'],
+                'status' => 'failed',
+                'completionstate' => null,
+                'finalgrade' => null,
+                'grademax' => null,
+                'gradepass' => null,
+                'cmid' => null,
+            ];
+
+            $cm = self::get_cm_by_idnumber((int)$course->id, $spec['idnumber']);
+            if (!$cm) {
+                $failures[] = $spec['idnumber'] . ': activity is missing.';
+                $evidence[] = $row;
+                continue;
+            }
+
+            $row['cmid'] = (int)$cm->id;
+            $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], IGNORE_MISSING);
+            if ($modulename !== $spec['module']) {
+                $failures[] = $spec['idnumber'] . ': expected module ' . $spec['module'] . ', found ' . (string)$modulename . '.';
+                $evidence[] = $row;
+                continue;
+            }
+
+            if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                || (int)$cm->completiongradeitemnumber !== 0
+                || (int)$cm->completionpassgrade !== 1) {
+                $failures[] = $spec['idnumber'] . ': completion is not configured to require the passing grade item.';
+                $evidence[] = $row;
+                continue;
+            }
+
+            $criterion = \completion_criteria_activity::fetch([
+                'course' => $course->id,
+                'moduleinstance' => (int)$cm->id,
+            ]);
+            if (!$criterion) {
+                $failures[] = $spec['idnumber'] . ': course completion activity criterion is missing.';
+                $evidence[] = $row;
+                continue;
+            }
+
+            $gradeitem = \grade_item::fetch([
+                'itemtype' => 'mod',
+                'itemmodule' => $spec['module'],
+                'iteminstance' => (int)$cm->instance,
+                'itemnumber' => 0,
+            ]);
+            if (!$gradeitem
+                || abs((float)$gradeitem->grademax - $spec['grademax']) > 0.001
+                || abs((float)$gradeitem->gradepass - $spec['gradepass']) > 0.001) {
+                $failures[] = $spec['idnumber'] . ': grade item or pass threshold differs from the approved gate configuration.';
+                $evidence[] = $row;
+                continue;
+            }
+
+            $row['grademax'] = (float)$gradeitem->grademax;
+            $row['gradepass'] = (float)$gradeitem->gradepass;
+            $grade = $gradeitem->get_final($userid);
+            if (!$grade || $grade->finalgrade === null || (float)$grade->finalgrade < (float)$gradeitem->gradepass) {
+                $row['finalgrade'] = $grade && $grade->finalgrade !== null ? (float)$grade->finalgrade : null;
+                $failures[] = $spec['idnumber'] . ': student does not have a final grade at or above the pass mark.';
+                $evidence[] = $row;
+                continue;
+            }
+            $row['finalgrade'] = (float)$grade->finalgrade;
+
+            $cmInfo = $modinfo->get_cm((int)$cm->id);
+            $completion->update_state($cmInfo, COMPLETION_UNKNOWN, $userid);
+            $completiondata = $completion->get_data($cmInfo, false, $userid);
+            $row['completionstate'] = (int)$completiondata->completionstate;
+            if ((int)$completiondata->completionstate !== COMPLETION_COMPLETE_PASS) {
+                $failures[] = $spec['idnumber'] . ': Moodle does not report a passing completion state for this learner.';
+                $evidence[] = $row;
+                continue;
+            }
+
+            if ($spec['module'] === 'assign') {
+                $manager = get_grading_manager(
+                    \context_module::instance((int)$cm->id),
+                    'mod_assign',
+                    'submissions'
+                );
+                $controller = $manager->get_controller('rubric');
+                if (!$controller || !$controller->get_definition(true)) {
+                    $failures[] = $spec['idnumber'] . ': active analytic rubric is missing.';
+                    $evidence[] = $row;
+                    continue;
+                }
+                $row['rubric'] = 'active';
+            }
+
+            $row['status'] = 'passed';
+            $row['timecompleted'] = (int)$completiondata->timecompleted;
+            $evidence[] = $row;
+        }
+
+        $marker = self::get_cm_by_idnumber((int)$course->id, 'UDO-ENG-' . $level . '-CERT-APPROVAL');
+        if (!$marker) {
+            $failures[] = 'Academic completion marker is missing.';
+        } else {
+            $markerModule = $DB->get_field('modules', 'name', ['id' => $marker->module], IGNORE_MISSING);
+            if ($markerModule !== 'page'
+                || (int)$marker->completion !== COMPLETION_TRACKING_MANUAL
+                || (int)$marker->visible !== 0
+                || (int)$marker->visibleoncoursepage !== 0
+                || !empty($marker->availability)) {
+                $failures[] = 'Academic marker is not a hidden, unrestricted manual-completion Page.';
+            }
+            if (!\completion_criteria_activity::fetch([
+                'course' => $course->id,
+                'moduleinstance' => (int)$marker->id,
+            ])) {
+                $failures[] = 'Academic marker is not included in course completion criteria.';
+            }
+        }
+
+        $certificate = self::get_cm_by_idnumber((int)$course->id, 'UDO-ENG-' . $level . '-CERT');
+        if (!$certificate) {
+            $failures[] = 'Custom Certificate activity is missing.';
+        } else {
+            $certificateModule = $DB->get_field('modules', 'name', ['id' => $certificate->module], IGNORE_MISSING);
+            if ($certificateModule !== 'customcert') {
+                $failures[] = 'The certificate idnumber does not refer to a Custom Certificate activity.';
+            }
+
+            $customcert = $DB->get_record('customcert', ['id' => $certificate->instance], '*', IGNORE_MISSING);
+            if (!$customcert || (int)$customcert->issueautomatically !== 1 || (int)$customcert->verifyany !== 1) {
+                $failures[] = 'Automatic issuance or public code verification is not configured.';
+            }
+
+            if ($marker) {
+                $expectedids = array_map(static fn(array $spec): int => (int)self::get_cm_by_idnumber(
+                    (int)$course->id,
+                    $spec['idnumber']
+                )->id, self::get_prerequisite_specs($level));
+                $expectedids[] = (int)$marker->id;
+                $expectedids = array_values(array_unique($expectedids));
+                sort($expectedids);
+
+                $availability = json_decode((string)$certificate->availability, true);
+                $actualids = [];
+                $valid = is_array($availability)
+                    && ($availability['op'] ?? null) === '&'
+                    && isset($availability['c'])
+                    && is_array($availability['c'])
+                    && count($availability['c']) === count($expectedids);
+
+                if ($valid) {
+                    foreach ($availability['c'] as $condition) {
+                        if (!is_array($condition)
+                            || ($condition['type'] ?? null) !== 'completion'
+                            || (int)($condition['e'] ?? 0) !== 1
+                            || empty($condition['cm'])) {
+                            $valid = false;
+                            break;
+                        }
+                        $actualids[] = (int)$condition['cm'];
+                    }
+                }
+                sort($actualids);
+                if (!$valid || $actualids !== $expectedids) {
+                    $failures[] = 'The certificate is not gated by exactly the learner evidence and manual approval marker.';
+                }
+            }
+        }
+
+        $markerdata = null;
+        if ($marker) {
+            $studentmodinfo = get_fast_modinfo($course, $userid);
+            $markerinfo = $studentmodinfo->get_cm((int)$marker->id);
+            $markerdata = $completion->get_data($markerinfo, false, $userid);
+        }
+
+        $latest = self::get_latest_decision((int)$course->id, $userid);
+        if ($markerdata && (int)$markerdata->completionstate !== COMPLETION_INCOMPLETE) {
+            if (!$latest || $latest->decision !== 'approve') {
+                $failures[] = 'The approval marker is already complete without a matching approval audit record.';
+            }
+        }
+
+        return [
+            'eligible' => !$failures,
+            'level' => $level,
+            'failures' => $failures,
+            'evidence' => $evidence,
+            'marker' => $marker,
+            'markerdata' => $markerdata,
+            'latestdecision' => $latest,
+        ];
+    }
+
+    /**
+     * Fetch the latest approval audit row for the current policy version.
+     *
+     * @param int $courseid
+     * @param int $userid
+     * @return \stdClass|null
+     */
+    public static function get_latest_decision(int $courseid, int $userid): ?\stdClass {
+        global $DB;
+        $record = $DB->get_record_sql(
+            'SELECT *
+               FROM {local_udo_certreview}
+              WHERE courseid = :courseid
+                AND userid = :userid
+                AND policyversion = :policyversion
+           ORDER BY sequence DESC',
+            [
+                'courseid' => $courseid,
+                'userid' => $userid,
+                'policyversion' => self::POLICY_VERSION,
+            ],
+            IGNORE_MULTIPLE
+        );
+        return $record ?: null;
+    }
+
+    /**
+     * Record approval and complete the learner's hidden manual marker.
+     *
+     * @param \stdClass $course
+     * @param int $userid
+     * @param string $comment
+     * @return array
+     */
+    public static function approve(\stdClass $course, int $userid, string $comment = ''): array {
+        global $CFG, $DB, $USER;
+
+        require_once($CFG->libdir . '/completionlib.php');
+        $coursecontext = \context_course::instance((int)$course->id);
+        require_capability('local/udo_certreview:approve', $coursecontext);
+
+        $level = self::get_level($course);
+        $lockfactory = \core\lock\lock_config::get_lock_factory('local_udo_certreview');
+        $lockname = 'course' . (int)$course->id . '_user' . $userid . '_policy' . self::POLICY_VERSION;
+        $lock = $lockfactory->get_lock($lockname, 10);
+        if (!$lock) {
+            throw new \moodle_exception('locktimeout', 'local_udo_certreview');
+        }
+
+        try {
+            $inspection = self::inspect_student($course, $userid);
+            if (!$inspection['eligible']) {
+                return [
+                    'saved' => false,
+                    'alreadyapproved' => false,
+                    'failures' => $inspection['failures'],
+                ];
+            }
+
+            $latest = self::get_latest_decision((int)$course->id, $userid);
+            $marker = $inspection['marker'];
+            $completion = new \completion_info($course);
+            $modinfo = get_fast_modinfo($course, $userid);
+            $markerinfo = $modinfo->get_cm((int)$marker->id);
+            $markerdata = $completion->get_data($markerinfo, false, $userid);
+
+            if ($latest && $latest->decision === 'approve') {
+                if ((int)$markerdata->completionstate === COMPLETION_COMPLETE) {
+                    return [
+                        'saved' => true,
+                        'alreadyapproved' => true,
+                        'decisionid' => (int)$latest->id,
+                    ];
+                }
+                throw new \moodle_exception('markerblocked', 'local_udo_certreview');
+            }
+
+            if ((int)$markerdata->completionstate !== COMPLETION_INCOMPLETE) {
+                throw new \moodle_exception('markerblocked', 'local_udo_certreview');
+            }
+
+            $evidence = [
+                'courseid' => (int)$course->id,
+                'courseidnumber' => (string)$course->idnumber,
+                'level' => $level,
+                'studentid' => $userid,
+                'reviewerid' => (int)$USER->id,
+                'policyversion' => self::POLICY_VERSION,
+                'checkedat' => time(),
+                'activities' => $inspection['evidence'],
+            ];
+            $evidencejson = json_encode($evidence, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            if (!$evidencejson) {
+                throw new \coding_exception('Could not serialize UDO approval evidence.');
+            }
+            $evidencehash = hash('sha256', $evidencejson);
+            $comment = clean_param($comment, PARAM_TEXT);
+            $comment = \core_text::substr($comment, 0, 2000);
+
+            $sequence = $latest ? (int)$latest->sequence + 1 : 1;
+            $transaction = $DB->start_delegated_transaction();
+            try {
+                $decision = (object)[
+                    'courseid' => (int)$course->id,
+                    'userid' => $userid,
+                    'reviewerid' => (int)$USER->id,
+                    'policyversion' => self::POLICY_VERSION,
+                    'sequence' => $sequence,
+                    'decision' => 'approve',
+                    'reviewcomment' => $comment,
+                    'evidencejson' => $evidencejson,
+                    'evidencehash' => $evidencehash,
+                    'previousid' => $latest ? (int)$latest->id : null,
+                    'timecreated' => time(),
+                ];
+                $decisionid = $DB->insert_record('local_udo_certreview', $decision);
+
+                // Manual completion is updated through Moodle's supported API for the target student.
+                // No gradebook row or Assignment grade is written by this workflow.
+                $completion->update_state($markerinfo, COMPLETION_COMPLETE, $userid, false);
+                $confirmed = $completion->get_data($markerinfo, false, $userid);
+                if ((int)$confirmed->completionstate !== COMPLETION_COMPLETE) {
+                    throw new \coding_exception('Moodle did not confirm manual completion of the approval marker.');
+                }
+
+                $transaction->allow_commit();
+            } catch (\Throwable $exception) {
+                $transaction->rollback($exception);
+                throw $exception;
+            }
+
+            return [
+                'saved' => true,
+                'alreadyapproved' => false,
+                'decisionid' => (int)$decisionid,
+            ];
+        } finally {
+            $lock->release();
+        }
+    }
+}
