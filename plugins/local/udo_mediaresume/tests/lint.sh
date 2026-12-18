@@ -48,6 +48,7 @@ grep -Fq "start_over_button" lang/es/local_udo_mediaresume.php
 grep -Fq "start_over_button" lang/en/local_udo_mediaresume.php
 grep -Fq "resume_near_end" lang/es/local_udo_mediaresume.php
 grep -Fq "resume_near_end" lang/en/local_udo_mediaresume.php
+grep -Fq "strings_for_js" classes/hook_callbacks.php
 grep -Fq "self::validate_context(\$context);" classes/external/media_base.php
 
 node --check amd/src/mediaresume.js
