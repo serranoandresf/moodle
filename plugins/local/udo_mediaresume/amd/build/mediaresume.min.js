@@ -125,11 +125,10 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
                     });
                     const restartButton = makeButton(await getString('start_over_button'), () => {
                         awaitingResumeChoice = false;
+                        hasStarted = true;
                         media.currentTime = 0;
                         setStatus('');
-                        if (hasStarted) {
-                            save(true);
-                        }
+                        save(true);
                     });
                     status.replaceChildren(
                         document.createTextNode(label + ' '),
@@ -224,6 +223,11 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
                 return;
             }
             hasStarted = true;
+            if (!progressLoaded && !progressLoading) {
+                load();
+            }
+        });
+        window.addEventListener('online', () => {
             if (!progressLoaded && !progressLoading) {
                 load();
             }
