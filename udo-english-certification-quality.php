@@ -407,6 +407,31 @@ function umi_english_quality_audit_post_gate_final_state(): array {
             && (int)$cm->completiongradeitemnumber === 0
             && (int)$cm->completionpassgrade === 1;
     };
+    $completionAvailabilityIds = static function(?string $raw): ?array {
+        $availability = json_decode((string)$raw, true);
+        if (!is_array($availability)
+            || ($availability['op'] ?? null) !== '&'
+            || !isset($availability['c'])
+            || !is_array($availability['c'])
+            || !$availability['c']) {
+            return null;
+        }
+        $ids = [];
+        foreach ($availability['c'] as $condition) {
+            if (!is_array($condition)
+                || ($condition['type'] ?? null) !== 'completion'
+                || (int)($condition['e'] ?? 0) !== 1
+                || empty($condition['cm'])) {
+                return null;
+            }
+            $ids[] = (int)$condition['cm'];
+        }
+        if (count($ids) !== count(array_unique($ids))) {
+            return null;
+        }
+        sort($ids);
+        return $ids;
+    };
 
     foreach (['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as $level) {
         $course = $DB->get_record('course', ['idnumber' => 'UDO-ENG-' . $level], '*', MUST_EXIST);
@@ -489,6 +514,11 @@ function umi_english_quality_audit_post_gate_final_state(): array {
         $approvalcm = $getcm($course, 'UDO-ENG-' . $level . '-CERT-APPROVAL');
         $approval = $DB->get_record('assign', ['id' => $approvalcm->instance], '*', MUST_EXIST);
         $approvalgrade = $getgrade('assign', (int)$approval->id);
+        $expectedApprovalIds = array_values(array_unique($requiredids));
+        sort($expectedApprovalIds);
+        $actualApprovalIds = $completionAvailabilityIds((string)$approvalcm->availability);
+        $assert($level . ': academic sign-off requires all learner evidence first',
+            $actualApprovalIds !== null && $actualApprovalIds === $expectedApprovalIds);
         $assert($level . ': academic sign-off is staff-only/no student submission', (int)$approval->nosubmissions === 1);
         $assert($level . ': academic sign-off pass mark 100/100', $gradeMatches($approvalgrade, 100.0, 100.0));
         $assert($level . ': academic sign-off hidden from learner grade reports', $approvalgrade && (int)$approvalgrade->hidden === 1);
@@ -518,18 +548,11 @@ function umi_english_quality_audit_post_gate_final_state(): array {
         $assert($level . ': automatic certificate issuance enabled', (int)$certificate->issueautomatically === 1);
         $assert($level . ': public code verification enabled', (int)$certificate->verifyany === 1);
 
-        $availability = json_decode((string)$certificatecm->availability, true);
-        $actualcmids = [];
-        foreach (($availability['c'] ?? []) as $condition) {
-            if (($condition['type'] ?? '') === 'completion' && (int)($condition['e'] ?? 0) === 1) {
-                $actualcmids[] = (int)$condition['cm'];
-            }
-        }
+        $actualcmids = $completionAvailabilityIds((string)$certificatecm->availability);
         $expectedcmids = array_values(array_unique($requiredids));
-        sort($actualcmids);
         sort($expectedcmids);
-        $assert($level . ': certificate is gated by every required activity and sign-off',
-            ($availability['op'] ?? '') === '&' && $actualcmids === $expectedcmids);
+        $assert($level . ': certificate is gated only by every required activity and sign-off',
+            $actualcmids !== null && $actualcmids === $expectedcmids);
     }
 
     mtrace('udo: post-gate final-state audit: ' . ($checks - count($failures)) . '/' . $checks
