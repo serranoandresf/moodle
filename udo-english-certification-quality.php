@@ -545,8 +545,31 @@ function umi_english_quality_audit_post_gate_final_state(): array {
 
         $certificatecm = $getcm($course, 'UDO-ENG-' . $level . '-CERT');
         $certificate = $DB->get_record('customcert', ['id' => $certificatecm->instance], '*', MUST_EXIST);
+        $assert($level . ': certificate activity visible after prerequisites', (int)$certificatecm->visible === 1);
         $assert($level . ': automatic certificate issuance enabled', (int)$certificate->issueautomatically === 1);
         $assert($level . ': public code verification enabled', (int)$certificate->verifyany === 1);
+
+        $templatepages = $DB->get_records('customcert_pages', [
+            'templateid' => $certificate->templateid,
+        ], 'id ASC');
+        $certificatepage = $templatepages ? reset($templatepages) : false;
+        $assert($level . ': certificate PDF template has a page', (bool)$certificatepage);
+        foreach ([
+            'UDO issuer',
+            'UDO certificate title',
+            'UDO learner name',
+            'UDO course level',
+            'UDO issue date',
+            'UDO verification code',
+            'UDO public verification QR',
+            'UDO certificate scope',
+        ] as $elementname) {
+            $assert($level . ': certificate template contains ' . $elementname,
+                $certificatepage && $DB->record_exists('customcert_elements', [
+                    'pageid' => $certificatepage->id,
+                    'name' => $elementname,
+                ]));
+        }
 
         $actualcmids = $completionAvailabilityIds((string)$certificatecm->availability);
         $expectedcmids = array_values(array_unique($requiredids));
