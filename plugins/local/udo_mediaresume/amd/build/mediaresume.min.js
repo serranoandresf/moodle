@@ -17,6 +17,10 @@ define(['core/ajax', 'core/str'], function(Ajax, Str) {
     const getFilenameFromMediaUrl = (rawUrl) => {
         try {
             const url = new URL(rawUrl, window.location.href);
+            // Only track files delivered by this Moodle origin; external media URLs are ignored.
+            if (url.origin !== window.location.origin) {
+                return null;
+            }
             let parts;
 
             // Moodle may serve file URLs as slash arguments or as a ?file= query.
