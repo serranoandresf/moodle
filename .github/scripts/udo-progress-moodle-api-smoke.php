@@ -8,6 +8,15 @@ define('AJAX_SCRIPT', true);
 // to continue while still exercising require_login() and the external API checks.
 define('NO_UPGRADE_CHECK', true);
 require __DIR__ . '/config.php';
+
+// The official CLI upgrade has completed. It can leave its short-lived marker
+// in the disposable database for frontend orchestration; remove it now that the
+// test has installed the plugin and exercised the schema migration.
+if (!empty($CFG->upgraderunning)) {
+    unset_config('upgraderunning');
+    unset($CFG->upgraderunning);
+}
+
 require_once($CFG->dirroot . '/course/lib.php');
 require_once($CFG->dirroot . '/course/modlib.php');
 require_once($CFG->dirroot . '/user/lib.php');
