@@ -562,7 +562,6 @@ class review_manager {
                         ENT_QUOTES | ENT_HTML5,
                         'UTF-8'
                     )) : '';
-                    $feedbacknormalised = strtolower($feedbacktext);
                     $feedbackcomplete = core_text::strlen($feedbacktext) >= 40;
                     $datevalid = preg_match('/fecha:\\s*(\\d{4}-\\d{2}-\\d{2})/iu', $feedbacktext, $datematch) === 1;
                     $durationvalid = preg_match('/duraci[oó]n:\\s*(\\d{1,3})\\s*(?:min(?:utos?)?)?/iu', $feedbacktext, $durationmatch) === 1;
@@ -576,14 +575,28 @@ class review_manager {
                     if ($durationvalid) {
                         $durationvalid = (int)$durationmatch[1] >= 1 && (int)$durationmatch[1] <= 180;
                     }
-                    if ($evaluatorvalid) {
-                        $evaluatorvalid = trim($evaluatormatch[1]) !== ''
-                            && strtolower(trim($evaluatormatch[1])) !== 'n/a';
+                    $graderuser = $DB->get_record('user', [
+                        'id' => (int)$assigngrade->grader,
+                        'deleted' => 0,
+                    ], 'id, username, firstname, lastname', IGNORE_MISSING);
+                    if ($evaluatorvalid && $graderuser) {
+                        $evaluatorlabel = core_text::strtolower(trim($evaluatormatch[1]));
+                        $expectedgradername = core_text::strtolower(trim(fullname($graderuser)));
+                        $expectedgraderusername = core_text::strtolower(trim((string)$graderuser->username));
+                        $expectedgraderid = (string)$graderuser->id;
+                        $evaluatorvalid = $evaluatorlabel !== ''
+                            && (
+                                $evaluatorlabel === $expectedgradername
+                                || $evaluatorlabel === $expectedgraderusername
+                                || $evaluatorlabel === $expectedgraderid
+                            );
+                    } else {
+                        $evaluatorvalid = false;
                     }
                     $feedbackcomplete = $feedbackcomplete && $datevalid && $durationvalid
                         && $evaluatorvalid && $observationvalid;
                     if (!$feedback || !$feedbackcomplete) {
-                        $failures[] = $spec['idnumber'] . ': Speaking requires a valid past date, duration, evaluator and substantive observation in teacher feedback.';
+                        $failures[] = $spec['idnumber'] . ': Speaking requires a valid past date, duration, the same authenticated grader identity, and a substantive observation.';
                         $evidence[] = $row;
                         continue;
                     }
@@ -591,6 +604,7 @@ class review_manager {
                     $row['speakingfeedbacklength'] = core_text::strlen($feedbacktext);
                     $row['speakingfeedbackformat'] = (int)$feedback->commentformat;
                     $row['speakingfeedbackgraderid'] = (int)$assigngrade->grader;
+                    $row['speakingevaluator'] = (string)$graderuser->username;
                     $row['speakingobservationdate'] = $datematch[1];
                     $row['speakingdurationminutes'] = (int)$durationmatch[1];
                 }
