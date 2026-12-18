@@ -47,6 +47,10 @@ grep -Fq "quiz_attempts" classes/review_manager.php
 grep -Fq "quiz_grades" classes/review_manager.php
 grep -Fq "assign_submission" classes/review_manager.php
 grep -Fq "assignsubmission_onlinetext" classes/review_manager.php
+grep -Fq "different Assignment attempt than the latest Writing submission" classes/review_manager.php
+grep -Fq "rubriccomputedgrade" classes/review_manager.php
+grep -Fq "grade calculated from the active rubric" classes/review_manager.php
+grep -Fq "required activity is not currently visible" classes/review_manager.php
 grep -Fq "gradingform_instance::INSTANCE_STATUS_ACTIVE" classes/review_manager.php
 grep -Fq "assignfeedback_comments" classes/review_manager.php
 grep -Fq "completion_info" classes/review_manager.php
