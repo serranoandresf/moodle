@@ -1,5 +1,5 @@
 <?php
-namespace local_udo_mediaresume\\external;
+namespace local_udo_mediaresume\external;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -61,7 +61,7 @@ class save_progress extends media_base {
         [, , $file] = self::get_validated_media_file((int)$params['cmid'], (string)$params['filename']);
         $currenthash = $file->get_contenthash();
         if (!hash_equals($currenthash, (string)$params['contenthash'])) {
-            throw new \\invalid_parameter_exception('Media content changed. Reload the page before saving progress.');
+            throw new \invalid_parameter_exception('Media content changed. Reload the page before saving progress.');
         }
 
         $position = (int)$params['positionms'];
@@ -71,10 +71,10 @@ class save_progress extends media_base {
         // Progress is informational only. Bound values to sane media lengths and never
         // award grades or completion from duration/position reports.
         if ($duration <= 0 || $duration > 43200000 || $position < 0 || $position > $duration || $expectedversion < 0) {
-            throw new \\invalid_parameter_exception('Media progress values are outside permitted limits.');
+            throw new \invalid_parameter_exception('Media progress values are outside permitted limits.');
         }
 
-        $lockfactory = \\core\\lock\\lock_config::get_lock_factory('local_udo_mediaresume');
+        $lockfactory = \core\lock\lock_config::get_lock_factory('local_udo_mediaresume');
         $lockname = 'u' . (int)$USER->id . '_cm' . (int)$params['cmid']
             . '_' . sha1((string)$params['filename'] . ':' . $currenthash);
         $lock = $lockfactory->get_lock($lockname, 10);
