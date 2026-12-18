@@ -51,6 +51,9 @@ grep -Fq "gradingform_instance::INSTANCE_STATUS_ACTIVE" classes/review_manager.p
 grep -Fq "assignfeedback_comments" classes/review_manager.php
 grep -Fq "completion_info" classes/review_manager.php
 grep -Fq "start_delegated_transaction" classes/review_manager.php
+grep -Fq "ORDER BY policyversion DESC, sequence DESC, id DESC" classes/review_manager.php
+grep -Fq "MAX(r2.policyversion)" classes/task/revalidate_approvals.php
+grep -Fq "issue_created" db/events.php
 grep -Fq "get_lock(" classes/review_manager.php
 grep -Fq "existing approval and any issued certificate must be invalidated before a new approval" classes/review_manager.php
 grep -Fq "The manual completion toggle is not prohibited for every current Moodle role." classes/review_manager.php
