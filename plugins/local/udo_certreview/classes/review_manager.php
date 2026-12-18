@@ -353,6 +353,31 @@ class review_manager {
                         $evidence[] = $row;
                         continue;
                     }
+                    $textconfig = $DB->get_record('assign_plugin_config', [
+                        'assignment' => (int)$assignment->id,
+                        'plugin' => 'onlinetext',
+                        'subtype' => 'assignsubmission',
+                        'name' => 'enabled',
+                    ], '*', IGNORE_MISSING);
+                    $fileconfig = $DB->get_record('assign_plugin_config', [
+                        'assignment' => (int)$assignment->id,
+                        'plugin' => 'file',
+                        'subtype' => 'assignsubmission',
+                        'name' => 'enabled',
+                    ], '*', IGNORE_MISSING);
+                    $feedbackconfig = $DB->get_record('assign_plugin_config', [
+                        'assignment' => (int)$assignment->id,
+                        'plugin' => 'comments',
+                        'subtype' => 'assignfeedback',
+                        'name' => 'enabled',
+                    ], '*', IGNORE_MISSING);
+                    if (($textconfig && (string)$textconfig->value === '1')
+                        || ($fileconfig && (string)$fileconfig->value === '1')
+                        || !$feedbackconfig || (string)$feedbackconfig->value !== '1') {
+                        $failures[] = $spec['idnumber'] . ': Speaking must prohibit student uploads and enable teacher observation feedback.';
+                        $evidence[] = $row;
+                        continue;
+                    }
                 } else {
                     if ((int)$assignment->nosubmissions !== 0) {
                         $failures[] = $spec['idnumber'] . ': written assessment must accept a student submission.';
@@ -494,21 +519,36 @@ class review_manager {
                         'UTF-8'
                     )) : '';
                     $feedbacknormalised = strtolower($feedbacktext);
-                    $requiredlabels = ['fecha:', 'duración:', 'evaluador:', 'observación:'];
                     $feedbackcomplete = core_text::strlen($feedbacktext) >= 40;
-                    foreach ($requiredlabels as $requiredlabel) {
-                        if (strpos($feedbacknormalised, $requiredlabel) === false) {
-                            $feedbackcomplete = false;
-                        }
+                    $datevalid = preg_match('/fecha:\\s*(\\d{4}-\\d{2}-\\d{2})/iu', $feedbacktext, $datematch) === 1;
+                    $durationvalid = preg_match('/duraci[oó]n:\\s*(\\d{1,3})\\s*(?:min(?:utos?)?)?/iu', $feedbacktext, $durationmatch) === 1;
+                    $evaluatorvalid = preg_match('/evaluador:\\s*([^\\r\\n]+)/iu', $feedbacktext, $evaluatormatch) === 1;
+                    $observationvalid = preg_match('/observaci[oó]n:\\s*(.{20,})/isu', $feedbacktext, $observationmatch) === 1;
+                    if ($datevalid) {
+                        $dateparts = explode('-', $datematch[1]);
+                        $datevalid = checkdate((int)$dateparts[1], (int)$dateparts[2], (int)$dateparts[0])
+                            && strtotime($datematch[1] . ' 23:59:59') <= time();
                     }
+                    if ($durationvalid) {
+                        $durationvalid = (int)$durationmatch[1] >= 1 && (int)$durationmatch[1] <= 180;
+                    }
+                    if ($evaluatorvalid) {
+                        $evaluatorvalid = trim($evaluatormatch[1]) !== ''
+                            && strtolower(trim($evaluatormatch[1])) !== 'n/a';
+                    }
+                    $feedbackcomplete = $feedbackcomplete && $datevalid && $durationvalid
+                        && $evaluatorvalid && $observationvalid;
                     if (!$feedback || !$feedbackcomplete) {
-                        $failures[] = $spec['idnumber'] . ': Speaking requires structured teacher observation feedback (fecha, duración, evaluador y observación).';
+                        $failures[] = $spec['idnumber'] . ': Speaking requires a valid past date, duration, evaluator and substantive observation in teacher feedback.';
                         $evidence[] = $row;
                         continue;
                     }
                     $row['speakingfeedbackhash'] = hash('sha256', $feedbacktext);
                     $row['speakingfeedbacklength'] = core_text::strlen($feedbacktext);
                     $row['speakingfeedbackformat'] = (int)$feedback->commentformat;
+                    $row['speakingfeedbackgraderid'] = (int)$assigngrade->grader;
+                    $row['speakingobservationdate'] = $datematch[1];
+                    $row['speakingdurationminutes'] = (int)$durationmatch[1];
                 }
             }
 
