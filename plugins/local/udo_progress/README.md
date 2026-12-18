@@ -34,18 +34,20 @@ This branch is a proposal and is not installed on the live campus. Do not merge 
 
 ## Checks run during draft review
 
-GitHub Actions run 35 completed successfully against this branch. The workflow used a clean Moodle 5.2.6 checkout and temporary PostgreSQL 17; it did not connect to the production campus.
+GitHub Actions run 36 completed successfully on an earlier feature-branch revision, using a clean Moodle 5.2.6 checkout and temporary PostgreSQL 17. It did not connect to the production campus.
 
-- PHP lint passed on every PHP file in the plugin, and the exact ESM source parsed in Node.js 22.
+- PHP lint passed on every plugin PHP file, and the exact ESM source parsed in Node.js 22.
 - Moodle 5.2.6's Grunt toolchain generated the AMD distribution, and the clean generated file matched the committed `amd/build/player.min.js` byte-for-byte.
 - The compiled player passed all nine deterministic cases: delayed first server read; matching offline retry; offline retry restored before Play while the first server read is delayed; incomplete retry discarded; programmatic resume/rewind seeks not generating duplicate writes; stale local retry discarded and the player rewound to a newer server revision; stale second-device write conflict; changed media hash invalidating the old retry; and a second write queued during an in-flight save with the first write's returned revision.
 - A clean Moodle 5.2.6 installation with temporary PostgreSQL completed. Moodle's CLI upgrade installed `local_udo_progress` v2026121406, created `local_udo_media_progress`, loaded its plugin classes, and registered both AJAX functions, the footer hook and both cleanup observers.
-- The previous-draft schema migration test removed the `revision` field, downgraded the plugin version, ran the actual upgrade callback, and confirmed that revision was restored at 1 while an existing saved position was preserved.
+- The previous-draft migration test removed the `revision` field, downgraded the plugin version, ran the actual upgrade callback, and confirmed that revision was restored at 1 while an existing saved position was preserved.
 - XMLDB XML well-formedness and the expected fields/index invariants passed.
-- Static checks verified explicit guest-session rejection in both AJAX endpoints. A real authenticated guest-session request still belongs to the remaining acceptance tests.
+- Static checks confirmed that both AJAX endpoints explicitly reject already-authenticated guest sessions.
 - A static review of the six course builders found all 36 expected dialogue filenames and matching A1–C2 player wrappers.
 
-These automated checks do not replace authenticated real-browser/device acceptance tests, Moodle privacy export/deletion exercises, concurrent database-lock testing under actual requests, or a backup/restore drill. The plugin remains uninstalled in production.
+**Additional Moodle PHP API test — not yet passed:** a new isolated smoke test creates two student accounts and a Page activity, then directly calls the plugin's real Moodle external API methods. It is designed to verify server save/read persistence, two-user isolation, stale-revision conflict behaviour, media-hash replacement and rejection of a guest session. The first attempt reached the API test but Moodle's disposable CLI environment still reported its short-lived `upgraderunning` marker and stopped before exercising the endpoints. The test harness has since been changed to close that completed marker in a separate QA-only step, then use Moodle's standard bootstrap; the latest code has not yet produced a successful Actions run. Do not treat the PHP API smoke test as passed.
+
+The earlier automated checks do not replace authenticated real-browser/device acceptance tests, Moodle privacy export/deletion exercises, actual database-lock concurrency tests or a backup/restore drill. The plugin remains uninstalled in production.
 
 ## Validation checklist before production
 
