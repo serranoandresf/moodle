@@ -549,6 +549,20 @@ class review_manager {
                 // Moodle's rubric instance calculates the grade that should
                 // be pushed to the Assignment gradebook. Do not accept a separate
                 // manual grade that happens to pass while the rubric scores lower.
+                $rubricdefinitionjson = json_encode(
+                    $definitioncriteria,
+                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                );
+                if (!$rubricdefinitionjson) {
+                    $failures[] = $spec['idnumber'] . ': the active rubric definition could not be fingerprinted.';
+                    $evidence[] = $row;
+                    continue;
+                }
+                $row['rubricdefinitionhash'] = hash('sha256', $rubricdefinitionjson);
+                $row['rubricdefinitiontimemodified'] = isset($definition->timemodified)
+                    ? (int)$definition->timemodified
+                    : null;
+
                 $rubricgrade = $rubricinstance->get_grade();
                 if (!is_numeric($rubricgrade)
                     || (float)$rubricgrade < 0
