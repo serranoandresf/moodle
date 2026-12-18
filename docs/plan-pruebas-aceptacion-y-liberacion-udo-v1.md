@@ -1,6 +1,6 @@
 # Plan de pruebas de aceptación y liberación — UDO Moodle
 
-**Versión:** 1.0  
+**Versión:** 1.1  
 **Fecha de corte de evidencia:** 17 de diciembre de 2026  
 **Rama:** `qa/acceptance-closeout-2026-12-17`  
 **Estado:** plan de QA; no es evidencia de ejecución ni autorización de publicación.
@@ -57,7 +57,7 @@ La producción observada tiene Moodle y PostgreSQL en estado online, una réplic
 
 **Aprobación:** una reproducción/visita no produce aprobación de examen; solo una evidencia válida y registrada completa la evaluación. La posición multimedia se recupera desde servidor y no depende exclusivamente de cookies o almacenamiento del navegador.
 
-El prototipo `local_udo_mediaresume` existe en la rama QA, pero no está instalado. Antes de ejecutar estas pruebas debe pasar `plugins/local/udo_mediaresume/tests/lint.sh` y comprobarse su instalación en un Moodle 5.2.6 de pruebas. El resultado de la prueba solo puede marcarse PASS con evidencia del navegador y del registro servidor; la presencia del código no cuenta como ejecución.
+El prototipo `local_udo_mediaresume` existe en la rama QA, pero no está instalado. Antes de ejecutar estas pruebas debe pasar `plugins/local/udo_mediaresume/tests/lint.sh`, verificarse que el AMD de `amd/build` es el artefacto realmente compilado por Grunt (el actual es solo un espejo del fuente) y comprobarse su instalación en un Moodle 5.2.6 de pruebas. La validación de URL debe rechazar un archivo homónimo de otro `contextid`. El resultado de la prueba solo puede marcarse PASS con evidencia del navegador y del registro servidor; la presencia del código no cuenta como ejecución.
 
 ### QA-03 — Separación de roles y mínimo privilegio
 **Prioridad:** bloqueante.
@@ -169,21 +169,29 @@ Revisar TLS, recuperación de contraseña, MFA, sesiones, límites de intentos, 
 
 **Aprobación:** instalación limpia, pruebas de seguridad/privacidad, conectividad y dos dispositivos superadas, con logs y evidencias archivadas. La creación del plugin o una prueba de sintaxis no constituye aceptación funcional. El plugin sigue en Alpha y no está instalado en producción.
 
-### QA-11 — Flujo seguro de aprobación académica y marcador de finalización
+### QA-11 — Flujo server-side de Revisor académico, marcador manual y revocación pública
 **Prioridad:** bloqueante para emitir certificados.
 
-1. El marcador de aprobación debe usar finalización manual y permanecer oculto al estudiante; no puede ser auto-completado desde la interfaz.
-2. Probar que la cuenta estudiante no puede invocar `course/togglecompletion.php` sobre el CM marcador.
-3. Probar que docente, revisor y manager ordinarios tampoco pueden conceder el sign-off mediante la pantalla Assignment ni el servicio estándar de calificación; el marcador debe tener `mod/assign:grade = PROHIBIT` si se conserva esa actividad.
-4. Probar que solo la acción local de Revisor, con capability propia, permite iniciar una aprobación.
-5. Intentar aprobar a un alumno incompleto: el servidor debe volver a leer cada prerequisite y rechazar la operación, incluso si el navegador manipula el botón o la cola.
-6. Completar el alumno: el revisor autorizado debe registrar identidad, fecha, decisión, política y referencias de evidencia; el componente debe actualizar el estado manual de finalización del marcador mediante `completion_info::update_state()`.
-7. Verificar que Custom Certificate y el curso no completan mientras falte el marcador, y que se habilitan solo después de la decisión autorizada.
-8. Repetir la acción para la misma persona: no debe crearse una segunda aprobación silenciosa; toda corrección/revocación debe conservar historial.
-9. Revocar una aprobación y verificar el comportamiento de certificados ya emitidos; el PDF/código de verificación debe pasar al estado revocado según el procedimiento aprobado.
-10. Simular dos revisores concurrentes y conflicto de actualización; solo una decisión efectiva debe quedar registrada.
+El prototipo `local_udo_certreview` está en Alpha y solo en esta rama QA. No se considera instalado ni probado hasta ejecutar Moodle 5.2.6 aislado.
 
-**Aprobación:** ningún usuario puede otorgar el sign-off por la interfaz Assignment o el control de finalización manual; solo la acción local validada en servidor, con evidencia y auditoría, cambia el marcador. Pruebas completas en Moodle 5.2.6 aislado.
+1. Instalar el plugin y comprobar XMLDB, capability `local/udo_certreview:approve`, observadores de eventos y tarea programada.
+2. Crear una cuenta estudiante, una cuenta docente y una cuenta Revisor académico independientes. Asignar la capability únicamente al Revisor en el curso correspondiente; comprobar que docente ordinario y estudiante no ven ni invocan la acción.
+3. Verificar que el marcador `UDO-ENG-[nivel]-CERT-APPROVAL` es un Page oculto, sin nota, con finalización manual y criterio de curso; el botón nativo de finalización debe estar prohibido para todos los roles actuales.
+4. Crear un rol Moodle adicional después de configurar el marcador. La inspección debe fallar cerrada hasta que el gate aplique `moodle/course:togglecompletion = PROHIBIT` a ese nuevo rol.
+5. Intentar aprobar sin una actividad, intento real de Quiz, calificación aprobatoria, entrega escrita, rúbrica activa/completa, comentario estructurado de Speaking, disponibilidad o criterio de finalización. El servidor debe rechazar cada caso.
+6. En Writing, modificar el texto después de calificar y comprobar que una nota/rúbrica de un intento anterior no aprueba la entrega actual. Confirmar que la nota guardada coincide con el cálculo de Moodle de la rúbrica activa.
+7. En Speaking, usar un evaluador incorrecto, fecha futura, duración inválida o comentario vacío; todos deben bloquear la aprobación. Con observación válida, el evaluador indicado debe coincidir con el grader autenticado.
+8. Intentar autoaprobar y certificar una cuenta que posea la capability de Revisor o de calificación ordinaria. Debe rechazarse como estudiante candidato.
+9. Manipular el POST, invocar directamente la URL y repetir dos aprobaciones en paralelo. Sin capability, sesskey, evidencia server-side y lock, no debe producirse un sign-off.
+10. Completar todas las evidencias y registrar una aprobación válida. Confirmar la identidad/fecha/decisión/política, secuencia, huella SHA-256, referencia a la decisión anterior y actualización del marcador mediante `completion_info::update_state()`.
+11. Cambiar una nota, entrega, intento, rúbrica o disponibilidad después de aprobar. Los eventos Moodle deben invalidar el marcador y registrar una revocación; el cron de 15 minutos debe reconciliar los cambios no cubiertos por evento.
+12. Intentar emitir un Custom Certificate sin aprobación vigente o después de una revocación. El observador `issue_created` debe eliminar el registro de emisión no autorizado.
+13. Revocar una constancia ya emitida: comprobar que el repositorio oficial `issue_repository` elimina su fila `customcert_issues`, dispara el evento de borrado en revocación manual y que el verificador público rechaza el código antiguo. Una copia PDF ya descargada no puede retirarse físicamente.
+14. Si el marcador reaparece completado tras una revocación, el cron debe devolverlo a incompleto incluso cuando no exista una fila residual de certificado.
+15. Ejecutar exportación y eliminación de datos personales. Borrar como estudiante debe retirar el código público y el expediente del estudiante; borrar como revisor no debe borrar expedientes de otros alumnos.
+16. Simular dos revisores concurrentes, un evento de emisión concurrente y un cambio simultáneo de nota. No debe quedar ningún código público válido para una decisión revocada.
+
+**Aprobación:** ningún usuario puede conceder el sign-off desde una calificación estándar o un toggle manual. Solo la acción local de Revisor, validada en servidor y con evidencias actuales, puede completar el marcador. Los cambios posteriores deben revocar el código público. Pruebas completas en Moodle 5.2.6 aislado, con logs y evidencia del verificador.
 
 ## 4. Gate de liberación
 
@@ -202,7 +210,8 @@ No declarar el campus listo para estudiantes externos ni habilitar una certifica
 - [ ] QA-08 — seguridad, privacidad y accesibilidad.
 - [ ] QA-09 — paquetes fuente, crosswalk, bancos GIFT y medios reconciliados para las 36 unidades.
 - [ ] QA-10 — plugin de reanudación multimedia instalado y probado en Moodle aislado.
-- [ ] QA-11 — flujo de aprobación académica server-side, marcador manual y revocación probados en Moodle aislado.
+- [ ] QA-11 — flujo de Revisor académico server-side, marcador manual, invalidación automática de evidencias y revocación del código público probados en Moodle aislado.
+- [ ] Los códigos de Custom Certificate de una decisión revocada o de una emisión sin aprobación no verifican públicamente; las copias PDF descargadas quedan fuera del alcance de revocación física.
 - [ ] Adopción formal de cada paquete curricular y verificación de derechos de uso.
 - [ ] Aprobación de reglas de evaluación, rúbricas, ponderaciones, apelación y personal evaluador.
 - [ ] Verificación jurídica de titular, ruta educativa y alcance de las constancias/certificados.
@@ -217,7 +226,7 @@ Los seis cursos A1–C2 aparecen configurados con `visible=1`. El autorregistro 
 | ID de prueba | Ejecutor | Entorno | Fecha | Evidencia (captura/log/exportación) | Resultado | Incidencias |
 |---|---|---|---|---|---|---|
 | QA-01 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
-| QA-02 | Pendiente / bloqueada por falta de mecanismo de reanudación | Staging aislado | Pendiente | Pendiente | No ejecutada | No hay captura/endpoint de posición multimedia en el código revisado |
+| QA-02 | Prototipo `local_udo_mediaresume` en QA; ejecución pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | No instalado; AMD build aún no compilado; audio de Quiz fuera del alcance de v1 |
 | QA-03 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
 | QA-04 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
 | QA-05 | Pendiente | Staging aislado | Pendiente | Pendiente | No ejecutada | — |
