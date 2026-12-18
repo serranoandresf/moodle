@@ -447,6 +447,11 @@ class review_manager {
                         $evidence[] = $row;
                         continue;
                     }
+                    if ((int)$submission->timemodified > (int)$assigngrade->timemodified) {
+                        $failures[] = $spec['idnumber'] . ': the Writing submission was edited after its saved teacher grade.';
+                        $evidence[] = $row;
+                        continue;
+                    }
 
                     $textconfig = $DB->get_record('assign_plugin_config', [
                         'assignment' => (int)$assignment->id,
@@ -513,7 +518,9 @@ class review_manager {
                     || (int)$rubricinstance->get_status() !== \gradingform_instance::INSTANCE_STATUS_ACTIVE
                     || (int)$rubricinstance->get_data('definitionid') !== (int)$definition->id
                     || (int)$rubricinstance->get_data('itemid') !== (int)$assigngrade->id
-                    || (int)$rubricinstance->get_data('raterid') !== (int)$assigngrade->grader) {
+                    || (int)$rubricinstance->get_data('raterid') !== (int)$assigngrade->grader
+                    || (int)$rubricinstance->get_data('timemodified') <= 0
+                    || (int)$rubricinstance->get_data('timemodified') > (int)$assigngrade->timemodified) {
                     $failures[] = $spec['idnumber'] . ': no active completed rubric instance from the grader attached to the saved grade.';
                     $evidence[] = $row;
                     continue;
