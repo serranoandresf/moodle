@@ -261,7 +261,22 @@ final class observer {
                 'customcertid' => (int)$customcert->id,
                 'userid' => $userid,
             ], 'id ASC');
-            if (!$issues) {
+
+            $marker = $DB->get_record('course_modules', [
+                'course' => (int)$course->id,
+                'idnumber' => 'UDO-ENG-' . $level . '-CERT-APPROVAL',
+            ], '*', IGNORE_MISSING);
+            $markerneedsreset = false;
+            if ($marker && (int)$marker->completion === COMPLETION_TRACKING_MANUAL
+                && (int)$course->enablecompletion === 1) {
+                $completion = new \completion_info($course);
+                $modinfo = get_fast_modinfo($course, $userid);
+                $markerinfo = $modinfo->get_cm((int)$marker->id);
+                $markerdata = $completion->get_data($markerinfo, false, $userid);
+                $markerneedsreset = (int)$markerdata->completionstate !== COMPLETION_INCOMPLETE;
+            }
+
+            if (!$issues && !$markerneedsreset) {
                 return 0;
             }
 
@@ -281,6 +296,7 @@ final class observer {
                 'studentid' => $userid,
                 'policyversion' => review_manager::POLICY_VERSION,
                 'automatic_certificate_issue_block' => $revokedissues,
+                'approval_marker_reset' => $markerneedsreset,
             ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             if (!$evidencejson) {
                 throw new \coding_exception('Could not serialize the unapproved certificate issue evidence.');
@@ -289,23 +305,12 @@ final class observer {
             $transaction = $DB->start_delegated_transaction();
             try {
                 // If the marker has somehow remained complete after a revoke,
-                // clear it before deleting the public issue rows.
-                $marker = $DB->get_record('course_modules', [
-                    'course' => (int)$course->id,
-                    'idnumber' => 'UDO-ENG-' . $level . '-CERT-APPROVAL',
-                ], '*', IGNORE_MISSING);
-                if ($marker && (int)$marker->completion === COMPLETION_TRACKING_MANUAL
-                    && (int)$course->enablecompletion === 1) {
-                    $completion = new \completion_info($course);
-                    $modinfo = get_fast_modinfo($course, $userid);
-                    $markerinfo = $modinfo->get_cm((int)$marker->id);
-                    $markerdata = $completion->get_data($markerinfo, false, $userid);
-                    if ((int)$markerdata->completionstate !== COMPLETION_INCOMPLETE) {
-                        $completion->update_state($markerinfo, COMPLETION_INCOMPLETE, $userid, false);
-                        $confirmed = $completion->get_data($markerinfo, false, $userid);
-                        if ((int)$confirmed->completionstate !== COMPLETION_INCOMPLETE) {
-                            throw new \coding_exception('Moodle did not clear a certificate marker for an unapproved issue.');
-                        }
+                // clear it even when there are no issue rows left to delete.
+                if ($marker && $markerneedsreset) {
+                    $completion->update_state($markerinfo, COMPLETION_INCOMPLETE, $userid, false);
+                    $confirmed = $completion->get_data($markerinfo, false, $userid);
+                    if ((int)$confirmed->completionstate !== COMPLETION_INCOMPLETE) {
+                        throw new \coding_exception('Moodle did not clear a certificate marker for an unapproved issue.');
                     }
                 }
 
