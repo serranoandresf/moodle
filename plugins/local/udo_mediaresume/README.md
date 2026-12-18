@@ -7,7 +7,7 @@ This local Moodle plugin prototype stores the last server-confirmed position of 
 ## What it does
 
 - Registers an AMD controller only on visible Page activities for authenticated, non-guest users who can view the activity.
-- Detects HTML5 audio/video sources served from the same Moodle origin and Page file area, whether Moodle uses slash-argument URLs or the `?file=` URL form. External-domain media is ignored.
+- Detects HTML5 audio/video sources served from the same Moodle origin and Page file area, whether Moodle uses slash-argument URLs or the `?file=` URL form. External-domain media is ignored. The server separately verifies that the exact filename is an embedded `src` reference inside the Page content; a filename appearing only in ordinary text or `data-src` is rejected.
 - Uses Moodle core/ajax external services, not a custom unauthenticated endpoint.
 - Stores progress in PostgreSQL by user, course module, filename and Moodle content hash.
 - Uses optimistic version numbers and Moodle locks so one device cannot silently overwrite a newer server-confirmed position.
@@ -27,20 +27,20 @@ This local Moodle plugin prototype stores the last server-confirmed position of 
 
 ## Manual QA matrix
 
-1. Open a Page containing an audio file while logged in as a normal student; test both slash-argument and `?file=` Moodle URL formats where the server supports them.
-2. Play for 45–60 seconds and pause. Confirm the UI reports a server acknowledgement.
-3. Open the same Page as the same student on a second browser/device. Resume from the last confirmed point.
-4. Keep both devices open. Save progress on the first; attempt a stale save from the second. The stale client must receive a conflict and must not overwrite the newer record.
-5. Disconnect the network while playing. The UI must report that the last update was not confirmed; restore connectivity and confirm the initial lookup can be retried.
-6. If a saved position exists, use Start from the beginning; confirm the server records position zero.
-7. Pause or seek while a save request is in flight; confirm one final forced position is saved after the current request settles.
-6. When previous progress exists, choose Start from the beginning; confirm that zero is saved to the server and the old position is not offered again.
-7. Start playback while the initial lookup is still pending; when progress is found, playback must pause and the learner must choose Resume or Start from the beginning.
-6. Replace the file with different content. The old position must not be applied to the new content hash.
-7. Seek to the end without listening. No grade or activity completion may be generated.
-8. Export and delete user data through Moodle's Privacy API.
-9. Confirm students who cannot view the Page are denied by both endpoints.
-10. Confirm normal Quiz and Assignment completion remain unchanged.
+1. Log in as a normal student and open a visible Page containing one of the UDO embedded audio files. Confirm that external-domain audio and ordinary links are not tracked.
+2. Confirm that an actual `@@PLUGINFILE@@/filename` reference inside an audio/video/source `src` is accepted, while filename-only page text and `data-src` are rejected by the server endpoint.
+3. Play for 45–60 seconds and pause. Confirm that the UI reports a server acknowledgement and the database row is keyed to the current authenticated user, Page module, filename and content hash.
+4. Open the same Page as the same user on a second browser/device. Resume from the last server-confirmed point.
+5. Keep both devices open. Save progress on the first; submit a stale version from the second. The stale request must receive a conflict and must not overwrite the newer record.
+6. Disconnect the network while playing. The UI must report that the last update was not confirmed. Restore connectivity and confirm that the saved progress can be retrieved again.
+7. With previous progress present, choose Start from the beginning. Confirm that zero is saved to the server and the old position is not offered on the next visit.
+8. Start playback while the initial lookup is pending. When a saved position is returned, playback must pause and the learner must choose Resume or Start from the beginning.
+9. Replace the media file with different content but the same filename. Confirm the new content hash receives a separate record and the old position is not applied.
+10. Seek to the end without listening. No grade, certificate gate or activity completion may be generated.
+11. Test pause/seek while a save request is in flight; the final forced position should be sent after the current request settles without an endless retry on network failure.
+12. Export and delete the user's data through Moodle's Privacy API.
+13. Confirm a student who cannot view the Page is denied by both endpoints; a guest and an unauthenticated request must also be denied.
+14. Confirm ordinary Quiz and Assignment completion, grades and certificate eligibility remain unchanged.
 
 ## Installation note
 
