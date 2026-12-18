@@ -262,6 +262,25 @@ jobs:
               "; revision was restored and existing progress was preserved." . PHP_EOL;
           PHP
 
+      - name: Close completed CLI upgrade state in disposable Moodle database
+        working-directory: moodle-core
+        shell: bash
+        run: |
+          php <<'PHP'
+          <?php
+          define('CLI_SCRIPT', true);
+          define('NO_UPGRADE_CHECK', true);
+          require 'config.php';
+          if (!empty($CFG->upgraderunning)) {
+              set_config('upgraderunning', 0);
+              $CFG->upgraderunning = 0;
+          }
+          if (\core\setup::is_upgrade_running()) {
+              throw new RuntimeException('Moodle still reports an active upgrade after CLI installation.');
+          }
+          echo "PASS: completed Moodle upgrade lock cleared in disposable database." . PHP_EOL;
+          PHP
+
       - name: Exercise authenticated Moodle PHP progress APIs
         working-directory: moodle-core
         shell: bash
