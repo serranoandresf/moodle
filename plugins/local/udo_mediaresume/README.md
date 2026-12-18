@@ -1,13 +1,13 @@
 # local_udo_mediaresume — QA scaffold
 
-Status: ALPHA 0.1.0 (plugin version 2026121702) / QA branch only. Not installed in production.
+Status: ALPHA 0.1.0 (plugin version 2026121703) / QA branch only. Not installed in production.
 
 This local Moodle plugin prototype stores the last server-confirmed position of audio/video files embedded in Moodle Page activities. It is designed for the current UDO media layout (Moodle Page file area, itemid 0, root filename).
 
 ## What it does
 
 - Registers an AMD controller only on visible Page activities for authenticated, non-guest users who can view the activity.
-- Detects HTML5 audio/video sources served from the same Moodle origin and Page file area, whether Moodle uses slash-argument URLs or the `?file=` URL form. External-domain media is ignored. The server separately verifies that the exact filename is an embedded `src` reference inside the Page content; a filename appearing only in ordinary text or `data-src` is rejected.
+- Detects HTML5 audio/video sources served from the same Moodle origin and Page file area, whether Moodle uses slash-argument URLs or the `?file=` URL form. External-domain media is ignored. The server separately verifies that the exact filename is an embedded `src` reference inside the Page content; a filename appearing only in ordinary text or `data-src` is rejected. The browser also compares the URL's Moodle context ID with the current Page context ID, so a same-named file from another Page cannot share resume state.
 - Uses Moodle core/ajax external services, not a custom unauthenticated endpoint.
 - Stores progress in PostgreSQL by user, course module, filename and Moodle content hash.
 - Uses optimistic version numbers and Moodle locks so one device cannot silently overwrite a newer server-confirmed position.
@@ -30,6 +30,7 @@ This local Moodle plugin prototype stores the last server-confirmed position of 
 
 1. Log in as a normal student and open a visible Page containing one of the UDO embedded audio files. Confirm that external-domain audio and ordinary links are not tracked.
 2. Confirm that an actual `@@PLUGINFILE@@/filename` reference inside an audio/video/source `src` is accepted, while filename-only page text and `data-src` are rejected by the server endpoint.
+3. Open a second Page with a media file using the same filename. Confirm that the other Page's context ID prevents cross-activity progress reuse.
 3. Play for 45–60 seconds and pause. Confirm that the UI reports a server acknowledgement and the database row is keyed to the current authenticated user, Page module, filename and content hash.
 4. Open the same Page as the same user on a second browser/device. Resume from the last server-confirmed point.
 5. Keep both devices open. Save progress on the first; submit a stale version from the second. The stale request must receive a conflict and must not overwrite the newer record.
