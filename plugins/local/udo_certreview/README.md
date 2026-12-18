@@ -8,7 +8,7 @@ This component implements a separate academic review page for UDO English course
 
 - Course-level capability: `local/udo_certreview:approve`. It has no default archetype grants. An institution administrator must create/assign the Revisor académico role and grant this capability only in the relevant UDO course.
 - Target students are drawn from active course enrolments who can submit UDO Writing tasks. Prior review subjects remain visible in the queue even if their role/enrolment changes, so an old approval can still be invalidated.
-- A reviewer cannot approve their own record. A person with the grading capability is not eligible to be certified as a learner in the same course.
+- A reviewer cannot approve their own record. Anyone with the grading capability or the Revisor académico UDO approval capability is excluded from the student certification candidate list in that course.
 - Reviewer identity comes from Moodle's authenticated session; no reviewer ID is accepted from the browser.
 - Before approval, the server rereads each activity, grade item, final grade, Quiz attempt, Assignment submission, rubric instance/filling, Speaking feedback and per-user completion state.
 - Moodle event observers react to a new/edited Assignment submission, a graded Assignment, a submitted Quiz attempt, a gradebook change/override, and a newly created Custom Certificate issue. A certificate issue is allowed only while the latest UDO approval, evidence hash and manual marker are all current. Otherwise the issue row/code is deleted and a system revocation decision is appended.
