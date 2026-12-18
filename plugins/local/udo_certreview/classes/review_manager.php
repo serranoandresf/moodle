@@ -142,6 +142,7 @@ class review_manager {
      * @return array
      */
     public static function get_candidates(\stdClass $course): array {
+        global $DB;
         $level = self::get_level($course);
         $firstwriting = self::get_cm_by_idnumber(
             (int)$course->id,
@@ -170,6 +171,37 @@ class review_manager {
                 $candidates[$student->id] = $student;
             }
         }
+
+        // Keep previously reviewed target users in the queue even if they later
+        // become inactive or gain a teaching role. This is necessary to inspect,
+        // invalidate or revalidate old approvals; inspect_student() will fail
+        // closed when the person is no longer a valid active learner.
+        $previouslyreviewed = $DB->get_fieldset_select(
+            'local_udo_certreview',
+            'DISTINCT userid',
+            'courseid = :courseid',
+            ['courseid' => $course->id]
+        );
+        foreach ($previouslyreviewed as $targetid) {
+            $targetid = (int)$targetid;
+            if (isset($candidates[$targetid])) {
+                continue;
+            }
+            $student = $DB->get_record('user', [
+                'id' => $targetid,
+                'deleted' => 0,
+            ], 'id, firstname, lastname', IGNORE_MISSING);
+            if ($student) {
+                $candidates[$targetid] = $student;
+            }
+        }
+
+        uasort($candidates, static function(\stdClass $a, \stdClass $b): int {
+            return strcmp(
+                core_text::strtolower(fullname($a)),
+                core_text::strtolower(fullname($b))
+            );
+        });
         return $candidates;
     }
 
