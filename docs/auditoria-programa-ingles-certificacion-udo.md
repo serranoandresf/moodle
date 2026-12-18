@@ -20,6 +20,11 @@ Esta actualización sustituye el estado operativo anterior cuando se refiera a l
 - Se añadió en QA el ejecutable `moodle-backup-verify` para comprobar legibilidad del archivo y del índice de un dump PostgreSQL antes de cualquier restauración. Es un control parcial: no demuestra consistencia de la base con `moodledata`, ni una restauración completa. La rama no está desplegada.
 - La restauración `moodle-restore` es destructiva: elimina el esquema público de PostgreSQL y sustituye el contenido del directorio `moodledata`. No debe probarse sobre producción. La existencia de copias diarias no sustituye un simulacro de restauración aislado.
 
+### Progreso multimedia — nuevo prototipo de QA
+Se creó el plugin local Alpha `local_udo_mediaresume` para guardar la última posición confirmada de audios de Moodle Page, con servicios AJAX autenticados, hash de archivo, control de concurrencia y exportación/eliminación por Privacy API. El módulo pide elegir reanudar o empezar desde cero, distingue fallos de sincronización y no concede nota ni finalización. Incluye controles para impedir que se registren fuentes externas al mismo origen Moodle.
+
+El prototipo no está instalado ni ejecutado en producción o staging. El AMD build continúa provisional y requiere Grunt; la instalación, PHP/JS lint completo, pruebas AJAX, roles, privacidad y recuperación entre dispositivos permanecen pendientes. El requisito original de reanudación **sigue en HOLD** hasta superar QA-10.
+
 ### Estado curricular que sigue limitando la certificación
 - Los bancos GIFT A1 consolidados (270 práctica y 120 evaluación) no están verificados como importados a producción ni reconciliados ID por ID con los cuestionarios creados por el constructor.
 - Los materiales A2–C2 disponibles continúan documentados como paquetes piloto de montaje; no existe evidencia de que los GIFT fuente completos se hayan importado como bancos y actividades Moodle aceptadas.
