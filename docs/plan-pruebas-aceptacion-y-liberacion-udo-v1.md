@@ -126,6 +126,13 @@ Verificar que:
 
 **Aprobación:** restauración exitosa, conteos y evidencias consistentes y acta de prueba archivada. La existencia de un archivo subido por sí sola no cumple esta prueba.
 
+### QA-08 — Seguridad, privacidad y accesibilidad
+**Prioridad:** alta/bloqueante según el hallazgo.
+
+Revisar TLS, recuperación de contraseña, MFA, sesiones, límites de intentos, permisos de archivos, segregación de datos, exportación y eliminación, políticas de retención, tratamiento de datos sensibles, subtítulos/transcripciones, navegación por teclado, contraste, lector de pantalla y uso móvil.
+
+**Aprobación:** hallazgos críticos resueltos y controles/documentos aprobados por el responsable competente.
+
 ### QA-09 — Migración de paquetes fuente y bancos de preguntas
 **Prioridad:** bloqueante antes de declarar un nivel íntegramente migrado.
 
@@ -143,22 +150,19 @@ Verificar que:
 **Prioridad:** bloqueante para declarar reanudación multimedia disponible.
 
 1. Ejecutar `bash plugins/local/udo_mediaresume/tests/lint.sh` en un entorno de desarrollo con PHP, Node y Python.
-2. Instalar el plugin en un Moodle 5.2.6 aislado; comprobar XMLDB, descubrimiento de servicios y carga del AMD.
+2. Instalar el plugin en un Moodle 5.2.6 aislado; comprobar XMLDB, descubrimiento de servicios y carga del AMD compilado mediante Grunt.
 3. Probar consulta/guardado con estudiante autenticado y denegación con invitado, usuario sin matrícula/acceso o actividad oculta.
-4. Confirmar que un audio se reanuda en otro dispositivo desde la última confirmación y que el recurso con hash distinto empieza sin heredar posición.
-5. Simular dos dispositivos con versión obsoleta: el servidor debe devolver conflicto y conservar la última versión.
-6. Interrumpir la red: la interfaz debe distinguir el último guardado confirmado de cualquier avance local no confirmado.
-7. Adelantar el reproductor al final: no debe generar calificación ni completar una actividad de Listening.
-8. Exportar y borrar el progreso por Privacy API y verificar que no se borren las calificaciones ni intentos nativos de Moodle.
+4. Confirmar que un audio se reanuda en otro dispositivo desde la última confirmación y que un recurso con hash distinto no hereda una posición anterior.
+5. Simular dos dispositivos con versión obsoleta: el servidor debe devolver conflicto y conservar la última versión confirmada.
+6. Interrumpir la red durante la reproducción: la interfaz debe distinguir el último guardado confirmado de cualquier avance local no confirmado; recuperar conexión y probar el reintento.
+7. Cuando exista un avance previo, elegir **Reanudar** y confirmar que usa la última posición. Elegir **Empezar desde el inicio** y comprobar que el servidor confirma la posición cero.
+8. Probar un avance guardado dentro de los últimos 1,5 segundos del archivo: la interfaz debe ofrecer reproducir desde el inicio y no saltar a un final inmediato.
+9. Pausar o buscar una posición mientras hay un guardado en curso; la última posición debe enviarse una vez termine la petición actual, sin bucle de reintentos ni sobrescritura de una versión más nueva.
+10. Iniciar la reproducción mientras la consulta inicial de progreso sigue pendiente: si se encuentra un avance anterior, el reproductor debe pausar y presentar la elección sin sobrescribir el registro.
+11. Adelantar el reproductor hasta el final sin escuchar: no debe generar calificación ni completar una actividad de Listening.
+12. Exportar y borrar el progreso por Privacy API y verificar que no se borren calificaciones ni intentos nativos de Moodle.
 
-**Aprobación:** instalación limpia, pruebas de seguridad/privacidad y de dos dispositivos superadas, con logs y evidencias archivadas. La creación del plugin o una prueba de sintaxis no constituye aceptación funcional.
-
-### QA-08 — Seguridad, privacidad y accesibilidad
-**Prioridad:** alta/bloqueante según el hallazgo.
-
-Revisar TLS, recuperación de contraseña, MFA, sesiones, límites de intentos, permisos de archivos, segregación de datos, exportación y eliminación, políticas de retención, tratamiento de datos sensibles, subtítulos/transcripciones, navegación por teclado, contraste, lector de pantalla y uso móvil.
-
-**Aprobación:** hallazgos críticos resueltos y controles/documentos aprobados por el responsable competente.
+**Aprobación:** instalación limpia, pruebas de seguridad/privacidad, conectividad y dos dispositivos superadas, con logs y evidencias archivadas. La creación del plugin o una prueba de sintaxis no constituye aceptación funcional. El plugin sigue en Alpha y no está instalado en producción.
 
 ## 4. Gate de liberación
 
