@@ -74,12 +74,13 @@ El verificador solo lee/descarga el archivo y crea archivos temporales locales q
 ## 4. Pruebas realizadas aquí
 
 - `bash -n` sobre el nuevo script: **PASS**.
-- Prueba local sintética con un archivo tar.gz de muestra, una estructura `moodledata/filedir` y un comando `pg_restore` simulado: **PASS**.\n- Pruebas negativas: se rechazó un archivo sin `moodledata/filedir`, un archivo gzip/tar corrupto y una clave de día no válida: **PASS**.
+- Prueba local sintética con un archivo tar.gz de muestra, un archivo real en la estructura content-addressed `moodledata/filedir/ab/<hash>` y un comando `pg_restore` simulado: **PASS**.
+- Pruebas negativas: se rechazó una copia sin archivos reales en `filedir`, un dump PostgreSQL con tabla de contenido vacía, un archivo gzip/tar corrupto y una clave de día no válida: **PASS**.
 - No se usó un archivo de producción, credenciales S3 ni la base de datos de la Universidad.
 - No se ha ejecutado el verificador dentro del contenedor de producción; la herramienta solo está en esta rama.
 - No se ha probado una restauración completa.
 
-La prueba sintética valida el control de flujo y las comprobaciones básicas del script, pero no sustituye una ejecución con un archivo real.
+La prueba sintética valida el flujo, la comprobación de archivos reales en el filedir y el rechazo de un dump sin entradas PostgreSQL. No sustituye una ejecución con un respaldo real del bucket ni una restauración completa.
 
 ## 5. Acciones pendientes para aprobar recuperación
 
