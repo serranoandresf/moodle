@@ -188,27 +188,88 @@ function umi_english_certificate_ensure_academic_approval(
 
     require_once($CFG->dirroot . '/course/lib.php');
     require_once($CFG->dirroot . '/course/modlib.php');
-    require_once($CFG->dirroot . '/lib/gradelib.php');
+    require_once($CFG->dirroot . '/lib/accesslib.php');
     require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
     require_once($CFG->dirroot . '/completion/completion_aggregation.php');
+    require_once($CFG->libdir . '/resourcelib.php');
 
     $idnumber = 'UDO-ENG-' . $level . '-CERT-APPROVAL';
-    $name = 'Aprobación académica final — Inglés ' . $level;
-    $availability = [
-        'op' => '&',
-        'c' => array_map(static fn(int $cmid): array => [
-            'type' => 'completion',
-            'cm' => $cmid,
-            'e' => 1,
-        ], $requiredcmids),
-        'showc' => array_fill(0, count($requiredcmids), true),
-    ];
-    $availabilityjson = json_encode($availability);
-    if (!$availabilityjson) {
-        throw new coding_exception('Could not encode academic approval availability for ' . $idnumber);
+    $legacyidnumber = $idnumber . '-LEGACY';
+    $name = 'Marcador de aprobación académica — Inglés ' . $level;
+    $intro = '<p>Marcador interno de finalización académica. No es una actividad para el estudiante ni se puede completar desde la interfaz normal.</p>';
+    $pagecontent = '<h3>Marcador interno de aprobación académica</h3>'
+        . '<p>Esta página está oculta y tiene finalización manual. El componente local UDO Academic Review registra el visto bueno únicamente después de volver a comprobar en el servidor todas las evidencias académicas del estudiante.</p>'
+        . '<p>No marcar manualmente esta actividad. No constituye una calificación ni una evidencia de Listening, Writing o Speaking.</p>';
+
+    $pagemodule = $DB->get_record('modules', ['name' => 'page'], 'id', MUST_EXIST);
+    $cm = $DB->get_record('course_modules', [
+        'course' => $course->id,
+        'idnumber' => $idnumber,
+    ], '*', IGNORE_MISSING);
+
+    // Migrate the former Assignment sign-off out of the stable idnumber. Its
+    // grade can no longer trigger certificate issuance.
+    if ($cm) {
+        $currentmodulename = $DB->get_field('modules', 'name', ['id' => $cm->module], IGNORE_MISSING);
+        if ($currentmodulename !== 'page') {
+            $legacyexists = $DB->record_exists('course_modules', [
+                'course' => $course->id,
+                'idnumber' => $legacyidnumber,
+            ]);
+            $newlegacyid = $legacyexists ? ($legacyidnumber . '-' . (int)$cm->id) : $legacyidnumber;
+            $DB->set_field('course_modules', 'idnumber', $newlegacyid, ['id' => $cm->id]);
+
+            $oldcriterion = \completion_criteria_activity::fetch([
+                'course' => $course->id,
+                'moduleinstance' => (int)$cm->id,
+            ]);
+            if ($oldcriterion) {
+                $oldcriterion->delete();
+            }
+
+            $DB->set_field('course_modules', 'availability', null, ['id' => $cm->id]);
+            $DB->set_field('course_modules', 'visible', 0, ['id' => $cm->id]);
+            $DB->set_field('course_modules', 'visibleoncoursepage', 0, ['id' => $cm->id]);
+            $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_NONE, ['id' => $cm->id]);
+            $cm = false;
+        }
     }
 
-    $module = $DB->get_record('modules', ['name' => 'assign'], 'id', MUST_EXIST);
+    // Hide any previously migrated Assignment record; it is retained only for
+    // historical traceability and is not a certificate prerequisite.
+    $legacycm = $DB->get_record('course_modules', [
+        'course' => $course->id,
+        'idnumber' => $legacyidnumber,
+    ], '*', IGNORE_MISSING);
+    if ($legacycm) {
+        $DB->set_field('course_modules', 'availability', null, ['id' => $legacycm->id]);
+        $DB->set_field('course_modules', 'visible', 0, ['id' => $legacycm->id]);
+        $DB->set_field('course_modules', 'visibleoncoursepage', 0, ['id' => $legacycm->id]);
+        $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_NONE, ['id' => $legacycm->id]);
+
+        $legacycontext = context_module::instance((int)$legacycm->id);
+        foreach ($DB->get_records('role', [], 'sortorder ASC') as $role) {
+            assign_capability('mod/assign:grade', CAP_PROHIBIT, (int)$role->id, $legacycontext->id, true);
+        }
+
+        $legacyassignment = $DB->get_record('assign', ['id' => $legacycm->instance], '*', IGNORE_MISSING);
+        if ($legacyassignment) {
+            $legacygradeitem = \grade_item::fetch([
+                'itemtype' => 'mod',
+                'itemmodule' => 'assign',
+                'iteminstance' => (int)$legacyassignment->id,
+                'itemnumber' => 0,
+            ]);
+            if ($legacygradeitem) {
+                $legacygradeitem->hidden = 1;
+                $legacygradeitem->aggregationcoef = 0.0;
+                $legacygradeitem->aggregationcoef2 = 0.0;
+                $legacygradeitem->weightoverride = 1;
+                $legacygradeitem->update();
+            }
+        }
+    }
+
     $cm = $DB->get_record('course_modules', [
         'course' => $course->id,
         'idnumber' => $idnumber,
@@ -216,69 +277,41 @@ function umi_english_certificate_ensure_academic_approval(
 
     if (!$cm) {
         course_create_sections_if_missing($course->id, [7]);
-        $intro = '<h3>Control interno del equipo académico</h3>'
-            . '<p>Esta actividad no requiere una entrega del estudiante. Se habilita cuando se han completado los cuestionarios y las tareas obligatorias de Writing y Speaking.</p>'
-            . '<p>La coordinación académica debe revisar las evidencias y las calificaciones finales conforme a la política institucional vigente. Solo debe registrar <strong>100/100 — APROBADO</strong> cuando autorice la finalización del nivel. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión del certificado.</p>'
-            . '<p>El valor 100/100 es una marca administrativa de autorización, no una ponderación académica ni una nota global del estudiante.</p>';
-
         $moduleinfo = (object)[
-            'modulename' => 'assign',
-            'module' => (int)$module->id,
+            'modulename' => 'page',
+            'module' => (int)$pagemodule->id,
             'course' => (int)$course->id,
             'section' => 7,
             'name' => $name,
             'intro' => $intro,
             'introformat' => FORMAT_HTML,
-            'alwaysshowdescription' => 1,
-            'submissiondrafts' => 0,
-            'requiresubmissionstatement' => 0,
-            'nosubmissions' => 1,
-            'sendnotifications' => 0,
-            'sendlatenotifications' => 0,
-            'sendstudentnotifications' => 0,
-            'allowsubmissionsfromdate' => 0,
-            'duedate' => 0,
-            'cutoffdate' => 0,
-            'gradingduedate' => 0,
-            'teamsubmission' => 0,
-            'requireallteammemberssubmit' => 0,
-            'preventsubmissionnotingroup' => 0,
-            'blindmarking' => 0,
-            'markingworkflow' => 0,
-            'markingallocation' => 0,
-            'attemptreopenmethod' => 'manual',
-            'maxattempts' => -1,
-            'grade' => 100,
-            'assignsubmission_onlinetext_enabled' => 0,
-            'assignsubmission_onlinetext_wordlimit' => 0,
-            'assignsubmission_file_enabled' => 0,
-            'assignsubmission_file_maxfiles' => 0,
-            'assignsubmission_file_maxsizebytes' => 0,
-            'assignsubmission_file_filetypes' => '',
-            'assignfeedback_comments_enabled' => 1,
-            'assignfeedback_file_enabled' => 0,
-            'assignfeedback_editpdf_enabled' => 0,
-            'visible' => 1,
-            'visibleoncoursepage' => 1,
+            'page' => [
+                'text' => $pagecontent,
+                'format' => FORMAT_HTML,
+                'itemid' => 0,
+            ],
+            'display' => RESOURCELIB_DISPLAY_AUTO,
+            'popupwidth' => 620,
+            'popupheight' => 450,
+            'printintro' => 0,
+            'printlastmodified' => 0,
+            'revision' => 1,
+            'visible' => 0,
+            'visibleoncoursepage' => 0,
             'cmidnumber' => $idnumber,
             'groupmode' => 0,
             'groupingid' => 0,
-            'showdescription' => 1,
-            'completion' => COMPLETION_TRACKING_AUTOMATIC,
+            'showdescription' => 0,
+            'availability' => null,
+            'completion' => COMPLETION_TRACKING_MANUAL,
             'completionview' => 0,
-            'completionusegrade' => 1,
-            'completiongradeitemnumber' => 0,
-            'completionpassgrade' => 1,
-            'completionsubmit' => 0,
             'completionexpected' => 0,
-            'completionunlocked' => 1,
-            'availability' => $availabilityjson,
         ];
 
         $previoususer = $USER;
         $USER = get_admin();
         try {
-            $created = add_moduleinfo($moduleinfo, $course);
+            add_moduleinfo($moduleinfo, $course);
         } finally {
             $USER = $previoususer;
         }
@@ -288,68 +321,50 @@ function umi_english_certificate_ensure_academic_approval(
         ], '*', MUST_EXIST);
     }
 
-    $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', MUST_EXIST);
-    $assignmentchanges = false;
+    $page = $DB->get_record('page', ['id' => $cm->instance], '*', MUST_EXIST);
+    $pagechanges = false;
     foreach ([
         'name' => $name,
-        'grade' => 100,
-        'nosubmissions' => 1,
-        'completionsubmit' => 0,
+        'intro' => $intro,
         'introformat' => FORMAT_HTML,
+        'content' => $pagecontent,
+        'contentformat' => FORMAT_HTML,
     ] as $field => $value) {
-        if ((string)$assignment->{$field} !== (string)$value) {
-            $assignment->{$field} = $value;
-            $assignmentchanges = true;
+        if ((string)$page->{$field} !== (string)$value) {
+            $page->{$field} = $value;
+            $pagechanges = true;
         }
     }
-    $intro = '<h3>Control interno del equipo académico</h3>'
-        . '<p>Esta actividad no requiere una entrega del estudiante. Se habilita cuando se han completado los cuestionarios y las tareas obligatorias de Writing y Speaking.</p>'
-        . '<p>La coordinación académica debe revisar las evidencias y las calificaciones finales conforme a la política institucional vigente. Solo debe registrar <strong>100/100 — APROBADO</strong> cuando autorice la finalización del nivel. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión del certificado.</p>'
-        . '<p>El valor 100/100 es una marca administrativa de autorización, no una ponderación académica ni una nota global del estudiante.</p>';
-    if ((string)$assignment->intro !== $intro) {
-        $assignment->intro = $intro;
-        $assignmentchanges = true;
-    }
-    if ($assignmentchanges) {
-        $assignment->timemodified = time();
-        $DB->update_record('assign', $assignment);
+    if ($pagechanges) {
+        $page->timemodified = time();
+        $DB->update_record('page', $page);
     }
 
     foreach ([
-        'availability' => $availabilityjson,
-        'visible' => 1,
-        'visibleoncoursepage' => 1,
-        'completion' => COMPLETION_TRACKING_AUTOMATIC,
-        'completiongradeitemnumber' => 0,
-        'completionpassgrade' => 1,
+        'availability' => null,
+        'visible' => 0,
+        'visibleoncoursepage' => 0,
+        'completion' => COMPLETION_TRACKING_MANUAL,
+        'completionview' => 0,
+        'completionusegrade' => 0,
+        'completiongradeitemnumber' => null,
+        'completionpassgrade' => 0,
     ] as $field => $value) {
         $DB->set_field('course_modules', $field, $value, ['id' => $cm->id]);
     }
 
-    $gradeitem = \grade_item::fetch([
-        'itemtype' => 'mod',
-        'itemmodule' => 'assign',
-        'iteminstance' => $assignment->id,
-        'itemnumber' => 0,
-    ]);
-    if (!$gradeitem) {
-        throw new coding_exception('Could not find academic approval grade item for ' . $idnumber);
-    }
-    // This is an internal approval flag, not part of the student's course score.
-    // Hide it from learner grade reports and set its aggregation weight to zero.
-    $gradeitem->grademax = 100;
-    $gradeitem->gradepass = 100;
-    $gradeitem->aggregationcoef = 0.0;
-    $gradeitem->aggregationcoef2 = 0.0;
-    $gradeitem->weightoverride = 1;
-    $gradeitem->hidden = 1;
-    $gradeitem->update();
-
-    if ((float)$gradeitem->gradepass !== 100.0
-        || (float)$gradeitem->aggregationcoef !== 0.0
-        || (int)$gradeitem->weightoverride !== 1
-        || (int)$gradeitem->hidden === 0) {
-        throw new coding_exception('Academic sign-off must be pass-marked at 100, hidden from learners and excluded from grade aggregation: ' . $idnumber);
+    // A normal user must not be able to mark this hidden manual Page complete.
+    // The reviewer component sets completion for the target student through
+    // completion_info::update_state() only after server-side evidence validation.
+    $markercontext = context_module::instance((int)$cm->id);
+    foreach ($DB->get_records('role', [], 'sortorder ASC') as $role) {
+        assign_capability(
+            'moodle/course:togglecompletion',
+            CAP_PROHIBIT,
+            (int)$role->id,
+            $markercontext->id,
+            true
+        );
     }
 
     $criterion = \completion_criteria_activity::fetch([
@@ -359,12 +374,11 @@ function umi_english_certificate_ensure_academic_approval(
     if (!$criterion) {
         $criterion = new \completion_criteria_activity();
         $criterion->course = (int)$course->id;
-        $criterion->module = 'assign';
+        $criterion->module = 'page';
         $criterion->moduleinstance = (int)$cm->id;
         $criterion->insert();
     }
 
-    // The course as a whole requires every activity criterion, including this sign-off.
     $overall = new \completion_aggregation(['course' => $course->id, 'criteriatype' => null]);
     $overall->setMethod(COMPLETION_AGGREGATION_ALL);
     $overall->save();
@@ -375,6 +389,7 @@ function umi_english_certificate_ensure_academic_approval(
     $activity->setMethod(COMPLETION_AGGREGATION_ALL);
     $activity->save();
 
+    rebuild_course_cache($course->id, true);
     return (int)$cm->id;
 }
 
