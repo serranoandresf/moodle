@@ -44,6 +44,7 @@ final class revalidate_approvals extends \core\task\scheduled_task {
 
         $checked = 0;
         $invalidated = 0;
+        $residualissuesremoved = 0;
         foreach ($approvals as $approval) {
             $course = get_course((int)$approval->courseid, IGNORE_MISSING);
             if (!$course || !preg_match('/^UDO-ENG-(A1|A2|B1|B2|C1|C2)$/', (string)$course->idnumber)) {
@@ -58,7 +59,8 @@ final class revalidate_approvals extends \core\task\scheduled_task {
                     'Scheduled reconciliation found a Custom Certificate issue after a recorded UDO revocation.'
                 );
                 if ($residual > 0) {
-                    $invalidated += $residual;
+                    $invalidated++;
+                    $residualissuesremoved += $residual;
                     mtrace('UDO certreview: removed ' . $residual
                         . ' residual public certificate issue(s) after revoke for course '
                         . (int)$approval->courseid . ', target user ' . (int)$approval->userid . '.');
@@ -98,6 +100,7 @@ final class revalidate_approvals extends \core\task\scheduled_task {
         }
 
         mtrace('UDO certreview reconciliation: checked=' . $checked
-            . '; invalidated=' . $invalidated . '.');
+            . '; invalidated records=' . $invalidated
+            . '; residual public issue rows removed=' . $residualissuesremoved . '.');
     }
 }
