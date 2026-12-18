@@ -23,3 +23,5 @@ $string['use_server_position'] = 'Usar avance del servidor ({$a})';
 $string['locktimeout'] = 'No se pudo bloquear el registro de progreso. Vuelve a intentarlo.';
 
 $string['start_over_button'] = 'Empezar desde el inicio';
+
+$string['resume_near_end'] = 'El avance guardado está prácticamente al final del recurso. Puedes volver a reproducirlo desde el inicio.';
