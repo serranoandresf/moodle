@@ -260,6 +260,11 @@ jobs:
                   $unitQuizCm = $getcm('UDO-ENG-' . $level . '-Q-U' . $unitnumber);
                   $unitQuiz = $DB->get_record('quiz', ['id' => $unitQuizCm->instance], '*', MUST_EXIST);
                   $unitQuizGrade = $getGrade('quiz', (int)$unitQuiz->id);
+                  $unitQuestionCount = $DB->count_records('quiz_slots', ['quizid' => $unitQuiz->id]);
+                  if ($unitQuestionCount !== 12) {
+                      throw new RuntimeException('Expected 12 unit questions for ' . $level . '/' . $unitnumber
+                          . ', found ' . $unitQuestionCount);
+                  }
                   $assertGrade($unitQuizGrade, 100.0, 70.0, $level . ' unit quiz ' . $unitnumber);
                   if ((int)$unitQuiz->attempts !== 0
                       || (int)$unitQuizCm->completion !== COMPLETION_TRACKING_AUTOMATIC
@@ -325,6 +330,11 @@ jobs:
                   'iteminstance' => $quiz->id,
                   'itemnumber' => 0,
               ]);
+              $capstoneQuestionCount = $DB->count_records('quiz_slots', ['quizid' => $quiz->id]);
+              if ($capstoneQuestionCount !== 15) {
+                  throw new RuntimeException('Expected 15 capstone questions for ' . $level
+                      . ', found ' . $capstoneQuestionCount);
+              }
               if ((int)$quiz->attempts !== 1 || (int)$quiz->grademethod !== (int)QUIZ_GRADEHIGHEST
                   || (string)$quiz->preferredbehaviour !== 'deferredfeedback'
                   || (int)$quiz->shuffleanswers !== 1
