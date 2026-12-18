@@ -146,8 +146,8 @@ function umi_english_quality_writing(stdClass $course, string $level, int $unit,
 
     $manager = get_grading_manager(context_module::instance((int)$cm->id), 'mod_assign', 'submissions');
     $controller = $manager->get_controller('rubric');
-    if (!$controller || !$controller->get_definition(true)) {
-        throw new coding_exception('No active analytic rubric for ' . $idnumber . '.');
+    if (!$controller || $manager->get_active_method() !== 'rubric' || !$controller->get_definition(true)) {
+        throw new coding_exception('No active analytic rubric method/definition for ' . $idnumber . '.');
     }
 
     $assignment->grade = 16;
@@ -268,8 +268,8 @@ function umi_english_quality_final_skill(stdClass $course, string $level, string
 
     $manager = get_grading_manager(context_module::instance((int)$cm->id), 'mod_assign', 'submissions');
     $controller = $manager->get_controller('rubric');
-    if (!$controller || !$controller->get_definition(true)) {
-        throw new coding_exception('No active analytic rubric for final ' . $type . ' in ' . $level . '.');
+    if (!$controller || $manager->get_active_method() !== 'rubric' || !$controller->get_definition(true)) {
+        throw new coding_exception('No active analytic rubric method/definition for final ' . $type . ' in ' . $level . '.');
     }
 
     $assignment->grade = 16;
@@ -455,7 +455,9 @@ function umi_english_quality_audit_post_gate_final_state(): array {
     $hasrubric = static function(stdClass $cm): bool {
         $manager = get_grading_manager(context_module::instance((int)$cm->id), 'mod_assign', 'submissions');
         $controller = $manager->get_controller('rubric');
-        return $controller && (bool)$controller->get_definition(true);
+        return $controller
+            && $manager->get_active_method() === 'rubric'
+            && (bool)$controller->get_definition(true);
     };
     $hascriterion = static function(stdClass $course, stdClass $cm): bool {
         return (bool)\completion_criteria_activity::fetch([
