@@ -39,3 +39,11 @@ $string['privacy:metadata:local_udo_certreview:sequence'] = 'Número secuencial 
 $string['privacy:metadata:local_udo_certreview:previousid'] = 'Referencia a la decisión anterior del mismo expediente.';
 $string['privacy:exportpath'] = 'Historial de revisión académica';
 $string['privacy:deletedmarker'] = 'La eliminación de una decisión aprobatoria también deja sin completar el marcador académico del estudiante; cualquier certificado emitido requiere revisión/revocación por un procedimiento separado.';
+
+$string['approvalstale'] = 'La aprobación previa ya no coincide con las evidencias actuales o el alumno dejó de cumplir algún requisito. No debe tratarse como una aprobación vigente.';
+$string['approvalinvalidated'] = 'Se invalidó la aprobación y el marcador volvió a pendiente. Un certificado PDF/código emitido anteriormente requiere revocación separada.';
+$string['invalidate'] = 'Invalidar aprobación previa';
+$string['invalidationreason'] = 'Motivo de la invalidación';
+$string['notinvalidatable'] = 'No se encontró una aprobación vigente que pueda invalidarse o las evidencias siguen coincidiendo.';
+$string['revalidationrequired'] = 'Las evidencias cambiaron desde la última aprobación. Vuelve a revisar cada elemento antes de registrar una nueva decisión.';
+$string['revalidateapprove'] = 'Revalidar y registrar aprobación';
