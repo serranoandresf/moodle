@@ -619,6 +619,11 @@ class review_manager {
             }
 
             $cmInfo = $modinfo->get_cm((int)$cm->id);
+            if (!$cmInfo->uservisible) {
+                $failures[] = $spec['idnumber'] . ': required activity is not currently visible and available to this learner.';
+                $evidence[] = $row;
+                continue;
+            }
             $completion->update_state($cmInfo, COMPLETION_UNKNOWN, $userid);
             $completiondata = $completion->get_data($cmInfo, false, $userid);
             $row['completionstate'] = (int)$completiondata->completionstate;
