@@ -35,9 +35,9 @@ assert any(
 print("XMLDB install.xml structure: PASS")
 PY
 
-grep -Fq 'use core_external\\external_api;' classes/external/media_base.php
-grep -Fq 'use core_external\\external_function_parameters;' classes/external/get_progress.php
-grep -Fq "'hook' => \\core\\hook\\output\\before_standard_top_of_body_html_generation::class" db/hooks.php
+grep -Fq 'use core_external\external_api;' classes/external/media_base.php
+grep -Fq 'use core_external\external_function_parameters;' classes/external/get_progress.php
+grep -Fq "'hook' => \core\hook\output\before_standard_top_of_body_html_generation::class" db/hooks.php
 grep -Fq "media.addEventListener('seeked'" amd/src/mediaresume.js
 grep -Fq "self::validate_context(\$context);" classes/external/media_base.php
 
