@@ -20,8 +20,9 @@ El campus de producción se observó en línea; los seis cursos piloto están co
 | QBN-01 | Bancos de preguntas | HOLD | GIFT A1 270+120; bancos A2/B1/B2/C1/C2 y mapas fuente documentados | Importación en entorno aislado, categorías, respuestas, duplicados, revisión docente y validación por rol |
 | GATE-01 | Configuración final tras gates | IMPLEMENTADO EN QA / no ejecutado | Rutina `umi_english_quality_audit_post_gate_final_state()` en rama QA | Ejecutar en staging y archivar resultado 100% sin excepciones para A1–C2 |
 | ROLE-01 | Permiso del Revisor académico | BLOCKED | Ítem de sign-off oculto y de ponderación cero; no se demostró permiso exclusivo | Rol y capabilities probados con docente/revisor independientes |
-| PRG-01 | Persistencia de progreso | NOT RUN | Volúmenes persistentes y tracking configurado | Curso, quiz y Writing conservan estado/nota entre sesiones y dispositivos |
-| AUD-01 | Listening/Speaking | HOLD | Audios sintéticos locales de práctica; tareas finales humanas configuradas; guiones y brechas de fuentes documentadas | Audio autorizado y aprobado, tareas orales reales, rúbricas, privacidad y pruebas móviles |
+| PRG-01 | Persistencia de progreso de actividades | NOT RUN | PostgreSQL y volumen Moodle persistentes; intentos, calificaciones y entregas usan actividades nativas | Quiz interrumpido, Writing guardado y finalización recuperados entre sesiones/dispositivos con cuentas independientes |
+| MED-01 | Reanudación multimedia | BLOCKED | Audio HTML5 en páginas; finalización por vista; no se encontró captura de `currentTime` ni sincronización al servidor; no hay video integrado en constructores | Progreso multimedia guardado en PostgreSQL y reanudado en otro dispositivo; no marcar Listening por abrir la página |
+| AUD-01 | Listening/Speaking | HOLD | Audios sintéticos locales de práctica; las páginas se completan por vista y no prueban escucha; tareas finales humanas configuradas | Audio autorizado y aprobado, tareas orales reales, rúbricas, privacidad y pruebas móviles |
 | CERT-01 | Certificado interno | HOLD | Custom Certificate y condiciones por actividad/sign-off configurados | Pruebas sintéticas de bloqueo, aprobación, PDF, código/QR e historial |
 | BAK-01 | Copias nocturnas | PASS de subida observada | Siete subidas 11–17/12 registradas | Verificación real de archivo y antigüedad automatizada |
 | RST-01 | Restauración | NOT RUN / crítico | Script de restore identificado como destructivo; verificador parcial creado en QA | Simulacro aislado con DB/volumen separados y verificación de archivos, notas e intentos |
@@ -44,9 +45,9 @@ El campus de producción se observó en línea; los seis cursos piloto están co
 
 1. Ejecutar y corregir la auditoría técnica post-gate en un entorno Moodle de prueba disponible y aislado.
 2. Resolver el permiso exclusivo de Revisor académico y comprobar separación de funciones.
-3. Ejecutar QA-01 a QA-06 con cuentas sintéticas independientes, incluidos progreso entre dispositivos y bloqueo del certificado.
-4. Inspeccionar un backup real sin restaurar; preparar restauración aislada solo en infraestructura de prueba ya disponible y sin costo adicional.
-5. Reconciliar GIFT, actividades, guías y audios por nivel; mantener las fuentes no aprobadas sin publicar.
+3. Diseñar e implementar el plugin local de reanudación multimedia; probar primero audio y después video.
+4. Ejecutar QA-01 a QA-09 con cuentas sintéticas independientes, incluyendo recuperación entre dispositivos, bloqueo de certificados y reconciliación de fuentes.
+5. Inspeccionar un backup real sin restaurar; preparar restauración aislada solo en infraestructura de prueba ya disponible y sin costo adicional.
 6. Resolver documentación, políticas y decisiones legales antes de permitir certificación oficial.
 
 ## Protección de costos y producción
