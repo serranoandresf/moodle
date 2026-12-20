@@ -10,6 +10,7 @@ La auditoría del código de producción confirmó que el módulo Moodle `mod_cu
 **Regla operativa obligatoria mientras no exista autorización escrita:**
 - No crear actividades de credenciales nuevas.
 - Mantener las actividades heredadas ocultas para estudiantes.
+- Mantener oculta para estudiantes la actividad de aprobación académica interna, conservando su criterio de finalización y su nota para revisión autorizada.
 - Mantener `issueautomatically = 0), `verifyany = 0) y `verifyallcertificates = 0`.
 - Mantener desactivadas las notificaciones de emisión.
 - Informar expresamente que la finalización Moodle solo registra progreso técnico/formativo y no genera certificado ni constancia.
