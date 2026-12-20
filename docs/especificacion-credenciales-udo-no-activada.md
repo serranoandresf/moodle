@@ -111,3 +111,22 @@ No instalar un plugin de certificados ni publicar un botón de «Descargar certi
 - exista autorización escrita de liberación.
 
 Mientras tanto, Moodle puede mantener un registro interno de finalización del piloto A1, descrito de forma explícita como progreso formativo sin reconocimiento oficial.
+
+## 14. Registros de emisión anteriores — control separado
+
+Desactivar la emisión automática o la verificación pública no elimina las filas históricas de emisión almacenadas por Moodle Custom Certificate, ni elimina por sí solo los PDF que se hayan conservado o descargado. La versión del plugin incluida en la imagen implementa dos controles distintos:
+
+- La verificación general del sitio (`verifyallcertificates`) permite a una persona verificar cualquier código sin acceder a una actividad concreta.
+- La verificación de una actividad (`verifyany`) permite verificar por enlace de QR/código sin iniciar sesión. Cuando está desactivada, Moodle exige inicio de sesión y la capacidad de verificación correspondiente para esa actividad.
+
+En la propuesta de cierre preventivo ambas opciones quedan deshabilitadas. Esto restringe el acceso público, pero **no revoca ni elimina automáticamente los registros existentes**.
+
+Antes de aprobar la liberación:
+1. Realizar una consulta de solo lectura para contar los registros existentes en la tabla de emisiones de Custom Certificate, sin exportar nombres, documentos, códigos ni PDFs.
+2. Si el conteo es mayor que cero, identificar con el responsable legal y académico qué estado corresponde a esos documentos; no borrarlos ni marcarlos como inválidos automáticamente.
+3. Verificar las opciones global e individuales y probar en ventana anónima que no sea posible verificar ningún código por la ruta general ni por un QR individual.
+4. Probar con una cuenta autenticada sin la capacidad correspondiente y con una cuenta autorizada; conservar evidencia de ambas decisiones de acceso.
+5. Inventariar si se conservaron PDFs localmente o si el estudiante pudo descargarlos previamente; desactivar una ruta web no permite retirar copias ya descargadas.
+6. No declarar que “no se emitieron certificados” hasta haber verificado el conteo y la evidencia histórica.
+
+En la revisión actual no se ha podido ejecutar una consulta SQL de solo lectura a la base productiva para confirmar el número de emisiones anteriores. Por tanto, el conteo permanece **no verificado**. No se modificó ninguna fila ni se eliminó archivo alguno.
