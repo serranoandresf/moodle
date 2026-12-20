@@ -86,3 +86,14 @@ Antes de declararlo seguro se requiere un segundo diseño y prueba que:
 La posibilidad de almacenar temporalmente una segunda copia debe revisarse contra el espacio libre real del volumen en el momento de ejecutar el procedimiento. No aumentar el volumen ni cambiar el plan sin autorización.
 
 **Estado actualizado:** preflight y sintaxis shell verificados localmente; restauración real y cutover reversible no probados. La recuperación ante desastre sigue sin estar demostrada.
+
+### Validación adicional de tipos de archivo — 19 de diciembre de 2026
+
+Se añadió una comprobación de tipo de entrada del tar antes de extraer el paquete a la carpeta temporal. El procedimiento acepta únicamente directorios y archivos regulares, y rechaza enlaces simbólicos, enlaces duros y archivos especiales.
+
+Prueba local con archivos ficticios:
+- Archivo tar normal con database.dump y archivos regulares de moodledata: aceptado.
+- Archivo tar con un enlace simbólico moodledata/outside hacia /etc: rechazado antes de extracción.
+- La sintaxis del fragmento Bash pasó.
+
+Esta prueba cubre el control de tipo de entrada en un arnés aislado; no es una restauración completa ni modifica los límites de rollback descritos anteriormente.
