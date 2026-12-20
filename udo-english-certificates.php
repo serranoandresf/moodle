@@ -568,6 +568,16 @@ function umi_english_build_completion_certificates(): void {
                 }
             }
 
+            // The academic sign-off is an internal reviewer control, never a learner task.
+            // Keep its completion criterion and grade item intact; only hide the activity.
+            $approvalcm = $DB->get_record('course_modules', [
+                'course' => $course->id,
+                'idnumber' => 'UDO-ENG-' . $spec['level'] . '-CERT-APPROVAL',
+            ], '*', IGNORE_MISSING);
+            if ($approvalcm) {
+                $DB->set_field('course_modules', 'visible', 0, ['id' => $approvalcm->id]);
+            }
+
             umi_english_certificate_refresh_course_copy($course, $spec['idnumber'], $spec['title']);
             rebuild_course_cache($course->id, true);
         }
