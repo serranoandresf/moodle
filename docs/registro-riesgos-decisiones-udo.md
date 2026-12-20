@@ -230,3 +230,32 @@ Fuente: `docs/auditoria-paquetes-c1-udo.md` y `docs/matriz-trazabilidad-paquetes
 ## 10. Decisión definitiva de marca — 14 de diciembre de 2026
 
 El titular del proyecto confirmó «Universidad del Oriente» como nombre definitivo. La identidad de marca y del campus se considera resuelta para el trabajo del proyecto. Esta decisión no resuelve la identidad jurídica del titular, la ruta IES/ETDH ni la admisibilidad de la denominación legal; DEC-01, DEC-02 y DEC-03 permanecen sujetos a su evidencia y autoridad correspondientes. Se conserva la trazabilidad UMI de recursos heredados. Véase [decisión de denominación](decision-denominacion-institucional-2026-12-14.md).
+
+## 11. Actualización de bloqueo de credenciales — 19 de diciembre de 2026
+
+La revisión directa del código de la rama principal confirmó una desviación material respecto de DEC-17 y R-14:
+
+- `udo-english-certificates.php` crea actividades de certificado para A1–C2 y asigna `issueautomatically = 1), `verifyany = 1).
+- `udo-configure.php` habilita `customcert.verifyallcertificates = 1) en cada arranque.
+- Las páginas de los cursos anuncian que Moodle emitirá un certificado al completarse las actividades.
+
+La compuerta de aprobación académica manual reduce el riesgo de emisión sin revisión docente, pero no resuelve la ausencia de ruta legal, registro de programa, evaluación completa de cuatro destrezas, doble revisión, firmantes autorizados ni procedimiento aprobado de revocación. Por eso la configuración encontrada se clasifica como **bloqueo crítico**, no como una función liberada.
+
+| ID | Hallazgo / riesgo | Nivel | Control requerido | Estado al 19/12/2026 |
+|---|---|---|---|---|
+| R-40 | El código de producción activa emisión automática y verificación pública pese a que la especificación institucional mantiene bloqueada la expedición | Crítico | Deshabilitar creación y emisión; ocultar actividades heredadas; apagar verificación pública; sustituir mensajes que prometen certificados; validar el estado en producción después de desplegar | Abierto; corrección aislada preparada, no desplegada |
+
+### Corrección aislada
+
+Se creó la rama `safety/disable-certificate-issuance-2026-12-19` con cambios en `udo-english-certificates.php`, `udo-configure.php` y esta documentación. La rama aplica un cierre preventivo: no crea credenciales, oculta actividades heredadas, establece las opciones de emisión/verificación en falso y corrige los avisos visibles al estudiante.
+
+**La rama no se ha fusionado ni desplegado.** La producción mantiene el comportamiento observado hasta que la corrección sea revisada, aprobada y desplegada. No se modificaron datos, actividades ni calificaciones en la base de datos de producción.
+
+### Pruebas obligatorias antes de cerrar R-40
+
+1. Confirmar tras el despliegue que `issueautomatically=0), `verifyany=0) y `verifyallcertificates=0) en Moodle.
+2. Confirmar que las seis actividades heredadas estén ocultas y que una cuenta estudiante no pueda abrirlas por enlace directo.
+3. Confirmar que no se creen actividades de certificado nuevas durante dos arranques consecutivos.
+4. Comprobar que ninguna página del curso prometa emisión de certificados o constancias.
+5. Probar el endpoint público de verificación y confirmar que no revela certificados.
+6. Conservar logs y capturas de cada caso; no cerrar el riesgo solo por el éxito del despliegue.
