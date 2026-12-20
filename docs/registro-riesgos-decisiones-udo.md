@@ -258,4 +258,4 @@ Se creó la rama `safety/disable-certificate-issuance-2026-12-19` con cambios en
 3. Confirmar que no se creen actividades de certificado nuevas durante dos arranques consecutivos.
 4. Comprobar que ninguna página del curso prometa emisión de certificados o constancias.
 5. Probar el endpoint público de verificación y confirmar que no revela certificados.
-6. Conservar logs y capturas de cada caso; no cerrar el riesgo solo por el éxito del despliegue.
+7. Conservar logs y capturas de cada caso; no cerrar el riesgo solo por el éxito del despliegue.
