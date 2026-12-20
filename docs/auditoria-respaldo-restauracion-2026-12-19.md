@@ -42,3 +42,13 @@ El preflight acepta archivos anteriores sin manifiesto para conservar compatibil
 5. Documentar duración, versión Moodle/PostgreSQL, checksum y evidencias de la restauración.
 
 **Estado:** respaldos diarios presentes; preflight reforzado preparado y con sintaxis shell validada; restauración real no probada. No declarar el sistema recuperable ante desastre hasta superar las pruebas aisladas.
+
+### Prueba local del preflight
+
+Se ejecutó un arnés aislado con volcados ficticios y comandos de infraestructura sustituidos por ejecutables de prueba:
+
+- Un paquete con checksum incorrecto fue rechazado antes de llamar a `install` o `psql`.
+- Un paquete con checksum correcto superó la validación del tar, la verificación SHA-256 y la lectura simulada de `pg_restore --list`; el arnés detuvo el script intencionalmente al llegar al primer límite de base de datos.
+- No se ejecutó ningún `DROP SCHEMA`, no se escribió en `/var/moodledata` y no se conectó a PostgreSQL.
+
+La prueba demuestra el orden de las validaciones y que un checksum incorrecto bloquea el procedimiento. No demuestra que un volcado ficticio pueda restaurarse ni sustituye la prueba con una copia real en staging.
