@@ -215,10 +215,10 @@ function umi_english_certificate_ensure_academic_approval(
 
     if (!$cm) {
         course_create_sections_if_missing($course->id, [7]);
-        $intro = '<h3>Control interno del equipo académico</h3>'
-            . '<p>Esta actividad no requiere una entrega del estudiante. Se habilita cuando se han completado los cuestionarios y las tareas obligatorias de Writing y Speaking.</p>'
-            . '<p>La coordinación académica debe revisar las evidencias y las calificaciones finales conforme a la política institucional vigente. Solo debe registrar <strong>100/100 — APROBADO</strong> cuando autorice la finalización del nivel. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión del certificado.</p>'
-            . '<p>El valor 100/100 es una marca administrativa de autorización, no una ponderación académica ni una nota global del estudiante.</p>';
+        $intro = '<h3>Control interno de cierre académico</h3>'
+            . '<p>Esta actividad es de uso interno del equipo académico; no requiere entrega ni participación del estudiante y permanece oculta en el curso.</p>'
+            . '<p>El revisor académico autorizado comprueba que las evidencias y calificaciones obligatorias del nivel han sido revisadas conforme a la política institucional aprobada. Solo debe registrar <strong>100/100 — APROBADO</strong> cuando autorice el cierre académico del piloto.</p>'
+            . '<p>El valor 100/100 es una marca administrativa de cierre, no una ponderación académica ni una nota global del estudiante. Esta actividad no emite certificados ni constancias.</p>';
 
         $moduleinfo = (object)[
             'modulename' => 'assign',
@@ -257,8 +257,8 @@ function umi_english_certificate_ensure_academic_approval(
             'assignfeedback_comments_enabled' => 1,
             'assignfeedback_file_enabled' => 0,
             'assignfeedback_editpdf_enabled' => 0,
-            'visible' => 1,
-            'visibleoncoursepage' => 1,
+            'visible' => 0,
+            'visibleoncoursepage' => 0,
             'cmidnumber' => $idnumber,
             'groupmode' => 0,
             'groupingid' => 0,
@@ -301,10 +301,10 @@ function umi_english_certificate_ensure_academic_approval(
             $assignmentchanges = true;
         }
     }
-    $intro = '<h3>Control interno del equipo académico</h3>'
-        . '<p>Esta actividad no requiere una entrega del estudiante. Se habilita cuando se han completado los cuestionarios y las tareas obligatorias de Writing y Speaking.</p>'
-        . '<p>La coordinación académica debe revisar las evidencias y las calificaciones finales conforme a la política institucional vigente. Solo debe registrar <strong>100/100 — APROBADO</strong> cuando autorice la finalización del nivel. Una nota inferior o la ausencia de calificación mantiene bloqueada la emisión del certificado.</p>'
-        . '<p>El valor 100/100 es una marca administrativa de autorización, no una ponderación académica ni una nota global del estudiante.</p>';
+    $intro = '<h3>Control interno de cierre académico</h3>'
+        . '<p>Esta actividad es de uso interno del equipo académico; no requiere entrega ni participación del estudiante y permanece oculta en el curso.</p>'
+        . '<p>El revisor académico autorizado comprueba que las evidencias y calificaciones obligatorias del nivel han sido revisadas conforme a la política institucional aprobada. Solo debe registrar <strong>100/100 — APROBADO</strong> cuando autorice el cierre académico del piloto.</p>'
+        . '<p>El valor 100/100 es una marca administrativa de cierre, no una ponderación académica ni una nota global del estudiante. Esta actividad no emite certificados ni constancias.</p>';
     if ((string)$assignment->intro !== $intro) {
         $assignment->intro = $intro;
         $assignmentchanges = true;
@@ -316,8 +316,8 @@ function umi_english_certificate_ensure_academic_approval(
 
     foreach ([
         'availability' => $availabilityjson,
-        'visible' => 1,
-        'visibleoncoursepage' => 1,
+        'visible' => 0,
+            'visibleoncoursepage' => 0,
         'completion' => COMPLETION_TRACKING_AUTOMATIC,
         'completiongradeitemnumber' => 0,
         'completionpassgrade' => 1,
@@ -511,10 +511,6 @@ function umi_english_build_completion_certificates(): void {
     require_once($CFG->dirroot . '/course/modlib.php');
     require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
 
-    if (!class_exists('\mod_customcert\template') || !$DB->record_exists('modules', ['name' => 'customcert'])) {
-        throw new coding_exception('The Moodle Custom Certificate plugin is not installed; certificate activities remain disabled.');
-    }
-
     $courses = [
         ['level' => 'A1', 'idnumber' => 'UDO-ENG-A1', 'title' => 'Programa de Inglés — Nivel A1 inicial', 'activity' => 'Certificado de finalización — Inglés A1'],
         ['level' => 'A2', 'idnumber' => 'UDO-ENG-A2', 'title' => 'Programa de Inglés — Nivel A2 elemental', 'activity' => 'Certificado de finalización — Inglés A2'],
@@ -568,15 +564,38 @@ function umi_english_build_completion_certificates(): void {
                 }
             }
 
-            // The academic sign-off is an internal reviewer control, never a learner task.
-            // Keep its completion criterion and grade item intact; only hide the activity.
-            $approvalcm = $DB->get_record('course_modules', [
-                'course' => $course->id,
-                'idnumber' => 'UDO-ENG-' . $spec['level'] . '-CERT-APPROVAL',
-            ], '*', IGNORE_MISSING);
-            if ($approvalcm) {
-                $DB->set_field('course_modules', 'visible', 0, ['id' => $approvalcm->id]);
+            // Preserve the internal academic close gate even while credential issuance is disabled.
+            // Its prerequisites are learner-facing evidence; the gate itself remains hidden.
+            $requiredids = umi_english_certificate_required_activity_ids($spec['level']);
+            $requiredcmids = [];
+            foreach ($requiredids as $requiredidnumber) {
+                $requiredcm = $DB->get_record('course_modules', [
+                    'course' => $course->id,
+                    'idnumber' => $requiredidnumber,
+                ], '*', IGNORE_MISSING);
+                if (!$requiredcm) {
+                    throw new coding_exception('Academic close prerequisite is missing: ' . $requiredidnumber);
+                }
+                if ((int)$requiredcm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
+                    throw new coding_exception('Academic close prerequisite does not track completion: ' . $requiredidnumber);
+                }
+                $criterion = \completion_criteria_activity::fetch([
+                    'course' => $course->id,
+                    'moduleinstance' => (int)$requiredcm->id,
+                ]);
+                if (!$criterion) {
+                    throw new coding_exception('Academic close prerequisite is not a course-completion criterion: ' . $requiredidnumber);
+                }
+                $requiredcmids[] = (int)$requiredcm->id;
             }
+
+            $approvalcmid = umi_english_certificate_ensure_academic_approval(
+                $course,
+                $spec['level'],
+                $requiredcmids
+            );
+            $DB->set_field('course_modules', 'visible', 0, ['id' => $approvalcmid]);
+            $DB->set_field('course_modules', 'visibleoncoursepage', 0, ['id' => $approvalcmid]);
 
             umi_english_certificate_refresh_course_copy($course, $spec['idnumber'], $spec['title']);
             rebuild_course_cache($course->id, true);
