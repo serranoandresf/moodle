@@ -259,3 +259,5 @@ Se creó la rama `safety/disable-certificate-issuance-2026-12-19` con cambios en
 4. Comprobar que ninguna página del curso prometa emisión de certificados o constancias.
 5. Probar el endpoint público de verificación y confirmar que no revela certificados.
 7. Conservar logs y capturas de cada caso; no cerrar el riesgo solo por el éxito del despliegue.
+
+| R-78 | Puede haber registros de certificados ya emitidos en Custom Certificate; desactivar opciones no los revoca ni elimina PDFs descargados | Alto | Una credencial histórica podría seguir siendo presentada; el estado de validez y el alcance de su verificación no están determinados | Contar registros de emisión con consulta solo lectura, probar QR/enlaces en incógnito y con usuarios, revisar copias PDF y definir estado con autoridad legal/académica; no borrar ni invalidar automáticamente | Abierto; conteo productivo no verificado |
