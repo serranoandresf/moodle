@@ -244,3 +244,15 @@ La rama `safety/restore-preflight-2026-12-19` incorpora un manifiesto SHA-256 pa
 **La corrección no está fusionada ni desplegada.** No se ejecutó `moodle-restore`, no se activó modo mantenimiento y no se modificó la base de datos ni el volumen productivo.
 
 El preflight reduce el riesgo de restaurar archivos truncados o volcados ilegibles, pero no sustituye una restauración completa en un entorno aislado. R-41 permanece abierto hasta realizar una restauración controlada, validar cursos, archivos, intentos y calificaciones, y conservar evidencias.
+
+### Limitación crítica del preflight de restauración — 19 de diciembre de 2026
+
+La revisión local confirmó que `pg_restore --single-transaction` hace atómica la importación, pero no la restauración completa: `DROP SCHEMA public CASCADE` ocurre antes de esa transacción. Si la carga falla, el esquema anterior ya se eliminó. Además, el script borra el contenido activo de `moodledata` antes de copiar los archivos restaurados; un fallo durante la copia puede dejar el volumen incompleto.
+
+| ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| R-68 | La restauración no dispone de cutover reversible; el esquema y archivos activos pueden quedar incompletos si falla una operación posterior al preflight | Crítico | Aun con archivo legible, la instancia puede quedar sin base de datos utilizable o con desajuste entre BD y archivos | Restaurar primero a base temporal; preparar archivos sin borrar el directorio activo; mantenimiento y control de concurrencia; intercambio documentado con rollback; conservar los datos anteriores hasta aceptar la recuperación | Abierto |
+
+R-41 permanece abierto: el preflight fue verificado localmente con datos ficticios, pero no se ha probado una restauración real. R-68 bloquea el uso del script como recuperación definitiva de producción hasta que exista un mecanismo de rollback demostrado.
+
+La prueba local ampliada y el alcance exacto de `--single-transaction` están documentados en `docs/auditoria-respaldo-restauracion-2026-12-19.md`.
