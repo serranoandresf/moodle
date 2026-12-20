@@ -113,3 +113,56 @@ Para cada caso: identificador ficticio del usuario, versión y commit de Moodle,
 Documentación oficial consultada de Moodle 5.2: Activity completion, Activity completion settings, Quiz preview, Using Assignment, Assignment submissions, H5P activity, Using SCORM y SCORM settings (enlaces incluidos arriba).
 
 La revisión de código cubre los constructores versionados A1–C2 y la configuración del contenedor en el repositorio consultado. No incluye inspección autenticada de todas las cuentas, de archivos cargados manualmente en `moodledata`, ni una prueba de comportamiento real con dos dispositivos.
+
+## 9. Selección de arquitectura para reanudación de video
+
+No implementar aún un reproductor personalizado hasta completar el inventario de los archivos y exportaciones de la plataforma anterior. La elección depende del formato real:
+
+| Situación encontrada en la migración | Primera opción a evaluar | Condición para aceptarla |
+|---|---|---|
+| Existe un paquete SCORM 1.2/2004 con video y estado de reanudación | Importar el paquete original | El paquete guarda el estado del reproductor en `suspend_data` y supera los casos VIDEO-01 a VIDEO-04 con dos sesiones y dispositivos distintos. |
+| Existe contenido H5P Interactive Video con bibliotecas y contenido exportable | Actividad H5P nativa de Moodle | Informes y estado disponibles para el estudiante; conexión verificable con la finalización exigida; no depender solo de eventos H5P para aprobar una evaluación de alto impacto. |
+| Hay MP4/WebM o URL de video sueltos sin paquete de seguimiento | Evaluar una actividad Moodle específica `mod_udo_video` | Guardado en servidor, recuperación por usuario/actividad/versión y pruebas de red/dispositivo aprobadas. |
+| El video solo acompaña a una lectura y no necesita reanudación | Página/URL nativa de Moodle | Dejar explícito que la finalización registra el recurso/página, no el consumo exacto del video. |
+
+### Recomendación técnica
+
+Si los videos actuales son archivos MP4/WebM sin SCORM ni H5P, la solución más coherente para una actividad evaluable que necesita seguimiento propio es un módulo estándar de actividad Moodle (`mod_udo_video`), no un parche al núcleo ni un simple reproductor incrustado. Moodle recomienda utilizar un tipo estándar de plugin cuando encaja con la funcionalidad; `local` se reserva para funciones del sistema que no se ajustan a un tipo estándar. Véase [Moodle Developer — Local plugins](https://moodledev.io/docs/5.2/apis/plugintypes/local) y [Activity modules](https://moodledev.io/docs/5.2/apis/plugintypes/mod).
+
+El diseño funcional mínimo del módulo debe contemplar:
+
+- **Identidad de recurso:** curso, actividad, usuario autenticado y versión/hash del archivo; el navegador nunca decide qué usuario recibe el registro.
+- **Registro de servidor:** última posición confirmada, punto máximo alcanzado, duración conocida, tiempo acumulado aproximado, última confirmación y revisión/versionado del registro.
+- **Guardado periódico:** heartbeat mientras se reproduce y guardado al pausar, terminar o navegar fuera. Una posición solo se presenta como “guardada” después de recibir confirmación del servidor.
+- **Concurrencia:** cada reproducción tiene identificador de sesión y número de secuencia; una sesión antigua no puede sobrescribir un dato de servidor más nuevo. El punto máximo alcanzado se conserva como evidencia de avance, pero la posición de reanudación se actualiza mediante una regla explícita de conflicto.
+- **Cambio de dispositivo:** al abrir el recurso, leer la última posición confirmada desde la base de datos Moodle y reanudar en esa posición si coincide la versión del archivo.
+- **Pérdida de red:** mantener visible el último punto confirmado. El avance que no llegó al servidor aparece como pendiente, no como progreso guardado. Al reconectar, sincronizar de forma idempotente y resolver conflictos sin perder el punto confirmado previamente.
+- **Completitud separada:** distinguir abierto, iniciado, posición guardada, visionado suficiente y aprobado. Ningún porcentaje de reproducción concede por sí solo una nota aprobatoria.
+- **Permisos y privacidad:** las capacidades deben limitar ver, editar, consultar informes y calificar; estudiantes solo pueden leer/escribir su propio progreso; docentes/revisores solo ven los cursos asignados.
+- **Uso eficiente:** heartbeat cada 10–15 segundos como punto inicial de pilotaje, ajustado tras medir solicitudes y consumo; nunca enviar un evento por cada frame.
+
+### Modelo de datos inicial propuesto
+
+Una tabla propia de actividad, con clave única por usuario, módulo de curso y versión de contenido, debería almacenar al menos:
+
+| Campo lógico | Propósito |
+|---|---|
+| `userid`, `coursemoduleid` | Vincular el estado a la persona y la actividad Moodle. |
+| `mediarevision` | Impedir que una posición antigua se aplique a un video sustituido. |
+| `lastpositionms` | Posición confirmada para reanudar. |
+| `furthestpositionms` | Mayor posición observada/confirmada, no equivalencia de aprendizaje. |
+| `durationms` | Duración reportada por el reproductor y validada de forma razonable. |
+| `watchtimems` | Tiempo aproximado de reproducción activa, no medido como atención humana. |
+| `sessionid`, `sequence`, `serverrevision` | Resolver duplicados, orden y escrituras concurrentes. |
+| `timecreated`, `timemodified` | Auditoría de los eventos persistidos. |
+
+La tabla y sus índices se deben definir mediante XMLDB y las API de Moodle, no con SQL manual en la base de datos administrada. Los identificadores de sesión deben ser opacos; no almacenar huellas de dispositivo ni más telemetría personal de la necesaria.
+
+### Regla de aprobación
+
+- El video puede marcarse como recurso consumido cuando se cumple la regla aprobada de reproducción y el servidor ha persistido ese estado.
+- El cuestionario asociado o una tarea auténtica separada determina la aprobación cuando el diseño del curso así lo exige.
+- Saltar al final, cambiar manualmente `currentTime` o abrir la URL no concede aprobación.
+- Los docentes y revisores deben poder distinguir entre avance de reproducción y resultado evaluativo.
+
+Esta arquitectura solo debe implementarse después de conocer el volumen y formato de los videos, los derechos y la ubicación de almacenamiento. No se recomienda contratar streaming, CDN o almacenamiento nuevo mientras la restricción del proyecto sea coste cero.
