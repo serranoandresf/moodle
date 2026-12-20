@@ -1,6 +1,6 @@
 <?php
-// Issue a verifiable UDO certificate of course completion only after every required
-// course activity has been completed. This is not an external CEFR/IELTS/TOEFL award.
+// Credential issuance is deliberately fail-closed until legal, academic and security
+// release conditions have written approval. Moodle course completion is not a credential.
 
 function umi_english_certificate_required_activity_ids(string $level): array {
     $prefix = 'UDO-ENG-' . $level . '-';
@@ -76,39 +76,37 @@ function umi_english_certificate_refresh_course_copy(
     global $DB;
 
     $marker = '<!-- UMI_COMPLETION_CERTIFICATE_V1 -->';
+    $disabledcopy = 'Este curso piloto conserva el registro técnico de progreso y las calificaciones que correspondan, pero actualmente la Universidad del Oriente no emite certificados ni constancias desde Moodle. La finalización del curso no equivale a un título, una acreditación externa ni una certificación oficial MCER/CEFR, IELTS o TOEFL. La expedición solo podrá habilitarse después de completar las autorizaciones legales e institucionales, aprobar el modelo de evaluación, designar firmantes y superar las pruebas de emisión, verificación y revocación.';
     $notice = $marker
         . '<section class="umi-completion-certificate">'
-        . '<h3>Certificado de finalización</h3>'
-        . '<p>Al completar las actividades obligatorias, las evaluaciones con revisión docente y la aprobación académica final, '
-        . 'Moodle emitirá un certificado institucional de finalización de este curso. '
-        . 'El documento tendrá un código único y un código QR de verificación pública.</p>'
-        . '<p>Este certificado acredita la finalización del curso en la Universidad del Oriente. '
-        . 'No constituye por sí solo una acreditación externa ni una certificación oficial MCER/CEFR, IELTS o TOEFL.</p>'
+        . '<h3>Estado de certificados y constancias</h3>'
+        . '<p>' . $disabledcopy . '</p>'
         . '</section>';
 
+    // Replace any legacy copy that promised a certificate while the issuer is disabled.
     $replacements = [
-        'La participación no supone una acreditación ni la expedición de un certificado.' =>
-            'Al cumplir las condiciones de finalización del curso, Moodle emitirá un certificado institucional verificable. No es una acreditación externa ni una certificación oficial MCER, IELTS o TOEFL.',
-        'Este curso piloto no concede por sí mismo un certificado, título ni acreditación.' =>
-            'Al completar todos los requisitos del curso, Moodle emitirá un certificado institucional de finalización verificable. No equivale a un título ni a una acreditación externa.',
-        'Esta página no asigna nota final ni emite certificados.' =>
-            'El certificado institucional de finalización se emite cuando Moodle confirma el cumplimiento de todas las condiciones del curso.',
-        'No se emiten certificados ni se declara acreditación MCER, IELTS o TOEFL.' =>
-            'El campus emite un certificado institucional de finalización al cumplirse todos los requisitos; no acredita oficialmente un nivel MCER, IELTS o TOEFL.',
-        'no se emiten certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.' =>
-            'emite un certificado institucional de finalización al cumplirse los requisitos; no acredita oficialmente nivel MCER, IELTS o TOEFL.',
-        'no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.' =>
-            'emite un certificado institucional de finalización al cumplirse los requisitos; no acredita oficialmente nivel MCER, IELTS o TOEFL.',
-        'no emite certificados ni garantiza puntuaciones IELTS/TOEFL.' =>
-            'emite un certificado institucional de finalización del curso; no garantiza puntuaciones IELTS/TOEFL.',
-        'No se emiten certificados ni se garantizan puntuaciones IELTS/TOEFL.' =>
-            'Se emite un certificado institucional de finalización del curso; no garantiza puntuaciones IELTS/TOEFL.',
-        'No se expiden certificados ni se garantizan resultados IELTS/TOEFL.' =>
-            'Se emite un certificado institucional de finalización del curso; no garantiza resultados IELTS/TOEFL.',
-        'No constituye una certificación MCER, IELTS ni TOEFL y no emite certificados.' =>
-            'El campus emite un certificado institucional de finalización al cumplirse los requisitos. No constituye una certificación MCER, IELTS ni TOEFL.',
-        'no se emite certificado oficial ni se garantiza puntuación de un examen externo.' =>
-            'se emite un certificado institucional de finalización; no acredita una puntuación ni un resultado de un examen externo.',
+        'La participación no supone una acreditación ni la expedición de un certificado.' => $disabledcopy,
+        'Este curso piloto no concede por sí mismo un certificado, título ni acreditación.' => $disabledcopy,
+        'Esta página no asigna nota final ni emite certificados.' => $disabledcopy,
+        'No se emiten certificados ni se declara acreditación MCER, IELTS o TOEFL.' => $disabledcopy,
+        'no se emiten certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.' => $disabledcopy,
+        'no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.' => $disabledcopy,
+        'no emite certificados ni garantiza puntuaciones IELTS/TOEFL.' => $disabledcopy,
+        'No se emiten certificados ni se garantizan puntuaciones IELTS/TOEFL.' => $disabledcopy,
+        'No se expiden certificados ni se garantizan resultados IELTS/TOEFL.' => $disabledcopy,
+        'No constituye una certificación MCER, IELTS ni TOEFL y no emite certificados.' => $disabledcopy,
+        'no se emite certificado oficial ni se garantiza puntuación de un examen externo.' => $disabledcopy,
+        'Al completar las actividades obligatorias, Moodle emitirá un certificado institucional de finalización de este curso.' => $disabledcopy,
+        'Al cumplir las condiciones de finalización del curso, Moodle emitirá un certificado institucional verificable.' => $disabledcopy,
+        'Al completar todos los requisitos del curso, Moodle emitirá un certificado institucional de finalización verificable.' => $disabledcopy,
+        'El certificado institucional de finalización se emite cuando Moodle confirma el cumplimiento de todas las condiciones del curso.' => $disabledcopy,
+        'El campus emite un certificado institucional de finalización al cumplirse todos los requisitos; no acredita oficialmente un nivel MCER, IELTS o TOEFL.' => $disabledcopy,
+        'emite un certificado institucional de finalización al cumplirse los requisitos; no acredita oficialmente nivel MCER, IELTS o TOEFL.' => $disabledcopy,
+        'emite un certificado institucional de finalización del curso; no garantiza puntuaciones IELTS/TOEFL.' => $disabledcopy,
+        'Se emite un certificado institucional de finalización del curso; no garantiza puntuaciones IELTS/TOEFL.' => $disabledcopy,
+        'Se emite un certificado institucional de finalización del curso; no garantiza resultados IELTS/TOEFL.' => $disabledcopy,
+        'El campus emite un certificado institucional de finalización al cumplirse los requisitos. No constituye una certificación MCER, IELTS ni TOEFL.' => $disabledcopy,
+        'se emite un certificado institucional de finalización; no acredita una puntuación ni un resultado de un examen externo.' => $disabledcopy,
     ];
 
     $course->summary = (string)$course->summary;
@@ -524,6 +522,63 @@ function umi_english_build_completion_certificates(): void {
         ['level' => 'C1', 'idnumber' => 'UDO-ENG-C1', 'title' => 'Programa de Inglés — Nivel C1 avanzado', 'activity' => 'Certificado de finalización — Inglés C1'],
         ['level' => 'C2', 'idnumber' => 'UDO-ENG-C2', 'title' => 'Programa de Inglés — Nivel C2 dominio', 'activity' => 'Certificado de finalización — Inglés C2'],
     ];
+
+    // Fail closed: unless a reviewed release explicitly defines this constant as true,
+    // do not create or expose credential activities and do not publish verification.
+    $issuanceenabled = defined('UDO_CERTIFICATE_ISSUANCE_ENABLED')
+        && UDO_CERTIFICATE_ISSUANCE_ENABLED === true;
+    if (!$issuanceenabled) {
+        set_config('verifyallcertificates', 0, 'customcert');
+
+        foreach ($courses as $spec) {
+            $course = $DB->get_record('course', ['idnumber' => $spec['idnumber']], '*', IGNORE_MISSING);
+            if (!$course) {
+                continue;
+            }
+
+            foreach ([
+                'UDO-ENG-' . $spec['level'] . '-CERT',
+                'UMI-ENG-' . $spec['level'] . '-CERT',
+            ] as $certificateidnumber) {
+                $existingcm = $DB->get_record('course_modules', [
+                    'course' => $course->id,
+                    'idnumber' => $certificateidnumber,
+                ], '*', IGNORE_MISSING);
+                if (!$existingcm) {
+                    continue;
+                }
+
+                // Keep any legacy activity for traceability, but make it unavailable to learners.
+                $DB->set_field('course_modules', 'visible', 0, ['id' => $existingcm->id]);
+                $customcert = $DB->get_record('customcert', [
+                    'id' => $existingcm->instance,
+                ], '*', IGNORE_MISSING);
+                if ($customcert) {
+                    $customcert->issueautomatically = 0;
+                    $customcert->verifyany = 0;
+                    $customcert->emailstudents = 0;
+                    $customcert->notifystudents = 0;
+                    $customcert->emailteachers = 0;
+                    $customcert->emailothers = '';
+                    $customcert->intro = '<p>Emisión deshabilitada durante el piloto institucional. Esta actividad no expide certificados ni constancias. El registro de finalización de Moodle es únicamente técnico y formativo.</p>';
+                    $customcert->introformat = FORMAT_HTML;
+                    $customcert->timemodified = time();
+                    $DB->update_record('customcert', $customcert);
+                }
+            }
+
+            umi_english_certificate_refresh_course_copy($course, $spec['idnumber'], $spec['title']);
+            rebuild_course_cache($course->id, true);
+        }
+
+        mtrace('udo: credential issuance DISABLED; existing activities hidden; automatic issuance and public verification off.');
+        return;
+    }
+
+    if (!class_exists('\\mod_customcert\\template')
+        || !$DB->record_exists('modules', ['name' => 'customcert'])) {
+        throw new coding_exception('The Moodle Custom Certificate plugin is not installed; certificate activities remain disabled.');
+    }
 
     $module = $DB->get_record('modules', ['name' => 'customcert'], 'id', MUST_EXIST);
     $previoususer = $USER;
