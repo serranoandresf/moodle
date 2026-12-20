@@ -338,13 +338,12 @@ set_config('enablecompletion', 1);
 set_config('enablecompletion', 1, 'moodlecourse');
 set_config('showcompletionconditions', 1, 'moodlecourse');
 
-// Let a recipient verify a certificate by its unique code or QR from any device.
-// The endpoint does not publish a list: it only returns a match for the supplied code.
-// Certificate activities must still have verifyany=1 and remain gated by course completion.
-if (get_config('customcert', 'verifyallcertificates') !== '1') {
-    set_config('verifyallcertificates', 1, 'customcert');
+// Credential issuance and public verification remain disabled until the legal,
+// academic and security release gates have written approval.
+if (get_config('customcert', 'verifyallcertificates') !== '0') {
+    set_config('verifyallcertificates', 0, 'customcert');
 }
-mtrace('udo: public certificate verification by unique code is enabled; certificate listings are not exposed.');
+mtrace('udo: public certificate verification is disabled; no production credential release is authorised.');
 
 
 set_config('timezone', 'America/Bogota');
