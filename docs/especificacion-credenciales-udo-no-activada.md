@@ -2,6 +2,22 @@
 
 **Versión:** 0.1 · **Estado:** diseño conceptual bloqueado.  
 **No se debe instalar ni activar un emisor de certificados en producción con esta especificación.**
+ 
+## Estado técnico y regla de bloqueo — 19 de diciembre de 2026
+
+La auditoría del código de producción confirmó que el módulo Moodle `mod_customcert` está incluido en la imagen y que la rama principal actualmente configura actividades de certificado con `issueautomatically = 1), `verifyany = 1) y verificación global pública habilitada. Esto contradice esta especificación y constituye un bloqueo de liberación, aunque exista una aprobación académica manual como requisito técnico.
+
+**Regla operativa obligatoria mientras no exista autorización escrita:**
+- No crear actividades de credenciales nuevas.
+- Mantener las actividades heredadas ocultas para estudiantes.
+- Mantener `issueautomatically = 0), `verifyany = 0) y `verifyallcertificates = 0`.
+- Mantener desactivadas las notificaciones de emisión.
+- Informar expresamente que la finalización Moodle solo registra progreso técnico/formativo y no genera certificado ni constancia.
+
+La corrección técnica se preparó en la rama aislada `safety/disable-certificate-issuance-2026-12-19`. A la fecha de esta anotación, **esa corrección todavía no está desplegada en producción**; hasta su revisión, aprobación y despliegue controlado, no se debe afirmar que el emisor productivo ya está desactivado.
+
+El módulo está instalado en la imagen técnica actual. Esta corrección lo mantiene inactivo y no visible; no intenta desinstalarlo ni eliminar registros históricos de la base de datos. La desinstalación requerirá una prueba separada de compatibilidad y restauración antes de realizarse.
+
 
 ## 1. Propósito
 
