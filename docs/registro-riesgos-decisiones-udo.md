@@ -230,3 +230,35 @@ Fuente: `docs/auditoria-paquetes-c1-udo.md` y `docs/matriz-trazabilidad-paquetes
 ## 10. Decisión definitiva de marca — 14 de diciembre de 2026
 
 El titular del proyecto confirmó «Universidad del Oriente» como nombre definitivo. La identidad de marca y del campus se considera resuelta para el trabajo del proyecto. Esta decisión no resuelve la identidad jurídica del titular, la ruta IES/ETDH ni la admisibilidad de la denominación legal; DEC-01, DEC-02 y DEC-03 permanecen sujetos a su evidencia y autoridad correspondientes. Se conserva la trazabilidad UMI de recursos heredados. Véase [decisión de denominación](decision-denominacion-institucional-2026-12-14.md).
+
+## 14. Actualización de privacidad, datos sensibles y proveedor internacional — 19 de diciembre de 2026
+
+La revisión de la infraestructura y fuentes contractuales confirma que los servicios Moodle, PostgreSQL y el bucket de copias se despliegan en región Railway `iad`. Railway declara que sus operaciones principales de procesamiento tienen lugar en Estados Unidos. El DPA público presenta a Railway como encargado y al cliente como responsable, y el anexo estándar declara que no incluye datos sensibles/categorías especiales. No se verificó que el titular de UDO haya completado ni suscrito este DPA.
+
+La elegibilidad por afiliación masónica puede revelar convicciones filosóficas o pertenencia a una organización social, datos que deben evaluarse como sensibles. No se puede presumir que UDO cumpla la excepción del artículo 6(c) de la Ley 1581: todavía no se conoce la naturaleza jurídica, el objeto de la entidad ni el alcance para familiares.
+
+| ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| R-59 | La verificación de afiliación masónica o la clasificación de elegibilidad puede revelar datos sensibles | Crítico | Tratamiento ilícito o no justificado de convicciones filosóficas/pertenencia organizacional; divulgación o perfilado indebido | Determinar base jurídica y posible excepción del art. 6(c); no recopilar evidencia ni categoría en Moodle; diseñar verificación mínima con revisión jurídica y autorización explícita cuando corresponda | Abierto |
+| R-60 | El anexo estándar del DPA de Railway declara que no procesa datos sensibles, mientras el criterio de admisión UDO podría revelar afiliación sensible | Crítico | El contrato podría no cubrir la naturaleza real del tratamiento; incumplimiento de instrucciones del proveedor o de la ley | Confirmar si DPA fue ejecutado; consultar por escrito admisibilidad de datos sensibles y actualizar anexo/condiciones antes de datos reales; no marcar “None” si no es correcto | Abierto |
+| R-61 | La instancia productiva y copias están en región Railway `iad` y la operación principal del proveedor se declara en Estados Unidos | Alto | Tratamiento/transmisión internacional no evaluado; residencia de datos mal comunicada | Documentar flujo Colombia–EE. UU.–subencargados; identificar encargado/subencargados, fundamento, contrato y medidas; no afirmar residencia colombiana | Abierto |
+| R-62 | No se ha determinado la base legal ni el contrato de transferencia/transmisión internacional | Crítico | Datos de estudiantes podrían salir del país sin evaluar adecuación, excepción y obligaciones del encargado | Distinguir transferencia y transmisión; revisar art. 26 Ley 1581, Decreto 1074 y Circular Única SIC; firmar contrato con alcance, actividades y obligaciones | Abierto |
+| R-63 | No hay política de retención aprobada para admisiones, pruebas de afiliación, entregas, grabaciones, logs y backups | Alto | Conservación excesiva o eliminación antes de concluir reclamaciones; los respaldos conservan datos después de borrar en Moodle | Aprobar calendario por categoría, plazos/eventos y destrucción; incluir la ventana de backups de siete archivos diarios y proceso de purga | Abierto |
+| R-64 | Admisión de menores no tiene un protocolo especial | Crítico | Riesgo de tratamiento de datos de niños/adolescentes, falta de interés superior, participación y autorización adecuada | Bloquear admisión de menores hasta aprobar protocolo de privacidad, salvaguarda, representante, edad por país y evaluación humana | Abierto |
+| R-65 | La organización puede tener obligaciones RNBD que aún no se han evaluado | Medio/Alto | Incumplimiento de inscripción/actualización cuando el responsable esté dentro del ámbito regulatorio | Identificar naturaleza jurídica y activos; aplicar umbral y calendario de Resolución SIC 56579 de 2025; documentar si está obligado o no | Abierto |
+| R-66 | El proyecto internacional no tiene matriz de leyes de privacidad por países de destino | Alto | Aplicación extraterritorial de RGPD u otras leyes sin representante, base jurídica, avisos o garantías | Definir países de lanzamiento y realizar revisión local previa; el RGPD puede aplicar a ofertas a personas ubicadas en la UE o monitorización allí | Abierto |
+| R-67 | El tratamiento de voz/video de Speaking, identidad o tutorías puede derivar en biometría o retención excesiva | Alto | Reutilización no autorizada, exposición de identidad/voz, biometría sin base jurídica, uso secundario | No usar reconocimiento facial/voz; restringir grabaciones, fijar finalidad, plazo y acceso; separar grabación de nota y borrado tras apelación | Abierto |
+
+### Nuevas decisiones pendientes
+
+| ID | Decisión | Autoridad / evidencia | Estado |
+|---|---|---|---|
+| DEC-46 | Definir si la información de afiliación/eligibilidad se tratará como dato sensible y bajo qué base jurídica | Asesoría jurídica + titular legal; análisis de art. 5 y 6 Ley 1581 | Bloqueado |
+| DEC-47 | Verificar ejecución y alcance del DPA con Railway y su anexo de categorías | Titular del contrato; copia de DPA firmado y respuesta del proveedor sobre datos sensibles | No verificado |
+| DEC-48 | Aprobar flujo de transmisión/transferencia internacional a EE. UU. y subencargados | Responsable de datos; inventario de flujos, contratos y garantías | Bloqueado |
+| DEC-49 | Aprobar calendario de conservación, eliminación y backups | Responsable de datos + autoridad académica + jurídica | No aprobado |
+| DEC-50 | Definir si UDO admite menores en la primera fase y bajo qué protocolo | Titular / salvaguarda / jurídica | No aprobado |
+| DEC-51 | Determinar obligación de inscripción y actualización en RNBD | Representante legal + contabilidad | Pendiente |
+| DEC-52 | Seleccionar países iniciales y hacer evaluación por jurisdicción | Titular / asesoría jurídica | Pendiente |
+
+Documento de detalle: `docs/evaluacion-impacto-privacidad-y-controles-udo-2026-12-19.md`. Actualización del borrador: `docs/marco-proteccion-datos-udo-borrador.md`.
