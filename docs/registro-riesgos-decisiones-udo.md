@@ -290,3 +290,22 @@ La revisión de la Ley 1581 de 2012 y la Circular Única SIC permite precisar lo
 | DEC-56 | Definir si aplica la obligación RNBD y el calendario de reportes de reclamos e incidentes | Representante legal + contabilidad + asesoría jurídica | Pendiente |
 
 Documento de detalle: `docs/procedimiento-derechos-de-titulares-e-incidentes-udo-2026-12-19.md`.
+
+## 16. Privacidad nativa de Moodle y expiración de datos — 19 de diciembre de 2026
+
+Moodle 5.2 documenta un subsistema Privacy API y herramientas de privacidad que soportan solicitudes de acceso/exportación, eliminación, finalidades, categorías, períodos de retención, tarea de borrado de contextos vencidos y un registro de plugins que muestra compatibilidad de privacidad.
+
+No se ha verificado en la base productiva que Privacy Officer, Data Registry, Data Requests, Plugin Privacy Registry o la tarea de expiración estén configurados. Tampoco se ha probado exportación o supresión con una cuenta de prueba. La disponibilidad del subsistema en el código de Moodle no demuestra que UDO lo haya configurado ni que los plugins estén preparados.
+
+| ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| R-74 | La compatibilidad de privacidad de los plugins instalados no está inventariada ni probada | Alto | Una solicitud de acceso/eliminación puede omitir datos almacenados por plugins o servicios externos | Inventariar plugins instalados; revisar Plugin privacy registry; exigir proveedor de metadatos/exportación/eliminación para cada plugin con datos personales; probar exportación/supresión con cuentas sintéticas | Abierto |
+| R-75 | No hay registro de finalidades/retención aprobado ni se ha probado el borrado de contextos vencidos | Crítico | Retención excesiva o eliminación de evidencias académicas; pérdida de datos por tareas automáticas mal configuradas | Aprobar calendario jurídico/académico; configurar categorías y propósitos por contexto en staging; probar expiración antes de activar tarea en producción; incorporar ventana de backups | Abierto |
+
+### Nueva decisión pendiente
+
+| ID | Decisión | Autoridad / evidencia | Estado |
+|---|---|---|---|
+| DEC-57 | Aprobar el diseño técnico y los responsables de Privacy Officer, Data Registry, solicitudes y expiración en Moodle | Titular/Responsable de datos + Dirección académica + TI; inventario de plugins y matriz de retención aprobada | Pendiente |
+
+Documento de detalle: `docs/plan-privacidad-moodle-y-retencion-udo-2026-12-19.md`. Fuente de diseño: documentación oficial Moodle 5.2 Privacy API y Data privacy.
