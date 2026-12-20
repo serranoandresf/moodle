@@ -9,7 +9,11 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$f" "$tmp"' EXIT
 
 pg_dump -Fc -f "$tmp/database.dump"  # reads the PG* variables
-tar -czf "$f" -C "$tmp" database.dump -C /var \
+test -s "$tmp/database.dump"
+# A manifest protects the database dump against silent corruption. Older archives
+# without this manifest remain restorable after the restore preflight checks.
+(cd "$tmp" && sha256sum database.dump > SHA256SUMS)
+tar -czf "$f" -C "$tmp" database.dump SHA256SUMS -C /var \
   --exclude=moodledata/cache --exclude=moodledata/localcache --exclude=moodledata/sessions \
   --exclude=moodledata/temp --exclude=moodledata/trashdir --exclude=moodledata/lock \
   --exclude=moodledata/climaintenance.html moodledata
