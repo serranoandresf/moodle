@@ -52,3 +52,37 @@ Se ejecutó un arnés aislado con volcados ficticios y comandos de infraestructu
 - No se ejecutó ningún `DROP SCHEMA`, no se escribió en `/var/moodledata` y no se conectó a PostgreSQL.
 
 La prueba demuestra el orden de las validaciones y que un checksum incorrecto bloquea el procedimiento. No demuestra que un volcado ficticio pueda restaurarse ni sustituye la prueba con una copia real en staging.
+
+### Validación local ampliada — 19 de diciembre de 2026
+
+Se descargó el contenido de los scripts de la rama y se ejecutó una comprobación local con herramientas sustituidas por stubs. Resultados:
+
+| Caso | Resultado observado |
+|---|---|
+| Sintaxis de `moodle-backup` | `bash -n` aprobado. |
+| Sintaxis de `moodle-restore` | `bash -n` aprobado. |
+| Archivo con checksum incorrecto | Rechazado antes de ejecutar el comando simulado de mantenimiento o PostgreSQL. |
+| Archivo con checksum correcto | Superó las validaciones de tar, SHA-256 y `pg_restore --list`; el arnés detuvo la ejecución al interceptar el primer comando de mantenimiento. |
+| Archivo antiguo sin `SHA256SUMS` | Admitido hasta el límite simulado de mantenimiento, conservando compatibilidad con las copias actuales. |
+| Archivo con ruta `../evil.txt` | Rechazado por la lista permitida antes de extraer el archivo. |
+| Archivo sin directorio `moodledata` | Rechazado antes de mantenimiento o acceso a la base de datos. |
+
+La prueba no se conectó a Railway/PostgreSQL, no escribió en `/var/moodledata`, no ejecutó `DROP SCHEMA` y no restauró una copia real.
+
+### Limitación crítica que sigue abierta: no hay intercambio con rollback
+
+El nuevo `pg_restore --single-transaction` hace que la importación de los objetos de base de datos se ejecute dentro de una transacción. **No hace atómica toda la restauración.** El script todavía ejecuta `DROP SCHEMA public CASCADE` antes de iniciar esa transacción. Si `pg_restore` falla después de que el esquema fue borrado, la transacción de importación se revierte, pero el esquema anterior ya no existe. Del mismo modo, el directorio activo de `moodledata` se elimina después de restaurar la base de datos y antes de copiar los archivos nuevos; un fallo durante la copia puede dejar el volumen incompleto.
+
+Por esta razón, el preflight reduce la probabilidad de iniciar una restauración con un paquete obviamente dañado, pero no garantiza rollback ante fallos durante el cutover. **No ejecutar el script mejorado en producción como procedimiento de recuperación definitivo.**
+
+Antes de declararlo seguro se requiere un segundo diseño y prueba que:
+1. Restaure la base de datos en una base temporal separada y compruebe al menos las tablas/configuración Moodle y coherencia esencial.
+2. Prepare y verifique el directorio de datos en una ubicación temporal del mismo volumen, sin borrar los datos activos.
+3. Defina una ventana de mantenimiento que detenga tareas concurrentes y nuevas conexiones.
+4. Realice el cambio de base de datos y de directorio de datos con una estrategia de reversión documentada.
+5. Conserve la base de datos/directorio anteriores hasta confirmar login, cursos, archivos, intentos, notas y calificaciones.
+6. Incluya un procedimiento para restaurar la versión anterior si falla el inicio después del cambio.
+
+La posibilidad de almacenar temporalmente una segunda copia debe revisarse contra el espacio libre real del volumen en el momento de ejecutar el procedimiento. No aumentar el volumen ni cambiar el plan sin autorización.
+
+**Estado actualizado:** preflight y sintaxis shell verificados localmente; restauración real y cutover reversible no probados. La recuperación ante desastre sigue sin estar demostrada.
