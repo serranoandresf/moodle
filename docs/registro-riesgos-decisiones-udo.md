@@ -244,3 +244,11 @@ La revisión del código versionado confirma que el autorregistro público y el 
 El detalle de funciones, prohibiciones, contexto Moodle, flujo de admisión y casos de aceptación está en `docs/matriz-roles-admision-y-permisos-udo-2026-12-19.md`. Los nuevos roles no se deben crear en producción hasta aprobar la matriz y probarla con cuentas ficticias.
 
 La existencia del enlace de recuperación en pantalla no constituye evidencia de correo SMTP funcional. Tampoco la ausencia de un constructor de roles en el repositorio demuestra que no se hayan creado roles manualmente; esa diferencia debe conservarse en los informes.
+
+### Alineación con privacidad: roles estudiantiles comunes — 19 de diciembre de 2026
+
+La matriz de roles se revisó tras identificar que distinguir a los estudiantes masones y familiares mediante roles Moodle separados podría revelar datos de elegibilidad sensibles a docentes, administradores o informes. La versión corregida utiliza un único rol técnico `student` para ambas categorías y mantiene la verificación fuera del LMS.
+
+| ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| R-69 | Roles Moodle, cohortes, grupos o campos de perfil separados para “masón” y “familiar” pueden revelar afiliación o parentesco | Alto | Exposición innecesaria de información sensible en listas, informes, permisos y metadatos del curso | Usar un único rol Student para todos; no crear grupos/campos que revelen categoría; mantener la verificación separada y restringida | Mitigado en el diseño documental; implementación y pruebas pendientes |
