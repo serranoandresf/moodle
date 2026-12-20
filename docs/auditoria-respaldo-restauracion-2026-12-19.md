@@ -97,3 +97,20 @@ Prueba local con archivos ficticios:
 - La sintaxis del fragmento Bash pasó.
 
 Esta prueba cubre el control de tipo de entrada en un arnés aislado; no es una restauración completa ni modifica los límites de rollback descritos anteriormente.
+
+### Matriz integrada de preflight — 19 de diciembre de 2026
+
+Se ejecutó en un directorio temporal un arnés aislado que reproduce el bloque completo de preflight del script, con pg_restore sustituido por un stub que devuelve una lista de tablas para archivos de prueba. Resultado:
+
+| Caso sintético | Resultado |
+|---|---|
+| Archivo normal con checksum correcto, database.dump y moodledata | Aceptado por el preflight. |
+| Archivo legado sin manifiesto SHA256SUMS | Aceptado; conserva compatibilidad con copias existentes. |
+| Checksum incorrecto | Rechazado. |
+| database.dump vacío | Rechazado. |
+| Volcado que el stub pg_restore no puede leer | Rechazado. |
+| Falta moodledata | Rechazado. |
+| Nombre con ruta padre insegura | Rechazado, o el tar no pudo ser creado con la herramienta de prueba. |
+| Enlace simbólico dentro de moodledata | Rechazado por el filtro de tipos. |
+
+El script completo del bloque de preflight se probó dentro del arnés; las herramientas de infraestructura fueron sustituidas y nunca se llamó a install, psql, DROP SCHEMA ni a la copia sobre el volumen activo. No se conectó a Railway ni a PostgreSQL. El resultado valida el flujo de control y las barreras locales, no la restaurabilidad de un dump real.
