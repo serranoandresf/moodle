@@ -86,6 +86,7 @@ function umi_english_certificate_refresh_course_copy(
     // Replace any legacy copy that promised a certificate while the issuer is disabled.
     $replacements = [
         'La participación no supone una acreditación ni la expedición de un certificado.' => $disabledcopy,
+        'La finalización puede dar lugar a un certificado interno de curso cuando se cumplan los requisitos y la aprobación académica; no equivale a una certificación externa MCER, IELTS o TOEFL.' => $disabledcopy,
         'Este curso piloto no concede por sí mismo un certificado, título ni acreditación.' => $disabledcopy,
         'Esta página no asigna nota final ni emite certificados.' => $disabledcopy,
         'No se emiten certificados ni se declara acreditación MCER, IELTS o TOEFL.' => $disabledcopy,
