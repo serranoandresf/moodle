@@ -230,3 +230,17 @@ Fuente: `docs/auditoria-paquetes-c1-udo.md` y `docs/matriz-trazabilidad-paquetes
 ## 10. Decisión definitiva de marca — 14 de diciembre de 2026
 
 El titular del proyecto confirmó «Universidad del Oriente» como nombre definitivo. La identidad de marca y del campus se considera resuelta para el trabajo del proyecto. Esta decisión no resuelve la identidad jurídica del titular, la ruta IES/ETDH ni la admisibilidad de la denominación legal; DEC-01, DEC-02 y DEC-03 permanecen sujetos a su evidencia y autoridad correspondientes. Se conserva la trazabilidad UMI de recursos heredados. Véase [decisión de denominación](decision-denominacion-institucional-2026-12-14.md).
+
+## 13. Actualización de roles, admisión y recuperación de cuentas — 19 de diciembre de 2026
+
+La revisión del código versionado confirma que el autorregistro público y el acceso de invitado se mantienen desactivados, pero no se encontró una implementación versionada del flujo de admisión ni del conjunto de nueve roles UDO. La configuración real de roles dentro de la base de datos requiere inspección de solo lectura; no se ha asumido que no existan roles creados manualmente.
+
+| ID | Riesgo | Nivel | Consecuencia | Control / acción requerida | Estado |
+|---|---|---|---|---|---|
+| R-44 | La matriz de nueve roles UDO no tiene una implementación versionada y probada | Alto | Personal académico puede recibir permisos excesivos o no disponer de capacidades delimitadas; separación contenido/evaluación no demostrada | Aprobar matriz de capacidades por contexto; crear roles en entorno de pruebas; comprobar asignación/override/switch; probar los 11 casos ROLE antes de aprovisionar en producción | Abierto |
+| R-45 | No hay flujo automatizado documentado de admisión y verificación de elegibilidad | Alto | Cuenta o matrícula podría activarse sin autorización o evidencia de aprobación; datos familiares podrían quedar expuestos | Aprobar base legal, aviso, datos mínimos, acceso y retención; definir responsables; implementar estados y doble revisión donde aplique; ejecutar los siete casos ADM | Abierto |
+| R-46 | Recuperación de contraseña por correo no está verificada y SMTP está sujeto a la limitación del plan actual | Alto | El estudiante puede quedar bloqueado al perder la contraseña; el enlace visible de login podría no completar la recuperación | Mantener un procedimiento manual controlado sin gasto; probar un buzón ficticio; no anunciar recuperación por email hasta confirmar entrega y proteger el cambio de clave | Abierto |
+
+El detalle de funciones, prohibiciones, contexto Moodle, flujo de admisión y casos de aceptación está en `docs/matriz-roles-admision-y-permisos-udo-2026-12-19.md`. Los nuevos roles no se deben crear en producción hasta aprobar la matriz y probarla con cuentas ficticias.
+
+La existencia del enlace de recuperación en pantalla no constituye evidencia de correo SMTP funcional. Tampoco la ausencia de un constructor de roles en el repositorio demuestra que no se hayan creado roles manualmente; esa diferencia debe conservarse en los informes.
