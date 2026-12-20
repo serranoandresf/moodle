@@ -115,3 +115,75 @@ El plan interno ha mencionado 180–220 horas por nivel como propuesta. Esa cifr
 ## 8. Límites de esta investigación
 
 Esta es una comparación documental de normas y orientaciones oficiales consultadas al 19/12/2026. No se ha emitido una opinión jurídica sobre el nombre comercial/registro mercantil de UDO, no se ha identificado la Secretaría competente, no se ha radicado solicitud ni se ha confirmado la admisibilidad de una modalidad virtual concreta. Antes de operar como institución ETDH o IES, se requiere respuesta escrita de la autoridad competente y revisión jurídica del titular del proyecto.
+
+## 9. Requisitos complementarios de ETDH a distancia y estrategia virtual
+
+La Resolución MEN 015177 del 2 de agosto de 2022 es aplicable a instituciones que ofrecen programas ETDH a distancia y/o con estrategia de educación virtual. No basta con publicar materiales en Moodle ni con que una proporción del curso esté disponible en línea.
+
+### Reglas expresas identificadas en la resolución
+
+- La metodología a distancia requiere encuentros simultáneos en espacios físicos dispuestos por la institución, espacios virtuales y actividades autónomas no simultáneas.
+- La modalidad a distancia con estrategia de educación virtual requiere que al menos el **80% del contenido del plan de estudios sea virtual**. La resolución describe este tipo de enseñanza como un ambiente digital de avance autónomo apoyado por sesiones de trabajo en grupo y tutorías con horas de acompañamiento docente.
+- La Secretaría de Educación territorial certificada evalúa el cumplimiento de los requisitos institucionales y del programa.
+- La institución debe justificar la metodología en su PEI, documentar la ruta instruccional y el modelo pedagógico, demostrar idoneidad y competencia de sus docentes y hacer seguimiento y mejora continua de su desempeño.
+- Debe implementar un portal institucional propio bajo dominio **.edu.co**; para instituciones nuevas, el proceso se realiza una vez obtenida la licencia de funcionamiento.
+- Debe contar con infraestructura física y tecnológica, plataformas y contenidos con conectividad constante durante el proceso de formación, e infraestructura libre de publicidad de terceros.
+- Debe disponer de medios educativos coherentes, bases de datos, acceso a bibliotecas digitales y repositorios virtuales, además de proyecciones de mantenimiento y actualización.
+- Debe adoptar evaluación adecuada, verificación de identidad y participación, licencias de la infraestructura y recursos utilizados, protección de propiedad intelectual, seguridad de la información, reglamento estudiantil específico y soporte técnico/académico/administrativo.
+- Debe informar, antes de la matrícula, los requerimientos tecnológicos y de conectividad.
+- Solo puede publicitar y ofrecer los programas ETDH en las metodologías aprobadas una vez tenga el registro vigente. La publicidad debe identificar a la Secretaría que aprobó el programa y los puntos de acompañamiento; si existen componentes presenciales obligatorios, se debe indicar el municipio donde se ejecutan.
+
+### Brechas observables frente al campus UDO actual
+
+| Requisito | Evidencia disponible del proyecto | Estado |
+|---|---|---|
+| 80% de contenido virtual | Moodle ofrece recursos digitales, pero no existe plan horario final aprobado que permita comprobar el porcentaje | No verificado |
+| Sesiones grupales y tutorías con horas de acompañamiento docente | El diseño prioriza autoestudio pregrabado; no se acreditan tutores, agenda, horas ni registros de acompañamiento | Bloqueado si se elige esta metodología |
+| Portal propio bajo `.edu.co` | El único dominio desplegado en producción es `railway.app`; no hay dominio institucional `.edu.co` | No cumple aún |
+| Docentes idóneos y seguimiento de desempeño | No hay nombramientos, expedientes de perfil, plan de seguimiento ni evidencia de tutoría | No verificado |
+| Infraestructura y apoyo físico | No se identificó sede, planta física ni espacios de apoyo | No verificado |
+| Plataforma y conectividad constante | Moodle funciona, pero el alojamiento actual usa un plan de prueba con créditos limitados; no hay garantía documentada de continuidad 24/7 | Riesgo alto |
+| Sin publicidad de terceros | No se observa publicidad de terceros en el sitio Moodle consultado | Observación técnica favorable, no certificación |
+| Bibliotecas digitales, bases de datos y repositorios | Existe diseño de biblioteca futura, no inventario de suscripciones/licencias ni repositorios operativos | No verificado |
+| Identidad y participación | El acceso es privado, pero no se ejecutó verificación de identidad/proctoring ni trazabilidad de participación adecuada a la ruta | No verificado |
+| Licencias y derechos de recursos | La adopción de materiales heredados y licencias de terceros continúa pendiente | Bloqueado |
+| Soporte técnico, académico y administrativo | No se acreditaron equipos responsables, horarios, puntos de atención ni registros de soporte | No verificado |
+| Publicidad posterior al registro | No existe evidencia de programa ETDH registrado; no se debe publicitar como oferta ETDH | Bloqueado |
+
+### Dominio .edu.co
+
+La Resolución 015177 exige un portal institucional propio bajo `.edu.co` para la oferta ETDH a distancia/virtual; además, la norma dispone que las instituciones nuevas realicen el proceso después de obtener la licencia de funcionamiento.
+
+El dominio `.edu.co` es de solicitante restringido. El operador de Registro Colombia indica que solo pueden solicitarlo instituciones del sector educativo colombiano reconocidas por el MEN directamente o a través de las entidades territoriales competentes. Para instituciones ETDH, solicita la resolución de licencia de funcionamiento y verificación de inclusión en SIET, además de documentación del titular. El costo para una entidad privada no pública se informa durante la solicitud; no debe presumirse gratuidad.
+
+Por ello:
+- No intentar registrar un dominio `.edu.co` antes de contar con licencia y documentos de soporte.
+- No comprar ni solicitar el dominio sin autorización expresa de gasto.
+- No tratar el dominio `railway.app` como sustituto del portal institucional que exige la resolución.
+- Conservar el dominio técnico actual para pruebas internas; no afirmar que satisface la condición regulatoria.
+
+### Implicación para el modelo sin docentes en vivo
+
+El plan de cursos completamente pregrabados y sin acompañamiento docente no debe asumirse compatible con la estrategia de educación a distancia con educación virtual regulada por la Resolución 015177. Su artículo 4 contempla sesiones de trabajo grupal y tutorías con horas de acompañamiento docente, y los artículos 5 y 6 requieren acreditar idoneidad de docentes y mecanismos de interacción/seguimiento. La cantidad, modalidad y distribución de tutorías debe consultarse y aprobarse con la Secretaría competente. Los tutores podrían organizarse virtualmente, pero no eliminarse por inferencia.
+
+## 10. Preguntas concretas para consulta escrita ante la Secretaría
+
+Una vez identificado el titular y el lugar de prestación del servicio, la consulta debe preguntar:
+
+1. Si una institución ETDH nueva puede ofrecer programas de formación académica de idiomas totalmente en línea desde la sede declarada, y qué infraestructura física y puntos de atención son obligatorios.
+2. Cómo debe computarse el 80% de contenido virtual frente a horas de interacción, tutorías, sesiones grupales, evaluación y trabajo autónomo.
+3. Qué evidencia de horas de acompañamiento docente debe conservar la institución, y si se admite que las tutorías sean virtuales y no simultáneas.
+4. Qué requisitos de personal, cualificación, perfil y seguimiento docente se deben acreditar por cada nivel.
+5. Qué recursos mínimos de biblioteca, bases de datos, repositorios y licencias son exigibles para programas de idiomas.
+6. Qué mecanismos de verificación de identidad y participación son suficientes para las evaluaciones a distancia y qué evidencia debe conservarse.
+7. Qué soporte físico/administrativo debe ofrecerse a estudiantes y docentes, y si puede prestarse desde un punto de atención.
+8. Cuándo puede solicitarse el dominio `.edu.co`, qué documento acredita la licencia ETDH y si la marca “Universidad del Oriente” puede usarse como identificador comercial separado del nombre legal del proveedor.
+9. Qué textos obligatorios deben aparecer en publicidad y matrícula, y desde qué momento es legal anunciar cada programa.
+
+## 11. Fuentes adicionales
+
+9. **Resolución MEN 015177 de 2022**, especialmente artículos 2–7 (metodologías, 80% virtual, requisitos institucionales/programa, portal `.edu.co`, docentes, identidad y publicidad): https://www.mineducacion.gov.co/1780/articles-411575_pdf.pdf
+10. **MEN — Página oficial de la Resolución 015177**, actualizada el 22 de noviembre de 2024: https://mineducacion.gov.co/portal/anos/2022/422777:Resolucion-015177-de-02-de-agosto-de-2022
+11. **Registro Colombia — Documentos para registrar un dominio .EDU.CO**, requiere acreditación del reconocimiento educativo y, para ETDH, resolución de licencia y verificación en SIET: https://registrocolombia.co/Help/Guide/documentos-edu
+12. **MinTIC — Dominios restringidos**, explica que .edu.co, .org.co, .gov.co y .mil.co requieren verificación de solicitante: https://gobernanzadeinternet.mintic.gov.co/752/w3-article-160477.html
+
