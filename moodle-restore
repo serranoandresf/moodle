@@ -36,6 +36,20 @@ while IFS= read -r entry; do
   esac
 done < "$tmp/archive.list"
 
+# Moodle backups should contain only regular files and directories. Reject links and
+# special files before extraction so an archive cannot redirect writes outside payload.
+tar -tvzf "$src" > "$tmp/archive.verbose"
+while IFS= read -r entry; do
+  entrytype="${entry:0:1}"
+  case "$entrytype" in
+    -|d) ;;
+    *)
+      echo "moodle-restore: links and special files are not allowed in backups: $entry" >&2
+      exit 1
+      ;;
+  esac
+done < "$tmp/archive.verbose"
+
 mkdir "$tmp/payload"
 tar -xzf "$src" -C "$tmp/payload"
 test -s "$tmp/payload/database.dump" || {
