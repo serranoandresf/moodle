@@ -243,3 +243,11 @@ Moodle sí aporta mecanismos nativos para almacenar intentos de cuestionarios, e
 | R-43 | Las páginas con `COMPLETION_VIEWED` pueden marcarse completas al abrirse | Alto para evidencias académicas | El registro de visita podría interpretarse equivocadamente como lectura, visionado o dominio del contenido | Separar estado de visita, consumo, finalización de recurso y aprobación; mantener la aprobación ligada a evidencia evaluativa válida | Abierto |
 
 Detalle, casos PROG-01–PROG-06 y VIDEO-01–VIDEO-04: `docs/auditoria-continuidad-progreso-udo-2026-12-19.md`.
+
+### Privacidad del futuro módulo de reproducción
+
+El módulo de reanudación de video podría almacenar posición, sesiones, eventos, versión del archivo y otros datos personales vinculados con el estudiante. No basta con guardar esos datos en PostgreSQL: el plugin debe integrarse con la Privacy API Moodle para describir, exportar y eliminar los datos personales cuando corresponda, y permitir expiración por contexto.
+
+| ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| R-76 | El futuro módulo de video podría almacenar progreso personal sin describir/exportar/eliminar datos mediante Privacy API | Alto | Las solicitudes de acceso/supresión quedarían incompletas y los datos podrían permanecer tras expirar el propósito | Integrar provider de privacidad desde la primera versión; probar exportación, supresión y expiración; revisar Plugin privacy registry antes de liberar | Abierto |
