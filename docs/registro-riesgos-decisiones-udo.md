@@ -261,3 +261,13 @@ Se creó la rama `safety/disable-certificate-issuance-2026-12-19` con cambios en
 7. Conservar logs y capturas de cada caso; no cerrar el riesgo solo por el éxito del despliegue.
 
 | R-78 | Puede haber registros de certificados ya emitidos en Custom Certificate; desactivar opciones no los revoca ni elimina PDFs descargados | Alto | Una credencial histórica podría seguir siendo presentada; el estado de validez y el alcance de su verificación no están determinados | Contar registros de emisión con consulta solo lectura, probar QR/enlaces en incógnito y con usuarios, revisar copias PDF y definir estado con autoridad legal/académica; no borrar ni invalidar automáticamente | Abierto; conteo productivo no verificado |
+
+### Confirmación del comportamiento del plugin Custom Certificate fijado
+
+El código fuente del commit de Custom Certificate fijado en el Dockerfile confirma que:
+- la verificación por actividad requiere login y permiso cuando verifyany está apagado;
+- la verificación general del sitio se bloquea para usuarios anónimos cuando verifyallcertificates está apagado;
+- el QR conserva el contexto para que la verificación individual se someta a esos permisos;
+- la tabla de emisiones sigue almacenando los códigos y datos de la emisión hasta que un procedimiento separado los retire.
+
+La rama de corrección desactiva emisión, flags de verificación y notificaciones, y oculta las actividades; no borra registros históricos ni PDFs. El conteo de emisiones en producción todavía no está verificado.
