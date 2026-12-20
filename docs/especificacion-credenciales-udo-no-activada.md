@@ -130,3 +130,16 @@ Antes de aprobar la liberación:
 6. No declarar que “no se emitieron certificados” hasta haber verificado el conteo y la evidencia histórica.
 
 En la revisión actual no se ha podido ejecutar una consulta SQL de solo lectura a la base productiva para confirmar el número de emisiones anteriores. Por tanto, el conteo permanece **no verificado**. No se modificó ninguna fila ni se eliminó archivo alguno.
+
+### Confirmación de rutas del Custom Certificate fijado
+
+Se revisó el código del plugin exacto que fija el Dockerfile (`mdjnelson/moodle-mod_customcert@0bb261441e65cb020e2361aea234482f0850409e`):
+
+- En la ruta de verificación por actividad, cuando `verifyany=0`, el controlador exige inicio de sesión y la capacidad `mod/customcert:verifycertificate`.
+- En la ruta general del sitio, cuando `verifyallcertificates=0`, una persona sin la capacidad de verificación global recibe el mensaje de que no puede verificar todas las credenciales.
+- El generador QR añade el contexto de la actividad cuando la verificación global o individual está desactivada, por lo que la ruta vuelve a exigir autenticación y permiso.
+- La tarea programada de emisión/correo utiliza una selección de actividades y estados de configuración; las actividades UDO ocultas y con emisión y notificaciones apagadas no deben permanecer como candidatas de emisión.
+
+El plugin contiene la tabla `customcert_issues` con el código, usuario, certificado, marcas de correo y fecha de emisión. Su proveedor Moodle Privacy API describe, exporta y permite eliminar datos por usuario/contexto. Esto facilita atender solicitudes de datos, pero no decide la validez jurídica o académica de un documento ya emitido.
+
+**Estado pendiente:** no se ha contado la tabla productiva ni revisado si existen PDFs guardados o descargados. La propuesta no elimina ni revoca registros históricos. El conteo de solo lectura y la revisión de copias/documentos deben realizarse antes de declarar que no existen credenciales previas.
