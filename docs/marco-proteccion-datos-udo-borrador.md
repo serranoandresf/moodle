@@ -166,3 +166,29 @@ Los plazos de retención de solicitudes, evidencia de elegibilidad, matrícula, 
 ## 17. Liberación
 
 Hasta completar la evaluación jurídica, contractual, internacional y de menores, esta política permanece en borrador. No cargar datos reales de afiliación/parentesco ni biometría en la plataforma. Las pruebas de desarrollo deben usar datos completamente ficticios y evitar que una combinación de campos permita inferir a una persona real.
+
+## 18. Procedimiento de derechos de titulares e incidentes
+
+El procedimiento detallado está en `docs/procedimiento-derechos-de-titulares-e-incidentes-udo-2026-12-19.md`. No publicar sus canales hasta que exista responsable legal y contacto oficial.
+
+### Plazos de consultas y reclamos — Colombia
+
+- **Consulta:** máximo 10 días hábiles desde la recepción; si no puede resolverse, informar razones y una nueva fecha que no exceda 5 días hábiles adicionales.
+- **Reclamo incompleto:** requerir subsanación dentro de los 5 días siguientes a la recepción; si no se completa dentro de los 2 meses siguientes al requerimiento, se entiende desistido.
+- **Reclamo recibido por persona no competente:** trasladar al competente en máximo 2 días hábiles e informar al titular.
+- **Reclamo completo:** incluir la leyenda restringida “reclamo en trámite” dentro de 2 días hábiles.
+- **Respuesta del reclamo:** máximo 15 días hábiles desde el día siguiente a la recepción del reclamo completo; extensión excepcional hasta 8 días hábiles adicionales con explicación y fecha comunicada.
+- Antes de presentar queja ante SIC, el titular debe agotar el trámite de consulta/reclamo ante el Responsable o Encargado.
+
+Estos plazos provienen de los artículos 14–16 de la Ley 1581 de 2012.
+
+### Reporte de incidentes
+
+La Circular Única SIC, numeral 2.1(f)(ii), contempla el reporte de violaciones de seguridad, pérdida, robo o acceso no autorizado a información de bases de datos dentro de **15 días hábiles desde que el incidente se detecta y se pone en conocimiento de la persona o área encargada**. Los responsables obligados a RNBD reportan por ese registro; los responsables no obligados y encargados utilizan los canales/aplicación habilitados por SIC.
+
+Registrar por separado la hora de detección y la hora de conocimiento del área encargada. El informe del incidente debe evaluar también obligaciones contractuales, las reglas de otros países y la necesidad de comunicar a los titulares. No se debe presentar el plazo SIC como un plazo universal de notificación individual a cada titular.
+
+### Metas internas de respuesta
+
+Se proponen metas internas, no plazos legales: notificación interna inmediata, ticket y contención inicial, análisis preliminar dentro de 24 horas y seguimiento hasta cierre. El responsable legal y de privacidad debe confirmar cada reporte externo y conservar la evidencia.
+
