@@ -160,3 +160,16 @@ No activar la tarea automática, asignar un Privacy Officer en producción ni pu
 - Ley 1581 de 2012, artículos 14–16: plazos de consultas y reclamos; véase el procedimiento de derechos e incidentes de UDO.
 
 **Estado:** herramienta técnica disponible para evaluación; configuración real y aceptación pendientes. No afirmar cumplimiento legal ni ejecutar purgas en producción.
+
+### Hallazgo específico: Custom Certificate
+
+Se inspeccionó el código del plugin Custom Certificate fijado en el Dockerfile. Su clase de privacidad incluye:
+- proveedor de metadatos que describe la tabla customcert_issues y los campos usuario, actividad, código y fecha;
+- detección de contextos con registros de emisión;
+- exportación de las emisiones asociadas al titular;
+- eliminación de registros por usuario, usuarios seleccionados y contexto;
+- integración con el subsistema de archivos para los archivos relacionados.
+
+Esto es evidencia positiva del soporte de privacidad en el código de esa versión, pero falta confirmar que la instancia productiva instaló y registra exactamente esa versión y que el Plugin privacy registry la presenta sin advertencias. Tampoco demuestra que se hayan eliminado o revocado emisiones históricas; eso requiere revisar los registros existentes y el alcance de los archivos PDF de la actividad.
+
+Fuente de código fijado: [Custom Certificate — provider.php](https://github.com/mdjnelson/moodle-mod_customcert/blob/0bb261441e65cb020e2361aea234482f0850409e/classes/privacy/provider.php).
