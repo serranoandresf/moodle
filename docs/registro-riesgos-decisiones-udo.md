@@ -262,3 +262,31 @@ La elegibilidad por afiliación masónica puede revelar convicciones filosófica
 | DEC-52 | Seleccionar países iniciales y hacer evaluación por jurisdicción | Titular / asesoría jurídica | Pendiente |
 
 Documento de detalle: `docs/evaluacion-impacto-privacidad-y-controles-udo-2026-12-19.md`. Actualización del borrador: `docs/marco-proteccion-datos-udo-borrador.md`.
+
+## 15. Derechos de titulares y reporte de incidentes — 19 de diciembre de 2026
+
+La revisión de la Ley 1581 de 2012 y la Circular Única SIC permite precisar los plazos que deberán incorporarse a la operación antes de activar un canal de privacidad:
+
+- Consultas: 10 días hábiles y extensión máxima de 5 adicionales debidamente informada.
+- Reclamos: subsanación dentro de 5 días si está incompleto; 2 meses para aportar lo requerido; traslado por falta de competencia en 2 días hábiles; leyenda “reclamo en trámite” dentro de 2 días hábiles desde el reclamo completo; respuesta en 15 días hábiles desde el día siguiente a su recepción completa, con extensión máxima de 8 días hábiles informada.
+- Incidentes SIC: 15 días hábiles desde su detección y puesta en conocimiento de la persona/área encargada; el canal depende de la obligación RNBD. El reloj no debe retrasarse artificialmente por demorar la notificación interna.
+- La Ley 1581 exige agotar primero el trámite ante el Responsable/Encargado antes de queja ante la SIC.
+- No se identifica en los artículos consultados un plazo universal único para notificar individualmente a todos los titulares ante cualquier incidente; la necesidad y oportunidad requieren análisis de la norma, tipo de datos, riesgo y contratos aplicables.
+
+| ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| R-70 | UDO aún no tiene canal, responsable ni suplente formal para derechos de titulares | Alto | Solicitudes perdidas, sin acuse, fuera de plazo o contestadas por personal no competente | Designar responsable; aprobar canal privado; registrar recepción y plazos; validar identidad de forma proporcional; probar PRIV-REQ-01 a 06 | Abierto |
+| R-71 | No existe un procedimiento operativo con registro doble de detección y escalamiento de incidentes | Crítico | Se puede perder el plazo de 15 días hábiles SIC o no conservar evidencia; se demora la contención | Designar área encargada y suplente; canales 24/7; registrar hora de detección y hora de conocimiento del área; ejecutar contención y evaluación; probar PRIV-INC-01 a 06 | Abierto |
+| R-72 | Los plazos de consulta/reclamo y de reporte de incidentes pueden confundirse con notificación individual a los afectados | Alto | Respuesta tardía o errónea a autoridad y titulares; promesas de plazo incorrectas | Mantener separado: 10+5 consultas; 15+8 reclamos; 15 días hábiles SIC incidentes; evaluar comunicación individual y otras jurisdicciones por separado; no inventar un plazo universal | Abierto |
+| R-73 | No está decidido si UDO debe consolidar/reportar reclamos semestrales y actualizar RNBD conforme a su obligación | Medio/Alto | Incumplimiento de novedades de RNBD y pérdida de trazabilidad | Verificar obligación RNBD; para obligados, consolidar reclamos por semestre y actualizar entre los primeros 15 días hábiles de febrero/agosto conforme a la Resolución 56579/2025 | Abierto |
+
+### Nuevas decisiones pendientes
+
+| ID | Decisión | Autoridad / evidencia | Estado |
+|---|---|---|---|
+| DEC-53 | Designar responsable, suplente y canal de derechos de titulares | Titular/representante legal; acto interno y contacto verificable | Pendiente |
+| DEC-54 | Definir el equipo encargado de incidentes y su suplencia/guardia | Representante legal / responsable TI y privacidad | Pendiente |
+| DEC-55 | Aprobar el procedimiento de escalamiento, reloj legal y comunicaciones de incidentes | Responsable legal, privacidad y seguridad | No aprobado |
+| DEC-56 | Definir si aplica la obligación RNBD y el calendario de reportes de reclamos e incidentes | Representante legal + contabilidad + asesoría jurídica | Pendiente |
+
+Documento de detalle: `docs/procedimiento-derechos-de-titulares-e-incidentes-udo-2026-12-19.md`.
