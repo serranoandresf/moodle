@@ -1,0 +1,44 @@
+# Auditoría de respaldos y restauración — Universidad del Oriente
+
+**Fecha:** 19 de diciembre de 2026  
+**Alcance:** lectura del código de respaldo/restauración y de los respaldos disponibles en el bucket. No se ejecutó ninguna restauración.
+
+## Resultado observado en producción
+
+- Se confirmaron siete archivos diarios, correspondientes a los últimos siete días disponibles en el bucket.
+- Los archivos observados tienen un tamaño aproximado de 14 MB cada uno.
+- El job nocturno genera un volcado PostgreSQL en formato custom y una copia del directorio `moodledata`, excluyendo cachés, sesiones, temporales y otros elementos regenerables.
+- Los logs confirman que el job reporta la subida de cada archivo después de completar la generación y la transferencia.
+- Esto prueba la existencia de copias subidas, no la posibilidad de restaurarlas correctamente.
+
+## Hallazgo en el procedimiento anterior
+
+El script anterior extraía el volcado de base de datos, escribía la página de mantenimiento y ejecutaba `DROP SCHEMA public CASCADE` antes de comprobar que `pg_restore` pudiera leer el archivo. La extracción de los archivos de Moodle ocurría después de la restauración de la base de datos. Un archivo truncado o inválido podía dejar el servicio sin una base restaurada.
+
+## Corrección preparada en rama aislada
+
+La rama `safety/restore-preflight-2026-12-19` modifica:
+
+- `moodle-backup`: comprueba que `pg_dump` creó un archivo no vacío y añade un manifiesto SHA-256 del volcado.
+- `moodle-restore`: lee la lista completa del tar, comprueba rutas permitidas, exige `database.dump` y `moodledata`, extrae el paquete a una carpeta temporal, verifica el checksum si existe y ejecuta `pg_restore --list` antes de activar mantenimiento o ejecutar el borrado.
+- `README.md` y el registro de riesgos: explican el nuevo control y la limitación de que no equivale a una restauración completa.
+
+El preflight acepta archivos anteriores sin manifiesto para conservar compatibilidad con los siete respaldos existentes. Su integridad queda sujeta a las comprobaciones estructurales y de legibilidad disponibles.
+
+## Validación realizada en esta revisión
+
+- Se comparó la rama de corrección con `main`.
+- Se verificó estáticamente el orden: preflight antes de la página de mantenimiento y antes de `DROP SCHEMA`.
+- Se ejecutó `bash -n` en ambos scripts modificados y la validación sintáctica pasó.
+- No se ejecutó `pg_restore` contra una base real ni se restauró `moodledata`.
+- No se accedió ni modificó la base de datos productiva y no se modificó el bucket.
+
+## Límites y pruebas que faltan
+
+1. Fusionar y desplegar la corrección solo tras revisión.
+2. Probar la restauración de una copia en un entorno aislado sin conexión a producción.
+3. Confirmar login, cursos, archivos, cuestionarios, intentos, notas, tareas, calificaciones y finalización.
+4. Comprobar que una copia intencionalmente inválida falla antes de activar mantenimiento y antes de cualquier operación destructiva.
+5. Documentar duración, versión Moodle/PostgreSQL, checksum y evidencias de la restauración.
+
+**Estado:** respaldos diarios presentes; preflight reforzado preparado y con sintaxis shell validada; restauración real no probada. No declarar el sistema recuperable ante desastre hasta superar las pruebas aisladas.
