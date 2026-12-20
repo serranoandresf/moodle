@@ -230,3 +230,34 @@ Fuente: `docs/auditoria-paquetes-c1-udo.md` y `docs/matriz-trazabilidad-paquetes
 ## 10. Decisión definitiva de marca — 14 de diciembre de 2026
 
 El titular del proyecto confirmó «Universidad del Oriente» como nombre definitivo. La identidad de marca y del campus se considera resuelta para el trabajo del proyecto. Esta decisión no resuelve la identidad jurídica del titular, la ruta IES/ETDH ni la admisibilidad de la denominación legal; DEC-01, DEC-02 y DEC-03 permanecen sujetos a su evidencia y autoridad correspondientes. Se conserva la trazabilidad UMI de recursos heredados. Véase [decisión de denominación](decision-denominacion-institucional-2026-12-14.md).
+
+## 11. Actualización de ruta legal educativa y denominación — 19 de diciembre de 2026
+
+La consulta de fuentes oficiales añade precisión material a DEC-01, DEC-02, DEC-03, DEC-06 y DEC-17:
+
+- La guía oficial del MEN para crear una institución ETDH indica que el nombre propuesto no puede utilizar nombres o siglas de educación superior.
+- El Decreto 923 de 2024 establece un mínimo de 160 horas para programas de formación académica ETDH, exige anteponer “Conocimientos Académicos en ...” a la denominación del programa y prohíbe expresiones como “intermedio” y “avanzado” dentro de la denominación formal del programa, por el riesgo de confusión.
+- Para educación informal de menos de 160 horas, el documento permitido es una constancia de asistencia, no un certificado de conocimientos académicos ni un título.
+- La Ley 2630 de 2026 incorporó el multilingüismo como eje transversal en instituciones de educación superior; no otorga a una plataforma nueva el reconocimiento como IES ni autorización automática para expedir títulos o certificaciones externas.
+
+### Decisiones que requieren evidencia o autoridad
+
+| ID | Decisión | Evidencia / autoridad | Estado |
+|---|---|---|---|
+| DEC-42 | Elegir ruta de oferta: IES, ETDH o educación informal | Concepto jurídico, titular legal, domicilio/sede, alcance de la oferta, respuesta de Secretaría/MEN | Bloqueado |
+| DEC-43 | Separar marca “Universidad del Oriente” de denominación legal y uso publicitario | Respuesta escrita de Secretaría/MEN sobre uso de “Universidad” para el proveedor y marca; revisión del titular y asesor jurídico | Bloqueado |
+| DEC-44 | Aprobar las denominaciones legales y horas de cada programa A1–C2 | Reconciliación horaria y respuesta escrita de Secretaría sobre títulos ETDH, referencia MCER y nombres formales permitidos | Bloqueado |
+| DEC-45 | Determinar el tipo exacto de documento de finalización que podrá expedirse | Ruta legal, licencia/registro vigente, nombre registrado, autoridad firmante y política de evaluación | Bloqueado |
+
+### Nuevos riesgos
+
+| ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
+|---|---|---|---|---|---|
+| R-47 | Uso de “Universidad del Oriente” como denominación legal de un proveedor ETDH podría contradecir la orientación oficial del MEN sobre nombres de instituciones ETDH | Crítico | Rechazo de licencia o confusión del público sobre el reconocimiento institucional | Mantener la marca como identificador interno de trabajo; obtener concepto escrito sobre nombre legal y publicidad antes de ofrecer cursos o radicar licencia | Abierto |
+| R-48 | No se ha elegido ni acreditado una ruta jurídica IES/ETDH para la entidad que ofrece los cursos | Crítico | No se puede afirmar que UDO es IES ni que sus programas están reconocidos o registrados | Identificar titular, personería/naturaleza, sede y autoridad; decidir ruta; no anunciar reconocimiento ni registrar estudiantes como oferta formal antes de los actos aplicables | Abierto |
+| R-49 | Las denominaciones de niveles A1–C2 y sus horas propuestas pueden no ajustarse al registro ETDH | Alto | Rechazo del programa, denominación no admisible o cómputo horario insuficiente | Reconciliar horas y nombres formales por nivel; separar títulos pedagógicos del nombre legal; obtener aceptación escrita de Secretaría | Abierto |
+| R-50 | La ruta de educación informal puede confundirse con certificación académica cuando los cursos alcanzan 160 horas o más | Alto | Publicidad/certificados pueden resultar improcedentes; estudiantes creerían recibir un programa registrado | Reservar educación informal a cursos genuinos de menos de 160 horas y expedir solo constancia de asistencia; no dividir artificialmente los programas A1–C2 | Abierto |
+| R-51 | Modalidad virtual y requisitos territoriales/infraestructura de ETDH no están aclarados para la sede real | Alto | Solicitud ante entidad territorial equivocada o requisitos de sede/recursos incumplidos | Identificar el lugar desde donde se presta el servicio; consultar por escrito modalidad a distancia/virtual, planta física, recursos y Secretaría competente | Abierto |
+| R-52 | La Ley 2630 de 2026 puede interpretarse erróneamente como autorización automática para que UDO ofrezca programas superiores o expida certificaciones externas | Alto | Publicidad engañosa o decisiones de oferta basadas en una lectura incorrecta de la política de multilingüismo | Citar la ley solo como marco de promoción de lenguas; mantener separados reconocimiento IES, registro de programa y certificación | Abierto |
+
+Documento de soporte: `docs/investigacion-ruta-legal-educativa-colombia-udo-2026-12-19.md`. Fuentes primarias y guía oficial del MEN se enumeran en ese documento.
