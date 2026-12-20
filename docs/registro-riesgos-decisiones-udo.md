@@ -309,3 +309,7 @@ No se ha verificado en la base productiva que Privacy Officer, Data Registry, Da
 | DEC-57 | Aprobar el diseño técnico y los responsables de Privacy Officer, Data Registry, solicitudes y expiración en Moodle | Titular/Responsable de datos + Dirección académica + TI; inventario de plugins y matriz de retención aprobada | Pendiente |
 
 Documento de detalle: `docs/plan-privacidad-moodle-y-retencion-udo-2026-12-19.md`. Fuente de diseño: documentación oficial Moodle 5.2 Privacy API y Data privacy.
+
+### Aclaración de estado para Custom Certificate
+
+El código del plugin Custom Certificate fijado en el Dockerfile incluye un proveedor Moodle Privacy API para metadatos, exportación y eliminación de registros de emisión. Esto reduce el riesgo de que ese plugin carezca totalmente de soporte de privacidad, pero no prueba que el plugin instalado en producción esté registrado sin advertencias, ni que se hayan contado o gestionado las emisiones históricas. R-74 permanece abierto hasta inspección del Plugin privacy registry y una prueba sintética de exportación/supresión en staging.
