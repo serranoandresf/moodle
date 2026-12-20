@@ -256,3 +256,5 @@ La revisión local confirmó que `pg_restore --single-transaction` hace atómica
 R-41 permanece abierto: el preflight fue verificado localmente con datos ficticios, pero no se ha probado una restauración real. R-68 bloquea el uso del script como recuperación definitiva de producción hasta que exista un mecanismo de rollback demostrado.
 
 La prueba local ampliada y el alcance exacto de `--single-transaction` están documentados en `docs/auditoria-respaldo-restauracion-2026-12-19.md`.
+
+| R-77 | El paquete de respaldo podría contener enlaces simbólicos/duros o archivos especiales capaces de redirigir extracción fuera del directorio temporal | Alto | Un paquete manipulado podría escribir archivos fuera de payload antes de la restauración | Validar tipos con listado verbose del tar antes de extraer; aceptar solo archivos regulares y directorios; probar rechazo de symlink/hardlink en staging | Mitigado en la propuesta de preflight, prueba aislada de symlink aprobada; integración completa pendiente |
