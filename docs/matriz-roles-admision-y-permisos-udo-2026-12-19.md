@@ -18,6 +18,7 @@ La falta de un constructor de roles en el repositorio no demuestra por sí sola 
 4. **Sin privilegios implícitos:** cambiar la categoría de estudiante de “masón” a “familiar” no concede privilegios adicionales.
 5. **Sin sistema de autorregistro:** la cuenta se activa después de aprobación humana, matrícula y entrega segura de credenciales iniciales.
 6. **Trazabilidad:** toda aprobación, rechazo, matrícula, cambio de rol, asignación de evaluador y decisión académica debe dejar evidencia y autor identificable.
+9. **No exposición de elegibilidad:** las categorías “masón” y “familiar” no deben convertirse en roles Moodle separados ni en atributos visibles para docentes, estudiantes o listas del curso.
 7. **Datos mínimos:** no incluir pruebas de afiliación, parentesco ni documentos personales en nombres de usuario, grupos visibles, foros o materiales del curso. Mantener evidencia de elegibilidad separada y bajo acceso restringido.
 8. **No divulgar motivos sensibles:** los mensajes de rechazo deben comunicar la decisión y el canal de reclamación sin exponer a otros usuarios ni revelar información innecesaria.
 
@@ -34,12 +35,12 @@ Los nombres en español son las denominaciones institucionales propuestas. Los n
 | Responsable de facultad | `udo_facultad` | Categoría de su facultad | Consultar cursos, actividad y progreso de su facultad; coordinar responsables de contenido y evaluadores; proponer correcciones y reportar incidencias. | No acceder a otras facultades; no administrar el sistema; no modificar notas ni políticas institucionales. |
 | Responsable de contenido | `udo_contenido` | Curso o categoría explícitamente asignada | Crear y editar páginas, recursos, actividades, cuestionarios y versiones del contenido; organizar secciones y materiales. | No calificar, cambiar notas, ver claves de evaluación restringidas si no corresponde, matricular usuarios, cambiar roles ni aprobar la liberación institucional. |
 | Revisor académico | `udo_revisor` | Curso o actividad asignada | Revisar Writing/Speaking y otras tareas abiertas; aplicar rúbricas; emitir retroalimentación; documentar moderación, incidencias y revisión de apelaciones asignadas. | No editar consignas, rúbricas ni bancos; no modificar criterios de aprobación; no calificar su propio trabajo ni alterar matrículas. |
-| Estudiante masón | `udo_est_mason` | Curso | Consultar contenidos autorizados, completar actividades, entregar trabajos, consultar sus propios intentos, notas, feedback y progreso. | No ver datos, entregas, intentos o calificaciones de otros; no acceder a claves docentes, administración o actividades ocultas. |
-| Estudiante familiar | `udo_est_familiar` | Curso | Las mismas capacidades académicas del estudiante masón. | Las mismas prohibiciones. La categoría familiar no concede acceso a registros de la persona vinculada ni a funciones administrativas. |
+| Estudiante masón | `student` (rol compartido) | Curso | Consultar contenidos autorizados, completar actividades, entregar trabajos, consultar sus propios intentos, notas, feedback y progreso. | No ver datos, entregas, intentos o calificaciones de otros; no acceder a claves docentes, administración o actividades ocultas. No asignar un rol que revele su condición. |
+| Estudiante familiar | `student` (el mismo rol) | Curso | Las mismas capacidades académicas del estudiante masón. | Las mismas prohibiciones. No crear un rol, grupo, cohorte o etiqueta visible que revele la relación familiar o el vínculo con un miembro. |
 
 ### Regla para los dos perfiles estudiantiles
 
-Los roles “Estudiante masón” y “Estudiante familiar” deben tener capacidades académicas idénticas a las de un estudiante estándar. Si la institución necesita rutas diferentes, utilizar cohortes o matrículas por programa, no conceder permisos técnicos distintos. La clasificación de admisión no debe ser visible en listas públicas ni en los informes de otros alumnos.
+“Estudiante masón” y “Estudiante familiar” son dos categorías institucionales de elegibilidad, pero **no deben convertirse en dos roles técnicos distintos de Moodle**. Ambos reciben el rol nativo `student` (o un único rol común si una personalización estrictamente necesaria lo justifica), con las mismas capacidades. No crear roles separados, cohortes, grupos, campos de perfil, nombres de usuario ni etiquetas de curso que permitan inferir afiliación masónica o parentesco. La clasificación de admisión debe mantenerse fuera del LMS, con acceso separado y restringido; cuando se requieran reportes de gestión, utilizar agregados que no identifiquen la categoría individual. Si la institución necesita rutas diferentes, basarlas en la matrícula académica, no en el tipo de elegibilidad.
 
 ## 4. Recomendación de implementación Moodle
 
@@ -54,7 +55,7 @@ No crear roles a partir de una lista improvisada de capacidades. Primero mapear 
 | Responsable de facultad | Manager, limitado a su categoría | Gestionar únicamente los cursos/categorías de su facultad; bloquear otras facultades. |
 | Responsable de contenido | Editing teacher como punto de partida | Retirar permisos de calificación, edición de notas, matrícula, administración de usuarios, asignación de roles y publicación final. |
 | Revisor académico | Non-editing teacher como punto de partida | Permitir calificación de las actividades asignadas; bloquear edición de curso, cuestionarios, preguntas, rúbricas y matrículas. |
-| Estudiantes masón/familiar | Student | Capacidades equivalentes; el tipo de admisión se mantiene fuera del permiso. |
+| Estudiantes de ambas categorías | Student nativo compartido | Un único rol para ambos; no utilizar cohortes, grupos o campos visibles para exponer la categoría de elegibilidad. |
 
 **Advertencia técnica:** un arquetipo es una plantilla que puede influir en los permisos predeterminados que Moodle añade durante actualizaciones. El resultado debe probarse con la versión exacta del sitio y después de cada actualización. Un rol sin arquetipo no recibe automáticamente nuevas capacidades, lo que también exige mantenerlo y auditarlo explícitamente.
 
@@ -81,7 +82,7 @@ El rol “Rectorado” no debe utilizarse como cuenta técnica de administració
 | 3. Elegibilidad | Revisor de admisión autorizado | Confirmar afiliación o relación familiar mediante la evidencia estrictamente necesaria. | Pendiente |
 | 4. Revisión de casos especiales | Responsable designado | Resolver documentación faltante, mayoría de edad/tutela cuando aplique y solicitudes de corrección. | Pendiente |
 | 5. Decisión | Autoridad de admisión | Aprobar o rechazar con motivo codificado y fecha; mantener registro de quién decidió. | Pendiente |
-| 6. Creación de cuenta | Administrador | Crear usuario solo tras aprobación; asignar el rol estudiantil correspondiente. | Pendiente |
+| 6. Creación de cuenta | Administrador | Crear usuario solo tras aprobación; asignar el rol nativo `student` compartido para ambas categorías. | Pendiente |
 | 7. Matrícula | Administrador / Secretaría Académica | Matricular en los cursos permitidos según programa, cohorte y prerrequisitos aprobados. | Pendiente |
 | 8. Activación | Administrador | Entregar credenciales iniciales por canal seguro y exigir cambio de contraseña al entrar. | Pendiente |
 | 9. Seguimiento | Secretaría / soporte | Registrar fecha de activación, incidencias y cambios de condición. | Pendiente |
@@ -152,3 +153,15 @@ Todas están **pendientes de ejecutar** con usuarios ficticios. “Cambiar rol�
 - [Moodle Developer — AJAX](https://moodledev.io/docs/5.2/guides/javascript/ajax): patrón recomendado para funciones AJAX seguras mediante servicios Moodle.
 
 Los permisos de Moodle dependen del contexto y de la agregación de capacidades. Esta matriz es un diseño inicial, no una configuración técnica autorizada ni un concepto jurídico de admisión.
+
+## 11. Alineación con la evaluación de privacidad — 19 de diciembre de 2026
+
+La revisión de privacidad posterior identificó que la condición de miembro de una organización masónica o la admisión basada en esa condición puede revelar convicciones filosóficas o pertenencia a una organización social. Por ello se corrige el diseño original de dos roles estudiantiles.
+
+- “Estudiante masón” y “Estudiante familiar” siguen siendo categorías de elegibilidad/admisión en el modelo institucional, no roles de autorización en Moodle.
+- Ambos reciben el mismo rol técnico `student`; no aprovisionar roles técnicos separados para distinguir afiliación o parentesco.
+- No usar cohortes, grupos, campos de perfil, nombre de usuario, insignias, certificados, etiquetas visibles o informes nominales que permitan deducir la categoría.
+- La verificación de admisión permanece fuera del LMS y bajo el acceso limitado del oficial de admisiones; el docente solo necesita conocer la matrícula autorizada y la información académica estrictamente necesaria.
+- La separación se aplica también a familiares: Moodle no debe mostrar al familiar el expediente de la persona vinculada ni permitir inferir quién lo patrocinó.
+
+Esta alineación modifica la recomendación técnica de la versión inicial, pero no cambia las capacidades académicas de los estudiantes. El detalle legal y contractual de la categoría sensible está en `docs/evaluacion-impacto-privacidad-y-controles-udo-2026-12-19.md` de la propuesta de privacidad.
