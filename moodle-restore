@@ -66,7 +66,7 @@ echo "moodle-restore: preflight passed; archive and database dump are readable"
 
 install -o www-data -m 644 /usr/local/share/railway/maintenance.html "$data/climaintenance.html"
 psql -q -v ON_ERROR_STOP=1 -c 'set client_min_messages = warning' -c 'drop schema public cascade' -c 'create schema public'
-pg_restore --no-owner --exit-on-error -d "$PGDATABASE" "$tmp/payload/database.dump"
+pg_restore --single-transaction --no-owner --exit-on-error -d "$PGDATABASE" "$tmp/payload/database.dump"
 find "$data" -mindepth 1 -maxdepth 1 ! -name climaintenance.html -exec rm -rf {} +
 cp -a "$tmp/payload/moodledata/." "$data"/
 chown -R www-data: "$data"
