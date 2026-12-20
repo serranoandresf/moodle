@@ -233,7 +233,7 @@ El titular del proyecto confirmó «Universidad del Oriente» como nombre defini
 
 ## 12. Actualización de continuidad del progreso — 19 de diciembre de 2026
 
-La revisión estática de los constructores A1–C2 confirma que las páginas de contenido usan `COMPLETION_VIEWED`, es decir, se puede registrar la actividad como vista cuando el alumno la abre. No existe en esos constructores un mecanismo UDO de seguimiento del punto de reproducción de video, sincronización de posición entre dispositivos o heartbeat de reproducción. No se encontraron referencias de SCORM/cmi5/H5P/xAPI en los seis constructores.
+La revisión estática de los constructores A1–C2 confirma que se incluyen actividades tipo Page con `COMPLETION_VIEWED`, es decir, esa actividad puede registrarse como vista cuando el alumno la abre. No existe en esos constructores un mecanismo UDO de seguimiento del punto de reproducción de video, sincronización de posición entre dispositivos o heartbeat de reproducción. No se encontraron referencias de SCORM/cmi5/H5P/xAPI en los seis constructores.
 
 Moodle sí aporta mecanismos nativos para almacenar intentos de cuestionarios, entregas, notas y finalización. Sin embargo, el protocolo de aceptación TC-01–TC-11 no se ha ejecutado con estudiantes/docentes de prueba. El requisito de continuidad sigue sin aceptación demostrada.
 
