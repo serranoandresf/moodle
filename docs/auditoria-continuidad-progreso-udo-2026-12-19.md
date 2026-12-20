@@ -166,3 +166,21 @@ La tabla y sus índices se deben definir mediante XMLDB y las API de Moodle, no 
 - Los docentes y revisores deben poder distinguir entre avance de reproducción y resultado evaluativo.
 
 Esta arquitectura solo debe implementarse después de conocer el volumen y formato de los videos, los derechos y la ubicación de almacenamiento. No se recomienda contratar streaming, CDN o almacenamiento nuevo mientras la restricción del proyecto sea coste cero.
+
+## 10. Privacidad y exportación del futuro módulo de video
+
+La reanudación de video introduce datos personales nuevos: posición, sesiones, eventos, duración, último acceso, versión del medio y posiblemente IP u otros metadatos. Todo dato vinculado con un usuario debe tratarse como parte de su expediente de actividad, aunque parezca telemetría técnica.
+
+La documentación Moodle 5.2 Privacy API establece que un plugin que almacena datos personales debe declarar sus campos y finalidades, detectar los contextos donde almacena datos, exportar los datos del titular y permitir la eliminación aprobada por usuario/contexto y por expiración. Los plugins también deben describir los datos que pasan a subsistemas Moodle o servicios externos.
+
+Por eso, si se adopta `mod_udo_video`, el diseño de la primera versión debe incluir:
+- proveedor de metadatos en `classes/privacy/provider.php`;
+- exportación de posición, sesiones, eventos y versión de medios vinculados al titular;
+- eliminación de progreso de la persona sin borrar registros de otros estudiantes;
+- expiración por contexto/curso de acuerdo con la política aprobada;
+- una prueba automatizada de exportación y eliminación para datos sintéticos;
+- no almacenar reconocimiento de voz, plantillas biométricas ni telemetría adicional por defecto.
+
+El plugin debe aparecer sin advertencias en el Plugin privacy registry de Moodle antes de su liberación. Un reproductor que guarda progreso en la base de datos pero no permite exportar/eliminar esa información según la Privacy API no cumple el criterio de liberación técnica.
+
+Fuente: [Moodle 5.2 Privacy API](https://moodledev.io/docs/5.2/apis/subsystems/privacy) y [Moodle 5.2 Data privacy](https://docs.moodle.org/502/en/admin/tool/dataprivacy/datarequests).
