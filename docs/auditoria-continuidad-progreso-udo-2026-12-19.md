@@ -11,7 +11,7 @@ Sin embargo, **todavía no está demostrada la recuperación real de progreso en
 
 Además, la revisión identificó dos límites importantes:
 
-1. Los constructores A1–C2 configuran páginas con `COMPLETION_VIEWED`: abrir la página puede marcarla como vista. Esto no demuestra que el alumno haya leído todo el contenido, comprendido la lección ni visto un video completo.
+1. Los constructores A1–C2 configuran algunas actividades tipo Page con `COMPLETION_VIEWED`: abrir esa actividad puede marcarla como vista. Esto no demuestra que el alumno haya leído todo el contenido, comprendido la lección ni visto un video completo.
 2. En los seis constructores consultados no aparece una implementación de reproducción de video con almacenamiento del punto de reproducción, heartbeat, reanudación entre dispositivos o sincronización del estado de video con Moodle. Tampoco aparecen referencias de paquetes SCORM/cmi5/H5P/xAPI en esos constructores. La búsqueda se limitó al código versionado; no prueba que no haya archivos subidos manualmente a Moodledata.
 
 **Conclusión:** el progreso de cuestionarios y tareas tiene una base nativa razonable, pero el punto exacto de reproducción de video y la prueba integral de recuperación aún no están implementados/demostrados. Este es un bloqueo para afirmar que el campus ya cumple el requisito de “no repetir actividades completadas”.
@@ -22,8 +22,8 @@ Se revisaron los siguientes constructores en la rama principal:
 
 | Archivo | Hallazgo relevante |
 |---|---|
-| `udo-english-a1.php` | Página con seguimiento `COMPLETION_VIEWED`; no hay código de video ni registro de posición. |
-| `udo-english-a2.php` | Páginas con `COMPLETION_VIEWED`; comprobaciones de algunas reglas de finalización por nota. |
+| `udo-english-a1.php` | Incluye al menos una actividad Page con seguimiento `COMPLETION_VIEWED`; no hay código de video ni registro de posición. |
+| `udo-english-a2.php` | Incluye actividades Page con `COMPLETION_VIEWED`; comprobaciones de algunas reglas de finalización por nota. |
 | `udo-english-b1.php` | Páginas con `COMPLETION_VIEWED`; no hay seguimiento de posición de video. |
 | `udo-english-b2.php` | Páginas con `COMPLETION_VIEWED`; no hay seguimiento de posición de video. |
 | `udo-english-c1.php` | Páginas con `COMPLETION_VIEWED`; no hay seguimiento de posición de video. |
@@ -54,7 +54,7 @@ Referencias: [Moodle 5.2 — Activity completion](https://docs.moodle.org/502/en
 
 ## 4. Qué NO debe darse por cumplido
 
-- Abrir una página con criterio “view” no equivale a terminar de leerla.
+- Abrir una actividad Page con criterio “view” no equivale a terminar de leerla.
 - Visitar una página que contiene un enlace a video no prueba que el video se haya reproducido.
 - El porcentaje de un reproductor, por sí solo, no es una evaluación del aprendizaje.
 - Una actividad H5P puede mostrar intentos y un estado de finalización propio, pero su informe no se conecta automáticamente con el ajuste “Grade to pass” ni con la finalización estándar de Moodle. No debe utilizarse ese dato aislado como aprobación académica de alto impacto.
