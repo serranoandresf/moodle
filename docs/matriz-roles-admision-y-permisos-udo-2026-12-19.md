@@ -18,17 +18,17 @@ La falta de un constructor de roles en el repositorio no demuestra por sí sola 
 4. **Sin privilegios implícitos:** cambiar la categoría de estudiante de “masón” a “familiar” no concede privilegios adicionales.
 5. **Sin sistema de autorregistro:** la cuenta se activa después de aprobación humana, matrícula y entrega segura de credenciales iniciales.
 6. **Trazabilidad:** toda aprobación, rechazo, matrícula, cambio de rol, asignación de evaluador y decisión académica debe dejar evidencia y autor identificable.
-9. **No exposición de elegibilidad:** las categorías “masón” y “familiar” no deben convertirse en roles Moodle separados ni en atributos visibles para docentes, estudiantes o listas del curso.
-7. **Datos mínimos:** no incluir pruebas de afiliación, parentesco ni documentos personales en nombres de usuario, grupos visibles, foros o materiales del curso. Mantener evidencia de elegibilidad separada y bajo acceso restringido.
-8. **No divulgar motivos sensibles:** los mensajes de rechazo deben comunicar la decisión y el canal de reclamación sin exponer a otros usuarios ni revelar información innecesaria.
+7. **No exposición de elegibilidad:** las categorías “masón” y “familiar” no deben convertirse en roles Moodle separados ni en atributos visibles para docentes, estudiantes o listas del curso.
+8. **Datos mínimos:** no incluir pruebas de afiliación, parentesco ni documentos personales en nombres de usuario, grupos visibles, foros o materiales del curso. Mantener evidencia de elegibilidad separada y bajo acceso restringido.
+9. **No divulgar motivos sensibles:** los mensajes de rechazo deben comunicar la decisión y el canal de reclamación sin exponer a otros usuarios ni revelar información innecesaria.
 
 ## 3. Matriz de los nueve roles previstos
 
-Los nombres en español son las denominaciones institucionales propuestas. Los nombres cortos son identificadores técnicos sugeridos y pueden ajustarse antes de crearlos.
+Los nombres en español son las denominaciones institucionales propuestas. La lista contiene ocho perfiles que podrían materializarse como roles/capacidades Moodle y una cuenta privilegiada de administrador del sitio. El administrador del sitio es una función nativa de máxima confianza, no un noveno rol asignable dentro de cursos. Los nombres cortos de los ocho roles Moodle son identificadores técnicos sugeridos y pueden ajustarse antes de crearlos.
 
 | Rol UDO | Nombre corto sugerido | Contexto Moodle | Funciones permitidas | Prohibiciones principales |
 |---|---|---|---|---|
-| Superadministrador | `udo_superadmin` | Sistema | Configuración completa, plugins, seguridad, integraciones, respaldos, restauración, roles y recuperación de incidentes. | No usar la cuenta para estudiar, impartir docencia ni calificar actividades ordinarias. No compartir credenciales. |
+| Superadministrador | Cuenta nativa de administrador del sitio (no crear `udo_superadmin` como rol Moodle) | Administración del sitio, fuera de las asignaciones ordinarias de rol | Configuración completa, plugins, seguridad, integraciones, respaldos, restauración, roles y recuperación de incidentes. | No usar la cuenta para estudiar, impartir docencia ni calificar actividades ordinarias. No compartir credenciales; protegerla con MFA y acceso de emergencia controlado. |
 | Administrador | `udo_admin` | Sistema, con capacidades seleccionadas | Alta/baja operativa de usuarios, activación de cuentas aprobadas, matrículas autorizadas, soporte y mantenimiento de registros operativos. | No crear ni asignar superadministradores; no alterar notas, criterios curriculares o decisiones académicas; no emitir credenciales. |
 | Rectorado | `udo_rectorado` | Sistema o categoría institucional, solo lectura | Consultar tableros institucionales, informes agregados, actividad y cumplimiento de hitos; acceder a expedientes individuales solo con finalidad y autorización documentadas. | No editar cursos, cambiar notas, administrar usuarios, exportar indiscriminadamente datos personales ni asignar roles. |
 | Director académico | `udo_diracademico` | Categoría académica raíz o categorías autorizadas | Supervisar programas, estructura curricular, calendarios, matrícula académica, asignación de docentes/revisores y progreso académico; coordinar revisión y apelaciones. | No administrar infraestructura, contraseñas, plugins, variables o bases de datos; no autoemitir credenciales ni aprobar su propia evaluación. |
@@ -48,7 +48,7 @@ No crear roles a partir de una lista improvisada de capacidades. Primero mapear 
 
 | Rol UDO | Arquetipo inicial a estudiar | Personalización necesaria |
 |---|---|---|
-| Superadministrador | Administrador de sitio nativo | Mantenerlo como rol/cuenta técnica de máxima confianza; no duplicarlo para personal académico. |
+| Superadministrador | Administrador de sitio nativo (cuenta privilegiada, no arquetipo de rol) | No crear un rol asignable `udo_superadmin`; mantener cuentas administrativas de sitio separadas de los perfiles académicos. |
 | Administrador | Manager | Restringir creación/gestión de roles y capacidades académicas sensibles; mantener permisos de soporte operativo. |
 | Rectorado | Sin arquetipo / rol de informes | Solo lectura; no permitir edición, matrícula, asignación de roles ni acceso masivo a datos de identificación. |
 | Director académico | Manager, limitado por categorías | Permisos académicos y de gestión en categorías autorizadas; no permisos del sistema para seguridad, plugins o infraestructura. |
@@ -59,7 +59,7 @@ No crear roles a partir de una lista improvisada de capacidades. Primero mapear 
 
 **Advertencia técnica:** un arquetipo es una plantilla que puede influir en los permisos predeterminados que Moodle añade durante actualizaciones. El resultado debe probarse con la versión exacta del sitio y después de cada actualización. Un rol sin arquetipo no recibe automáticamente nuevas capacidades, lo que también exige mantenerlo y auditarlo explícitamente.
 
-La asignación de roles y la matriz de quién puede asignar, anular o cambiar a otros roles deben limitarse por separado. Ningún rol académico debe poder asignar `udo_superadmin`, `udo_admin` o un rol de gobierno.
+La asignación de roles y la matriz de quién puede asignar, anular o cambiar a otros roles deben limitarse por separado. Ningún rol académico debe poder asignar `udo_admin` ni roles de gobierno. La administración del sitio no debe delegarse mediante un rol Moodle ordinario: se controla mediante las cuentas privilegiadas nativas, con acceso restringido, MFA y registro de intervenciones.
 
 ## 5. Separación entre edición de contenido y evaluación
 
