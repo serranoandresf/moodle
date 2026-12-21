@@ -242,3 +242,21 @@ Se añadió `util-linux` a las dependencias de ejecución de la imagen y una com
 El bucle de respaldo propuesto en `railway-entrypoint.sh` ahora escribe un marcador de inicio y uno de resultado (`SUCCEEDED` o `ERROR ... FAILED; exit=...`) con hora UTC en el log de la aplicación. El servicio continúa funcionando aunque el respaldo falle; el fallo queda más fácil de localizar en los registros existentes, pero no se genera una alerta externa ni se modifica la configuración de monitorización de Railway.
 
 Prueba de flujo local: el bloque Bash se comprobó con una ejecución simulada exitosa y otra fallida (código 17); ambos caminos escribieron el marcador esperado y el segundo no detuvo el proceso contenedor. No se ejecutó el programador de producción.
+### Matriz adicional de ejecución sintética — 21 de diciembre de 2026
+
+Se probó en el contenedor aislado una copia temporal del flujo del nuevo generador y del preflight; no se ejecutó el comando contra producción:
+
+| Prueba | Resultado |
+|---|---|
+| Generador: `bash -n` | Aprobado. |
+| Archivo regular sintético | Se empaquetó y superó las comprobaciones de rutas/tipos. |
+| Exclusión de `moodledata/cache` | Confirmada en el archivo generado. |
+| Credenciales S3 simuladas | El stub de curl recibió `user` por stdin; las claves no aparecieron en argv ni en el entorno del proceso hijo. |
+| Enlace simbólico dentro de `moodledata` | Rechazado antes de ejecutar la carga. |
+| Validador: archivo sintético local con checksum | Superó preflight y se detuvo deliberadamente con código 2. |
+| Validador: descarga por curl stub de una clave de día | Credenciales por stdin, sin fuga a argv/env; superó preflight y se detuvo con código 2. |
+| Validador: enlace simbólico | Rechazado con código 1 antes de extracción. |
+| Exclusión mutua cron/backup | Un bloqueo compartido mantenido a través de `runuser -u www-data` hizo esperar al bloqueo exclusivo hasta terminar la tarea simulada. |
+| Registro de resultado programado | El camino sintético exitoso y el fallido (exit 17) escribieron el marcador correspondiente y el loop siguió vivo. |
+
+Los stubs reemplazaron `pg_dump`, `curl` y `pg_restore`; no se usaron claves reales ni el bucket, no se descargó ningún respaldo real, no se ejecutó una importación de base de datos ni se escribieron datos productivos. El Dockerfile no se construyó en Railway y los fragmentos aún requieren CI/build integral.
