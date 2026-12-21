@@ -111,7 +111,7 @@ No instalar un plugin de certificados ni publicar un botón de «Descargar certi
 
 Mientras tanto, Moodle puede mantener un registro interno de finalización del piloto A1, descrito de forma explícita como progreso formativo sin reconocimiento oficial.
 
-## 14. Registros de emisión anteriores — control separado
+## 9. Registros de emisión anteriores — control separado
 
 Desactivar la emisión automática o la verificación pública no elimina las filas históricas de emisión almacenadas por Moodle Custom Certificate, ni elimina por sí solo los PDF que se hayan conservado o descargado. La versión del plugin incluida en la imagen implementa dos controles distintos:
 
