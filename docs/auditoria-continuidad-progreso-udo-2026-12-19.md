@@ -216,6 +216,12 @@ El control global verifica algunos campos de nota y finalización mediante `umi_
 
 Un examen final con un solo intento puede ser una decisión válida para una evaluación controlada, pero sin un procedimiento de contingencia deja un riesgo académico importante: una falla de red, un cierre accidental, el vencimiento del tiempo o una entrega involuntaria podrían consumir la única oportunidad sin que exista una vía clara y auditada de recuperación.
 
+La documentación oficial de Moodle 5.2 aporta dos detalles operativos que vuelven obligatoria esta prueba:
+- El autosave de cuestionarios está habilitado por defecto y su intervalo predeterminado es de dos minutos; el sitio puede cambiarlo o deshabilitarlo. Si Moodle detecta que se perdió la conexión, muestra una advertencia para que el estudiante anote las respuestas recientes. Al usar «Finish attempt», los cambios guardados quedan disponibles al volver, y Moodle recuerda la página en que estaba.
+- Cuando un cuestionario cronometrado llega a cero mientras el estudiante sigue trabajando, Moodle envía el intento automáticamente con las respuestas que haya recibido. Si el estudiante inició el intento y luego lo dejó, el ajuste «When time expires» controla el tratamiento. La FAQ de Moodle indica que un intento que queda en estado «Never submitted» no puede devolverse directamente al estado «In progress».
+
+No se encontró en el código versionado una configuración explícita de `quizautosaveperiod`, `overduehandling` o `graceperiod`. Esto no demuestra que el sitio use los valores predeterminados: la configuración efectiva de administración debe comprobarse en la base de datos de prueba y en la instalación real antes de publicar el examen.
+
 La solución no es aumentar automáticamente el número de intentos ni borrar intentos fallidos. Antes de una oferta con consecuencias académicas deben aprobarse:
 - qué situaciones justifican reabrir una oportunidad;
 - qué autoridad puede hacerlo y con qué evidencia;
@@ -225,14 +231,16 @@ La solución no es aumentar automáticamente el número de intentos ni borrar in
 
 El examen aprobado tampoco debe obligar al estudiante a repetir actividades previas ya completadas. La política de reintento de un examen no debe confundirse con borrar o reiniciar el progreso histórico.
 
+Fuentes oficiales Moodle 5.2: [Using Quiz — Autosave and returning to an attempt](https://docs.moodle.org/502/en/Viewing_a_quiz), [Quiz settings — Time limit and When time expires](https://docs.moodle.org/502/en/Quiz_settings), [Quiz FAQ — Never submitted attempts](https://docs.moodle.org/502/en/Quiz_FAQ).
+
 ## 12. Casos de aceptación ampliados
 
 Los siguientes casos se añaden a PROG-01–PROG-06 y VIDEO-01–VIDEO-04. Todos permanecen **pendientes / no ejecutados**. Requieren cuentas ficticias de estudiante, docente y revisor, y deben probarse en un entorno aislado antes de acceder a producción.
 
 | ID | Caso | Condición de aprobado |
 |---|---|---|
-| PROG-07 | Interrupción del examen final de un intento | En un examen A2–C2 en curso, se confirma que las respuestas guardadas por el servidor se recuperan al volver a entrar y que se reanuda el mismo intento, con el temporizador y estado que Moodle realmente permita; no se crea un intento adicional. Repetir con cierre de navegador y segundo dispositivo. |
-| PROG-08 | Examen final vencido, envío accidental o fallo de conexión | Documentar exactamente el estado del intento y si queda calificable, enviado o vencido. Probar el procedimiento autorizado de incidencia/reapertura sobre un usuario ficticio, conservando intacto el intento original, el registro de auditoría y la identidad de quien autorizó la acción. No borrar ni reiniciar intentos para “hacer pasar” la prueba. |
+| PROG-07 | Interrupción del examen final de un intento | Medir el intervalo efectivo de autosave. Cortar Internet antes y después de un ciclo de guardado; confirmar qué respuestas se guardaron en el servidor, que la advertencia al estudiante aparece y que se reanuda el mismo intento al volver, con el temporizador/estado que Moodle permita. Repetir con cierre de navegador y segundo dispositivo. |
+| PROG-08 | Examen final vencido, envío accidental o intento «Never submitted» | Probar el comportamiento real de `When time expires` al dejar un intento abierto y al permanecer activo cuando llega a cero; registrar si Moodle lo autoenvía, permite gracia o lo deja «Never submitted». Verificar qué puede recuperar/revisar el docente. Probar el procedimiento autorizado de incidencia/reapertura sobre un usuario ficticio, conservando intacto el intento original, el registro de auditoría y la identidad de quien autorizó la acción. No borrar ni reiniciar intentos para “hacer pasar” la prueba. |
 | PROG-09 | Ajustes finales tras el arranque completo | Después de ejecutar los constructores y el control global, comprobar en los seis cursos el número de intentos de cada cuestionario, nota de aprobación, finalización por nota, configuración de Writing, Final Writing, Speaking, tiempo y método de examen, retroalimentación diferida, criterios y agregación ALL. Comparar con una matriz de valores esperados aprobada. |
 | PROG-10 | Calificación docente de Speaking sin entrega | Confirmar que la persona docente/revisora autorizada puede abrir la interfaz de calificación, aplicar la rúbrica y registrar 11,2/16 o más en la tarea `nosubmissions=1`; verificar que la tarea no se completa antes de la nota y sí después de una nota aprobatoria. |
 | PROG-11 | Criterios de finalización heredados o no previstos | Inventariar todos los criterios de finalización de cada curso A1–C2 después de la configuración. Ninguna actividad retirada, duplicada, de prueba o no aprobada debe bloquear la finalización global ALL. Conservar el inventario sin datos identificables de estudiantes. |
