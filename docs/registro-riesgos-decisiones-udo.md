@@ -278,7 +278,7 @@ La revisión del procedimiento `moodle-restore` encontró que la versión anteri
 
 | ID | Hallazgo / riesgo | Nivel | Control requerido | Estado al 19/12/2026 |
 |---|---|---|---|---|
-| R-41 | El procedimiento de restauración podía iniciar el borrado de la base de datos antes de validar la integridad del paquete de respaldo | Crítico | Validar el tar completo, rutas permitidas, presencia de `moodledata`, integridad de `database.dump` y legibilidad de `pg_restore --list` antes de mantenimiento o borrado | Corrección aislada preparada; prueba de restauración real pendiente |
+| R-41 | El procedimiento de restauración podía iniciar el borrado de la base de datos antes de validar la integridad del paquete de respaldo | Crítico | Validar el tar completo, rutas permitidas, presencia de `moodledata`, integridad de `database.dump` y legibilidad de `pg_restore --list` antes de mantenimiento o borrado | Preflight-only preparado y probado con datos sintéticos; restauración real deliberadamente deshabilitada hasta disponer de cutover reversible y rollback |
 
 La rama `safety/restore-preflight-2026-12-19` incorpora un manifiesto SHA-256 para nuevos volcados, valida el archivo y extrae el paquete completo a un área temporal antes de tocar producción. Los siete respaldos ya existentes, que no contienen manifiesto, siguen siendo aceptados tras las comprobaciones estructurales y de legibilidad.
 
@@ -292,9 +292,9 @@ La revisión local confirmó que `pg_restore --single-transaction` hace atómica
 
 | ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
 |---|---|---|---|---|---|
-| R-68 | La restauración no dispone de cutover reversible; el esquema y archivos activos pueden quedar incompletos si falla una operación posterior al preflight | Crítico | Aun con archivo legible, la instancia puede quedar sin base de datos utilizable o con desajuste entre BD y archivos | Restaurar primero a base temporal; preparar archivos sin borrar el directorio activo; mantenimiento y control de concurrencia; intercambio documentado con rollback; conservar los datos anteriores hasta aceptar la recuperación | Abierto |
+| R-68 | La restauración no dispone de cutover reversible; el esquema y archivos activos pueden quedar incompletos si falla una operación posterior al preflight | Crítico | Aun con archivo legible, la instancia puede quedar sin base de datos utilizable o con desajuste entre BD y archivos | Mantener el comando actual en modo preflight-only; restaurar primero a base temporal; preparar archivos sin borrar el directorio activo; mantenimiento y control de concurrencia; intercambio documentado con rollback; conservar los datos anteriores hasta aceptar la recuperación; reactivar cutover solo tras pruebas aisladas y rollback aprobado | Abierto |
 
-R-41 permanece abierto: el preflight fue verificado localmente con datos ficticios, pero no se ha probado una restauración real. R-68 bloquea el uso del script como recuperación definitiva de producción hasta que exista un mecanismo de rollback demostrado.
+R-41 permanece abierto: el preflight fue verificado localmente con datos ficticios, pero no se ha probado una restauración real. La propuesta #52 ahora hace que `moodle-restore` se detenga tras preflight (código 2) y no ejecute ningún cambio; por tanto, no hay restauración operativa disponible. R-68 bloquea reactivar el cutover hasta que exista un mecanismo de rollback demostrado.
 
 La prueba local ampliada y el alcance exacto de `--single-transaction` están documentados en `docs/auditoria-respaldo-restauracion-2026-12-19.md`.
 
