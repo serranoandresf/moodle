@@ -164,7 +164,7 @@ Controles añadidos:
 
 **Prueba local aislada:** `bash -n` pasó; dos ejecuciones simultáneas con `pg_dump` y `curl` sustituidos por stubs utilizaron rutas temporales distintas, validaron archivos tar sintéticos, excluyeron la caché, eliminaron sus archivos temporales y conservaron el nombre remoto del día UTC. La falta de credenciales y un endpoint HTTP se rechazaron. No se usaron credenciales reales, no se conectó al bucket y no se leyó ni escribió el almacenamiento productivo.
 
-**Limitaciones que permanecen:** el script sigue siendo manual, no un programador nocturno; dos ejecuciones del mismo día seguirían apuntando deliberadamente a la misma ranura remota y la última subida correcta reemplaza la anterior. No se ha probado una descarga ni restauración real. La integridad y restaurabilidad de las siete copias sigue sin certificarse.
+**Limitaciones que permanecen:** el programador automático existe en `railway-entrypoint.sh`: si `S3_BUCKET` está configurado, invoca el generador cada día a las 03:00 UTC. La configuración productiva contiene los nombres de las cinco variables S3 necesarias. La metadata del bucket muestra las siete claves semanales (`moodle-Mon.tar.gz` a `moodle-Sun.tar.gz`) actualizadas diariamente entre el 15 y el 21 de diciembre de 2026, entre 03:00:04 y 03:00:05 UTC. Esto confirma cargas recientes al bucket, no integridad del contenido ni restaurabilidad. Dos ejecuciones del mismo día siguen compartiendo deliberadamente la misma clave remota y la última subida correcta reemplaza la anterior. No hay alerta independiente documentada para una copia fallida o envejecida.
 
 
 ### Protección de credenciales de carga — 21 de diciembre de 2026
@@ -196,3 +196,35 @@ Moodle considera esenciales tanto la base de datos como los archivos subidos de 
 2. instantáneas coordinadas de base de datos y volumen, si la plataforma existente permite demostrar su coherencia temporal.
 
 No se activó mantenimiento, no se interrumpieron usuarios ni se modificó el script para hacerlo automáticamente. La captura coordinada permanece pendiente de diseño y prueba; cualquier ventana de mantenimiento debe contar con autorización operativa explícita.
+
+### Confirmación de programación nocturna en producción — 21 de diciembre de 2026
+
+Se contrastó el commit que ejecuta producción (`95adba103ac3472f0f61ab65f1ef453712ff624e`) con `railway-entrypoint.sh`: cuando `S3_BUCKET` está configurado, la imagen inicia un bucle que llama a `moodle-backup` cada día a las 03:00 UTC. La consulta de solo lectura de variables confirmó que existen los nombres `S3_BUCKET`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` y `S3_REGION`; los valores permanecieron ocultos.
+
+La lista de solo lectura del bucket productivo mostró los siete objetos semanales con estas marcas de última modificación:
+
+| Clave | Última modificación (UTC) | Tamaño |
+|---|---|---:|
+| `moodle-Tue.tar.gz` | 15 dic 2026, 03:00:05 | 13.606.122 bytes |
+| `moodle-Wed.tar.gz` | 16 dic 2026, 03:00:05 | 13.625.673 bytes |
+| `moodle-Thu.tar.gz` | 17 dic 2026, 03:00:05 | 13.632.598 bytes |
+| `moodle-Fri.tar.gz` | 18 dic 2026, 03:00:05 | 13.636.955 bytes |
+| `moodle-Sat.tar.gz` | 19 dic 2026, 03:00:04 | 13.645.025 bytes |
+| `moodle-Sun.tar.gz` | 20 dic 2026, 03:00:05 | 13.646.189 bytes |
+| `moodle-Mon.tar.gz` | 21 dic 2026, 03:00:05 | 13.644.490 bytes |
+
+**Corrección de conclusión anterior:** el respaldo sí tiene programación automática y las siete ranuras están recibiendo objetos. La revisión no debe afirmar que el proceso sea manual o que no haya programación. Sin embargo, el generador desplegado en `main` es la versión antigua: usa un único archivo local fijo por día, no incluye manifiesto SHA-256, pasa credenciales como opción `curl -u` y no realiza preflight de tipos del tar. Los controles mejorados en esta PR aún no están desplegados.
+
+### Exclusión mutua entre cron y generador de respaldos — propuesta
+
+El mismo `railway-entrypoint.sh` ejecuta `moodle cron` en un bucle cada 60 segundos. Por tanto, la captura de base y `moodledata` podía coincidir con tareas programadas o tareas ad hoc.
+
+La rama #52 ahora propone:
+- cron adquiere un bloqueo compartido en `/run/moodle-task-processing.lock` durante cada ejecución;
+- `moodle-backup` adquiere un bloqueo exclusivo y espera hasta 300 segundos;
+- si no puede esperar a que termine cron, aborta antes de `pg_dump` y no sube una copia parcial;
+- la validación previa a la carga revisa también las rutas permitidas y los tipos de archivo. Solo acepta directorios y archivos regulares, igual que el preflight de restauración; los enlaces simbólicos, enlaces duros y archivos especiales hacen que la carga se cancele.
+
+**Pruebas locales aisladas:** el archivo sintético regular superó la validación y un archivo sintético con symlink fue rechazado; la sintaxis de los fragmentos Bash pasó. Un ensayo con el usuario `www-data` sostuvo un bloqueo compartido durante una tarea simulada y verificó que el bloqueo exclusivo de respaldo esperó hasta que aquella terminó. No se consultó ni bloqueó cron en producción.
+
+**Límite que persiste:** la coordinación de cron no bloquea solicitudes HTTP en curso ni nuevas operaciones de usuarios. El script no activa mantenimiento por sí mismo porque hacerlo a las 03:00 UTC interrumpiría el campus y no existe una ventana aprobada. La guía de migración Moodle recomienda mantenimiento para impedir nuevas incorporaciones y advierte que los administradores no quedan necesariamente bloqueados por esa opción. Por ello R-82 sigue abierto: los bloqueos de cron reducen concurrencia de tareas de fondo, pero todavía no demuestran una instantánea coherente entre PostgreSQL y el volumen. Fuentes: [Moodle 5.2 — Moodle migration](https://docs.moodle.org/502/en/Moodle_migration), [Administration via command line](https://docs.moodle.org/502/en/Administration_via_command_line), [Scheduled tasks](https://docs.moodle.org/502/en/admin/tasklogs).
