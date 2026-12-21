@@ -230,31 +230,3 @@ Fuente: `docs/auditoria-paquetes-c1-udo.md` y `docs/matriz-trazabilidad-paquetes
 ## 10. Decisión definitiva de marca — 14 de diciembre de 2026
 
 El titular del proyecto confirmó «Universidad del Oriente» como nombre definitivo. La identidad de marca y del campus se considera resuelta para el trabajo del proyecto. Esta decisión no resuelve la identidad jurídica del titular, la ruta IES/ETDH ni la admisibilidad de la denominación legal; DEC-01, DEC-02 y DEC-03 permanecen sujetos a su evidencia y autoridad correspondientes. Se conserva la trazabilidad UMI de recursos heredados. Véase [decisión de denominación](decision-denominacion-institucional-2026-12-14.md).
-
-## 11. Actualización del control de restauración — 19 de diciembre de 2026
-
-La revisión del procedimiento `moodle-restore` encontró que la versión anterior extraía `database.dump` y luego ejecutaba `DROP SCHEMA public CASCADE` sin comprobar antes que el archivo fuera legible por `pg_restore` ni que el archivo `moodledata` estuviera completo. Una copia subida correctamente no demuestra que pueda restaurarse.
-
-| ID | Hallazgo / riesgo | Nivel | Control requerido | Estado al 19/12/2026 |
-|---|---|---|---|---|
-| R-41 | El procedimiento de restauración podía iniciar el borrado de la base de datos antes de validar la integridad del paquete de respaldo | Crítico | Validar el tar completo, rutas permitidas, presencia de `moodledata`, integridad de `database.dump` y legibilidad de `pg_restore --list` antes de mantenimiento o borrado | Corrección aislada preparada; prueba de restauración real pendiente |
-
-La rama `safety/restore-preflight-2026-12-19` incorpora un manifiesto SHA-256 para nuevos volcados, valida el archivo y extrae el paquete completo a un área temporal antes de tocar producción. Los siete respaldos ya existentes, que no contienen manifiesto, siguen siendo aceptados tras las comprobaciones estructurales y de legibilidad.
-
-**La corrección no está fusionada ni desplegada.** No se ejecutó `moodle-restore`, no se activó modo mantenimiento y no se modificó la base de datos ni el volumen productivo.
-
-El preflight reduce el riesgo de restaurar archivos truncados o volcados ilegibles, pero no sustituye una restauración completa en un entorno aislado. R-41 permanece abierto hasta realizar una restauración controlada, validar cursos, archivos, intentos y calificaciones, y conservar evidencias.
-
-### Limitación crítica del preflight de restauración — 19 de diciembre de 2026
-
-La revisión local confirmó que `pg_restore --single-transaction` hace atómica la importación, pero no la restauración completa: `DROP SCHEMA public CASCADE` ocurre antes de esa transacción. Si la carga falla, el esquema anterior ya se eliminó. Además, el script borra el contenido activo de `moodledata` antes de copiar los archivos restaurados; un fallo durante la copia puede dejar el volumen incompleto.
-
-| ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
-|---|---|---|---|---|---|
-| R-68 | La restauración no dispone de cutover reversible; el esquema y archivos activos pueden quedar incompletos si falla una operación posterior al preflight | Crítico | Aun con archivo legible, la instancia puede quedar sin base de datos utilizable o con desajuste entre BD y archivos | Restaurar primero a base temporal; preparar archivos sin borrar el directorio activo; mantenimiento y control de concurrencia; intercambio documentado con rollback; conservar los datos anteriores hasta aceptar la recuperación | Abierto |
-
-R-41 permanece abierto: el preflight fue verificado localmente con datos ficticios, pero no se ha probado una restauración real. R-68 bloquea el uso del script como recuperación definitiva de producción hasta que exista un mecanismo de rollback demostrado.
-
-La prueba local ampliada y el alcance exacto de `--single-transaction` están documentados en `docs/auditoria-respaldo-restauracion-2026-12-19.md`.
-
-| R-77 | El paquete de respaldo podría contener enlaces simbólicos/duros o archivos especiales capaces de redirigir extracción fuera del directorio temporal | Alto | Un paquete manipulado podría escribir archivos fuera de payload antes de la restauración | Validar tipos con listado verbose del tar antes de extraer; aceptar solo archivos regulares y directorios; probar rechazo de symlink/hardlink en staging | Mitigado en la propuesta de preflight, prueba aislada de symlink aprobada; integración completa pendiente |
