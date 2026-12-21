@@ -2,7 +2,8 @@
 
 **Versión:** 0.1 · **Estado:** diseño conceptual bloqueado.  
 **No se debe instalar ni activar un emisor de certificados en producción con esta especificación.**
-\n## Estado técnico y regla de bloqueo — 19 de diciembre de 2026
+
+## Estado técnico y regla de bloqueo — 19 de diciembre de 2026
 
 La auditoría del código de producción confirmó que el módulo Moodle `mod_customcert` está incluido en la imagen y que la rama principal actualmente configura actividades de certificado con `issueautomatically = 1`, `verifyany = 1` y verificación global pública habilitada. Esto contradice esta especificación y constituye un bloqueo de liberación, aunque exista una aprobación académica manual como requisito técnico.
 
