@@ -119,7 +119,7 @@ Todas están **pendientes de ejecutar** con usuarios ficticios. “Cambiar rol�
 | ROLE-04 | Revisor intenta calificar un curso no asignado | Acceso denegado. |
 | ROLE-05 | Rectorado intenta modificar contenido, matrícula o nota | Acceso denegado. |
 | ROLE-06 | Director académico intenta acceder a variables, plugins o configuración de infraestructura | Acceso denegado. |
-| ROLE-07 | Administrador intenta asignarse rol de superadministrador | Acceso denegado. |
+| ROLE-07 | Usuario con `udo_admin` intenta incorporarse a sí mismo o a otra persona a la lista especial de Administradores del sitio | Acceso denegado; solo una cuenta que ya sea administrador del sitio puede gestionar esa lista por la pantalla especial. |
 | ROLE-08 | Estudiante familiar busca participantes, perfiles o notas de terceros | Solo ve información propia y pública del curso. |
 | ROLE-09 | Estudiante intenta abrir una actividad oculta o la aprobación académica interna por URL directa | Acceso denegado. |
 | ROLE-10 | Estudiante intenta acceder a clave docente, rúbrica restringida o informe de otro alumno | Acceso denegado. |
