@@ -237,3 +237,8 @@ El validador `moodle-restore` también descargaba los objetos de S3 pasando `-u 
 ### Dependencia de bloqueo en la imagen — 21 de diciembre de 2026
 
 Se añadió `util-linux` a las dependencias de ejecución de la imagen y una comprobación `command -v flock` durante el build, porque el mecanismo compartido/exclusivo de coordinación depende de esa utilidad. La comprobación en el entorno local encontró `/usr/bin/flock`; no se ha construido ni desplegado una nueva imagen para Railway.
+### Resultado explícito del job automático — 21 de diciembre de 2026
+
+El bucle de respaldo propuesto en `railway-entrypoint.sh` ahora escribe un marcador de inicio y uno de resultado (`SUCCEEDED` o `ERROR ... FAILED; exit=...`) con hora UTC en el log de la aplicación. El servicio continúa funcionando aunque el respaldo falle; el fallo queda más fácil de localizar en los registros existentes, pero no se genera una alerta externa ni se modifica la configuración de monitorización de Railway.
+
+Prueba de flujo local: el bloque Bash se comprobó con una ejecución simulada exitosa y otra fallida (código 17); ambos caminos escribieron el marcador esperado y el segundo no detuvo el proceso contenedor. No se ejecutó el programador de producción.
