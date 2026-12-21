@@ -1,7 +1,8 @@
 #!/bin/bash
 # Pack a database dump and Moodle data (excluding regenerable caches) and upload
 # to the Railway bucket. The remote key rotates across seven UTC weekday slots.
-# Run manually from the Moodle container before risky changes; this is not a scheduler.
+# `railway-entrypoint.sh` invokes this automatically at 03:00 UTC when S3_BUCKET is set;
+# it can also be run manually before an approved maintenance window.
 set -euo pipefail
 
 # Keep temporary database material and the archive private to this process.
@@ -35,6 +36,18 @@ if [[ ! -d /var/moodledata || -L /var/moodledata ]]; then
   exit 1
 fi
 
+# Exclude scheduled/background Moodle tasks from the capture while this lock is held.
+# The entrypoint cron loop takes a shared lock around each cron run.
+if ! command -v flock >/dev/null 2>&1; then
+  echo "moodle-backup: flock is required to coordinate with the Moodle cron loop." >&2
+  exit 1
+fi
+exec 9>/run/moodle-task-processing.lock
+if ! flock -x -w 300 9; then
+  echo "moodle-backup: could not quiesce Moodle cron within 300 seconds; upload skipped." >&2
+  exit 1
+fi
+
 # mktemp gives every invocation its own archive path; never delete a shared weekday file.
 tmp="$(mktemp -d /tmp/moodle-backup.XXXXXX)"
 trap 'rm -rf -- "$tmp"' EXIT
@@ -62,6 +75,29 @@ grep -Fxq 'database.dump' "$tmp/archive.contents"
 grep -Fxq 'SHA256SUMS' "$tmp/archive.contents"
 grep -Eq '^moodledata(/|$)' "$tmp/archive.contents"
 grep -Eq '^moodledata/[^/]+' "$tmp/archive.contents"
+
+# Refuse to upload an archive that the restore preflight would reject.
+while IFS= read -r entry; do
+  case "$entry" in
+    database.dump|SHA256SUMS|moodledata|moodledata/*) ;;
+    *) echo "moodle-backup: unexpected archive path: $entry" >&2; exit 1 ;;
+  esac
+  case "$entry" in
+    /*|..|../*|*/../*|*/..) echo "moodle-backup: unsafe archive path: $entry" >&2; exit 1 ;;
+  esac
+done < "$tmp/archive.contents"
+
+tar -tvzf "$archive" > "$tmp/archive.verbose"
+while IFS= read -r entry; do
+  entrytype="${entry:0:1}"
+  case "$entrytype" in
+    -|d) ;;
+    *)
+      echo "moodle-backup: refusing link or special file in archive: $entry" >&2
+      exit 1
+      ;;
+  esac
+done < "$tmp/archive.verbose"
 
 # The remote object name remains one of seven weekday keys; local files are unique.
 # Feed credentials to curl through its config stdin, not its visible process arguments.
