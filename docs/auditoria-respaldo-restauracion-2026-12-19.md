@@ -114,3 +114,21 @@ Se ejecutó en un directorio temporal un arnés aislado que reproduce el bloque 
 | Enlace simbólico dentro de moodledata | Rechazado por el filtro de tipos. |
 
 El script completo del bloque de preflight se probó dentro del arnés; las herramientas de infraestructura fueron sustituidas y nunca se llamó a install, psql, DROP SCHEMA ni a la copia sobre el volumen activo. No se conectó a Railway ni a PostgreSQL. El resultado valida el flujo de control y las barreras locales, no la restaurabilidad de un dump real.
+
+
+### Bloqueo fail-closed de la restauración — 20 de diciembre de 2026
+
+La revisión decidió que advertir “no ejecutar” no era suficiente mientras el script aún contenía y ejecutaba el cutover destructivo. Por seguridad, la propuesta ahora elimina por completo la ruta que escribía la página de mantenimiento, ejecutaba `DROP SCHEMA`, importaba contra la base productiva y reemplazaba el directorio activo.
+
+La versión propuesta de `moodle-restore` ahora hace únicamente:
+- validación de la clave de día o archivo local;
+- listado, allowlist de rutas y rechazo de enlaces/archivos especiales;
+- extracción a un directorio temporal;
+- validación de tamaño/checksum y legibilidad del dump mediante `pg_restore --list`;
+- salida explícita con código 2 después del preflight, declarando que no hubo cambios en base de datos ni en `moodledata`.
+
+Esto significa que **la función de restauración no está disponible en esta propuesta**. La mejora impide que se ejecute accidentalmente el cutover no reversible, pero no resuelve la recuperación ante desastre. No ejecutar el comando esperando que restaure datos; sirve para comprobar un archivo.
+
+También se limita el argumento de descarga a las siete claves de día permitidas; las entradas arbitrarias no se interpolan en la ruta de descarga.
+
+**Pruebas requeridas para esta revisión:** `bash -n`; archivo sintético válido que debe superar el preflight y terminar con código 2; checksum incorrecto, archivo sin `moodledata`, ruta no permitida, enlace y volcado ilegible que deben rechazarse antes de la salida; argumento remoto inválido que debe rechazarse sin ejecutar `curl`. No se debe invocar `psql`, `install`, `DROP SCHEMA`, `chown` ni escribir en `/var/moodledata` durante estas pruebas.
