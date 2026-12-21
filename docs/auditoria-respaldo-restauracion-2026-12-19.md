@@ -165,3 +165,10 @@ Controles añadidos:
 **Prueba local aislada:** `bash -n` pasó; dos ejecuciones simultáneas con `pg_dump` y `curl` sustituidos por stubs utilizaron rutas temporales distintas, validaron archivos tar sintéticos, excluyeron la caché, eliminaron sus archivos temporales y conservaron el nombre remoto del día UTC. La falta de credenciales y un endpoint HTTP se rechazaron. No se usaron credenciales reales, no se conectó al bucket y no se leyó ni escribió el almacenamiento productivo.
 
 **Limitaciones que permanecen:** el script sigue siendo manual, no un programador nocturno; dos ejecuciones del mismo día seguirían apuntando deliberadamente a la misma ranura remota y la última subida correcta reemplaza la anterior. No se ha probado una descarga ni restauración real. La integridad y restaurabilidad de las siete copias sigue sin certificarse.
+
+
+### Protección de credenciales de carga — 21 de diciembre de 2026
+
+Se eliminó el paso de credenciales S3 mediante el argumento `-u` de la línea de comandos. El script prepara el campo `user` de la configuración de curl y lo entrega por entrada estándar (`--config -`); luego elimina del entorno del proceso las variables de clave antes de invocar el cliente. También rechaza saltos de línea en las claves para impedir inyección de directivas en esa configuración.
+
+**Prueba local aislada:** un stub de `curl` comprobó que las credenciales de prueba llegan por su stdin de configuración, no aparecen en sus argumentos y no se heredan en su entorno. La sintaxis Bash, el empaquetado sintético, las exclusiones, el nombre de clave semanal y el rechazo de credenciales/endpoint inválidos también pasaron. No se probaron credenciales reales, endpoint remoto ni bucket.
