@@ -230,24 +230,3 @@ Fuente: `docs/auditoria-paquetes-c1-udo.md` y `docs/matriz-trazabilidad-paquetes
 ## 10. Decisión definitiva de marca — 14 de diciembre de 2026
 
 El titular del proyecto confirmó «Universidad del Oriente» como nombre definitivo. La identidad de marca y del campus se considera resuelta para el trabajo del proyecto. Esta decisión no resuelve la identidad jurídica del titular, la ruta IES/ETDH ni la admisibilidad de la denominación legal; DEC-01, DEC-02 y DEC-03 permanecen sujetos a su evidencia y autoridad correspondientes. Se conserva la trazabilidad UMI de recursos heredados. Véase [decisión de denominación](decision-denominacion-institucional-2026-12-14.md).
-
-## 12. Actualización de continuidad del progreso — 19 de diciembre de 2026
-
-La revisión estática de los constructores A1–C2 confirma que se incluyen actividades tipo Page con `COMPLETION_VIEWED`, es decir, esa actividad puede registrarse como vista cuando el alumno la abre. No existe en esos constructores un mecanismo UDO de seguimiento del punto de reproducción de video, sincronización de posición entre dispositivos o heartbeat de reproducción. No se encontraron referencias de SCORM/cmi5/H5P/xAPI en los seis constructores.
-
-Moodle sí aporta mecanismos nativos para almacenar intentos de cuestionarios, entregas, notas y finalización. Sin embargo, el protocolo de aceptación TC-01–TC-11 no se ha ejecutado con estudiantes/docentes de prueba. El requisito de continuidad sigue sin aceptación demostrada.
-
-| ID | Riesgo | Nivel | Consecuencia | Control / acción requerida | Estado |
-|---|---|---|---|---|---|
-| R-42 | No hay seguimiento de posición de video ni prueba de reanudación entre dispositivos | Alto | El alumno podría tener que buscar de nuevo dónde quedó; una visita a la página podría confundirse con progreso del video | Implementar seguimiento persistente en servidor o validar paquete SCORM con `suspend_data`; probar cierre, pérdida de red y cambio de dispositivo | Abierto |
-| R-43 | Las páginas con `COMPLETION_VIEWED` pueden marcarse completas al abrirse | Alto para evidencias académicas | El registro de visita podría interpretarse equivocadamente como lectura, visionado o dominio del contenido | Separar estado de visita, consumo, finalización de recurso y aprobación; mantener la aprobación ligada a evidencia evaluativa válida | Abierto |
-
-Detalle, casos PROG-01–PROG-06 y VIDEO-01–VIDEO-04: `docs/auditoria-continuidad-progreso-udo-2026-12-19.md`.
-
-### Privacidad del futuro módulo de reproducción
-
-El módulo de reanudación de video podría almacenar posición, sesiones, eventos, versión del archivo y otros datos personales vinculados con el estudiante. No basta con guardar esos datos en PostgreSQL: el plugin debe integrarse con la Privacy API Moodle para describir, exportar y eliminar los datos personales cuando corresponda, y permitir expiración por contexto.
-
-| ID | Riesgo | Nivel | Consecuencia | Control requerido | Estado |
-|---|---|---|---|---|---|
-| R-76 | El futuro módulo de video podría almacenar progreso personal sin describir/exportar/eliminar datos mediante Privacy API | Alto | Las solicitudes de acceso/supresión quedarían incompletas y los datos podrían permanecer tras expirar el propósito | Integrar provider de privacidad desde la primera versión; probar exportación, supresión y expiración; revisar Plugin privacy registry antes de liberar | Abierto |
