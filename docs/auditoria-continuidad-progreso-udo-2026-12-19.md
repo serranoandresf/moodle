@@ -120,8 +120,11 @@ No implementar aún un reproductor personalizado hasta completar el inventario d
 
 | Situación encontrada en la migración | Primera opción a evaluar | Condición para aceptarla |
 |---|---|---|
-| Existe un paquete SCORM 1.2/2004 con video y estado de reanudación | Importar el paquete original | El paquete guarda el estado del reproductor en `suspend_data` y supera los casos VIDEO-01 a VIDEO-04 con dos sesiones y dispositivos distintos. |
+| Existe un paquete SCORM 1.2 con video y estado de reanudación | Actividad SCORM nativa de Moodle | El paquete guarda la posición necesaria en `cmi.suspend_data`, respeta el límite activo de almacenamiento y supera VIDEO-01 a VIDEO-04 con dos sesiones/dispositivos. |
 | Existe contenido H5P Interactive Video con bibliotecas y contenido exportable | Actividad H5P nativa de Moodle | Informes y estado disponibles para el estudiante; conexión verificable con la finalización exigida; no depender solo de eventos H5P para aprobar una evaluación de alto impacto. |
+| Existe un paquete SCORM 2004 | No aceptarlo como compatible nativo del MVP; evaluar conversión a SCORM 1.2 o una alternativa sin coste recurrente | Moodle 5.2 no ofrece soporte SCORM 2004 completo; cualquier alternativa debe superar todos los casos VIDEO antes de migrarse. |
+
+**Compatibilidad SCORM en Moodle 5.2:** la FAQ oficial de Moodle declara compatible SCORM 1.2 y no compatible SCORM 2004 de forma nativa; solo se implementaron partes básicas de su API y el desarrollo nativo está detenido. En modo estándar, la configuración SCORM 1.2 aplica el límite de 4.096 caracteres de `cmi.suspend_data`; Moodle permite ampliar algunos límites a 64.000 al desactivar el modo estricto, pero eso no convierte al reproductor en compatible con SCORM 2004. Para el MVP no se debe desactivar ese modo ni aceptar paquetes sobredimensionados sin una prueba explícita de interoperabilidad y persistencia. Fuentes: [Moodle 5.2 — SCORM FAQ](https://docs.moodle.org/502/en/SCORM_FAQ) y [Moodle 5.2 — SCORM settings](https://docs.moodle.org/502/en/SCORM_settings).
 | Hay MP4/WebM o URL de video sueltos sin paquete de seguimiento | Evaluar una actividad Moodle específica `mod_udo_video` | Guardado en servidor, recuperación por usuario/actividad/versión y pruebas de red/dispositivo aprobadas. |
 | El video solo acompaña a una lectura y no necesita reanudación | Página/URL nativa de Moodle | Dejar explícito que la finalización registra el recurso/página, no el consumo exacto del video. |
 
