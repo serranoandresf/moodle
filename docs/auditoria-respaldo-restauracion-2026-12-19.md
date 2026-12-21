@@ -132,3 +132,17 @@ Esto significa que **la función de restauración no está disponible en esta pr
 También se limita el argumento de descarga a las siete claves de día permitidas; las entradas arbitrarias no se interpolan en la ruta de descarga.
 
 **Pruebas requeridas para esta revisión:** `bash -n`; archivo sintético válido que debe superar el preflight y terminar con código 2; checksum incorrecto, archivo sin `moodledata`, ruta no permitida, enlace y volcado ilegible que deben rechazarse antes de la salida; argumento remoto inválido que debe rechazarse sin ejecutar `curl`. No se debe invocar `psql`, `install`, `DROP SCHEMA`, `chown` ni escribir en `/var/moodledata` durante estas pruebas.
+
+
+### Pruebas del modo preflight-only — 20 de diciembre de 2026
+
+Se ejecutó un arnés local con un archivo tar sintético y un stub de `pg_restore`. Resultados observados:
+- `bash -n` pasó para una copia aislada del script.
+- Un argumento remoto que no corresponde a Mon–Sun se rechazó con código 2 antes de ejecutar `curl`.
+- Un paquete sintético válido con `database.dump`, manifiesto SHA-256 y `moodledata` pasó el preflight; el proceso terminó deliberadamente con código 2 y mensajes que confirman que no se modificaron PostgreSQL ni el volumen.
+- Un checksum alterado se rechazó con código 1.
+- Un enlace simbólico dentro de `moodledata` se rechazó por tipo de entrada con código 1.
+
+El arnés usó volcados ficticios y un stub; no utilizó credenciales, no conectó a Railway/PostgreSQL, no ejecutó `install`, `psql`, `DROP SCHEMA`, `chown` ni escribió en `/var/moodledata`.
+
+**Resultado y limitación:** la propuesta ahora impide que el comando actual realice una restauración destructiva accidental, pero también significa que no existe una función de restauración operativa en esta rama. Solo comprueba que ciertos archivos superan el preflight. La recuperación ante desastre sigue sin demostrarse y requiere una herramienta de cutover reversible, una restauración aislada real y rollback probado.
