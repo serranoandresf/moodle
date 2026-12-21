@@ -5,6 +5,15 @@
 #   moodle-restore Mon                        # from the bucket (preflight only)
 #   moodle-restore /tmp/moodle-Mon.tar.gz     # from a file (preflight only)
 set -euo pipefail
+umask 077
+
+# Read credentials once and keep them out of child-process environments/argv.
+S3_ACCESS_KEY_ID="${S3_ACCESS_KEY_ID-}"
+S3_SECRET_ACCESS_KEY="${S3_SECRET_ACCESS_KEY-}"
+export -n S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY
+S3_BUCKET="$(printenv S3_BUCKET 2>/dev/null || true)"
+S3_ENDPOINT="$(printenv S3_ENDPOINT 2>/dev/null || true)"
+S3_REGION="$(printenv S3_REGION 2>/dev/null || true)"
 
 src=${1:?usage: moodle-restore <Mon|Tue|...|Sun|/path/to/moodle-Day.tar.gz>}
 tmp=$(mktemp -d)
@@ -18,9 +27,32 @@ if [ ! -f "$src" ]; then
       exit 2
       ;;
   esac
-  curl -fsS --aws-sigv4 "aws:amz:${S3_REGION:-auto}:s3" \
-    -u "$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY" \
-    -o "$tmp/backup.tar.gz" "https://$S3_BUCKET.${S3_ENDPOINT#https://}/moodle-$src.tar.gz"
+  if [[ -z "$S3_BUCKET" || -z "$S3_ENDPOINT" || -z "$S3_ACCESS_KEY_ID" || -z "$S3_SECRET_ACCESS_KEY" ]]; then
+    echo "moodle-restore: required S3 bucket, endpoint, or credentials are missing." >&2
+    exit 2
+  fi
+  if [[ "$S3_ENDPOINT" != https://* ]]; then
+    echo "moodle-restore: S3_ENDPOINT must use HTTPS." >&2
+    exit 2
+  fi
+  endpoint="$(printf '%s' "$S3_ENDPOINT" | sed -e 's#^https://##' -e 's#/$##')"
+  if [[ -z "$endpoint" || "$endpoint" == */* || "$endpoint" == *"?"* || "$endpoint" == *"#"* ]]; then
+    echo "moodle-restore: S3_ENDPOINT must contain only an HTTPS host (and optional port)." >&2
+    exit 2
+  fi
+  if [[ -z "$S3_REGION" ]]; then S3_REGION=auto; fi
+  clean_access_key="$(printf '%s' "$S3_ACCESS_KEY_ID" | tr -d '\r\n')"
+  clean_secret_key="$(printf '%s' "$S3_SECRET_ACCESS_KEY" | tr -d '\r\n')"
+  if [[ "$clean_access_key" != "$S3_ACCESS_KEY_ID" || "$clean_secret_key" != "$S3_SECRET_ACCESS_KEY" ]]; then
+    echo "moodle-restore: S3 credentials contain an unsupported line break." >&2
+    exit 2
+  fi
+  curluser="$(printf '%s:%s' "$S3_ACCESS_KEY_ID" "$S3_SECRET_ACCESS_KEY" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')"
+  unset S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY clean_access_key clean_secret_key
+  printf 'user = "%s"\n' "$curluser" |
+    curl --config - -fsS --aws-sigv4 "aws:amz:$S3_REGION:s3" \
+      -o "$tmp/backup.tar.gz" "https://$S3_BUCKET.$endpoint/moodle-$src.tar.gz"
+  unset curluser
   src=$tmp/backup.tar.gz
 fi
 
