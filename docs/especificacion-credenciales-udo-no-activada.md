@@ -144,3 +144,16 @@ Se revisó el código del plugin exacto que fija el Dockerfile (`mdjnelson/moodl
 El plugin contiene la tabla `customcert_issues` con el código, usuario, certificado, marcas de correo y fecha de emisión. Su proveedor Moodle Privacy API describe, exporta y permite eliminar datos por usuario/contexto. Esto facilita atender solicitudes de datos, pero no decide la validez jurídica o académica de un documento ya emitido.
 
 **Estado pendiente:** no se ha contado la tabla productiva ni revisado si existen PDFs guardados o descargados. La propuesta no elimina ni revoca registros históricos. El conteo de solo lectura y la revisión de copias/documentos deben realizarse antes de declarar que no existen credenciales previas.
+
+
+## Guardas de tipo de actividad — 21 de diciembre de 2026
+
+La revisión estática añadió comprobaciones del tipo real de módulo Moodle antes de operar sobre identificadores internos:
+
+- El bloqueo preventivo solo oculta y modifica una instancia cuyo módulo corresponde realmente a `customcert`; un `idnumber` coincidente en otro tipo de actividad se registra y se omite.
+- Los prerrequisitos `Q-*` deben corresponder a cuestionarios (`quiz`) y los de escritura/finales deben corresponder a tareas (`assign`). Si el tipo no coincide, el constructor se detiene en vez de aceptar evidencia de otro módulo.
+- La actividad de aprobación académica debe ser una tarea (`assign`).
+- La página guía solo se modifica si el módulo identificado es realmente `page`.
+- La ruta futura de creación/emisión también detiene el proceso si un identificador de certificado ya pertenece a otro tipo de módulo.
+
+Estas guardas evitan que una colisión o reutilización accidental de `idnumber` haga que el constructor oculte o edite una actividad ajena. No sustituyen el inventario completo de instancias `mod_customcert`, las pruebas con una base Moodle limpia, ni la verificación de permisos y flujos reales. El lint PHP integral y la prueba de integración siguen pendientes; no se ha ejecutado este código en producción.
