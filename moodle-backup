@@ -61,8 +61,16 @@ grep -Eq '^moodledata(/|$)' "$tmp/archive.contents"
 grep -Eq '^moodledata/[^/]+' "$tmp/archive.contents"
 
 # The remote object name remains one of seven weekday keys; local files are unique.
-curl -fSs --retry 3 --retry-delay 2 --connect-timeout 20 \
-  --aws-sigv4 "aws:amz:$S3_REGION:s3" \
-  -u "$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY" \
-  -T "$archive" "https://$S3_BUCKET.$endpoint/$remote_key"
+# Feed credentials to curl through its config stdin, not its visible process arguments.
+if [[ "$S3_ACCESS_KEY_ID" == *\n'* || "$S3_ACCESS_KEY_ID" == *\r'* \
+    || "$S3_SECRET_ACCESS_KEY" == *\n'* || "$S3_SECRET_ACCESS_KEY" == *\r'* ]]; then
+  echo "moodle-backup: S3 credentials contain an unsupported line break." >&2
+  exit 1
+fi
+curluser="$(printf '%s:%s' "$S3_ACCESS_KEY_ID" "$S3_SECRET_ACCESS_KEY" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')"
+printf 'user = "%s"\n' "$curluser" |
+  curl --config - -fSs --retry 3 --retry-delay 2 --connect-timeout 20 \
+    --aws-sigv4 "aws:amz:$S3_REGION:s3" \
+    -T "$archive" "https://$S3_BUCKET.$endpoint/$remote_key"
+unset curluser
 echo "moodle-backup: uploaded $remote_key ($(du -h "$archive" | cut -f1)); local temp data will be removed."
