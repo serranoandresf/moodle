@@ -502,7 +502,7 @@ function umi_english_certificate_ensure_template(
 }
 
 /**
- * Create or update the gated certificate activity for each approved course build.
+ * Keep credential issuance fail-closed and preserve internal academic-close controls.
  */
 function umi_english_build_completion_certificates(): void {
     global $CFG, $DB, $USER;
