@@ -132,8 +132,9 @@ function umi_english_certificate_refresh_course_copy(
     $guidecm = $DB->get_record('course_modules', [
         'course' => $course->id,
         'idnumber' => $courseidnumber . '-GUIDE',
-    ], 'id,instance', IGNORE_MISSING);
-    if ($guidecm) {
+    ], 'id,instance,module', IGNORE_MISSING);
+    $pagemoduleid = $DB->get_field('modules', 'id', ['name' => 'page']);
+    if ($guidecm && $pagemoduleid && (int)$guidecm->module === (int)$pagemoduleid) {
         $page = $DB->get_record('page', ['id' => $guidecm->instance], '*', IGNORE_MISSING);
         if ($page) {
             $changed = false;
@@ -284,6 +285,9 @@ function umi_english_certificate_ensure_academic_approval(
         ], '*', MUST_EXIST);
     }
 
+    if ((int)$cm->module !== (int)$module->id) {
+        throw new coding_exception('Academic approval idnumber belongs to a non-assignment activity: ' . $idnumber);
+    }
     $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', MUST_EXIST);
     $assignmentchanges = false;
     foreach ([
@@ -523,6 +527,7 @@ function umi_english_build_completion_certificates(): void {
         && UDO_CERTIFICATE_ISSUANCE_ENABLED === true;
     if (!$issuanceenabled) {
         set_config('verifyallcertificates', 0, 'customcert');
+        $customcertmoduleid = $DB->get_field('modules', 'id', ['name' => 'customcert']);
 
         foreach ($courses as $spec) {
             $course = $DB->get_record('course', ['idnumber' => $spec['idnumber']], '*', IGNORE_MISSING);
@@ -539,6 +544,11 @@ function umi_english_build_completion_certificates(): void {
                     'idnumber' => $certificateidnumber,
                 ], '*', IGNORE_MISSING);
                 if (!$existingcm) {
+                    continue;
+                }
+                if (!$customcertmoduleid || (int)$existingcm->module !== (int)$customcertmoduleid) {
+                    mtrace('udo: skipped certificate lockdown because the matching idnumber is not a Custom Certificate activity: '
+                        . $certificateidnumber . '; no unrelated activity was changed.');
                     continue;
                 }
 
@@ -572,6 +582,11 @@ function umi_english_build_completion_certificates(): void {
                 ], '*', IGNORE_MISSING);
                 if (!$requiredcm) {
                     throw new coding_exception('Academic close prerequisite is missing: ' . $requiredidnumber);
+                }
+                $expectedmodulename = str_contains($requiredidnumber, '-Q-') ? 'quiz' : 'assign';
+                $expectedmoduleid = $DB->get_field('modules', 'id', ['name' => $expectedmodulename]);
+                if (!$expectedmoduleid || (int)$requiredcm->module !== (int)$expectedmoduleid) {
+                    throw new coding_exception('Academic close prerequisite has the wrong activity type: ' . $requiredidnumber);
                 }
                 if ((int)$requiredcm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
                     throw new coding_exception('Academic close prerequisite does not track completion: ' . $requiredidnumber);
@@ -632,6 +647,11 @@ function umi_english_build_completion_certificates(): void {
                 if (!$cm) {
                     throw new coding_exception('Certificate prerequisite activity is missing: ' . $idnumber);
                 }
+                $expectedmodulename = str_contains($idnumber, '-Q-') ? 'quiz' : 'assign';
+                $expectedmoduleid = $DB->get_field('modules', 'id', ['name' => $expectedmodulename]);
+                if (!$expectedmoduleid || (int)$cm->module !== (int)$expectedmoduleid) {
+                    throw new coding_exception('Certificate prerequisite has the wrong activity type: ' . $idnumber);
+                }
                 if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
                     throw new coding_exception('Certificate prerequisite does not track completion: ' . $idnumber);
                 }
@@ -676,10 +696,13 @@ function umi_english_build_completion_certificates(): void {
                     'course' => $course->id,
                     'idnumber' => $legacyactivityidnumber,
                 ], '*', IGNORE_MISSING);
-                if ($cm) {
-                    $DB->set_field('course_modules', 'idnumber', $activityidnumber, ['id' => $cm->id]);
-                    $cm->idnumber = $activityidnumber;
-                }
+            }
+            if ($cm && (int)$cm->module !== (int)$module->id) {
+                throw new coding_exception('Certificate activity idnumber belongs to a non-Custom Certificate activity: ' . $activityidnumber);
+            }
+            if ($cm && $cm->idnumber !== $activityidnumber) {
+                $DB->set_field('course_modules', 'idnumber', $activityidnumber, ['id' => $cm->id]);
+                $cm->idnumber = $activityidnumber;
             }
 
             $certificateintro = '<p>Este certificado se habilita cuando Moodle confirma la finalización de todas las actividades obligatorias de este nivel, la revisión docente de Writing y Speaking y la aprobación académica final registrada por la coordinación.</p>'
