@@ -302,6 +302,8 @@ La prueba local ampliada del preflight, los checksums y el alcance de `--single-
 
 **Alerta de producción — 21/12/2026:** el archivo `moodle-restore` del commit desplegado `95adba103ac3472f0f61ab65f1ef453712ff624e` fue leído directamente; aún ejecuta `DROP SCHEMA public CASCADE`, `pg_restore`, `rm -rf` sobre `/var/moodledata` y extrae los archivos. La propuesta #52 es preflight-only, pero no se ha fusionado ni desplegado. **No ejecutar el restaurador actualmente disponible en producción.**
 
+Runbook de diseño para una captura coherente y una recuperación reversible: `docs/runbook-respaldo-consistente-y-restauracion-udo-2026-12-21.md`. No está autorizado para ejecución y no se ha hecho maintenance ni restauración en producción.
+
 **Estado de recuperación segura:** R-41/R-68 siguen abiertos/críticos. La producción tiene un restaurador, pero no uno seguro; el validador propuesto en #52 se detiene con código 2 y no restaura. No se ha probado una recuperación real, intercambio reversible ni rollback.
 
 **Programación de respaldos:** la copia automática sí existe a las 03:00 UTC; el bucket recibió las siete claves diarias del 15 al 21 de diciembre. R-79 se refiere ahora a la falta de alerta independiente ante fallo/antigüedad, no a la ausencia de programación. El generador que sigue desplegado es la versión antigua, sin checksum ni las nuevas guardas.
