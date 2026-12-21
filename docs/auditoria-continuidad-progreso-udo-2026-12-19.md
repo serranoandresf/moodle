@@ -187,3 +187,63 @@ Por eso, si se adopta `mod_udo_video`, el diseño de la primera versión debe in
 El plugin debe aparecer sin advertencias en el Plugin privacy registry de Moodle antes de su liberación. Un reproductor que guarda progreso en la base de datos pero no permite exportar/eliminar esa información según la Privacy API no cumple el criterio de liberación técnica.
 
 Fuente: [Moodle 5.2 Privacy API](https://moodledev.io/docs/5.2/apis/subsystems/privacy) y [Moodle 5.2 Data privacy](https://docs.moodle.org/502/en/admin/tool/dataprivacy/datarequests).
+
+
+## 11. Verificación de la configuración final de evaluaciones — 21 de diciembre de 2026
+
+La revisión se amplió desde los constructores individuales hasta el orden real de arranque. `udo-configure.php` construye los cursos, ejecuta `umi_english_build_completion_certificates()` y, después, ejecuta `umi_english_apply_quality_gates()`. Por tanto, el estado definitivo de un examen no debe deducirse solo de lo que dejó configurado el constructor A1–C2: el control global posterior vuelve a modificar varios ajustes.
+
+### Estado que define el control global
+
+| Componente | Configuración que aplica el control global | Qué debe demostrar la prueba |
+|---|---|---|
+| Cuestionarios de práctica de unidad | 6 por nivel; intentos ilimitados; nota mínima 70/100; finalización por nota aprobatoria | Un intento aprobado deja el requisito completado y sigue registrado aunque el estudiante cierre sesión o use otro dispositivo. Los intentos posteriores no deben borrar el aprobado anterior. |
+| Writing por unidad | Tarea con rúbrica analítica; nota máxima 16; aprobación mínima 11,2/16; `completionsubmit=0` | El texto guardado o enviado no completa por sí solo el requisito; la calificación y la rúbrica docente deben persistir y ser aprobatorias. |
+| Examen objetivo final | El control global establece un solo intento, método de calificación más alta, comportamiento `deferredfeedback`, umbral de 75/100 y finalización por nota aprobatoria | El estudiante debe poder continuar el mismo intento después de una interrupción permitida, sin que se cree otro intento ni se pierdan respuestas confirmadas. |
+| Final Writing | Tarea de texto con rúbrica; nota mínima 11,2/16; finalización por calificación, no por simple envío | La entrega, rúbrica, nota, evaluador y retroalimentación deben seguir vinculados al mismo expediente tras una nueva sesión. |
+| Final Speaking | Tarea sin entrega de archivo/texto (`nosubmissions=1)); evaluación por rúbrica y nota docente mínima 11,2/16 | Un docente autorizado debe poder registrar la calificación de una observación oral en vivo aunque el estudiante no haya cargado un archivo. La finalización solo se produce al aprobar. |
+| Cierre académico interno | Tarea oculta, marca 100/100 y peso cero en la nota agregada del estudiante | El estudiante no debe verla ni poder marcarla; el revisor autorizado debe poder registrarla sin alterar el promedio académico. |
+
+Los tiempos que los constructores versionados especifican para el examen objetivo final son 20 minutos en A2, 25 en B1 y 28 en B2, C1 y C2. La configuración de A1 debe verificarse directamente en una instalación de prueba antes de fijar un límite.
+
+### Hallazgo de coherencia entre constructores y control global
+
+En A2, la función de integridad propia del constructor comprueba inicialmente que el examen final tenga intentos ilimitados y que la tarea Writing marque finalización al enviar (`completionsubmit=1`). El control global ejecutado después cambia el examen final a un intento y cambia Writing a finalización por nota (`completionsubmit=0`). Por tanto, aquella comprobación del constructor no representa el estado final del campus y no puede considerarse una prueba de aceptación posterior al arranque.
+
+El control global ya verifica algunos campos de nota y finalización mediante `umi_english_quality_set_grade_completion()`, pero no existe evidencia de una prueba integrada posterior que vuelva a comprobar todos los ajustes finales de A1–C2, el límite de intentos, los tiempos, el acceso del revisor a Speaking y el comportamiento de reanudación. Debe incorporarse una validación post-configuración o una batería de integración que se ejecute después de todos los constructores y controles globales.
+
+### Riesgo de oportunidad única
+
+Un examen final con un solo intento puede ser una decisión válida para una evaluación controlada, pero sin un procedimiento de contingencia deja un riesgo académico importante: una falla de red, un cierre accidental, el vencimiento del tiempo o una entrega involuntaria podrían consumir la única oportunidad sin que exista una vía clara y auditada de recuperación.
+
+La solución no es aumentar automáticamente el número de intentos ni borrar intentos fallidos. Antes de una oferta con consecuencias académicas deben aprobarse:
+- qué situaciones justifican reabrir una oportunidad;
+- qué autoridad puede hacerlo y con qué evidencia;
+- cómo se conserva el intento original y su historial;
+- cómo se registra la razón, fecha y aprobador;
+- cómo se evita que la recuperación se convierta en un segundo intento libre no autorizado.
+
+El examen aprobado tampoco debe obligar al estudiante a repetir actividades previas ya completadas. La política de reintento de un examen no debe confundirse con borrar o reiniciar el progreso histórico.
+
+## 12. Casos de aceptación ampliados
+
+Los siguientes casos se añaden a PROG-01–PROG-06 y VIDEO-01–VIDEO-04. Todos permanecen **pendientes / no ejecutados**. Requieren cuentas ficticias de estudiante, docente y revisor, y deben probarse en un entorno aislado antes de acceder a producción.
+
+| ID | Caso | Condición de aprobado |
+|---|---|---|
+| PROG-07 | Interrupción del examen final de un intento | En un examen A2–C2 en curso, se confirma que las respuestas guardadas por el servidor se recuperan al volver a entrar y que se reanuda el mismo intento, con el temporizador y estado que Moodle realmente permita; no se crea un intento adicional. Repetir con cierre de navegador y segundo dispositivo. |
+| PROG-08 | Examen final vencido, envío accidental o fallo de conexión | Documentar exactamente el estado del intento y si queda calificable, enviado o vencido. Probar el procedimiento autorizado de incidencia/reapertura sobre un usuario ficticio, conservando intacto el intento original, el registro de auditoría y la identidad de quien autorizó la acción. No borrar ni reiniciar intentos para “hacer pasar” la prueba. |
+| PROG-09 | Ajustes finales tras el arranque completo | Después de ejecutar los constructores y el control global, comprobar en los seis cursos el número de intentos de cada cuestionario, nota de aprobación, finalización por nota, configuración de Writing, Final Writing, Speaking, tiempo y método de examen, retroalimentación diferida, criterios y agregación ALL. Comparar con una matriz de valores esperados aprobada. |
+| PROG-10 | Calificación docente de Speaking sin entrega | Confirmar que la persona docente/revisora autorizada puede abrir la interfaz de calificación, aplicar la rúbrica y registrar 11,2/16 o más en la tarea `nosubmissions=1`; verificar que la tarea no se completa antes de la nota y sí después de una nota aprobatoria. |
+| PROG-11 | Criterios de finalización heredados o no previstos | Inventariar todos los criterios de finalización de cada curso A1–C2 después de la configuración. Ninguna actividad retirada, duplicada, de prueba o no aprobada debe bloquear la finalización global ALL. Conservar el inventario sin datos identificables de estudiantes. |
+| PROG-12 | Persistencia de calificación y retroalimentación | Tras calificar una tarea, cerrar sesión y volver a entrar desde otro dispositivo como estudiante; comprobar que entrega, calificación, rúbrica, estado de finalización y retroalimentación coinciden con el registro del servidor. Verificar por separado el acceso del docente y del estudiante. |
+
+### Evidencia requerida para la ejecución
+
+Además de los datos definidos en la sección 6, guardar el identificador del intento de cuestionario (sin exponer datos personales), estado antes/después, inicio/fin del temporizador, cantidad de intentos, resultado de nota, CMID de la actividad, regla de finalización, usuario/rol ejecutor y logs del servidor. Para una recuperación autorizada, guardar la decisión de revisión y la referencia del intento original. No usar capturas aisladas del navegador como única evidencia de persistencia: deben cotejarse con el registro del servidor.
+
+## 13. Estado de la implementación
+
+La persistencia nativa de cuestionarios, tareas y calificaciones sigue siendo la base recomendada para el MVP. No se ha añadido un módulo de video ni se ha modificado el núcleo de Moodle. La propuesta actual actualiza criterios, riesgos y pruebas pendientes; no demuestra todavía la aceptación del campus real.
+
+**Bloqueos vigentes:** reanudación real de intentos entre sesiones/dispositivos; contingencia aprobada del examen de intento único; validación post-configuración de A1–C2; acceso real de docentes a Speaking y cierre interno; inventario de criterios de finalización; implementación y privacidad del seguimiento de video.
