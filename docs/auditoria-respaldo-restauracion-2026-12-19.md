@@ -267,3 +267,15 @@ Se comparó el código del despliegue productivo (`main` en el commit `95adba103
 **Advertencia operativa:** no ejecutar el restaurador de producción ni asumir que está en modo preflight. Ese procedimiento puede destruir datos si la importación o la extracción falla. La versión segura de esta PR reemplaza esas operaciones por validación de archivos y salida deliberada con código 2, pero sigue sin estar fusionada ni desplegada.
 
 El despliegue activo no se modificó. No se ejecutó ningún comando de restauración, SQL destructivo, mantenimiento ni borrado de archivos.
+### Inventario de respaldos nativos de volúmenes Railway — 21 de diciembre de 2026
+
+Se consultó el inventario de solo lectura de respaldos y calendarios nativos de Railway para los dos servicios con volumen:
+
+| Servicio | Copias nativas encontradas | Calendarios configurados |
+|---|---:|---|
+| Moodle (`/var/moodledata`) | 0 | Ninguno |
+| PostgreSQL (`/var/lib/postgresql/data`) | 0 | Ninguno |
+
+La función Railway de backup de volúmenes permite crear copias manuales y calendarios diarios/semanales/mensuales, pero las herramientas de Railway la identifican como una función del plan Pro. Por la restricción de coste cero, no se creó ninguna copia, no se configuró ningún calendario y no se cambió el plan. La existencia de los siete archivos del bucket S3 no equivale a contar con un snapshot nativo del volumen; son mecanismos diferentes.
+
+R-83 se incorpora al registro maestro: hoy la capa de recuperación verificada consiste en los archivos del bucket S3 producidos por el script nocturno; no hay segunda capa nativa de volumen. Antes de considerar suficiente la estrategia debe probarse la restauración real del archivo combinado DB + moodledata en aislamiento.
