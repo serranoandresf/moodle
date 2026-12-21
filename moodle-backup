@@ -1,24 +1,68 @@
 #!/bin/bash
-# Pack a database dump and the data directory (uploaded files, without caches) and
-# upload them to the Railway bucket. Keyed by weekday: the bucket always holds the
-# last 7 nightly backups. Run it by hand (railway ssh) before risky changes.
+# Pack a database dump and Moodle data (excluding regenerable caches) and upload
+# to the Railway bucket. The remote key rotates across seven UTC weekday slots.
+# Run manually from the Moodle container before risky changes; this is not a scheduler.
 set -euo pipefail
 
-f=/tmp/moodle-$(date -u +%a).tar.gz
-tmp=$(mktemp -d)
-trap 'rm -rf "$f" "$tmp"' EXIT
+# Keep temporary database material and the archive private to this process.
+umask 077
 
-pg_dump -Fc -f "$tmp/database.dump"  # reads the PG* variables
+S3_BUCKET="$(printenv S3_BUCKET 2>/dev/null || true)"
+S3_ENDPOINT="$(printenv S3_ENDPOINT 2>/dev/null || true)"
+S3_ACCESS_KEY_ID="$(printenv S3_ACCESS_KEY_ID 2>/dev/null || true)"
+S3_SECRET_ACCESS_KEY="$(printenv S3_SECRET_ACCESS_KEY 2>/dev/null || true)"
+S3_REGION="$(printenv S3_REGION 2>/dev/null || true)"
+if [[ -z "$S3_BUCKET" || -z "$S3_ENDPOINT" || -z "$S3_ACCESS_KEY_ID" || -z "$S3_SECRET_ACCESS_KEY" ]]; then
+  echo "moodle-backup: required S3 bucket, endpoint, or credentials are missing." >&2
+  exit 1
+fi
+if [[ "$S3_ENDPOINT" != https://* ]]; then
+  echo "moodle-backup: S3_ENDPOINT must be an HTTPS endpoint." >&2
+  exit 1
+fi
+endpoint="$(printf '%s' "$S3_ENDPOINT" | sed -e 's#^https://##' -e 's#/$##')"
+if [[ -z "$endpoint" || "$endpoint" == */* || "$endpoint" == *"?"* || "$endpoint" == *"#"* ]]; then
+  echo "moodle-backup: S3_ENDPOINT must contain only an HTTPS host (and optional port)." >&2
+  exit 1
+fi
+if [[ -z "$S3_REGION" ]]; then S3_REGION=auto; fi
+
+if [[ ! -d /var/moodledata || -L /var/moodledata ]]; then
+  echo "moodle-backup: /var/moodledata must exist and must not be a symlink." >&2
+  exit 1
+fi
+
+# mktemp gives every invocation its own archive path; never delete a shared weekday file.
+tmp="$(mktemp -d /tmp/moodle-backup.XXXXXX)"
+trap 'rm -rf -- "$tmp"' EXIT
+archive="$tmp/backup.tar.gz"
+remote_key="moodle-$(date -u +%a).tar.gz"
+
+pg_dump -Fc -f "$tmp/database.dump"
 test -s "$tmp/database.dump"
-# A manifest protects the database dump against silent corruption. Older archives
-# without this manifest remain restorable after the restore preflight checks.
 (cd "$tmp" && sha256sum database.dump > SHA256SUMS)
-tar -czf "$f" -C "$tmp" database.dump SHA256SUMS -C /var \
-  --exclude=moodledata/cache --exclude=moodledata/localcache --exclude=moodledata/sessions \
-  --exclude=moodledata/temp --exclude=moodledata/trashdir --exclude=moodledata/lock \
-  --exclude=moodledata/climaintenance.html moodledata
-# Railway buckets are virtual-hosted style: https://<bucket>.<endpoint host>/<key>
-curl -fsS --aws-sigv4 "aws:amz:${S3_REGION:-auto}:s3" \
+tar -czf "$archive" \
+  --exclude='moodledata/cache' \
+  --exclude='moodledata/localcache' \
+  --exclude='moodledata/sessions' \
+  --exclude='moodledata/temp' \
+  --exclude='moodledata/trashdir' \
+  --exclude='moodledata/lock' \
+  --exclude='moodledata/climaintenance.html' \
+  -C "$tmp" database.dump SHA256SUMS \
+  -C /var moodledata
+test -s "$archive"
+
+# Read the finished gzip/tar stream before uploading; fail closed on a truncated archive.
+tar -tzf "$archive" > "$tmp/archive.contents"
+grep -Fxq 'database.dump' "$tmp/archive.contents"
+grep -Fxq 'SHA256SUMS' "$tmp/archive.contents"
+grep -Eq '^moodledata(/|$)' "$tmp/archive.contents"
+grep -Eq '^moodledata/[^/]+' "$tmp/archive.contents"
+
+# The remote object name remains one of seven weekday keys; local files are unique.
+curl -fSs --retry 3 --retry-delay 2 --connect-timeout 20 \
+  --aws-sigv4 "aws:amz:$S3_REGION:s3" \
   -u "$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY" \
-  -T "$f" "https://$S3_BUCKET.${S3_ENDPOINT#https://}/${f##*/}"
-echo "moodle-backup: uploaded ${f##*/} ($(du -h "$f" | cut -f1))"
+  -T "$archive" "https://$S3_BUCKET.$endpoint/$remote_key"
+echo "moodle-backup: uploaded $remote_key ($(du -h "$archive" | cut -f1)); local temp data will be removed."
