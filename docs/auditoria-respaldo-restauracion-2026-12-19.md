@@ -175,3 +175,6 @@ Se eliminó el paso de credenciales S3 mediante el argumento `-u` de la línea d
 
 
 **Comprobación adicional del parser curl:** el binario curl 8.10.1 local aceptó configuraciones recibidas por stdin con credenciales normales y con comillas/barra inversa escapadas, usando únicamente el protocolo local `file://`. No se abrió conexión de red ni se probaron claves reales.
+
+
+**Endurecimiento adicional:** las variables secretas se desexportan inmediatamente al inicio del script, antes de llamar a `printenv`, `sed` o `tr`; luego se eliminan del shell antes de invocar curl. Un arnés con wrappers verificó que esos procesos auxiliares tampoco reciben `S3_ACCESS_KEY_ID` ni `S3_SECRET_ACCESS_KEY` en su entorno. Bash sintáctico, paquete sintético, stdin de curl y validaciones negativas pasaron. El test no conectó a Railway ni utilizó claves reales.
