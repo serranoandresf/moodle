@@ -121,12 +121,14 @@ Desactivar la emisión automática o la verificación pública no elimina las fi
 En la propuesta de cierre preventivo ambas opciones quedan deshabilitadas. Esto restringe el acceso público, pero **no revoca ni elimina automáticamente los registros existentes**.
 
 Antes de aprobar la liberación:
-1. Realizar una consulta de solo lectura para contar los registros existentes en la tabla de emisiones de Custom Certificate, sin exportar nombres, documentos, códigos ni PDFs.
-2. Si el conteo es mayor que cero, identificar con el responsable legal y académico qué estado corresponde a esos documentos; no borrarlos ni marcarlos como inválidos automáticamente.
-3. Verificar las opciones global e individuales y probar en ventana anónima que no sea posible verificar ningún código por la ruta general ni por un QR individual.
-4. Probar con una cuenta autenticada sin la capacidad correspondiente y con una cuenta autorizada; conservar evidencia de ambas decisiones de acceso.
-5. Inventariar si se conservaron PDFs localmente o si el estudiante pudo descargarlos previamente; desactivar una ruta web no permite retirar copias ya descargadas.
-6. No declarar que “no se emitieron certificados” hasta haber verificado el conteo y la evidencia histórica.
+1. Realizar un inventario de solo lectura de **todas** las actividades `mod_customcert` dentro del ámbito UDO, no únicamente de las seis actividades A1–C2 conocidas. Cotejar curso, identificador de actividad y flags de emisión/verificación/correo; no extraer nombres de estudiantes, códigos ni documentos.
+2. Comparar el inventario con las seis actividades esperadas. Toda actividad desconocida, creada manualmente o fuera de A1–C2 debe quedar identificada y con su alcance/responsable aclarado antes de liberar; no ocultarla ni modificarla automáticamente sin confirmar que pertenece al campus UDO.
+3. Realizar una consulta de solo lectura para contar los registros existentes en la tabla de emisiones de Custom Certificate, sin exportar nombres, documentos, códigos ni PDFs.
+4. Si el conteo es mayor que cero, identificar con el responsable legal y académico qué estado corresponde a esos documentos; no borrarlos ni marcarlos como inválidos automáticamente.
+5. Verificar las opciones global e individuales y probar en ventana anónima que no sea posible verificar ningún código por la ruta general ni por un QR individual.
+6. Probar con una cuenta autenticada sin la capacidad correspondiente y con una cuenta autorizada; conservar evidencia de ambas decisiones de acceso.
+7. Inventariar si se conservaron PDFs localmente o si el estudiante pudo descargarlos previamente; desactivar una ruta web no permite retirar copias ya descargadas.
+8. No declarar que “no se emitieron certificados” hasta haber verificado el inventario completo, el conteo y la evidencia histórica.
 
 En la revisión actual no se ha podido ejecutar una consulta SQL de solo lectura a la base productiva para confirmar el número de emisiones anteriores. Por tanto, el conteo permanece **no verificado**. No se modificó ninguna fila ni se eliminó archivo alguno.
 
