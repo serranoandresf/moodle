@@ -2,17 +2,15 @@
 
 **Versión:** 0.1 · **Estado:** diseño conceptual bloqueado.  
 **No se debe instalar ni activar un emisor de certificados en producción con esta especificación.**
- 
-## Estado técnico y regla de bloqueo — 19 de diciembre de 2026
+\n## Estado técnico y regla de bloqueo — 19 de diciembre de 2026
 
-La auditoría del código de producción confirmó que el módulo Moodle `mod_customcert` está incluido en la imagen y que la rama principal actualmente configura actividades de certificado con `issueautomatically = 1), `verifyany = 1) y verificación global pública habilitada. Esto contradice esta especificación y constituye un bloqueo de liberación, aunque exista una aprobación académica manual como requisito técnico.
+La auditoría del código de producción confirmó que el módulo Moodle `mod_customcert` está incluido en la imagen y que la rama principal actualmente configura actividades de certificado con `issueautomatically = 1`, `verifyany = 1` y verificación global pública habilitada. Esto contradice esta especificación y constituye un bloqueo de liberación, aunque exista una aprobación académica manual como requisito técnico.
 
 **Regla operativa obligatoria mientras no exista autorización escrita:**
 - No crear actividades de credenciales nuevas.
 - Mantener las actividades heredadas ocultas para estudiantes.
-- Mantener una actividad interna de cierre académico, oculta para estudiantes y conservada como requisito de revisión humana del piloto; no debe prometer ni emitir certificados.
-- Mantener oculta para estudiantes la actividad de aprobación académica interna, conservando su criterio de finalización y su nota para revisión autorizada.
-- Mantener `issueautomatically = 0), `verifyany = 0) y `verifyallcertificates = 0`.
+- Mantener una única actividad interna de cierre académico, oculta para estudiantes, con su criterio de finalización y nota reservados para revisión humana autorizada; no debe prometer ni emitir certificados.
+- Mantener `issueautomatically = 0`, `verifyany = 0` y `verifyallcertificates = 0`.
 - Mantener desactivadas las notificaciones de emisión.
 - Informar expresamente que la finalización Moodle solo registra progreso técnico/formativo y no genera certificado ni constancia.
 
