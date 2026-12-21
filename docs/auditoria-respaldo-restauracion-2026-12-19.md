@@ -178,3 +178,21 @@ Se eliminó el paso de credenciales S3 mediante el argumento `-u` de la línea d
 
 
 **Endurecimiento adicional:** las variables secretas se desexportan inmediatamente al inicio del script, antes de llamar a `printenv`, `sed` o `tr`; luego se eliminan del shell antes de invocar curl. Un arnés con wrappers verificó que esos procesos auxiliares tampoco reciben `S3_ACCESS_KEY_ID` ni `S3_SECRET_ACCESS_KEY` en su entorno. Bash sintáctico, paquete sintético, stdin de curl y validaciones negativas pasaron. El test no conectó a Railway ni utilizó claves reales.
+
+
+### Consistencia temporal entre base de datos y moodledata — 21 de diciembre de 2026
+
+La revisión del generador identificó un bloqueo que no se corrige únicamente con temporales únicos o checksums: `pg_dump` obtiene una instantánea transaccional de PostgreSQL y, después, `tar` recorre `/var/moodledata`. El script no activa ni verifica el modo mantenimiento y no toma una instantánea coordinada del volumen. Si el campus recibe entregas, archivos u otros cambios mientras ambas operaciones se ejecutan, el volcado y los archivos pueden representar momentos distintos.
+
+Esto puede dejar:
+- filas de la base que referencian un archivo que no quedó dentro del tar;
+- archivos dentro del tar cuya metadata todavía no aparece en el volcado;
+- una mezcla de versiones de archivos modificados durante la copia.
+
+Moodle considera esenciales tanto la base de datos como los archivos subidos de `moodledata` y recomienda evitar cambios durante la copia. Su guía de migración ordena activar mantenimiento para impedir nuevas adiciones durante el procedimiento. Fuentes oficiales: [Moodle 5.2 — Site backup](https://docs.moodle.org/502/en/site_backup) y [Moodle 5.2 — Moodle migration](https://docs.moodle.org/502/en/Moodle_migration).
+
+**Bloqueo operativo:** hasta que se implemente y pruebe un mecanismo coordinado, no debe afirmarse que el archivo es una copia coherente del campus ni ejecutarse el generador en plena actividad estudiantil. Las opciones sin servicio adicional son:
+1. ventana de mantenimiento aprobada y verificada, deteniendo las escrituras de Moodle y tareas que cambien archivos durante la captura;
+2. instantáneas coordinadas de base de datos y volumen, si la plataforma existente permite demostrar su coherencia temporal.
+
+No se activó mantenimiento, no se interrumpieron usuarios ni se modificó el script para hacerlo automáticamente. La captura coordinada permanece pendiente de diseño y prueba; cualquier ventana de mantenimiento debe contar con autorización operativa explícita.
