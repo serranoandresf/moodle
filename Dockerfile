@@ -8,7 +8,7 @@ FROM php:8.4-apache-trixie
 RUN set -eux; \
 	savedAptMark="$(apt-mark showmanual)"; \
 	apt-get update; \
-	apt-get install -y --no-install-recommends libfreetype-dev libicu-dev libjpeg62-turbo-dev libpng-dev libpq-dev libwebp-dev libxml2-dev libzip-dev; \
+	apt-get install -y --no-install-recommends libfreetype-dev libicu-dev libjpeg62-turbo-dev libpng-dev libpq-dev libwebp-dev libxml2-dev libzip-dev util-linux; \
 	docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp; \
 	docker-php-ext-install -j"$(nproc)" exif gd intl pgsql soap zip; \
 	apt-mark auto '.*' > /dev/null; \
