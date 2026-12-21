@@ -1,20 +1,30 @@
 #!/bin/bash
-# Restore a backup made by moodle-backup, replacing the database and the data
-# directory. Visitors see the maintenance page meanwhile.
-#   moodle-restore Mon                        # from the bucket
-#   moodle-restore /tmp/moodle-Mon.tar.gz     # from a file
+# Validate a Moodle backup archive only.
+# Destructive restore/cutover is intentionally disabled until a reversible
+# database + moodledata swap and tested rollback exist.
+#   moodle-restore Mon                        # from the bucket (preflight only)
+#   moodle-restore /tmp/moodle-Mon.tar.gz     # from a file (preflight only)
 set -euo pipefail
 
 src=${1:?usage: moodle-restore <Mon|Tue|...|Sun|/path/to/moodle-Day.tar.gz>}
-data=/var/moodledata
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+
 if [ ! -f "$src" ]; then
-  curl -fsS --aws-sigv4 "aws:amz:${S3_REGION:-auto}:s3" -u "$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY" \
+  case "$src" in
+    Mon|Tue|Wed|Thu|Fri|Sat|Sun) ;;
+    *)
+      echo "moodle-restore: expected a weekday key or an existing archive file" >&2
+      exit 2
+      ;;
+  esac
+  curl -fsS --aws-sigv4 "aws:amz:${S3_REGION:-auto}:s3" \
+    -u "$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY" \
     -o "$tmp/backup.tar.gz" "https://$S3_BUCKET.${S3_ENDPOINT#https://}/moodle-$src.tar.gz"
   src=$tmp/backup.tar.gz
 fi
-# Complete preflight before maintenance mode or any destructive database/data operation.
+
+# Complete preflight without enabling maintenance or changing the database/data volume.
 tar -tzf "$src" > "$tmp/archive.list"
 grep -Fqx 'database.dump' "$tmp/archive.list" || {
   echo "moodle-restore: archive is missing database.dump" >&2
@@ -76,18 +86,8 @@ grep -q ' TABLE ' "$tmp/restore.list" || {
   echo "moodle-restore: database archive contains no table definitions" >&2
   exit 1
 }
+
 echo "moodle-restore: preflight passed; archive and database dump are readable"
-
-install -o www-data -m 644 /usr/local/share/railway/maintenance.html "$data/climaintenance.html"
-psql -q -v ON_ERROR_STOP=1 -c 'set client_min_messages = warning' -c 'drop schema public cascade' -c 'create schema public'
-pg_restore --single-transaction --no-owner --exit-on-error -d "$PGDATABASE" "$tmp/payload/database.dump"
-find "$data" -mindepth 1 -maxdepth 1 ! -name climaintenance.html -exec rm -rf {} +
-cp -a "$tmp/payload/moodledata/." "$data"/
-chown -R www-data: "$data"
-
-# A backup from an older release: bring its database up to this one.
-rc=0; moodle upgrade --is-pending >/dev/null 2>&1 || rc=$?
-[ "$rc" = 2 ] && moodle upgrade --non-interactive | { grep -v -e '^++ Success' -e '^-->' || true; }
-moodle purge_caches
-rm -f "$data/climaintenance.html"
-echo "moodle-restore: done"
+echo "moodle-restore: STOPPED after preflight; no database or moodledata changes were made."
+echo "moodle-restore: destructive cutover is disabled until a reversible swap and rollback are tested." >&2
+exit 2
