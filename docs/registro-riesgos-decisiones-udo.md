@@ -235,8 +235,8 @@ El titular del proyecto confirmó «Universidad del Oriente» como nombre defini
 
 La revisión directa del código de la rama principal confirmó una desviación material respecto de DEC-17 y R-14:
 
-- `udo-english-certificates.php` crea actividades de certificado para A1–C2 y asigna `issueautomatically = 1), `verifyany = 1).
-- `udo-configure.php` habilita `customcert.verifyallcertificates = 1) en cada arranque.
+- `udo-english-certificates.php` crea actividades de certificado para A1–C2 y asigna `issueautomatically = 1`, `verifyany = 1`.
+- `udo-configure.php` habilita `customcert.verifyallcertificates = 1` en cada arranque.
 - Las páginas de los cursos anuncian que Moodle emitirá un certificado al completarse las actividades.
 
 La compuerta de aprobación académica manual reduce el riesgo de emisión sin revisión docente, pero no resuelve la ausencia de ruta legal, registro de programa, evaluación completa de cuatro destrezas, doble revisión, firmantes autorizados ni procedimiento aprobado de revocación. Por eso la configuración encontrada se clasifica como **bloqueo crítico**, no como una función liberada.
@@ -253,12 +253,12 @@ Se creó la rama `safety/disable-certificate-issuance-2026-12-19` con cambios en
 
 ### Pruebas obligatorias antes de cerrar R-40
 
-1. Confirmar tras el despliegue que `issueautomatically=0), `verifyany=0) y `verifyallcertificates=0) en Moodle.
+1. Confirmar tras el despliegue que `issueautomatically = 0`, `verifyany = 0` y `verifyallcertificates = 0` en Moodle.
 2. Confirmar que las seis actividades heredadas estén ocultas y que una cuenta estudiante no pueda abrirlas por enlace directo.
 3. Confirmar que no se creen actividades de certificado nuevas durante dos arranques consecutivos.
 4. Comprobar que ninguna página del curso prometa emisión de certificados o constancias.
 5. Probar el endpoint público de verificación y confirmar que no revela certificados.
-7. Conservar logs y capturas de cada caso; no cerrar el riesgo solo por el éxito del despliegue.
+6. Conservar logs y capturas de cada caso; no cerrar el riesgo solo por el éxito del despliegue.
 
 | R-78 | Puede haber registros de certificados ya emitidos en Custom Certificate; desactivar opciones no los revoca ni elimina PDFs descargados | Alto | Una credencial histórica podría seguir siendo presentada; el estado de validez y el alcance de su verificación no están determinados | Contar registros de emisión con consulta solo lectura, probar QR/enlaces en incógnito y con usuarios, revisar copias PDF y definir estado con autoridad legal/académica; no borrar ni invalidar automáticamente | Abierto; conteo productivo no verificado |
 
