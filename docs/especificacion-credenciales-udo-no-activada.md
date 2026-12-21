@@ -157,3 +157,6 @@ La revisión estática añadió comprobaciones del tipo real de módulo Moodle a
 - La ruta futura de creación/emisión también detiene el proceso si un identificador de certificado ya pertenece a otro tipo de módulo.
 
 Estas guardas evitan que una colisión o reutilización accidental de `idnumber` haga que el constructor oculte o edite una actividad ajena. No sustituyen el inventario completo de instancias `mod_customcert`, las pruebas con una base Moodle limpia, ni la verificación de permisos y flujos reales. El lint PHP integral y la prueba de integración siguen pendientes; no se ha ejecutado este código en producción.
+
+
+El mensaje de arranque también distingue el alcance: se bloquean las actividades conocidas A1–C2 y la ruta global de verificación general; otras instancias Custom Certificate no se presentan como bloqueadas hasta que el inventario de solo lectura las identifique y se decida su tratamiento. Una actividad individual desconocida con `verifyany=1` puede requerir una acción separada; esta limitación impide declarar el bloqueo global completo antes de ese inventario.
