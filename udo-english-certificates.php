@@ -613,7 +613,7 @@ function umi_english_build_completion_certificates(): void {
             rebuild_course_cache($course->id, true);
         }
 
-        mtrace('udo: credential issuance DISABLED; existing activities hidden; automatic issuance and public verification off.');
+        mtrace('udo: issuance disabled for known A1-C2 certificate activities; global verify-all route off; other Custom Certificate activities still require inventory and review.');
         return;
     }
 
