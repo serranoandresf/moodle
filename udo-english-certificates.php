@@ -258,7 +258,7 @@ function umi_english_certificate_ensure_academic_approval(
             'assignfeedback_file_enabled' => 0,
             'assignfeedback_editpdf_enabled' => 0,
             'visible' => 0,
-            'visibleoncoursepage' => 0,
+        'visibleoncoursepage' => 0,
             'cmidnumber' => $idnumber,
             'groupmode' => 0,
             'groupingid' => 0,
