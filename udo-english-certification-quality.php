@@ -340,7 +340,7 @@ function umi_english_quality_fix_b2_ambiguous_item(): string {
         . '; exactly one correct option; no question attempts existed.';
 }
 
-/** Run after all six course builders and the gated certificate activity builder. */
+/** Run after all six course builders and the internal academic-close control builder. */
 function umi_english_apply_quality_gates(): void {
     global $CFG, $DB;
     require_once($CFG->dirroot . '/course/lib.php');

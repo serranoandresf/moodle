@@ -138,11 +138,11 @@ echo "udo: academic categories ensured; created {$createdacademiccategories} mis
 // Ensure the initial English A1 pilot exists and the administrator can study it.
 require_once(__DIR__ . '/udo-english-a1.php');
 
-// Build gated, verifiable course-completion certificates after A1–C2 course prerequisites exist.
+// Enforce fail-closed credential settings and maintain internal academic-close controls after A1–C2 activities exist.
 require_once(__DIR__ . '/udo-english-certificates.php');
 umi_english_build_completion_certificates();
 
-// Apply grade-based completion gates to all six English levels after courses/certificates exist.
+// Apply grade-based completion gates to all six English levels after course activities and internal close controls exist.
 require_once(__DIR__ . '/udo-english-certification-quality.php');
 umi_english_apply_quality_gates();
 
@@ -338,13 +338,12 @@ set_config('enablecompletion', 1);
 set_config('enablecompletion', 1, 'moodlecourse');
 set_config('showcompletionconditions', 1, 'moodlecourse');
 
-// Let a recipient verify a certificate by its unique code or QR from any device.
-// The endpoint does not publish a list: it only returns a match for the supplied code.
-// Certificate activities must still have verifyany=1 and remain gated by course completion.
-if (get_config('customcert', 'verifyallcertificates') !== '1') {
-    set_config('verifyallcertificates', 1, 'customcert');
+// Credential issuance and public verification remain disabled until the legal,
+// academic and security release gates have written approval.
+if (get_config('customcert', 'verifyallcertificates') !== '0') {
+    set_config('verifyallcertificates', 0, 'customcert');
 }
-mtrace('udo: public certificate verification by unique code is enabled; certificate listings are not exposed.');
+mtrace('udo: public certificate verification is disabled; no production credential release is authorised.');
 
 
 set_config('timezone', 'America/Bogota');
