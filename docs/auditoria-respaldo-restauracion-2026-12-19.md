@@ -146,3 +146,22 @@ Se ejecutó un arnés local con un archivo tar sintético y un stub de `pg_resto
 El arnés usó volcados ficticios y un stub; no utilizó credenciales, no conectó a Railway/PostgreSQL, no ejecutó `install`, `psql`, `DROP SCHEMA`, `chown` ni escribió en `/var/moodledata`.
 
 **Resultado y limitación:** la propuesta ahora impide que el comando actual realice una restauración destructiva accidental, pero también significa que no existe una función de restauración operativa en esta rama. Solo comprueba que ciertos archivos superan el preflight. La recuperación ante desastre sigue sin demostrarse y requiere una herramienta de cutover reversible, una restauración aislada real y rollback probado.
+
+
+### Endurecimiento del generador de respaldos — 21 de diciembre de 2026
+
+La revisión estática del script `moodle-backup` detectó que el archivo local usaba una ruta fija por día UTC (`/tmp/moodle-Día.tar.gz`) y que el trap de salida eliminaba esa ruta compartida. Dos ejecuciones podían interferir y una podía borrar el archivo temporal de la otra.
+
+La propuesta cambia el archivo de trabajo a un directorio exclusivo creado con `mktemp -d`, aplica `umask 077` y elimina únicamente ese directorio propio al terminar. Conserva el nombre remoto de siete ranuras semanales (`moodle-Mon.tar.gz` a `moodle-Sun.tar.gz`) para no crear objetos ilimitados en el bucket.
+
+Controles añadidos:
+- Rechaza variables requeridas de bucket/endpoint/credenciales vacías.
+- Exige endpoint HTTPS con formato de host, sin ruta ni fragmento.
+- Comprueba que `/var/moodledata` exista y no sea un enlace simbólico.
+- Comprueba que el archivo tar se haya creado y que pueda listarse completo antes de subirlo.
+- Verifica que el archivo incluya `database.dump`, `SHA256SUMS` y contenido de `moodledata`.
+- Conserva la exclusión de cachés/sesiones regenerables y la rotación de siete claves remotas.
+
+**Prueba local aislada:** `bash -n` pasó; dos ejecuciones simultáneas con `pg_dump` y `curl` sustituidos por stubs utilizaron rutas temporales distintas, validaron archivos tar sintéticos, excluyeron la caché, eliminaron sus archivos temporales y conservaron el nombre remoto del día UTC. La falta de credenciales y un endpoint HTTP se rechazaron. No se usaron credenciales reales, no se conectó al bucket y no se leyó ni escribió el almacenamiento productivo.
+
+**Limitaciones que permanecen:** el script sigue siendo manual, no un programador nocturno; dos ejecuciones del mismo día seguirían apuntando deliberadamente a la misma ranura remota y la última subida correcta reemplaza la anterior. No se ha probado una descarga ni restauración real. La integridad y restaurabilidad de las siete copias sigue sin certificarse.
