@@ -260,3 +260,10 @@ Se probó en el contenedor aislado una copia temporal del flujo del nuevo genera
 | Registro de resultado programado | El camino sintético exitoso y el fallido (exit 17) escribieron el marcador correspondiente y el loop siguió vivo. |
 
 Los stubs reemplazaron `pg_dump`, `curl` y `pg_restore`; no se usaron claves reales ni el bucket, no se descargó ningún respaldo real, no se ejecutó una importación de base de datos ni se escribieron datos productivos. El Dockerfile no se construyó en Railway y los fragmentos aún requieren CI/build integral.
+### Estado del restaurador que sigue desplegado — 21 de diciembre de 2026
+
+Se comparó el código del despliegue productivo (`main` en el commit `95adba103ac3472f0f61ab65f1ef453712ff624e`) con la propuesta. El archivo productivo `moodle-restore` (blob `a5e46e83165bb969b57b3cfa35621e52dcbbaeaa`) aún contiene la secuencia destructiva: crea `climaintenance.html`, ejecuta `DROP SCHEMA public CASCADE`, importa con `pg_restore`, elimina los elementos activos de `/var/moodledata` con `rm -rf` y después extrae los archivos.
+
+**Advertencia operativa:** no ejecutar el restaurador de producción ni asumir que está en modo preflight. Ese procedimiento puede destruir datos si la importación o la extracción falla. La versión segura de esta PR reemplaza esas operaciones por validación de archivos y salida deliberada con código 2, pero sigue sin estar fusionada ni desplegada.
+
+El despliegue activo no se modificó. No se ejecutó ningún comando de restauración, SQL destructivo, mantenimiento ni borrado de archivos.
