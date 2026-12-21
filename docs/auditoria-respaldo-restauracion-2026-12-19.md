@@ -172,3 +172,6 @@ Controles añadidos:
 Se eliminó el paso de credenciales S3 mediante el argumento `-u` de la línea de comandos. El script prepara el campo `user` de la configuración de curl y lo entrega por entrada estándar (`--config -`); luego elimina del entorno del proceso las variables de clave antes de invocar el cliente. También rechaza saltos de línea en las claves para impedir inyección de directivas en esa configuración.
 
 **Prueba local aislada:** un stub de `curl` comprobó que las credenciales de prueba llegan por su stdin de configuración, no aparecen en sus argumentos y no se heredan en su entorno. La sintaxis Bash, el empaquetado sintético, las exclusiones, el nombre de clave semanal y el rechazo de credenciales/endpoint inválidos también pasaron. No se probaron credenciales reales, endpoint remoto ni bucket.
+
+
+**Comprobación adicional del parser curl:** el binario curl 8.10.1 local aceptó configuraciones recibidas por stdin con credenciales normales y con comillas/barra inversa escapadas, usando únicamente el protocolo local `file://`. No se abrió conexión de red ni se probaron claves reales.
