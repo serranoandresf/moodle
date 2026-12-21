@@ -96,7 +96,12 @@ echo "railway: Moodle is up at $MOODLE_URL"
 # backups). Each run polls for new tasks for a few minutes. Task output is kept in
 # Site administration > Server > Tasks > Task logs; only failures reach the log here.
 while :; do
-  moodle cron 2>&1 | grep -E 'task failed:|Fatal error|PHP (Warning|Notice)|^Warning:|Exception' || true
+  (
+    # Backups take an exclusive lock; cron runs hold a shared lock.
+    exec 9>/run/moodle-task-processing.lock
+    flock -s 9
+    moodle cron 2>&1 | grep -E 'task failed:|Fatal error|PHP (Warning|Notice)|^Warning:|Exception' || true
+  )
   sleep 60
 done &
 
