@@ -7,10 +7,13 @@ set -euo pipefail
 # Keep temporary database material and the archive private to this process.
 umask 077
 
+# Read the secret values from the inherited shell, then unexport them before any child process starts.
+S3_ACCESS_KEY_ID="${S3_ACCESS_KEY_ID-}"
+S3_SECRET_ACCESS_KEY="${S3_SECRET_ACCESS_KEY-}"
+export -n S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY
+
 S3_BUCKET="$(printenv S3_BUCKET 2>/dev/null || true)"
 S3_ENDPOINT="$(printenv S3_ENDPOINT 2>/dev/null || true)"
-S3_ACCESS_KEY_ID="$(printenv S3_ACCESS_KEY_ID 2>/dev/null || true)"
-S3_SECRET_ACCESS_KEY="$(printenv S3_SECRET_ACCESS_KEY 2>/dev/null || true)"
 S3_REGION="$(printenv S3_REGION 2>/dev/null || true)"
 if [[ -z "$S3_BUCKET" || -z "$S3_ENDPOINT" || -z "$S3_ACCESS_KEY_ID" || -z "$S3_SECRET_ACCESS_KEY" ]]; then
   echo "moodle-backup: required S3 bucket, endpoint, or credentials are missing." >&2
