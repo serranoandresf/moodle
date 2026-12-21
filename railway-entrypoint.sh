@@ -106,8 +106,16 @@ while :; do
 done &
 
 if [ -n "${S3_BUCKET:-}" ]; then
-  # 03:00 UTC daily; a failed backup is logged, it never takes the site down.
-  while sleep $(( (97200 - $(date +%s) % 86400) % 86400 )); do moodle-backup || true; done &
+  # 03:00 UTC daily; log an explicit result, but never take the site down on backup failure.
+  while sleep $(( (97200 - $(date +%s) % 86400) % 86400 )); do
+    echo "railway: nightly backup started at $(date -u +%FT%TZ)"
+    if moodle-backup; then
+      echo "railway: nightly backup SUCCEEDED at $(date -u +%FT%TZ)"
+    else
+      backup_status=$?
+      echo "railway: ERROR nightly backup FAILED at $(date -u +%FT%TZ); exit=$backup_status" >&2
+    fi
+  done &
 fi
 
 # Apache exiting means the site is down: exit so Railway restarts the service.
