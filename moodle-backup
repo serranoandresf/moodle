@@ -1,20 +1,118 @@
 #!/bin/bash
-# Pack a database dump and the data directory (uploaded files, without caches) and
-# upload them to the Railway bucket. Keyed by weekday: the bucket always holds the
-# last 7 nightly backups. Run it by hand (railway ssh) before risky changes.
+# Pack a database dump and Moodle data (excluding regenerable caches) and upload
+# to the Railway bucket. The remote key rotates across seven UTC weekday slots.
+# `railway-entrypoint.sh` invokes this automatically at 03:00 UTC when S3_BUCKET is set;
+# it can also be run manually before an approved maintenance window.
 set -euo pipefail
 
-f=/tmp/moodle-$(date -u +%a).tar.gz
-tmp=$(mktemp -d)
-trap 'rm -rf "$f" "$tmp"' EXIT
+# Keep temporary database material and the archive private to this process.
+umask 077
 
-pg_dump -Fc -f "$tmp/database.dump"  # reads the PG* variables
-tar -czf "$f" -C "$tmp" database.dump -C /var \
-  --exclude=moodledata/cache --exclude=moodledata/localcache --exclude=moodledata/sessions \
-  --exclude=moodledata/temp --exclude=moodledata/trashdir --exclude=moodledata/lock \
-  --exclude=moodledata/climaintenance.html moodledata
-# Railway buckets are virtual-hosted style: https://<bucket>.<endpoint host>/<key>
-curl -fsS --aws-sigv4 "aws:amz:${S3_REGION:-auto}:s3" \
-  -u "$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY" \
-  -T "$f" "https://$S3_BUCKET.${S3_ENDPOINT#https://}/${f##*/}"
-echo "moodle-backup: uploaded ${f##*/} ($(du -h "$f" | cut -f1))"
+# Read the secret values from the inherited shell, then unexport them before any child process starts.
+S3_ACCESS_KEY_ID="${S3_ACCESS_KEY_ID-}"
+S3_SECRET_ACCESS_KEY="${S3_SECRET_ACCESS_KEY-}"
+export -n S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY
+
+S3_BUCKET="$(printenv S3_BUCKET 2>/dev/null || true)"
+S3_ENDPOINT="$(printenv S3_ENDPOINT 2>/dev/null || true)"
+S3_REGION="$(printenv S3_REGION 2>/dev/null || true)"
+if [[ -z "$S3_BUCKET" || -z "$S3_ENDPOINT" || -z "$S3_ACCESS_KEY_ID" || -z "$S3_SECRET_ACCESS_KEY" ]]; then
+  echo "moodle-backup: required S3 bucket, endpoint, or credentials are missing." >&2
+  exit 1
+fi
+if [[ "$S3_ENDPOINT" != https://* ]]; then
+  echo "moodle-backup: S3_ENDPOINT must be an HTTPS endpoint." >&2
+  exit 1
+fi
+endpoint="$(printf '%s' "$S3_ENDPOINT" | sed -e 's#^https://##' -e 's#/$##')"
+if [[ -z "$endpoint" || "$endpoint" == */* || "$endpoint" == *"?"* || "$endpoint" == *"#"* ]]; then
+  echo "moodle-backup: S3_ENDPOINT must contain only an HTTPS host (and optional port)." >&2
+  exit 1
+fi
+if [[ -z "$S3_REGION" ]]; then S3_REGION=auto; fi
+
+if [[ ! -d /var/moodledata || -L /var/moodledata ]]; then
+  echo "moodle-backup: /var/moodledata must exist and must not be a symlink." >&2
+  exit 1
+fi
+
+# Exclude scheduled/background Moodle tasks from the capture while this lock is held.
+# The entrypoint cron loop takes a shared lock around each cron run.
+if ! command -v flock >/dev/null 2>&1; then
+  echo "moodle-backup: flock is required to coordinate with the Moodle cron loop." >&2
+  exit 1
+fi
+exec 9>/run/moodle-task-processing.lock
+if ! flock -x -w 300 9; then
+  echo "moodle-backup: could not quiesce Moodle cron within 300 seconds; upload skipped." >&2
+  exit 1
+fi
+
+# mktemp gives every invocation its own archive path; never delete a shared weekday file.
+tmp="$(mktemp -d /tmp/moodle-backup.XXXXXX)"
+trap 'rm -rf -- "$tmp"' EXIT
+archive="$tmp/backup.tar.gz"
+remote_key="moodle-$(date -u +%a).tar.gz"
+
+pg_dump -Fc -f "$tmp/database.dump"
+test -s "$tmp/database.dump"
+(cd "$tmp" && sha256sum database.dump > SHA256SUMS)
+tar -czf "$archive" \
+  --exclude='moodledata/cache' \
+  --exclude='moodledata/localcache' \
+  --exclude='moodledata/sessions' \
+  --exclude='moodledata/temp' \
+  --exclude='moodledata/trashdir' \
+  --exclude='moodledata/lock' \
+  --exclude='moodledata/climaintenance.html' \
+  -C "$tmp" database.dump SHA256SUMS \
+  -C /var moodledata
+test -s "$archive"
+
+# Read the finished gzip/tar stream before uploading; fail closed on a truncated archive.
+tar -tzf "$archive" > "$tmp/archive.contents"
+grep -Fxq 'database.dump' "$tmp/archive.contents"
+grep -Fxq 'SHA256SUMS' "$tmp/archive.contents"
+grep -Eq '^moodledata(/|$)' "$tmp/archive.contents"
+grep -Eq '^moodledata/[^/]+' "$tmp/archive.contents"
+
+# Refuse to upload an archive that the restore preflight would reject.
+while IFS= read -r entry; do
+  case "$entry" in
+    database.dump|SHA256SUMS|moodledata|moodledata/*) ;;
+    *) echo "moodle-backup: unexpected archive path: $entry" >&2; exit 1 ;;
+  esac
+  case "$entry" in
+    /*|..|../*|*/../*|*/..) echo "moodle-backup: unsafe archive path: $entry" >&2; exit 1 ;;
+  esac
+done < "$tmp/archive.contents"
+
+tar -tvzf "$archive" > "$tmp/archive.verbose"
+while IFS= read -r entry; do
+  entrytype="${entry:0:1}"
+  case "$entrytype" in
+    -|d) ;;
+    *)
+      echo "moodle-backup: refusing link or special file in archive: $entry" >&2
+      exit 1
+      ;;
+  esac
+done < "$tmp/archive.verbose"
+
+# The remote object name remains one of seven weekday keys; local files are unique.
+# Feed credentials to curl through its config stdin, not its visible process arguments.
+clean_access_key="$(printf '%s' "$S3_ACCESS_KEY_ID" | tr -d '\r\n')"
+clean_secret_key="$(printf '%s' "$S3_SECRET_ACCESS_KEY" | tr -d '\r\n')"
+if [[ "$clean_access_key" != "$S3_ACCESS_KEY_ID" || "$clean_secret_key" != "$S3_SECRET_ACCESS_KEY" ]]; then
+  echo "moodle-backup: S3 credentials contain an unsupported line break." >&2
+  exit 1
+fi
+curluser="$(printf '%s:%s' "$S3_ACCESS_KEY_ID" "$S3_SECRET_ACCESS_KEY" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')"
+# Do not pass credentials to child-process environments either.
+unset S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY clean_access_key clean_secret_key
+printf 'user = "%s"\n' "$curluser" |
+  curl --config - -fSs --retry 3 --retry-delay 2 --connect-timeout 20 \
+    --aws-sigv4 "aws:amz:$S3_REGION:s3" \
+    -T "$archive" "https://$S3_BUCKET.$endpoint/$remote_key"
+unset curluser
+echo "moodle-backup: uploaded $remote_key ($(du -h "$archive" | cut -f1)); local temp data will be removed."

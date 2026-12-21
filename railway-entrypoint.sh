@@ -96,13 +96,26 @@ echo "railway: Moodle is up at $MOODLE_URL"
 # backups). Each run polls for new tasks for a few minutes. Task output is kept in
 # Site administration > Server > Tasks > Task logs; only failures reach the log here.
 while :; do
-  moodle cron 2>&1 | grep -E 'task failed:|Fatal error|PHP (Warning|Notice)|^Warning:|Exception' || true
+  (
+    # Backups take an exclusive lock; cron runs hold a shared lock.
+    exec 9>/run/moodle-task-processing.lock
+    flock -s 9
+    moodle cron 2>&1 | grep -E 'task failed:|Fatal error|PHP (Warning|Notice)|^Warning:|Exception' || true
+  )
   sleep 60
 done &
 
 if [ -n "${S3_BUCKET:-}" ]; then
-  # 03:00 UTC daily; a failed backup is logged, it never takes the site down.
-  while sleep $(( (97200 - $(date +%s) % 86400) % 86400 )); do moodle-backup || true; done &
+  # 03:00 UTC daily; log an explicit result, but never take the site down on backup failure.
+  while sleep $(( (97200 - $(date +%s) % 86400) % 86400 )); do
+    echo "railway: nightly backup started at $(date -u +%FT%TZ)"
+    if moodle-backup; then
+      echo "railway: nightly backup SUCCEEDED at $(date -u +%FT%TZ)"
+    else
+      backup_status=$?
+      echo "railway: ERROR nightly backup FAILED at $(date -u +%FT%TZ); exit=$backup_status" >&2
+    fi
+  done &
 fi
 
 # Apache exiting means the site is down: exit so Railway restarts the service.

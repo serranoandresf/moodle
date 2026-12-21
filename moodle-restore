@@ -1,31 +1,125 @@
 #!/bin/bash
-# Restore a backup made by moodle-backup, replacing the database and the data
-# directory. Visitors see the maintenance page meanwhile.
-#   moodle-restore Mon                        # from the bucket
-#   moodle-restore /tmp/moodle-Mon.tar.gz     # from a file
+# Validate a Moodle backup archive only.
+# Destructive restore/cutover is intentionally disabled until a reversible
+# database + moodledata swap and tested rollback exist.
+#   moodle-restore Mon                        # from the bucket (preflight only)
+#   moodle-restore /tmp/moodle-Mon.tar.gz     # from a file (preflight only)
 set -euo pipefail
+umask 077
+
+# Read credentials once and keep them out of child-process environments/argv.
+S3_ACCESS_KEY_ID="${S3_ACCESS_KEY_ID-}"
+S3_SECRET_ACCESS_KEY="${S3_SECRET_ACCESS_KEY-}"
+export -n S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY
+S3_BUCKET="$(printenv S3_BUCKET 2>/dev/null || true)"
+S3_ENDPOINT="$(printenv S3_ENDPOINT 2>/dev/null || true)"
+S3_REGION="$(printenv S3_REGION 2>/dev/null || true)"
 
 src=${1:?usage: moodle-restore <Mon|Tue|...|Sun|/path/to/moodle-Day.tar.gz>}
-data=/var/moodledata
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+
 if [ ! -f "$src" ]; then
-  curl -fsS --aws-sigv4 "aws:amz:${S3_REGION:-auto}:s3" -u "$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY" \
-    -o "$tmp/backup.tar.gz" "https://$S3_BUCKET.${S3_ENDPOINT#https://}/moodle-$src.tar.gz"
+  case "$src" in
+    Mon|Tue|Wed|Thu|Fri|Sat|Sun) ;;
+    *)
+      echo "moodle-restore: expected a weekday key or an existing archive file" >&2
+      exit 2
+      ;;
+  esac
+  if [[ -z "$S3_BUCKET" || -z "$S3_ENDPOINT" || -z "$S3_ACCESS_KEY_ID" || -z "$S3_SECRET_ACCESS_KEY" ]]; then
+    echo "moodle-restore: required S3 bucket, endpoint, or credentials are missing." >&2
+    exit 2
+  fi
+  if [[ "$S3_ENDPOINT" != https://* ]]; then
+    echo "moodle-restore: S3_ENDPOINT must use HTTPS." >&2
+    exit 2
+  fi
+  endpoint="$(printf '%s' "$S3_ENDPOINT" | sed -e 's#^https://##' -e 's#/$##')"
+  if [[ -z "$endpoint" || "$endpoint" == */* || "$endpoint" == *"?"* || "$endpoint" == *"#"* ]]; then
+    echo "moodle-restore: S3_ENDPOINT must contain only an HTTPS host (and optional port)." >&2
+    exit 2
+  fi
+  if [[ -z "$S3_REGION" ]]; then S3_REGION=auto; fi
+  clean_access_key="$(printf '%s' "$S3_ACCESS_KEY_ID" | tr -d '\r\n')"
+  clean_secret_key="$(printf '%s' "$S3_SECRET_ACCESS_KEY" | tr -d '\r\n')"
+  if [[ "$clean_access_key" != "$S3_ACCESS_KEY_ID" || "$clean_secret_key" != "$S3_SECRET_ACCESS_KEY" ]]; then
+    echo "moodle-restore: S3 credentials contain an unsupported line break." >&2
+    exit 2
+  fi
+  curluser="$(printf '%s:%s' "$S3_ACCESS_KEY_ID" "$S3_SECRET_ACCESS_KEY" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')"
+  unset S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY clean_access_key clean_secret_key
+  printf 'user = "%s"\n' "$curluser" |
+    curl --config - -fsS --aws-sigv4 "aws:amz:$S3_REGION:s3" \
+      -o "$tmp/backup.tar.gz" "https://$S3_BUCKET.$endpoint/moodle-$src.tar.gz"
+  unset curluser
   src=$tmp/backup.tar.gz
 fi
-tar -xzf "$src" -C "$tmp" database.dump
 
-install -o www-data -m 644 /usr/local/share/railway/maintenance.html "$data/climaintenance.html"
-psql -q -v ON_ERROR_STOP=1 -c 'set client_min_messages = warning' -c 'drop schema public cascade' -c 'create schema public'
-pg_restore --no-owner --exit-on-error -d "$PGDATABASE" "$tmp/database.dump"
-find "$data" -mindepth 1 -maxdepth 1 ! -name climaintenance.html -exec rm -rf {} +
-tar -xzf "$src" -C /var --exclude=database.dump moodledata
-chown -R www-data: "$data"
+# Complete preflight without enabling maintenance or changing the database/data volume.
+tar -tzf "$src" > "$tmp/archive.list"
+grep -Fqx 'database.dump' "$tmp/archive.list" || {
+  echo "moodle-restore: archive is missing database.dump" >&2
+  exit 1
+}
+grep -Eq '^moodledata/?$|^moodledata/.+' "$tmp/archive.list" || {
+  echo "moodle-restore: archive is missing the moodledata directory or its contents" >&2
+  exit 1
+}
 
-# A backup from an older release: bring its database up to this one.
-rc=0; moodle upgrade --is-pending >/dev/null 2>&1 || rc=$?
-[ "$rc" = 2 ] && moodle upgrade --non-interactive | { grep -v -e '^++ Success' -e '^-->' || true; }
-moodle purge_caches
-rm -f "$data/climaintenance.html"
-echo "moodle-restore: done"
+# Accept only the paths produced by moodle-backup; reject absolute and parent paths.
+while IFS= read -r entry; do
+  case "$entry" in
+    database.dump|SHA256SUMS|moodledata|moodledata/*) ;;
+    *) echo "moodle-restore: unexpected path in archive: $entry" >&2; exit 1 ;;
+  esac
+  case "$entry" in
+    /*|..|../*|*/../*|*/..) echo "moodle-restore: unsafe path in archive: $entry" >&2; exit 1 ;;
+  esac
+done < "$tmp/archive.list"
+
+# Moodle backups should contain only regular files and directories. Reject links and
+# special files before extraction so an archive cannot redirect writes outside payload.
+tar -tvzf "$src" > "$tmp/archive.verbose"
+while IFS= read -r entry; do
+  entrytype="${entry:0:1}"
+  case "$entrytype" in
+    -|d) ;;
+    *)
+      echo "moodle-restore: links and special files are not allowed in backups: $entry" >&2
+      exit 1
+      ;;
+  esac
+done < "$tmp/archive.verbose"
+
+mkdir "$tmp/payload"
+tar -xzf "$src" -C "$tmp/payload"
+test -s "$tmp/payload/database.dump" || {
+  echo "moodle-restore: database.dump is empty or missing" >&2
+  exit 1
+}
+test -d "$tmp/payload/moodledata" || {
+  echo "moodle-restore: extracted moodledata directory is missing" >&2
+  exit 1
+}
+
+if [ -f "$tmp/payload/SHA256SUMS" ]; then
+  (cd "$tmp/payload" && sha256sum --check --status SHA256SUMS) || {
+    echo "moodle-restore: database dump checksum does not match" >&2
+    exit 1
+  }
+fi
+
+pg_restore --list "$tmp/payload/database.dump" > "$tmp/restore.list" || {
+  echo "moodle-restore: pg_restore cannot read the database archive" >&2
+  exit 1
+}
+grep -q ' TABLE ' "$tmp/restore.list" || {
+  echo "moodle-restore: database archive contains no table definitions" >&2
+  exit 1
+}
+
+echo "moodle-restore: preflight passed; archive and database dump are readable"
+echo "moodle-restore: STOPPED after preflight; no database or moodledata changes were made."
+echo "moodle-restore: destructive cutover is disabled until a reversible swap and rollback are tested." >&2
+exit 2
