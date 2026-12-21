@@ -243,7 +243,7 @@ La compuerta de aprobación académica manual reduce el riesgo de emisión sin r
 
 | ID | Hallazgo / riesgo | Nivel | Control requerido | Estado al 19/12/2026 |
 |---|---|---|---|---|
-| R-40 | El código de producción activa emisión automática y verificación pública pese a que la especificación institucional mantiene bloqueada la expedición | Crítico | Deshabilitar creación y emisión; ocultar actividades heredadas; apagar verificación pública; sustituir mensajes que prometen certificados; validar el estado en producción después de desplegar | Abierto; corrección aislada preparada, no desplegada |
+| R-40 | El código de producción activa emisión automática y verificación pública pese a que la especificación institucional mantiene bloqueada la expedición | Crítico | Inventariar todas las actividades Custom Certificate del ámbito UDO (incluidas las creadas manualmente); clasificar instancias desconocidas; deshabilitar creación y emisión; ocultar actividades heredadas; apagar verificación pública; sustituir mensajes que prometen certificados; validar el estado en producción después de desplegar | Abierto; corrección aislada preparada, no desplegada |
 
 ### Corrección aislada
 
