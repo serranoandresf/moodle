@@ -138,11 +138,11 @@ echo "udo: academic categories ensured; created {$createdacademiccategories} mis
 // Ensure the initial English A1 pilot exists and the administrator can study it.
 require_once(__DIR__ . '/udo-english-a1.php');
 
-// Build gated, verifiable course-completion certificates after A1–C2 course prerequisites exist.
+// Enforce fail-closed credential settings and maintain internal academic-close controls after A1–C2 activities exist.
 require_once(__DIR__ . '/udo-english-certificates.php');
 umi_english_build_completion_certificates();
 
-// Apply grade-based completion gates to all six English levels after courses/certificates exist.
+// Apply grade-based completion gates to all six English levels after course activities and internal close controls exist.
 require_once(__DIR__ . '/udo-english-certification-quality.php');
 umi_english_apply_quality_gates();
 
