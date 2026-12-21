@@ -62,8 +62,9 @@ grep -Eq '^moodledata/[^/]+' "$tmp/archive.contents"
 
 # The remote object name remains one of seven weekday keys; local files are unique.
 # Feed credentials to curl through its config stdin, not its visible process arguments.
-if [[ "$S3_ACCESS_KEY_ID" == *\n'* || "$S3_ACCESS_KEY_ID" == *\r'* \
-    || "$S3_SECRET_ACCESS_KEY" == *\n'* || "$S3_SECRET_ACCESS_KEY" == *\r'* ]]; then
+clean_access_key="$(printf '%s' "$S3_ACCESS_KEY_ID" | tr -d '\r\n')"
+clean_secret_key="$(printf '%s' "$S3_SECRET_ACCESS_KEY" | tr -d '\r\n')"
+if [[ "$clean_access_key" != "$S3_ACCESS_KEY_ID" || "$clean_secret_key" != "$S3_SECRET_ACCESS_KEY" ]]; then
   echo "moodle-backup: S3 credentials contain an unsupported line break." >&2
   exit 1
 fi
