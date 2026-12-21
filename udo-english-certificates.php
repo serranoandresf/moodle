@@ -167,10 +167,7 @@ function umi_english_certificate_refresh_course_copy(
 }
 
 /**
- * Ensure an A4 certificate template with student, level, issue date, unique code and QR.
- */
-/**
- * Create the academic approval gate.
+ * Create the internal academic approval gate; this function does not issue credentials.
  *
  * Unit Writing submissions are evidence receipts and the final skill activities
  * require a teacher grade, but no institution-approved aggregate PASS threshold
