@@ -15,6 +15,8 @@
 - PostgreSQL: 2 conexiones de 100; 100% de cache hit reportado; cero deadlocks; sin consultas bloqueadas en la lectura puntual.
 - En los registros consultados para las últimas 24 horas no aparecieron errores de aplicación Moodle ni respuestas HTTP 5xx. La búsqueda de mensajes PostgreSQL `ERROR:` y `FATAL:` tampoco devolvió filas; los mensajes periódicos de checkpoint no se clasificaron como fallos.
 
+**Reconsulta de estado al cierre de esta revisión (22-12-2026, 15:00 COT):** Moodle y PostgreSQL continúan `online`, con una réplica activa cada uno; Railway reporta cero fallos recientes en la ventana de 24 horas, cero alertas críticas o preventivas y ningún cambio pendiente en producción.
+
 Estas comprobaciones son una observación puntual de producción, no una prueba de carga ni una garantía de disponibilidad futura.
 
 ## 2. Respaldos y recuperación
