@@ -1,0 +1,81 @@
+# Verificación de producción UDO — 22 de diciembre de 2026
+
+**Alcance:** comprobación de solo lectura de Railway, Moodle, PostgreSQL, respaldos y repositorio.
+**Entorno:** `production`.
+**Resultado:** infraestructura operativa; ruta de inglés desplegada como seis pilotos separados; liberación académica integral y pruebas end-to-end aún pendientes.
+**Cambio productivo realizado durante esta revisión:** ninguno.
+
+## 1. Infraestructura observada
+
+- Servicio Moodle: estado `live`; última implementación `SUCCESS` del 15 de diciembre de 2026, a las 03:20 UTC.
+- Commit desplegado: `95adba103ac3472f0f61ab65f1ef453712ff624e`, rama `main`; coincide con el commit más reciente observado en `main` durante esta revisión.
+- Moodle: una réplica activa en la región IAD; volumen `moodle-volume` de 500 MB.
+- PostgreSQL 17: servicio `live`; volumen `postgres-volume` de 500 MB; aproximadamente 206,1 MB usados al momento de la consulta.
+- Moodle volume: aproximadamente 107,3 MB usados de 500 MB.
+- PostgreSQL: 2 conexiones de 100; 100% de cache hit reportado; cero deadlocks; sin consultas bloqueadas en la lectura puntual.
+- En los registros consultados para las últimas 24 horas no aparecieron errores de aplicación Moodle ni respuestas HTTP 5xx. La búsqueda de mensajes PostgreSQL `ERROR:` y `FATAL:` tampoco devolvió filas; los mensajes periódicos de checkpoint no se clasificaron como fallos.
+
+Estas comprobaciones son una observación puntual de producción, no una prueba de carga ni una garantía de disponibilidad futura.
+
+## 2. Respaldos y recuperación
+
+El job `moodle-backup` registra cargas diarias a las 03:00 UTC. El bucket `Backups` contiene los siete archivos esperados, del 16 al 22 de diciembre de 2026; el archivo más reciente es `moodle-Tue.tar.gz`, de aproximadamente 13,65 MB.
+
+El script de respaldo incluye un `pg_dump` y `moodledata`, excluyendo cachés y directorios temporales. El script de restauración reemplaza el esquema público de PostgreSQL y el directorio `moodledata`; por eso solo debe ejecutarse en un entorno aislado y con un punto de recuperación confirmado.
+
+**Pendiente crítico:** no se ha ejecutado ni documentado una restauración completa de uno de estos archivos. Además, PostgreSQL no tiene PITR habilitado y no reporta un calendario nativo de respaldos del volumen. La copia diaria al bucket es una protección existente, pero no equivale a una restauración probada.
+
+## 3. Programa de inglés desplegado
+
+El repositorio contiene constructores Moodle independientes para A1, A2, B1, B2, C1 y C2. La configuración los invoca desde `udo-configure.php`. Cada curso tiene un identificador `UDO-ENG-A1` a `UDO-ENG-C2` y se ubica en su propia categoría.
+
+Los expedientes del proyecto registran como estructura prevista/desplegada:
+
+- Seis unidades por nivel: 36 unidades en total.
+- Seis cuestionarios formativos por nivel, 12 preguntas por cuestionario.
+- Unidades con páginas de lección, vocabulario, gramática, lecturas, ejemplos y ejercicios.
+- Audios MP3 sintéticos insertados como archivos de curso.
+- Seis actividades de Writing por nivel con rúbricas y entrega de texto en Moodle.
+- Seis páginas de Speaking para auto-práctica por nivel.
+- Pruebas objetivas finales y actividades finales separadas de Writing y Speaking con revisión docente.
+- Seguimiento de finalización por criterios y agregación `ALL`.
+- Actividad de certificado interno con requisitos de actividades y aprobación académica manual.
+
+Los expedientes de auditoría registran verificaciones estructurales de los constructores: A1 25/25; A2 91/91; B1 91/91; B2 93/93; C1 92/92 y C2 92/92. Son controles de integridad del constructor, no pruebas de dominio lingüístico ni pruebas end-to-end con estudiantes ordinarios.
+
+## 4. Persistencia del progreso
+
+La configuración activa la finalización de curso de Moodle y usa cuestionarios, tareas calificadas y criterios de actividad. Moodle está conectado a PostgreSQL persistente; los intentos de cuestionario, notas y finalización no dependen exclusivamente de cookies ni del almacenamiento local del navegador.
+
+Los constructores están diseñados para reutilizar actividades existentes mediante identificadores estables. En Moodle 5.2.6, `quiz_add_quiz_question()` detecta una pregunta ya vinculada al cuestionario y no la vuelve a insertar.
+
+**Pendiente crítico:** falta una prueba con usuario estudiante ordinario que demuestre, con evidencia, que un intento, una entrega, una nota y el porcentaje de finalización sobreviven a cierre de sesión, cambio de dispositivo y reinicio. La cuenta admin matriculada con rol estudiante no es una prueba independiente porque conserva privilegios administrativos.
+
+## 5. Hallazgos curriculares y de experiencia de aprendizaje
+
+1. **No hay un bloqueo A1 → A2 → B1 → B2 → C1 → C2.** Los seis cursos son independientes y la matrícula es manual. No se encontró una regla que exija completar un nivel antes de matricularse en el siguiente.
+2. **No hay clases en vídeo en los constructores revisados.** Los recursos multimedia propios de estos cursos son audios MP3; no se encontró código de vídeo ni persistencia de posición de reproducción. No se debe afirmar que existe reanudación de vídeo.
+3. **Los audios usan síntesis local eSpeak NG.** A1–B1 usan una voz base en-US y B2–C2 una en-GB. Los interlocutores se diferencian principalmente por pitch; los turnos B y C pueden compartir perfil. No equivale a diversidad real de voces/acento.
+4. **Los paquetes fuente no están reconciliados/importados de forma demostrada.** Los cursos activos se construyen desde los archivos PHP del repositorio. Las auditorías de paquetes de A1, A2, B1, B2 y C1 advierten que sus bancos GIFT originales no se han demostrado como importados a producción. B2.2 contiene un problema GIFT que debe corregirse y probarse en staging antes de importación.
+5. **La evaluación oral final requiere observación docente.** Las páginas Speaking de práctica no reciben grabaciones; abrirlas no cuenta como evidencia de competencia oral.
+6. **Los niveles siguen siendo pilotos formativos.** Los umbrales configurados y las rúbricas están pendientes de adopción institucional; las pruebas de selección múltiple no certifican por sí solas Listening, Reading, Writing y Speaking.
+7. **Los certificados son credenciales internas de finalización**, no certificados oficiales de competencia MCER/CEFR, IELTS, TOEFL o Cambridge. La autorización académica manual está configurada; el envío de correo de certificados está deshabilitado.
+
+## 6. Pruebas pendientes para liberar el curso
+
+- Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
+- Probar matrícula, permisos, visibilidad y secuencia interna de cada unidad.
+- Registrar intentos fallidos y aprobados, entregar Writing, calificar con rúbrica, completar Speaking oral con evaluador y comprobar el registro.
+- Cerrar sesión y repetir la consulta desde otro navegador/dispositivo; verificar que intentos, entregas, notas, finalización y última actividad permanecen.
+- Verificar que el estudiante no pueda alterar notas ni acceder a claves docentes.
+- Restaurar una copia diaria en un entorno aislado y comparar cursos, usuarios ficticios, intentos, calificaciones, archivos y finalización.
+- Probar accesibilidad, móvil, audio, teclado, transcripciones y conexiones lentas.
+- Definir formalmente el prerequisito entre niveles y el procedimiento de recuperación/reintento para pruebas finales.
+- Conciliar los bancos y paquetes fuente con las actividades Moodle, respetando derechos, IDs y versiones.
+- Completar las aprobaciones académicas y jurídicas antes de cualquier afirmación de certificación oficial.
+
+## 7. Decisión de esta revisión
+
+**Mantener producción sin cambios.** La infraestructura y los respaldos diarios observados están operativos. No liberar aún la ruta A1–C2 como programa terminado o certificador: faltan la prueba independiente de progreso, la restauración, el prerequisito entre niveles, los medios audiovisuales previstos y la aprobación académica/legal correspondiente.
+
+Esta nota se registra en una rama de auditoría; no modifica `main`, no activa un despliegue y no cambia cursos ni calificaciones de producción.
