@@ -78,6 +78,25 @@ Los constructores están diseñados para reutilizar actividades existentes media
 6. **Los niveles siguen siendo pilotos formativos.** Los umbrales configurados y las rúbricas están pendientes de adopción institucional; las pruebas de selección múltiple no certifican por sí solas Listening, Reading, Writing y Speaking.
 7. **Los certificados son credenciales internas de finalización**, no certificados oficiales de competencia MCER/CEFR, IELTS, TOEFL o Cambridge. La autorización académica manual está configurada; el envío de correo de certificados está deshabilitado.
 
+
+## 5.1. Revisión específica del control de certificación y separación de funciones
+
+La lectura estática de `udo-english-certification-quality.php`, `udo-english-certificates.php` y los constructores de evaluación confirma estas reglas configuradas:
+
+- Cada cuestionario de unidad requiere 70/100; cada tarea de Writing por unidad requiere 11,2/16 (70%) y nota docente; la evaluación objetiva final requiere 75/100; Writing y Speaking finales requieren 11,2/16 (70%) con rúbrica activa.
+- Las rúbricas construidas para los seis niveles tienen cuatro criterios con descriptores de 0 a 4 (máximo 16 puntos). El constructor falla si no encuentra una rúbrica activa para las tareas de calificación.
+- La actividad de certificado exige todas las actividades previas, incluida la autorización académica final. Esta última usa una marca de 100/100, tiene peso cero en el promedio y está oculta en el libro de calificaciones. La emisión automática del PDF y la verificación pública por código/QR están configuradas; el envío automático por correo está desactivado.
+
+**Límites que todavía deben resolverse o probarse:**
+
+1. El código no crea una capacidad exclusiva de “aprobador académico” ni asigna el acto final a un usuario/rol nominal. La autorización es una tarea de calificación manual; quien tenga permiso Moodle para calificar esa tarea podría registrar la marca. Por tanto, “solo coordinación académica” aparece como instrucción de proceso, pero no como restricción técnica de rol implementada y probada.
+2. La actividad de autorización final tiene `visible=1` y `visibleoncoursepage=1`; la propiedad `hidden` corresponde al elemento del libro de calificaciones, no a la visibilidad de la actividad. Sus condiciones de disponibilidad la mantienen bloqueada hasta completar los requisitos, pero no se ha probado qué ve un estudiante ordinario.
+3. Speaking final está configurado como actividad sin entrega (`nosubmissions=1`) y con calificación docente. La consigna pide registrar fecha, duración, identidad del evaluador y notas en la retroalimentación, pero no existen campos estructurados obligatorios ni un control automático que rechace una nota aprobatoria sin esos datos o sin evidencia de observación en vivo.
+4. La presencia de una rúbrica activa y de una nota registrada no demuestra calibración entre evaluadores, moderación, identidad supervisada del examinado ni validez externa del instrumento.
+5. Los constructores matriculan la cuenta administrativa con rol estudiante para facilitar una vista previa. Esa cuenta conserva privilegios administrativos del sitio y no es evidencia de una prueba independiente. En los constructores revisados no se crea una cuenta ordinaria de estudiante ni una cuenta de docente para pruebas end-to-end.
+
+**Prueba necesaria antes de habilitar certificados a estudiantes:** con una cuenta ordinaria de estudiante, verificar que no puede calificar ni aprobar la autorización; con una cuenta de evaluador autorizada, verificar Writing/Speaking y guardar la evidencia requerida; con una cuenta que tenga permisos de coordinación, emitir un único certificado de prueba después de revisar todos los requisitos; comprobar el código/QR público y repetir la prueba con un requisito faltante para confirmar que no se emite. Esta prueba debe hacerse con datos ficticios en un curso/entorno aislado.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
