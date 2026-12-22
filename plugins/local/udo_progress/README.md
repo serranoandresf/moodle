@@ -1,6 +1,6 @@
 # UDO media progress (draft)
 
-Local Moodle plugin that saves and restores the current user's playback position for the six unit-dialogue audio tracks in the UDO English A1–C2 courses.
+Local Moodle plugin that saves and restores the current user's playback position for the 36 unit-dialogue audio tracks (six per level) in the UDO English A1–C2 courses.
 
 ## Scope
 
