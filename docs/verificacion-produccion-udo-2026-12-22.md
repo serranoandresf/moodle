@@ -43,6 +43,22 @@ Los expedientes del proyecto registran como estructura prevista/desplegada:
 
 Los expedientes de auditoría registran verificaciones estructurales de los constructores: A1 25/25; A2 91/91; B1 91/91; B2 93/93; C1 92/92 y C2 92/92. Son controles de integridad del constructor, no pruebas de dominio lingüístico ni pruebas end-to-end con estudiantes ordinarios.
 
+## 3.1. Tiempo guiado que declaran las unidades
+
+Se contaron los tiempos de referencia escritos en las seis páginas de unidad de cada nivel:
+
+| Nivel | Tiempo guiado de las seis unidades |
+|---|---:|
+| A1 | 210 min (3 h 30 min) |
+| A2 | 215 min (3 h 35 min) |
+| B1 | 215 min (3 h 35 min) |
+| B2 | 225 min (3 h 45 min) |
+| C1 | 240 min (4 h) |
+| C2 | 245 min (4 h 5 min) |
+| **Total** | **1.350 min (22 h 30 min)** |
+
+Este recuento suma solo los tiempos de referencia de las páginas de lección. No incluye automáticamente estudio autónomo, tutorías, repaso, evaluaciones, tareas, práctica adicional ni tiempo docente. Tampoco demuestra horas efectivamente cursadas. La propuesta académica heredada de 1.160 horas para los seis programas sigue pendiente de aprobación y de un plan horario verificable; no debe confundirse con las 22 h 30 min publicadas como tiempos guiados de unidad ni presentarse como horas ya impartidas.
+
 ## 4. Persistencia del progreso
 
 La configuración activa la finalización de curso de Moodle y usa cuestionarios, tareas calificadas y criterios de actividad. Moodle está conectado a PostgreSQL persistente; los intentos de cuestionario, notas y finalización no dependen exclusivamente de cookies ni del almacenamiento local del navegador.
