@@ -69,10 +69,10 @@ The earlier automated checks do not replace authenticated real-browser/device ac
 16. Start one save, continue playing or seek before that request returns, then allow the first write to succeed. Confirm the newer position is sent next using the revision returned by the first write.
 17. Repeat the in-flight save case with both captures forced to the exact same millisecond timestamp. Confirm the monotonic sequence preserves the second position.
 18. Attempt both AJAX functions with an already-authenticated Moodle guest session in a guest-enabled test course. Confirm both reject the request with a login exception.
-19. Re-run the Moodle 5.2.6 Grunt AMD build from a clean checkout and confirm that its output exactly matches the committed distribution file.
-21. Verify that restoring or rewinding the audio programmatically does not trigger an unnecessary save when the browser emits its `seeked` event.
-22. Place an incomplete offline retry in local storage without a valid file hash or integer base revision and confirm it is removed rather than restored.
-20. Test upgrade from the previous plugin schema: remove the draft `revision` field in an isolated database, set the previous plugin version, load Moodle's `upgradelib.php`, invoke `xmldb_local_udo_progress_upgrade(2026121405)`, and confirm the field, existing data and current plugin version are restored in the same process.
+19. Verify that restoring or rewinding the audio programmatically does not trigger an unnecessary save when the browser emits its `seeked` event.
+20. Place an incomplete offline retry in local storage without a valid file hash or integer base revision and confirm it is removed rather than restored.
+21. Test upgrade from the previous plugin schema: remove the draft `revision` field in an isolated database, set the previous plugin version, load Moodle's `upgradelib.php`, invoke `xmldb_local_udo_progress_upgrade(2026121405)`, and confirm the field, existing data and current plugin version are restored in the same process.
+22. Re-run the Moodle 5.2.6 Grunt AMD build from a clean checkout and confirm that its output exactly matches the committed distribution file.
 
 ## Known limits
 
