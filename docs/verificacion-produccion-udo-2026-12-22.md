@@ -108,13 +108,18 @@ La documentación actual de Moodle 5.2 confirma que los roles se asignan por con
 
 | Función UDO | Contexto recomendado | Principio de acceso |
 |---|---|---|
-| Administrador técnico | Sistema | Solo un grupo muy reducido; conserva administración global. |
-| Rectorado / dirección institucional | Categorías autorizadas | Gestión institucional limitada; no necesita calificar actividades de estudiante. |
+| Superadministrador | Sistema | Lista de administradores del sitio; acceso global excepcional. No usarlo para tareas académicas rutinarias. |
+| Administrador operativo | Categorías/funciones asignadas | Gestión limitada; no requiere administración global del sitio. |
+| Rectorado | Contexto institucional de lectura y reportes | Supervisión y consulta; reservar cambios operativos a delegaciones explícitas. |
+| Director académico | Categorías académicas autorizadas | Supervisión de programas y responsables; sin calificación rutinaria. |
 | Responsable de facultad | Categoría de facultad | Gestión de sus cursos y responsables; sin administración global. |
-| Responsable de contenidos | Curso | Rol propio derivado de Teacher, con edición de contenidos, pero sin permiso para calificar ni aprobar. |
-| Evaluador de Writing/Speaking | Actividad de entrega concreta | Rol separado con capacidad de calificación solo en las tareas asignadas. |
+| Responsable de contenidos | Curso | Rol UDO propio derivado de Teacher, con edición de contenidos, pero sin permiso para calificar ni aprobar. |
+| Revisor/evaluador académico | Actividad de entrega concreta | Rol separado con capacidad de calificación solo en las tareas asignadas. |
 | Aprobador académico de certificado | Actividad UDO-ENG-{nivel}-CERT-APPROVAL | Rol distinto del evaluador, asignado solamente en esa actividad. |
-| Estudiante | Curso matriculado | Solo aprendizaje y consulta de su propio progreso/calificaciones. |
+| Estudiante masón / estudiante familiar | Curso matriculado | Mismo rol Student; la categoría de admisión se guarda como dato privado de admisión, no como privilegio Moodle diferente. |
+
+
+La distinción entre estudiante masón y estudiante familiar no debe generar permisos académicos diferentes por defecto: ambos reciben el rol Student. La condición de admisión y su verificación deben almacenarse separadas del rol, con acceso restringido al personal autorizado y sin mostrarlas en perfiles públicos. Solo una diferencia de acceso académico justificada y aprobada debería traducirse en roles distintos.
 
 Reglas técnicas para llevarlo a la práctica:
 
