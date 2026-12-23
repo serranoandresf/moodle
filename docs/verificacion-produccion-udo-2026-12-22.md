@@ -99,6 +99,47 @@ La lectura estática de `udo-english-certification-quality.php`, `udo-english-ce
 
 **Prueba necesaria antes de habilitar certificados a estudiantes:** con una cuenta ordinaria de estudiante, verificar que no puede calificar ni aprobar la autorización; con una cuenta de evaluador autorizada, verificar Writing/Speaking y guardar la evidencia requerida; con una cuenta que tenga permisos de coordinación, emitir un único certificado de prueba después de revisar todos los requisitos; comprobar el código/QR público y repetir la prueba con un requisito faltante para confirmar que no se emite. Esta prueba debe hacerse con datos ficticios en un curso/entorno aislado.
 
+
+## 5.2. Modelo objetivo de permisos para evaluación y certificación
+
+La documentación actual de Moodle 5.2 confirma que los roles se asignan por contexto (sistema, categoría, curso y actividad). Los roles Teacher y Non-editing Teacher estándar pueden calificar actividades de sus cursos; por eso, asignarlos al contexto completo del curso no satisface el objetivo de reservar la aprobación de certificado a una persona distinta. Moodle permite asignar distintos roles al mismo usuario en contextos diferentes y comprobar capacidades efectivas por contexto.
+
+**Diseño recomendado, aún no implementado ni activado:**
+
+| Función UDO | Contexto recomendado | Principio de acceso |
+|---|---|---|
+| Administrador técnico | Sistema | Solo un grupo muy reducido; conserva administración global. |
+| Rectorado / dirección institucional | Categorías autorizadas | Gestión institucional limitada; no necesita calificar actividades de estudiante. |
+| Responsable de facultad | Categoría de facultad | Gestión de sus cursos y responsables; sin administración global. |
+| Responsable de contenidos | Curso | Rol propio derivado de Teacher, con edición de contenidos, pero sin permiso para calificar ni aprobar. |
+| Evaluador de Writing/Speaking | Actividad de entrega concreta | Rol separado con capacidad de calificación solo en las tareas asignadas. |
+| Aprobador académico de certificado | Actividad UDO-ENG-{nivel}-CERT-APPROVAL | Rol distinto del evaluador, asignado solamente en esa actividad. |
+| Estudiante | Curso matriculado | Solo aprendizaje y consulta de su propio progreso/calificaciones. |
+
+Reglas técnicas para llevarlo a la práctica:
+
+1. No asignar Teacher ni Non-editing Teacher estándar en el contexto del curso si se exige que el docente no apruebe el certificado; ambas plantillas incluyen capacidad de calificación.
+2. Crear roles UDO de mínimo privilegio: uno de edición de contenidos sin mod/assign:grade ni mod/quiz:grade, uno de evaluador con mod/assign:grade solo en los módulos Writing/Speaking que le correspondan, y uno de aprobador con mod/assign:grade únicamente en la actividad de aprobación académica.
+3. Asignar cada rol de evaluación a nivel del módulo, no de curso. La capacidad concedida en el contexto de una actividad no se propaga lateralmente a otras actividades.
+4. No usar PROHIBIT como sustituto de este diseño: en Moodle es una denegación no superable incluso por un permiso más específico. Cualquier PREVENT heredado y permiso de otro rol debe probarse con has_capability() en el contexto de cada módulo.
+5. Antes de emitir certificados, ejecutar la matriz negativa: estudiante no puede calificar; responsable de contenidos no puede calificar; evaluador puede calificar Writing/Speaking pero no la aprobación; aprobador puede marcar aprobación, pero no modificar cuestionarios ni calificar sus propias tareas; administrador técnico queda auditado como excepción privilegiada.
+
+Este modelo requiere identificar a las personas autorizadas y ratificar la delegación de funciones. Los constructores actuales matriculan al usuario administrador como estudiante para vista previa, pero no crean ni designan cuentas ordinarias de docente/evaluador/certificador. Las asignaciones actuales de usuarios reales no pueden confirmarse mediante el repositorio; requieren consulta autenticada de Moodle y prueba de permisos efectivos.
+
+Referencia técnica: Moodle 5.2 Roles API — https://moodledev.io/docs/5.2/apis/subsystems/roles y Access API — https://moodledev.io/docs/5.2/apis/subsystems/access.
+
+## 5.3. Revalidación de PostgreSQL y respaldos — 23 de diciembre de 2026
+
+La lectura de Railway al cierre de esta revisión encontró:
+
+- PostgreSQL 17 online; volumen de 500 MB con aproximadamente 206,6 MB usados; base de datos de aproximadamente 79,1 MB.
+- Una conexión activa de 100 posibles, 96 disponibles, 100% de cache hit, cero deadlocks y ninguna consulta bloqueada en la observación.
+- La auditoría automática de base de datos no devolvió hallazgos warning ni critical; solo observaciones informativas sobre parámetros por defecto y estadísticas acumuladas de consultas. No se modificaron parámetros PostgreSQL.
+- PITR sigue desactivado y el volumen PostgreSQL no tiene calendario nativo de respaldos. La lista de respaldos de volumen de Railway para Postgres y Moodle devolvió cero copias y cero calendarios.
+- El bucket personalizado Backups contiene el respaldo nocturno más reciente moodle-Wed.tar.gz, del 23 de diciembre de 2026 a las 03:00:05 UTC, de 13.648.715 bytes. También aparecen los seis archivos de los seis días anteriores.
+
+**Alcance real:** se comprobó la presencia y fecha del archivo, no su integridad mediante lectura de gzip/tar ni una restauración completa. La recuperación sigue sin estar probada. No se habilitó PITR ni un calendario nativo de backups porque implicaría cambios de infraestructura/costos que no están autorizados.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
