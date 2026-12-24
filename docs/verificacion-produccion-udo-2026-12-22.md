@@ -465,6 +465,20 @@ La habilitación futura sincroniza `visible`, `visibleoncoursepage` e `issueauto
 
 **Alcance:** lectura estática del código upstream 5.2.16 y cotejo con el constructor UDO de la rama candidata. No se ejecutó cron ni se generó ningún certificado; no se cambió producción.
  
+## 5.22. Diseño de autorización independiente para el visto bueno académico — 24 de diciembre de 2026
+
+La revisión de `mod/assign:grade` en Moodle 5.2 confirma que los arquetipos `teacher`, `editingteacher` y `manager` tienen la capacidad permitida por defecto. La actividad UDO `CERT-APPROVAL` se crea como Assign y el constructor no aplica todavía un rol exclusivo ni overrides en el contexto de esa actividad. Por ello el requisito escrito de “aprobador autorizado” aún no está técnicamente garantizado: un docente o manager con permiso heredado puede potencialmente registrar la nota 100/100 cuando la actividad esté disponible.
+
+Se creó `docs/udo-academic-approval-role-enforcement-design.md` y se actualizó `docs/udo-english-permission-acceptance-matrix.md`:
+- propone el rol mínimo `udo_certificate_approver`, asignado a nivel de módulo;
+- separa el acceso de lectura al expediente del permiso de calificar;
+- propone `CAP_PREVENT` para roles heredados en el módulo y `CAP_ALLOW` solo para el rol UDO autorizado;
+- descarta `CAP_PROHIBIT` porque es absoluto y bloquearía también al aprobador legítimo;
+- exige probar combinaciones de varios roles, acceso por URL y permisos reales en contexto de actividad;
+- documenta el bypass administrativo global `moodle/site:doanything` como excepción de break-glass sujeta a auditoría.
+
+No se ha creado el rol ni aplicado overrides. Faltan la aprobación institucional de quién puede revisar y qué evidencias puede ver, y la ejecución del conjunto AP-01–AP-12 en un Moodle de ensayo. No se debe habilitar la liberación de certificados mientras esta separación no esté implementada y demostrada.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
