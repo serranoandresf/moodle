@@ -431,6 +431,25 @@ La etiqueta upstream `v5.2.16` apunta al commit citado. El tag está sin firma v
 
 **Estado:** documentación y código candidato en rama aislada. No se realizó build de Docker, lint de la imagen candidata, upgrade Moodle, migración de DB, ejecución de cron, prueba de autorización, emisión, restore ni despliegue. No hay pruebas ni estados de GitHub Actions reportados para el último commit consultado. Producción permanece en `main` y no se modificó.
 
+## 5.20. Cobertura automática del bloqueo de certificados y pruebas de acceso a imágenes — 24 de diciembre de 2026
+
+La rama candidata mantiene el ajuste core `udo_certificate_release_enabled` en modo cerrado salvo que su valor sea exactamente `1`. Se reforzó el constructor para que la visibilidad del control académico y de la actividad Custom Certificate, incluida `visibleoncoursepage`, siga el mismo interruptor. La emisión automática también depende del interruptor tanto al crear como al actualizar una actividad existente.
+
+Se añadió `scripts/udo-certificate-release-check.py` y se incorporó al workflow `.github/workflows/udo-english-quality.yml`. El control estático comprueba la lectura estricta del ajuste, los valores por defecto cerrados, visibilidad, emisión automática, texto informativo y ausencia de correos automáticos. Se corrigió el filtro de rutas para que los cambios `scripts/**` disparen el workflow y el workflow cubre ramas `security/**`.
+
+**Sin ejecución confirmada:** GitHub no devolvió ejecuciones de Actions ni estados combinados para los commits consultados; por tanto no se declara aprobado el script ni el lint PHP de la rama.
+
+La revisión del proveedor Custom Certificate 5.2.16 encontró el archivo `tests/pluginfile_image_access_test.php`, con once pruebas para acceso a imágenes en contextos de curso, módulo y sistema, rechazo de usuarios no autenticados/no matriculados, rechazo de contextos de usuario/categoría y exigencia de `mod/customcert:manage` en contexto sistema. El código 5.2.16 aplica `require_login($course, false, $cm)` para contexto módulo, `require_login($course, false)` para curso, y autorización de gestión para sistema; otros contextos se rechazan. El código 5.2.14 no aplicaba el mismo control al contexto curso.
+
+Se documentó también la operación futura del interruptor mediante el CLI oficial de Moodle:
+- consultar: `php admin/cli/cfg.php --name=udo_certificate_release_enabled`;
+- cerrar: `php admin/cli/cfg.php --name=udo_certificate_release_enabled --unset`;
+- habilitar, solo después de aprobación y pruebas: `php admin/cli/cfg.php --name=udo_certificate_release_enabled --set=1`.
+
+El último comando no se ejecutó ni se debe ejecutar durante esta fase. Estos comandos son una ruta operativa documentada, no una liberación autorizada.
+
+**Estado:** los cambios siguen en `security/customcert-5.2.16-readiness-2026-12-24`, sin merge ni despliegue. No se construyó una imagen Docker, no se ejecutaron PHPUnit ni CI, no se realizó upgrade de base de datos, ni cron, ni emisión, ni descarga. La prueba de elegibilidad histórica y la restauración continúan pendientes. Producción no fue modificada.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
