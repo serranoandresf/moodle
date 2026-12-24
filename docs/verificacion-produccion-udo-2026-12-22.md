@@ -383,6 +383,24 @@ La búsqueda ampliada en la Biblioteca permitió localizar los paquetes que una 
 
 **Límites:** el recuento de preguntas y la verificación GIFT realizada son controles estructurales; no sustituyen el parser de Moodle, una importación en curso de ensayo, revisión académica por dos evaluadores, ni evidencias de audio, Speaking o evaluación real. Los 16 ZIP y sus hashes no demuestran que el material esté publicado en Moodle. No se modificó producción, no se importaron preguntas, no se tocaron intentos o notas y no se desplegó nada.
 
+## 5.17. Conciliación del cierre C2 EX-C2-1 — 24 de diciembre de 2026
+
+Se revisaron los seis paquetes C2.1–C2.6 y el cierre EX-C2-1/EX-C2-2. Cada unidad contiene un GIFT de práctica de 40 reactivos y un GIFT final de 20, con identificadores únicos dentro de cada banco y ZIP con CRC PASS. Total: 240 reactivos de práctica y 120 reactivos de evaluación final de unidad.
+
+**Estructura fuente EX-C2-1:** cuadernillo y guía docente definen 45 minutos y 17 puntos: Q01–Q04 Listening, Q05–Q07 Reading, Q08–Q15 Language/Data, Q16 Writing y Q17 Speaking. Los 15 reactivos objetivos están repartidos entre una XML (cuatro preguntas Listening EX_C2_Q01–Q04) y una GIFT separada de Reading/Language (once preguntas EX_C2_Q05–Q15). Los dos desempeños abiertos se documentan con rúbricas en material restringido. La meta de aprobación indicada en fuente es 75% (12.75/17); la regla de redondeo debe ratificarse antes de administrar.
+
+**Hallazgo de alineación:** el constructor actual `udo-english-c2.php` declara que el cuestionario se basa en EX-C2-1, pero el examen que genera es una variante propia de 15 preguntas. La revisión estática encontró diferencias en los escenarios de Listening, el pasaje de Reading, la pregunta de datos/gráfico y las consignas de Writing y Speaking. El código adjunta dos pistas sintéticas que no son los guiones AU01/AU02 del instrumento fuente. Por tanto, la implementación actual no es una copia verificable del EX-C2-1 documental y no debe anunciarse como tal hasta armonizarla.
+
+**Audio y validez:** el material docente identifica AU01 y AU02 como guiones escritos, no grabaciones. Exige audio reproducible y accesible para puntuar Listening; leer una transcripción no es equivalente. La XML global contiene 81 preguntas no categóricas (77 para unidades U31–U36 y cuatro para EX-C2-1) y 19 nodos de categoría, pero no contiene MP3/WAV/M4A/OGG ni referencias a medios. Los ítems orales Q17 requieren evidencia real de desempeño del estudiante.
+
+**Timing y puntuación:** el cuadernillo fuente divide los 45 minutos en 8+10+8+14+5. El Moodle actual configura 28 minutos para el cuestionario, 12 para Writing y 5 para Speaking. El total coincide, pero la distribución difiere. La política Moodle de 75/100 en el componente objetivo y aprobación separada de Writing/Speaking no es la escala fuente única de 17 puntos. Se requiere decisión académica escrita sobre la escala, redondeo, recuperación y tratamiento de Listening no administrado.
+
+**EX-C2-2:** IELTS Academic, IELTS General y TOEFL son rutas de práctica opcionales y separadas; no constituyen exámenes oficiales ni deben mezclarse con el cierre acumulativo EX-C2-1.
+
+Se añadió al paquete restringido la carpeta `08_C2_Source_Closure_Review_RESTRICTED` con el inventario por unidad, crosswalk fuente/Moodle, resumen de QA, guía docente con claves y mapa de rutas. En el informe público no se incluyeron preguntas ni respuestas.
+
+**Estado:** auditoría estática y documental; no se importó nada en Moodle, no se modificaron intentos, notas ni completitud, no se desplegó código y no se realizó una administración real con candidatos. Mantener el examen Moodle existente y sus registros como están mientras se prepara una versión alineada en curso de prueba.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
