@@ -146,6 +146,15 @@ umi_english_build_completion_certificates();
 require_once(__DIR__ . '/udo-english-certification-quality.php');
 umi_english_apply_quality_gates();
 
+// Append CEFR-informed mediation practice without replacing any existing lesson content.
+require_once(__DIR__ . '/udo-english-mediation.php');
+$mediationresult = udo_english_mediation_apply();
+if ($mediationresult['missing'] || $mediationresult['errors']) {
+    mtrace('udo: mediation content requires review; missing='
+        . implode(', ', $mediationresult['missing'])
+        . '; errors=' . implode(', ', $mediationresult['errors']));
+}
+
 
 // Create the first institutional orientation course in its approved structural category.
 // This is idempotent: deployments reuse the course and preserve any content already edited
