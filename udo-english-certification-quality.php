@@ -87,6 +87,108 @@ function umi_english_quality_ensure_criterion(stdClass $course, stdClass $cm): v
     }
 }
 
+/**
+ * Require the matching lesson page to be viewed before its unit quiz is available.
+ *
+ * Existing prerequisite conditions (previous quiz and teacher-approved Writing)
+ * are preserved. The added completion condition is a navigation gate only; viewing
+ * the page is not represented as proof of learning or language proficiency.
+ */
+function umi_english_quality_require_lesson_view_before_quiz(
+    stdClass $course,
+    string $level,
+    int $unit
+): bool {
+    global $DB;
+
+    $unitid = sprintf('%02d', $unit);
+    $pageidnumber = 'UDO-ENG-' . $level . '-U' . $unitid;
+    $quizidnumber = 'UDO-ENG-' . $level . '-Q-U' . $unitid;
+
+    $page = $DB->get_record('course_modules', [
+        'course' => $course->id,
+        'idnumber' => $pageidnumber,
+    ], 'id,completion,completionview', IGNORE_MISSING);
+    $quiz = $DB->get_record('course_modules', [
+        'course' => $course->id,
+        'idnumber' => $quizidnumber,
+    ], 'id,availability', IGNORE_MISSING);
+
+    if (!$page || !$quiz) {
+        throw new coding_exception('Cannot gate ' . $quizidnumber . ': matching lesson or quiz activity is missing.');
+    }
+    if ((int)$page->completion !== COMPLETION_VIEWED || (int)$page->completionview !== 1) {
+        throw new coding_exception('Lesson ' . $pageidnumber . ' must track completion by viewing before it can gate a quiz.');
+    }
+
+    $availabilityjson = (string)$quiz->availability;
+    $availability = $availabilityjson === '' ? null : json_decode($availabilityjson, true);
+    if ($availabilityjson !== '' && !is_array($availability)) {
+        throw new coding_exception('Invalid availability JSON on ' . $quizidnumber . '; existing restrictions were not overwritten.');
+    }
+
+    if (!$availability) {
+        $availability = ['op' => '&', 'c' => [], 'showc' => []];
+    }
+    if (($availability['op'] ?? '&') !== '&' || !is_array($availability['c'] ?? null)) {
+        // Do not risk weakening a complex OR restriction. Leave it for manual review.
+        throw new coding_exception('Unsupported availability structure on ' . $quizidnumber . '; expected an AND restriction set.');
+    }
+
+    $conditions = array_values($availability['c']);
+    $show = is_array($availability['showc'] ?? null) ? array_values($availability['showc']) : [];
+    while (count($show) < count($conditions)) {
+        $show[] = true;
+    }
+    if (count($show) > count($conditions)) {
+        $show = array_slice($show, 0, count($conditions));
+    }
+
+    $present = false;
+    foreach ($conditions as $condition) {
+        if (($condition['type'] ?? '') === 'completion'
+                && (int)($condition['cm'] ?? 0) === (int)$page->id
+                && (int)($condition['e'] ?? 0) === 1) {
+            $present = true;
+            break;
+        }
+    }
+
+    if (!$present) {
+        $conditions[] = [
+            'type' => 'completion',
+            'cm' => (int)$page->id,
+            'e' => 1,
+        ];
+        $show[] = true;
+        $availability['op'] = '&';
+        $availability['c'] = $conditions;
+        $availability['showc'] = $show;
+        $encoded = json_encode($availability);
+        if (!$encoded) {
+            throw new coding_exception('Could not encode lesson prerequisite for ' . $quizidnumber . '.');
+        }
+        $DB->set_field('course_modules', 'availability', $encoded, ['id' => $quiz->id]);
+    }
+
+    $saved = $DB->get_field('course_modules', 'availability', ['id' => $quiz->id], MUST_EXIST);
+    $savedavailability = json_decode((string)$saved, true);
+    $verified = false;
+    foreach (($savedavailability['c'] ?? []) as $condition) {
+        if (($condition['type'] ?? '') === 'completion'
+                && (int)($condition['cm'] ?? 0) === (int)$page->id
+                && (int)($condition['e'] ?? 0) === 1) {
+            $verified = true;
+            break;
+        }
+    }
+    if (!$verified) {
+        throw new coding_exception('Lesson-view prerequisite did not persist for ' . $quizidnumber . '.');
+    }
+
+    return !$present;
+}
+
 /** Harden formative unit quizzes while retaining unlimited practice attempts. */
 function umi_english_quality_unit_quiz(stdClass $course, string $level, int $unit, array &$criteria): void {
     global $CFG, $DB;
@@ -358,8 +460,12 @@ function umi_english_apply_quality_gates(): void {
         }
 
         $requiredcmids = [];
+        $lessonviewgatesadded = 0;
         for ($unit = 1; $unit <= 6; $unit++) {
             umi_english_quality_unit_quiz($course, $level, $unit, $requiredcmids);
+            $lessonviewgatesadded += (int)umi_english_quality_require_lesson_view_before_quiz(
+                $course, $level, $unit
+            );
             umi_english_quality_writing($course, $level, $unit, $requiredcmids);
         }
 
@@ -416,6 +522,7 @@ function umi_english_apply_quality_gates(): void {
         mtrace('umi: assessment quality gates enforced; level=' . $level
             . '; grade-based components=' . count($requiredcmids)
             . '; gradebook-hidden academic sign-off=' . $approvalcm->id
+            . '; lesson-view quiz prerequisites added=' . $lessonviewgatesadded . '/6'
             . '; unit quiz pass=70%; level objective pass=75%; open-task pass=11.2/16 (70%); final attempts=1; course completion=ALL.');
     }
 
