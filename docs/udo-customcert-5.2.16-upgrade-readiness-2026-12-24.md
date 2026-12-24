@@ -34,7 +34,7 @@ Se compararon estáticamente las APIs usadas por `udo-english-certificates.php` 
 
 ### 3.2 Interruptor de liberación de certificados
 
-Se añadió `umi_english_certificate_release_enabled()`. La emisión queda **deshabilitada por defecto** y solo se activa cuando el ajuste de sitio `udo_certificate_release_enabled` vale exactamente `1`.
+Se añadió `umi_english_certificate_release_enabled()`. La emisión queda **deshabilitada por defecto** y solo se activa cuando los tres ajustes de sitio valen exactamente `1`: `udo_certificate_release_enabled`, `udo_certificate_approval_roles_verified` y `udo_certificate_historical_issuance_verified`. Los dos últimos son reconocimientos separados que no deben marcarse hasta haber completado y documentado las pruebas correspondientes.
 
 Cuando el ajuste no existe o no está en `1`, al volver a ejecutar el constructor:
 - el módulo de aprobación académica queda oculto (`visible=0`, `visibleoncoursepage=0`);
@@ -43,7 +43,7 @@ Cuando el ajuste no existe o no está en `1`, al volver a ejecutar el constructo
 - la comunicación del curso y la guía informa que completar actividades en la fase piloto no emite un certificado;
 - se conserva la verificación pública por código para los certificados que ya estuvieran emitidos.
 
-Cuando el ajuste vale `1`, el constructor vuelve a habilitar visibilidad y emisión automática. **El interruptor no sustituye los roles de mínimo privilegio ni la prueba de que evaluador y aprobador sean identidades diferentes. No debe activarse hasta que las pruebas P01–P09 del plan de permisos tengan evidencias satisfactorias.**
+Cuando el ajuste vale `1`, el constructor vuelve a habilitar visibilidad y emisión automática. **Los tres ajustes no sustituyen los roles de mínimo privilegio ni la prueba de que evaluador y aprobador sean identidades diferentes. El segundo ajuste solo se debe marcar tras implementar y ejecutar AP-01–AP-12; el tercero solo tras verificar el historial de certificados, la elegibilidad y el cron en un entorno restaurado. Ninguno se ha marcado.**
 
 No se eliminan registros históricos de emisión. Sin embargo, ocultar la actividad puede afectar la ruta de descarga de certificados ya existentes; debe probarse expresamente antes de desplegar esta rama.
 
@@ -80,20 +80,26 @@ Esto confirma por qué las dos barreras de la propuesta son complementarias: `is
 
 El interruptor se almacena como configuración core de Moodle `udo_certificate_release_enabled`. La lectura utiliza exactamente el valor de texto `1`; cualquier otro valor o la ausencia del ajuste mantiene la emisión desactivada.
 
-Comandos documentados para una futura operación **solo después de aprobación institucional y pruebas completas**:
+Comandos documentados para una futura operación **solo después de aprobación institucional, pruebas completas y autorización explícita**:
 
 ```bash
-# Consultar; si el ajuste nunca se creó, Moodle devuelve "no such config variable".
+# Consultar cada ajuste (si nunca fue creado, Moodle devuelve "no such config variable").
 php admin/cli/cfg.php --name=udo_certificate_release_enabled
+php admin/cli/cfg.php --name=udo_certificate_approval_roles_verified
+php admin/cli/cfg.php --name=udo_certificate_historical_issuance_verified
 
 # Deshabilitar / volver al comportamiento cerrado por defecto.
 php admin/cli/cfg.php --name=udo_certificate_release_enabled --unset
+php admin/cli/cfg.php --name=udo_certificate_approval_roles_verified --unset
+php admin/cli/cfg.php --name=udo_certificate_historical_issuance_verified --unset
 
-# Habilitar expresamente tras aprobar todos los controles P01–P09.
+# Solo después de completar cada batería: primero las dos verificaciones y al final el interruptor principal.
+php admin/cli/cfg.php --name=udo_certificate_approval_roles_verified --set=1
+php admin/cli/cfg.php --name=udo_certificate_historical_issuance_verified --set=1
 php admin/cli/cfg.php --name=udo_certificate_release_enabled --set=1
 ```
 
-El comando de habilitación se documenta para que exista una ruta operativa inequívoca; **no se ha ejecutado y no debe ejecutarse** mientras no haya evidencia de los controles de permisos, emisión histórica, restauración y aceptación académica. Moodle registra las modificaciones de configuración en su bitácora de configuración cuando se usa el CLI oficial.
+El orden final es deliberado: el interruptor principal se establece al final, cuando ambas verificaciones ya constan. Los tres comandos de habilitación se documentan para que exista una ruta operativa inequívoca; **ninguno se ha ejecutado y no debe ejecutarse** en esta fase. Moodle registra las modificaciones de configuración en su bitácora de configuración cuando se usa el CLI oficial.
 
 ## 4.2. Pruebas del proveedor que acompañan a la corrección de seguridad
 
