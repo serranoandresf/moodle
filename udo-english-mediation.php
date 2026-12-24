@@ -316,6 +316,25 @@ function udo_english_mediation_task_map(): array {
     ];
 }
 
+/** Fail before any database write if the full 36-task curriculum map is incomplete. */
+function udo_english_mediation_validate_map(array $tasks): void {
+    $expectedlevels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    $requiredfields = ['focus', 'situation', 'source', 'deliverable', 'support', 'check'];
+
+    foreach ($expectedlevels as $level) {
+        if (!isset($tasks[$level]) || array_keys($tasks[$level]) !== [1, 2, 3, 4, 5, 6]) {
+            throw new coding_exception('Mediation map must contain exactly six ordered units for ' . $level . '.');
+        }
+        foreach ($tasks[$level] as $unit => $task) {
+            foreach ($requiredfields as $field) {
+                if (!isset($task[$field]) || !is_string($task[$field]) || trim($task[$field]) === '') {
+                    throw new coding_exception('Mediation field ' . $field . ' is missing in ' . $level . ' unit ' . $unit . '.');
+                }
+            }
+        }
+    }
+}
+
 /** Render one stable, accessible formative mediation section. */
 function udo_english_mediation_render(string $level, int $unit, array $task): string {
     $marker = '<!-- UDO_CEFR_MEDIATION_V1_' . $level . '_' . sprintf('%02d', $unit) . ' -->';
@@ -342,6 +361,7 @@ function udo_english_mediation_apply(): array {
     global $DB;
 
     $tasks = udo_english_mediation_task_map();
+    udo_english_mediation_validate_map($tasks);
     $summary = ['added' => 0, 'already_present' => 0, 'missing' => [], 'errors' => []];
 
     foreach ($tasks as $level => $units) {
