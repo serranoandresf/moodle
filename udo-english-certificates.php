@@ -625,6 +625,7 @@ function umi_english_build_completion_certificates(): void {
                     'intro' => $certificateintro,
                     'introformat' => FORMAT_HTML,
                     'visible' => $releaseenabled ? 1 : 0,
+                    'visibleoncoursepage' => $releaseenabled ? 1 : 0,
                     'cmidnumber' => $activityidnumber,
                     'availability' => $availabilityjson,
                     'completion' => COMPLETION_TRACKING_NONE,
@@ -651,6 +652,7 @@ function umi_english_build_completion_certificates(): void {
             } else {
                 $DB->set_field('course_modules', 'availability', $availabilityjson, ['id' => $cm->id]);
                 $DB->set_field('course_modules', 'visible', $releaseenabled ? 1 : 0, ['id' => $cm->id]);
+                $DB->set_field('course_modules', 'visibleoncoursepage', $releaseenabled ? 1 : 0, ['id' => $cm->id]);
                 $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_NONE, ['id' => $cm->id]);
             }
 
