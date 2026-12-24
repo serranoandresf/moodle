@@ -209,6 +209,8 @@ Cambios versionados en esta rama:
 
 La versión productiva no cambia: estos commits no se han integrado en `main` ni desplegado en Railway.
 
+**Comprobación de separación de producción:** la comparación GitHub `main...audit/udo-production-verification-2026-12-22` confirma que la rama está 15 commits por delante y 0 por detrás de `main`. La comparación enumera solo tres archivos: este informe, `moodle-backup` y `moodle-restore`. El commit base de `main` continúa siendo `95adba103ac3472f0f61ab65f1ef453712ff624e`; los blobs de los dos scripts en `main` siguen siendo los originales que se compararon antes de estos cambios. No se abrió un pull request, no se hizo merge y no se solicitó ni inició un despliegue.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
