@@ -496,6 +496,16 @@ La restauración de una copia con SHA-256 incorrecto falla durante el preflight,
 **Estado:** cambios solo en `security/customcert-5.2.16-readiness-2026-12-24`; sin merge, sin despliegue, sin cambios de base de datos o `moodledata`, sin costo adicional. Producción permanece en `main`. No ejecutar `moodle-restore` en producción durante esta fase.
 
 
+## 5.24. Revisión cruzada del control estático — 24 de diciembre de 2026
+
+Se amplió `scripts/udo-certificate-release-check.py` para comprobar no solo la liberación de certificados, sino también la semántica de roles en la documentación, los límites de la matrícula automática A1–C2 y las barreras de respaldo/restauración.
+
+La primera lectura cruzada encontró una aserción mal ubicada: buscaba los prerrequisitos finales Writing y Speaking en el constructor de certificados como si fueran agregados por una variable `$requiredids`. El código real los define en `umi_english_certificate_required_activity_ids()` mediante `$required[]`. Se corrigió el test para inspeccionar esa función auxiliar, que es la fuente real del conjunto de actividades obligatorias.
+
+Después de la corrección, se cotejaron mediante lectura de los archivos exactos de la rama **50 condiciones de código y documentación; las 50 coincidieron**. Este resultado es una comprobación cruzada de contenido desde el conector, no una ejecución del script Python ni de PHPUnit. El acceso de red del entorno de trabajo no permitió descargar el código desde GitHub para ejecutar la prueba local; GitHub Actions sigue devolviendo cero ejecuciones para el último commit consultado. Por tanto, no se declara aprobada la ejecución automatizada, el lint PHP, el build Docker ni las pruebas Moodle.
+
+**Estado:** revisión estática de contenido 50/50; ejecución real pendiente. Sin merge, despliegue ni cambios en Moodle de producción.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
