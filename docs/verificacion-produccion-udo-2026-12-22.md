@@ -217,6 +217,40 @@ Se volvió a consultar el objeto real `moodle-Thu.tar.gz` mediante la lectura de
 
 **Conclusión estricta:** se verificaron existencia, tamaño y fecha; no se verificaron los bytes del respaldo real con `gzip -t`, `tar -tzf`, `sha256sum` ni `pg_restore --list`. La simulación local de la sección 5.6 no sustituye esta verificación. La recuperación real continúa pendiente y no se debe declarar el respaldo restaurable hasta probarlo en un entorno aislado.
 
+## 5.8. Fallos a mitad de restauración y protección del modo mantenimiento — 24 de diciembre de 2026
+
+La comparación del restaurador con `railway-entrypoint.sh` mostró dos casos que podían dejar un resultado inseguro:
+
+1. El restaurador no distinguía un fallo inesperado de `moodle upgrade --is-pending` de los estados esperados (código 0 = sin actualización pendiente; código 2 = actualización pendiente, según el contrato documentado en el entrypoint). En un estado distinto de 0 o 2 podía continuar hacia `purge_caches` y retirar el archivo de mantenimiento. Ahora trata cualquier otro código como error, detiene la restauración y deja el mantenimiento activo.
+2. El entrypoint protege la página de mantenimiento propia del administrador: reconoce su plantilla exacta y no elimina páginas personalizadas. El restaurador podía sobrescribir una página personalizada y eliminarla al final. Ahora aborta antes de la restauración cuando existe una página de mantenimiento distinta de la plantilla de Railway; si la página existente coincide con la plantilla, la conserva durante el proceso y la retira solo tras completar correctamente la restauración.
+
+**Pruebas del flujo de control en entorno local:**
+- Sintaxis Bash del flujo de restauración reconstruido para la prueba: correcta.
+- Código de retorno 0: aceptado como “no hay actualización pendiente”.
+- Código de retorno 2: aceptado como “actualización pendiente”.
+- Código inesperado 7: rechazado y conservado como código de salida.
+- Página de mantenimiento personalizada: restauración rechazada.
+- Plantilla exacta de Railway: reconocida como página de inicio del servicio.
+
+Estas pruebas validan las ramas lógicas y el manejo de estados; no ejecutan PostgreSQL, no borran datos de Moodle ni prueban un backup productivo. La restauración real continúa pendiente de staging aislado.
+
+Cambio en rama: `moodle-restore`, commit `177a6e39bac1883b7daf03b9837538cfb53b2253`.
+
+## 5.9. Precisión de la compuerta de aprobación académica
+
+Se volvió a comprobar la función `umi_english_certificate_ensure_academic_approval()` y la validación posterior en `udo-english-certification-quality.php`. El hallazgo es más preciso que la frase “actividad oculta” usada en comentarios anteriores:
+
+- El elemento de calificación de la aprobación sí se marca como oculto (`grade_item.hidden=1`) y se excluye de la agregación (`aggregationcoef=0`).
+- El módulo de actividad, en cambio, se construye y mantiene con `visible=1` y `visibleoncoursepage=1`.
+- Las condiciones de disponibilidad lo bloquean hasta que se completen los prerrequisitos y muestran esas condiciones (`showc=true`). No se ha demostrado que la actividad sea invisible para el estudiante.
+- Ningún rol exclusivo de aprobador académico se crea ni se asigna automáticamente desde estos constructores. La instrucción dirigida a coordinación académica no equivale a una restricción técnica de permisos.
+
+Se corrigieron comentarios y el mensaje de diagnóstico para diferenciar “elemento de calificación oculto” de “actividad visible y condicionada”. No se modificó la política de visibilidad ni las notas. El módulo sigue siendo visible de forma condicionada, deliberadamente sin afirmar que esa presentación ya fue aprobada. Antes de activar certificados deben ejecutarse pruebas en curso aislado que demuestren: qué ve una cuenta estudiante ordinaria; qué puede calificar cada rol; y que solo una persona autorizada, separada del evaluador, puede aprobar el módulo de certificación.
+
+Cambios en rama:
+- `udo-english-certificates.php`, commit `e3ab70c1006c6c91d93d0fe0dc0616450f966e17`.
+- `udo-english-certification-quality.php`, commit `4b81af4c4c05b21641451d8805a7162d65f5f774`.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
