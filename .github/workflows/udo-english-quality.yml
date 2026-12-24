@@ -12,6 +12,7 @@ on:
       - "moodle-backup"
       - "moodle-restore"
       - "audio-scripts/**"
+      - "scripts/**"
       - ".github/workflows/udo-english-quality.yml"
   pull_request:
     branches:
@@ -23,6 +24,7 @@ on:
       - "moodle-backup"
       - "moodle-restore"
       - "audio-scripts/**"
+      - "scripts/**"
       - ".github/workflows/udo-english-quality.yml"
 
 permissions:
@@ -64,3 +66,6 @@ jobs:
           for file in audio-scripts/*.sh; do
             bash -n "$file"
           done
+
+      - name: Check certificate release safety
+        run: python3 scripts/udo-certificate-release-check.py
