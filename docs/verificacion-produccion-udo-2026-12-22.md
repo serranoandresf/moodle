@@ -401,6 +401,22 @@ Se añadió al paquete restringido la carpeta `08_C2_Source_Closure_Review_RESTR
 
 **Estado:** auditoría estática y documental; no se importó nada en Moodle, no se modificaron intentos, notas ni completitud, no se desplegó código y no se realizó una administración real con candidatos. Mantener el examen Moodle existente y sus registros como están mientras se prepara una versión alineada en curso de prueba.
 
+## 5.18. Conciliación de evaluaciones acumulativas fuente A1–B1 — 24 de diciembre de 2026
+
+Se cotejaron los bancos GIFT de logro A1/A2/B1 y las respectivas estructuras de evaluación contra los constructores `udo-english-a1-final-assessment.php`, `udo-english-a2.php` y `udo-english-b1.php`. Los constructores no consumen automáticamente los GIFT acumulativos fuente; definen cuestionarios propios de 15 preguntas.
+
+| Nivel | Instrumento fuente | Implementación definida por Moodle |
+|---|---|---|
+| A1 | 40 preguntas objetivas + dos tareas escritas (10 puntos cada una); Listening y Speaking quedan pendientes de evidencia apropiada. | 15 preguntas (5 Listening, 5 Reading, 5 Language), audio sintético, una tarea Writing y una actividad Speaking observada por docente. |
+| A2 | 60 preguntas (10 por unidad) + dos tareas escritas de 20 puntos; Listening/Speaking se reservan para una fase posterior. | 15 preguntas (5 Listening, 5 Reading, 5 Language), audio sintético, una tarea Writing y una actividad Speaking docente. |
+| B1 | 60 preguntas (10 por unidad) + dos tareas escritas de 20 puntos; el paquete fuente no presenta evidencia válida de Listening/Speaking. | 15 preguntas (5 Listening con dos pistas sintéticas, 5 Reading con texto/gráfico, 5 Language), una tarea Writing y una actividad Speaking docente. |
+
+**QA estructural de los GIFT:** A1 tiene 40 IDs únicos, cuatro opciones y un marcador correcto por ítem; A2 tiene 60 con la misma estructura; B1 tiene 60 IDs únicos, pero dos reactivos (posiciones 22 y 23) presentan cinco opciones y dos marcadores correctos y quedan HOLD. Si se conserva el orden del banco, las posiciones de clave A1 son 7/18/15/0 y A2 8/34/17/1 (opciones 1/2/3/4); los 58 ítems B1 estándar se distribuyen 14/15/15/14. Se requiere revisión independiente de sesgos de posición y anomalías antes del pilotaje. Los hashes y el crosswalk completo constan en `docs/udo-a1-a2-b1-assessment-reconciliation-2026-12-24.md`; el auxiliar reproducible es `scripts/udo-gift-bank-audit.py`.
+
+**Decisión:** tratar las evaluaciones Moodle actuales como **pilotos paralelos**, no como importaciones fieles de los exámenes fuente. No sustituir actividades ni alterar intentos, calificaciones, entregas, rúbricas o finalizaciones. La eventual alineación debe implementarse con nuevos identificadores/versiones dentro de un curso de ensayo, importación real mediante Moodle y validación con cuentas separadas. No puntuar Listening/Speaking sin medios auténticos revisados y evidencia verificable.
+
+**Estado:** revisión estática/documental en rama. No se importaron bancos, no se añadieron actividades Moodle, no se modificó producción ni se desplegó código.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
