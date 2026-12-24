@@ -155,6 +155,12 @@ if ($mediationresult['missing'] || $mediationresult['errors']) {
         . '; errors=' . implode(', ', $mediationresult['errors']));
 }
 
+// Ensure automatic progression from A1 through C2 after completion records are configured.
+require_once(__DIR__ . '/udo-english-pathway.php');
+$pathwayresult = udo_english_ensure_progression_enrolments();
+mtrace('udo: A1-C2 progression enrolments checked; created=' . $pathwayresult['created']
+    . '; existing=' . $pathwayresult['existing'] . '; steps=' . count($pathwayresult['instances']) . '.');
+
 
 // Create the first institutional orientation course in its approved structural category.
 // This is idempotent: deployments reuse the course and preserve any content already edited
