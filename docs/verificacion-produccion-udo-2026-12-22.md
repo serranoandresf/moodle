@@ -366,6 +366,23 @@ La Biblioteca revisada contiene los seis bancos finales por unidad C1, pero no u
 
 El cambio no modifica Moodle ni producción; no altera intentos, notas o finalizaciones, no reemplaza el cuestionario actual de 15 preguntas, no crea un quiz nuevo, no emite certificados y no realiza despliegue. La revisión/documentación está limitada al código y a los archivos privados empaquetados.
 
+## 5.16. Conciliación de paquetes fuente A1–C2 y separación de entregables — 24 de diciembre de 2026
+
+La búsqueda ampliada en la Biblioteca permitió localizar los paquetes que una auditoría anterior del espacio de trabajo había marcado como no localizados para A1, A2 y B1. Por tanto, ese estado anterior no debe interpretarse como ausencia definitiva de los materiales. Se verificaron 16 archivos ZIP fuente: todos superaron la prueba CRC y se comprobaron 439 entradas de manifiesto SHA-256, sin faltantes ni discrepancias.
+
+**Inventario docente de bancos GIFT (recuento estructural):**
+- 75 archivos en la carpeta núcleo de importación, 2.340 preguntas en total.
+- 1.460 preguntas de práctica, 720 preguntas finales de unidad y 160 preguntas de logro acumulativo A1–A2–B1.
+- Tres GIFT separados del núcleo suman 131 reactivos adicionales: banco opcional B2.10 (60), C2 EX-C2-1 Reading/Language (11) y banco alternativo C1_EXT (60). El archivo restringido contiene 78 GIFT/2.471 reactivos brutos, pero estos tres bancos separados están HOLD/DRAFT y no se consideran parte del núcleo.
+- No existe dentro del núcleo GIFT una prueba acumulativa de nivel equivalente para B2, C1 y C2. C1 sí tiene seis bancos finales fuente de 20 preguntas cada uno (120 en total); además, el constructor Moodle define un examen de logro separado de 15 preguntas. No se ha confirmado la importación de los seis GIFT fuente C1.
+- La XML C2 Listening de 81 preguntas continúa en HOLD hasta asociar medios sonoros aprobados.
+
+**Revisión C1:** 120 preguntas fuente, 98 de opción múltiple, 12 de respuesta corta y 10 de verdadero/falso, con 120 identificadores únicos. Se preparó una propuesta de selección acumulativa de 60 preguntas (10 aleatorias por cada categoría C1.1–C1.6), documentada fuera del contenido público. No está importada ni configurada. No reemplaza el cuestionario de logro C1 existente de 15 preguntas ni la evaluación docente de Writing/Speaking.
+
+**Entregables y seguridad:** se generaron paquetes separados de materiales de estudiante, material docente/restringido y reporte de auditoría. El paquete de estudiante contiene 36 cuadernos DOCX de unidad y 36 versiones HTML, cuatro cuadernos de logro localizados (A1, A2, B1, EX-C2-1) y una extensión B2.10 identificada como suplementaria. No contiene GIFT, claves, guías docentes, rúbricas internas ni el borrador alternativo C1. El paquete restringido conserva 75 GIFT del núcleo, materiales de personal y los bancos HOLD/DRAFT separados. Los archivos privados no se copiaron a este repositorio GitHub público.
+
+**Límites:** el recuento de preguntas y la verificación GIFT realizada son controles estructurales; no sustituyen el parser de Moodle, una importación en curso de ensayo, revisión académica por dos evaluadores, ni evidencias de audio, Speaking o evaluación real. Los 16 ZIP y sus hashes no demuestran que el material esté publicado en Moodle. No se modificó producción, no se importaron preguntas, no se tocaron intentos o notas y no se desplegó nada.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
