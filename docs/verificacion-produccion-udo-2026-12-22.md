@@ -273,6 +273,21 @@ La matriz está basada en las APIs de Moodle 5.2: la asignación de rol puede ha
 
 **Estado:** documento y plan de aceptación únicamente. No se crearon cuentas, roles ni asignaciones; no se ejecutaron pruebas en Moodle autenticado. La matriz no autoriza activar certificados.
 
+## 5.12. Arranque fail-closed ante errores de actualización — 24 de diciembre de 2026
+
+La revisión de `railway-entrypoint.sh` encontró que la comprobación `moodle upgrade --is-pending` trataba el código 2 como “actualización pendiente”, pero cualquier otro código distinto de 2 seguía hacia la configuración institucional y el levantamiento de la página de mantenimiento. Un error inesperado (por ejemplo, código 7) podía interpretarse como “no hay actualización pendiente”.
+
+Se cambió la rama de auditoría para aceptar explícitamente:
+- código 0: Moodle y plugins están al día; continúa el arranque;
+- código 2: ejecuta la actualización; si falla, `set -euo pipefail` impide continuar;
+- cualquier otro código: aborta el arranque y deja el sitio en estado de inicio/mantenimiento.
+
+**Prueba local del bloque de control:** `bash -n` pasó; las simulaciones devolvieron 0 para precheck 0, 0 para precheck 2 (la rama requiere actualización) y 7 para precheck 7 (error que debe detener). No se ejecutó el arranque de Moodle ni se reinició el servicio.
+
+Cambio en rama: `railway-entrypoint.sh`, commit `0e2cb79c61815887cd70ba570492d551f20ffb3d`.
+
+**Advertencia:** es una mejora de seguridad operativa propuesta. No está en la imagen Docker ni en producción hasta una futura integración y despliegue autorizado.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
