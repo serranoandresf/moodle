@@ -1,0 +1,65 @@
+name: UDO English static quality checks
+
+on:
+  push:
+    branches:
+      - "audit/**"
+    paths:
+      - "*.php"
+      - "Dockerfile"
+      - "railway-entrypoint.sh"
+      - "moodle-backup"
+      - "moodle-restore"
+      - "audio-scripts/**"
+      - ".github/workflows/udo-english-quality.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "*.php"
+      - "Dockerfile"
+      - "railway-entrypoint.sh"
+      - "moodle-backup"
+      - "moodle-restore"
+      - "audio-scripts/**"
+      - ".github/workflows/udo-english-quality.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    name: PHP and shell syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          coverage: none
+
+      - name: Lint Moodle and UDO PHP files
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(udo-*.php)
+          if (("${#files[@]}" == 0)); then
+            echo "No UDO PHP files found" >&2
+            exit 1
+          fi
+          for file in "${files[@]}"; do
+            php -l "$file"
+          done
+
+      - name: Check shell syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -n railway-entrypoint.sh moodle-backup moodle-restore
+          for file in audio-scripts/*.sh; do
+            bash -n "$file"
+          done
