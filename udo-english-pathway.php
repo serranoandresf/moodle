@@ -79,6 +79,8 @@ function udo_english_ensure_progression_enrolments(): array {
                 'customint4' => 0,
                 'customint5' => 0,
                 'enrolperiod' => 0,
+                'enrolstartdate' => 0,
+                'enrolenddate' => 0,
                 'customtext1' => '',
                 'groupfilter' => [],
             ]);
@@ -94,15 +96,27 @@ function udo_english_ensure_progression_enrolments(): array {
 
         // Preserve an existing manual pause or a deliberately customised instance.
         // Do not silently reactivate it or change its notification/unenrolment policy.
+        // These plugin fields affect who is enrolled, when, and whether previous access is lost.
+        // An instance that filters groups, delays access, copies groups or removes the prior
+        // enrolment must not be silently accepted as the standard UDO A1-C2 route.
+        $groupfilterjson = trim((string)($instance->customtext2 ?? ''));
+        $groupfilter = $groupfilterjson === '' ? [] : json_decode($groupfilterjson, true);
+        $hasemptygroupfilter = is_array($groupfilter) && $groupfilter === [];
+
         $valid = (int)$instance->status === ENROL_INSTANCE_ENABLED
             && (int)$instance->roleid === (int)$studentroleid
             && (int)$instance->customint1 === (int)$source->id
             && (int)$instance->customint2 === 0
+            && (int)$instance->customint3 === 0
+            && (int)$instance->customint4 === 0
             && (int)$instance->customint5 === 0
-            && (int)$instance->enrolperiod === 0;
+            && (int)$instance->enrolperiod === 0
+            && (int)$instance->enrolstartdate === 0
+            && (int)$instance->enrolenddate === 0
+            && $hasemptygroupfilter;
         if (!$valid) {
             throw new coding_exception('Progression enrolment for ' . $sourceidnumber . ' -> ' . $targetidnumber
-                . ' exists but does not match the approved UDO settings (enabled Student role, no email, no auto-unenrol, unlimited duration).');
+                . ' exists but does not match the approved UDO settings (enabled Student role, no email, no group copy/filter, immediate start, no date window, no auto-unenrol, unlimited duration).');
         }
 
         if ($created) {
