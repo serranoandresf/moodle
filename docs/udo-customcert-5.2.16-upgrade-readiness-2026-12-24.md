@@ -43,7 +43,7 @@ Cuando el ajuste no existe o no está en `1`, al volver a ejecutar el constructo
 - la comunicación del curso y la guía informa que completar actividades en la fase piloto no emite un certificado;
 - se conserva la verificación pública por código para los certificados que ya estuvieran emitidos.
 
-Cuando el ajuste vale `1`, el constructor vuelve a habilitar visibilidad y emisión automática. **Los tres ajustes no sustituyen los roles de mínimo privilegio ni la prueba de que evaluador y aprobador sean identidades diferentes. El segundo ajuste solo se debe marcar tras implementar y ejecutar AP-01–AP-12; el tercero solo tras verificar el historial de certificados, la elegibilidad y el cron en un entorno restaurado. Ninguno se ha marcado.**
+Cuando los tres ajustes valen `1`, el constructor vuelve a habilitar visibilidad y emisión automática. **Los tres ajustes no sustituyen los roles de mínimo privilegio ni la prueba de que evaluador y aprobador sean identidades diferentes. El segundo ajuste solo se debe marcar tras implementar y ejecutar AP-01–AP-12; el tercero solo tras verificar el historial de certificados, la elegibilidad y el cron en un entorno restaurado. Ninguno se ha marcado.**
 
 No se eliminan registros históricos de emisión. Sin embargo, ocultar la actividad puede afectar la ruta de descarga de certificados ya existentes; debe probarse expresamente antes de desplegar esta rama.
 
@@ -54,7 +54,7 @@ Antes de cualquier despliegue productivo:
 1. Crear una restauración de ensayo de la producción y verificar que el respaldo restaura cursos, usuarios de prueba, archivos, intentos, calificaciones, finalizaciones y registros de certificados.
 2. Registrar, mediante consultas de solo lectura, versión instalada del plugin, actividades Custom Certificate, valores actuales de `issueautomatically`, visibilidad, destinatarios de correo, códigos emitidos y usuarios elegibles por finalización.
 3. En el ensayo, instalar el commit 5.2.16 y ejecutar la actualización Moodle; conservar logs y revisar las tablas/versiones actualizadas.
-4. Ejecutar el constructor UDO con `udo_certificate_release_enabled` ausente. Verificar seis niveles: módulo de aprobación oculto, módulo de certificado oculto, `issueautomatically=0`, sin correos y sin nuevas emisiones por cron.
+4. Ejecutar el constructor UDO con cualquiera de los tres ajustes ausente. Verificar seis niveles: módulo de aprobación oculto, módulo de certificado oculto, `issueautomatically=0`, sin correos y sin nuevas emisiones por cron.
 5. Probar acceso a imágenes de certificado: usuario autorizado del curso, usuario matriculado en otro curso, usuario no matriculado y visitante no autenticado. Ninguna identidad ajena debe recuperar imágenes protegidas.
 6. Comprobar que cada certificado histórico sigue apareciendo y puede descargarse desde las rutas autorizadas; verificar código/QR sin exponer un listado de estudiantes.
 7. Usar cuentas ficticias separadas de estudiante, evaluador Writing, evaluador Speaking y aprobador; probar permisos en contexto de cada módulo, URL directa, edición de calificaciones y doble control.
@@ -78,7 +78,7 @@ Esto confirma por qué las dos barreras de la propuesta son complementarias: `is
 
 ## 4.1. Control operativo del interruptor
 
-El interruptor se almacena como configuración core de Moodle `udo_certificate_release_enabled`. La lectura utiliza exactamente el valor de texto `1`; cualquier otro valor o la ausencia del ajuste mantiene la emisión desactivada.
+Los tres reconocimientos se almacenan como ajustes core de Moodle. La lectura exige el valor de texto `1` en cada uno; cualquier valor distinto o la ausencia de un solo ajuste mantiene la emisión desactivada.
 
 Comandos documentados para una futura operación **solo después de aprobación institucional, pruebas completas y autorización explícita**:
 
