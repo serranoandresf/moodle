@@ -145,6 +145,17 @@ La lectura de Railway al cierre de esta revisión encontró:
 
 **Alcance real:** se comprobó la presencia y fecha del archivo, no su integridad mediante lectura de gzip/tar ni una restauración completa. La recuperación sigue sin estar probada. No se habilitó PITR ni un calendario nativo de backups porque implicaría cambios de infraestructura/costos que no están autorizados.
 
+
+## 5.4. Corte operativo adicional — 24 de diciembre de 2026
+
+La consulta de Railway realizada el 24 de diciembre de 2026 a las 14:42 (hora de Colombia) encontró Moodle y PostgreSQL online, una réplica activa por servicio, cero fallos recientes en 24 horas, cero alertas warning/critical y ningún cambio pendiente de despliegue.
+
+El bucket personalizado presenta siete archivos. El más reciente es `moodle-Thu.tar.gz`, modificado el 24 de diciembre de 2026 a las 03:00:05 UTC, con 13.652.378 bytes. Esta lectura confirma existencia, tamaño y fecha del objeto, no su integridad criptográfica ni la restauración de su base de datos y archivos.
+
+La lectura detallada de la auditoría Postgres confirmó una conexión activa de 100 disponibles, 100% de cache hit, cero deadlocks, sin consultas bloqueadas y cero tablas que requieran vacuum en el momento de la consulta. Los hallazgos de la auditoría automática fueron solo informativos; no se cambió ninguna configuración.
+
+**Conclusión:** buen estado operativo puntual; recuperación y pruebas de usuario siguen sin validarse.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
