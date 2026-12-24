@@ -499,3 +499,17 @@ No se ha creado el rol ni aplicado overrides. Faltan la aprobación instituciona
 **Mantener producción sin cambios.** La infraestructura y los respaldos diarios observados están operativos. No liberar aún la ruta A1–C2 como programa terminado o certificador: faltan la prueba independiente de progreso, la restauración, el prerequisito entre niveles, los medios audiovisuales previstos y la aprobación académica/legal correspondiente.
 
 Esta nota se registra en una rama de auditoría; no modifica `main`, no activa un despliegue y no cambia cursos ni calificaciones de producción.
+
+## 5.23. Salvaguardas de copias y restauración — 24 de diciembre de 2026
+
+Se comparó el script de copias de la rama candidata con el que permanece en `main`. La versión candidata añade validación del dump PostgreSQL con `pg_restore --list`, validación del paquete gzip/tar y un archivo lateral SHA-256. La versión que sigue en producción no contiene esas nuevas validaciones ni el hash lateral; por ello no se debe asumir que las copias ya existentes cuentan con verificación criptográfica.
+
+**Hallazgo de seguridad:** la restauración destructiva ya exigía `MODO_RESTORE_CONFIRM=YES`, pero permitía continuar con una copia legada sin SHA-256 después de mostrar una advertencia. Se añadió una segunda barrera: si no se encuentra un hash verificable, el modo destructivo se rechaza salvo que se proporcione `MODO_ALLOW_UNVERIFIED_RESTORE=YES` además de la confirmación destructiva. La opción `--verify` no requiere esos consentimientos y distingue expresamente entre verificación estructural y verificación criptográfica. Un hash ausente no se presenta como hash válido.
+
+La restauración de una copia con SHA-256 incorrecto falla durante el preflight, antes de activar mantenimiento, borrar el esquema PostgreSQL o reemplazar `moodledata`. La ruta de recuperación de respaldos antiguos sigue siendo posible, pero solo mediante una doble confirmación consciente y tras comprobar la procedencia por un medio independiente.
+
+**Límite adicional:** el dump de PostgreSQL y el tar de `moodledata` se generan como operaciones separadas. Aun cuando ambos archivos sean legibles y el SHA-256 coincida, eso no demuestra que la base de datos y los archivos representen el mismo instante si hubo escrituras durante el empaquetado. La documentación nueva `docs/udo-backup-restore-acceptance.md` especifica pruebas para consistencia, archivos referenciados, restauración aislada, fallos intermedios y retención de las siete claves diarias.
+
+**Pruebas pendientes:** no se ha ejecutado el nuevo backup en producción, no se ha descargado ni calculado un hash de los objetos existentes, no se ha ejecutado `moodle-restore --verify` contra una copia real y no se ha restaurado nada en un entorno aislado. El script de comprobación estática se amplió, pero GitHub Actions todavía no devolvió una ejecución para el último commit. No se declara probado el proceso de recuperación.
+
+**Estado:** cambios solo en `security/customcert-5.2.16-readiness-2026-12-24`; sin merge, sin despliegue, sin cambios de base de datos o `moodledata`, sin costo adicional. Producción permanece en `main`. No ejecutar `moodle-restore` en producción durante esta fase.
