@@ -31,7 +31,7 @@ Moodle combina los permisos de todos los roles que tiene una persona. Según la 
 
 Para conservar la actividad Assign como control de aprobación, el diseño de ensayo debe ser cerrado por defecto:
 
-1. Crear `udo_certificate_approver`, asignable exclusivamente en `CONTEXT_MODULE`, con `mod/assign:grade = CAP_ALLOW` solo en cada módulo `CERT-APPROVAL) expresamente autorizado.
+1. Crear `udo_certificate_approver`, asignable exclusivamente en `CONTEXT_MODULE`, con `mod/assign:grade = CAP_ALLOW` solo en cada módulo `CERT-APPROVAL` expresamente autorizado.
 2. Crear una función separada de lectura limitada, `udo_certificate_reviewer_read`, para consultar las evidencias autorizadas. No debe conceder `mod/assign:grade`, edición de curso, gestión de roles ni calificación de cuestionarios.
 3. En el contexto de cada módulo `CERT-APPROVAL`, identificar todos los roles distintos del rol UDO que puedan conceder `mod/assign:grade`. Aplicar `CAP_PROHIBIT` a esos roles y comprobar la resolución efectiva. Incluir, como mínimo, `teacher`, `editingteacher`, `manager` y los roles UDO de evaluación que tengan capacidad de calificar Assign.
 4. Asignar el rol de aprobación únicamente a una identidad institucional designada que tenga el rol de lectura limitado y que **no** tenga roles docentes, de evaluación, de edición o de administración que queden sujetos a `CAP_PROHIBIT`. Una persona que sea evaluadora de Writing/Speaking no puede también ser aprobadora de ese expediente.
