@@ -65,6 +65,17 @@ Antes de cualquier despliegue productivo:
 
 El interruptor no debe activarse en producción por el solo hecho de terminar la actualización. Se requiere aprobación institucional escrita y revisión independiente de permisos, emisión histórica y acceso.
 
+### Comprobación adicional de la tarea programada de emisión
+
+Se inspeccionó `classes/service/certificate_issuer_service.php` en 5.2.16. El procesador de emisión:
+- omite una actividad si `$cm->visible` es falso;
+- define la emisión automática cuando `emailstudents` está activado o `issueautomatically` vale verdadero;
+- calcula candidatos a partir de usuarios matriculados y con las capacidades `mod/customcert:receiveissue` y `mod/customcert:view`;
+- filtra por la disponibilidad real de la actividad para cada usuario;
+- separa el envío de correos de la emisión del registro/certificado.
+
+Esto confirma por qué las dos barreras de la propuesta son complementarias: `issueautomatically=0` impide la emisión automática por configuración, mientras `visible=0` hace que la tarea programada omita por completo la actividad durante la fase de bloqueo. `visibleoncoursepage=0` solo controla que no aparezca en la página del curso; el bloqueo efectivo de la tarea es `visible=0`. La futura liberación requiere ambas banderas sincronizadas.
+
 ## 4.1. Control operativo del interruptor
 
 El interruptor se almacena como configuración core de Moodle `udo_certificate_release_enabled`. La lectura utiliza exactamente el valor de texto `1`; cualquier otro valor o la ausencia del ajuste mantiene la emisión desactivada.
