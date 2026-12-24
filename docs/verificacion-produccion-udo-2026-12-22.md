@@ -450,6 +450,21 @@ El último comando no se ejecutó ni se debe ejecutar durante esta fase. Estos c
 
 **Estado:** los cambios siguen en `security/customcert-5.2.16-readiness-2026-12-24`, sin merge ni despliegue. No se construyó una imagen Docker, no se ejecutaron PHPUnit ni CI, no se realizó upgrade de base de datos, ni cron, ni emisión, ni descarga. La prueba de elegibilidad histórica y la restauración continúan pendientes. Producción no fue modificada.
 
+## 5.21. Verificación del comportamiento del cron de certificados — 24 de diciembre de 2026
+
+Se inspeccionó `classes/service/certificate_issuer_service.php` de Custom Certificate 5.2.16 para confirmar el efecto de las salvaguardas candidatas:
+- la tarea programada omite la actividad si el módulo está oculto (`$cm->visible=false`);
+- la emisión automática se activa si `emailstudents` está habilitado o `issueautomatically` es verdadero;
+- los destinatarios potenciales deben estar matriculados y contar con `mod/customcert:receiveissue` y `mod/customcert:view`;
+- después se filtra por disponibilidad real de la actividad para cada usuario;
+- la existencia de destinatarios de correo afecta el envío, pero en 5.2.16 no impide una emisión automática configurada sin correo.
+
+Esto confirma que la rama candidata utiliza dos barreras en fase cerrada: `issueautomatically=0` y `visible=0`. La segunda hace que el cron omita la actividad; `visibleoncoursepage=0` es la barrera de presentación para que el módulo no aparezca en la página del curso, no reemplaza la primera/segunda barrera operativa.
+
+La habilitación futura sincroniza `visible`, `visibleoncoursepage` e `issueautomatically` con el ajuste explícito. Antes de activarla, aún deben verificarse los registros históricos, los usuarios elegibles, los estados de emisión, las identidades de evaluador/aprobador y la ruta de descarga de certificados ya emitidos.
+
+**Alcance:** lectura estática del código upstream 5.2.16 y cotejo con el constructor UDO de la rama candidata. No se ejecutó cron ni se generó ningún certificado; no se cambió producción.
+ 
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
