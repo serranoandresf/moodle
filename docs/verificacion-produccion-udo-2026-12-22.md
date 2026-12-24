@@ -461,7 +461,7 @@ Se inspeccionó `classes/service/certificate_issuer_service.php` de Custom Certi
 
 Esto confirma que la rama candidata utiliza dos barreras en fase cerrada: `issueautomatically=0` y `visible=0`. La segunda hace que el cron omita la actividad; `visibleoncoursepage=0` es la barrera de presentación para que el módulo no aparezca en la página del curso, no reemplaza la primera/segunda barrera operativa.
 
-La habilitación futura sincroniza `visible`, `visibleoncoursepage` e `issueautomatically` con el ajuste explícito. Antes de activarla, aún deben verificarse los registros históricos, los usuarios elegibles, los estados de emisión, las identidades de evaluador/aprobador y la ruta de descarga de certificados ya emitidos.
+La habilitación futura sincroniza `visible`, `visibleoncoursepage` e `issueautomatically` con los tres ajustes explícitos. Antes de activarla, aún deben verificarse los registros históricos, los usuarios elegibles, los estados de emisión, las identidades de evaluador/aprobador y la ruta de descarga de certificados ya emitidos.
 
 **Alcance:** lectura estática del código upstream 5.2.16 y cotejo con el constructor UDO de la rama candidata. No se ejecutó cron ni se generó ningún certificado; no se cambió producción.
  
