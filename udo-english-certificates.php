@@ -315,6 +315,11 @@ function umi_english_certificate_ensure_academic_approval(
         $DB->update_record('assign', $assignment);
     }
 
+    // IMPORTANT: this activity module remains visible on the course page; only its
+    // grade item is hidden from grade reports. Availability locks it until prerequisites
+    // pass, but this is not role-based authorization or learner invisibility. Keep the
+    // certification pilot restricted until module-context approver permissions and the
+    // ordinary-student view are validated in an isolated test course.
     foreach ([
         'availability' => $availabilityjson,
         'visible' => 1,
