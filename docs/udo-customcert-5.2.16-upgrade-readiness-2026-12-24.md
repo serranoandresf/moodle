@@ -65,9 +65,43 @@ Antes de cualquier despliegue productivo:
 
 El interruptor no debe activarse en producción por el solo hecho de terminar la actualización. Se requiere aprobación institucional escrita y revisión independiente de permisos, emisión histórica y acceso.
 
+## 4.1. Control operativo del interruptor
+
+El interruptor se almacena como configuración core de Moodle `udo_certificate_release_enabled`. La lectura utiliza exactamente el valor de texto `1`; cualquier otro valor o la ausencia del ajuste mantiene la emisión desactivada.
+
+Comandos documentados para una futura operación **solo después de aprobación institucional y pruebas completas**:
+
+```bash
+# Consultar; si el ajuste nunca se creó, Moodle devuelve "no such config variable".
+php admin/cli/cfg.php --name=udo_certificate_release_enabled
+
+# Deshabilitar / volver al comportamiento cerrado por defecto.
+php admin/cli/cfg.php --name=udo_certificate_release_enabled --unset
+
+# Habilitar expresamente tras aprobar todos los controles P01–P09.
+php admin/cli/cfg.php --name=udo_certificate_release_enabled --set=1
+```
+
+El comando de habilitación se documenta para que exista una ruta operativa inequívoca; **no se ha ejecutado y no debe ejecutarse** mientras no haya evidencia de los controles de permisos, emisión histórica, restauración y aceptación académica. Moodle registra las modificaciones de configuración en su bitácora de configuración cuando se usa el CLI oficial.
+
+## 4.2. Pruebas del proveedor que acompañan a la corrección de seguridad
+
+La versión 5.2.16 incluye `tests/pluginfile_image_access_test.php`, con once casos PHPUnit:
+- contexto de curso: rechaza anónimo y usuario no matriculado; permite matriculado;
+- contexto de actividad: rechaza anónimo y usuario no matriculado; permite matriculado;
+- contexto de sistema: rechaza anónimo y usuario sin `mod/customcert:manage`; permite usuario con esa capacidad;
+- rechaza contextos de usuario y categoría.
+
+La función `customcert_pluginfile()` ahora procesa explícitamente los contextos módulo, curso y sistema; los restantes devuelven `false`. En módulo exige `require_login($course, false, $cm)`; en curso exige `require_login($course, false)`; en sistema exige `mod/customcert:manage`. Esto protege también las imágenes de plantillas asociadas al contexto de curso, que el código 5.2.14 no protegía con el mismo control de acceso.
+
+Las pruebas PHPUnit anteriores son pruebas del proveedor incluidas en el código fuente 5.2.16; no se han ejecutado sobre la instalación UDO ni en una imagen local.
+
 ## 5. Evidencia y límites de esta revisión
 
 Comprobaciones realizadas:
+- diff de `customcert_pluginfile()` entre 5.2.14 y 5.2.16, y lectura de los 11 casos del test upstream `pluginfile_image_access_test.php`;
+- comprobación de la sintaxis documental de los comandos `admin/cli/cfg.php` contra el CLI oficial de Moodle 5.2;
+- auxiliar `scripts/udo-certificate-release-check.py` añadido al workflow estático para proteger el bloqueo de liberación;
 - versión instalada en el pin actual: 5.2.14;
 - versión publicada para Moodle 5.2: 5.2.16;
 - commit exacto del tag: `3b561713925124ef044917fc046ea0d5745adf9a`;
@@ -75,6 +109,8 @@ Comprobaciones realizadas:
 - cambios de liberación por defecto desactivada preparados en esta rama.
 
 No realizados:
+- ejecución de `scripts/udo-certificate-release-check.py` ni del workflow GitHub Actions; el repositorio no devolvió runs ni estados para los commits consultados;
+- ejecución de los 11 tests PHPUnit upstream en una instalación de Moodle;
 - build de Docker/Railway con el nuevo complemento;
 - `php -l` sobre la imagen candidata;
 - upgrade de Moodle o migración de base de datos;
