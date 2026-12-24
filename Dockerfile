@@ -40,8 +40,8 @@ RUN set -eux; \
 	rm -rf /usr/local/bin/composer /tmp/composer
 COPY config.php /var/www/moodle/
 COPY plugins/ /var/www/moodle/public/
-# Pin the stable Moodle 5.2 Custom Certificate plugin release used for verifiable PDFs.
-RUN set -eux; mkdir -p /var/www/moodle/public/mod/customcert; curl -fLsS "https://github.com/mdjnelson/moodle-mod_customcert/archive/0bb261441e65cb020e2361aea234482f0850409e.tar.gz" | tar -xz --strip-components=1 -C /var/www/moodle/public/mod/customcert; php -l /var/www/moodle/public/mod/customcert/version.php
+# Pin Custom Certificate 5.2.16 (Moodle 5.2) with the 2026-12-23 course-image access fix.
+RUN set -eux; mkdir -p /var/www/moodle/public/mod/customcert; curl -fLsS "https://github.com/mdjnelson/moodle-mod_customcert/archive/3b561713925124ef044917fc046ea0d5745adf9a.tar.gz" | tar -xz --strip-components=1 -C /var/www/moodle/public/mod/customcert; php -l /var/www/moodle/public/mod/customcert/version.php
 # Pin the free GPL course-completion enrolment plugin compatible with Moodle 5.2.
 # Completing one level automatically enrols the learner in the next level; welcome email is disabled per instance.
 RUN set -eux; mkdir -p /var/www/moodle/public/enrol/coursecompleted; curl -fLsS "https://github.com/ewallah/moodle-enrol_coursecompleted/archive/0d435de0ec1fed7553ff0cc9890f282bd4bee3c8.tar.gz" | tar -xz --strip-components=1 -C /var/www/moodle/public/enrol/coursecompleted; php -l /var/www/moodle/public/enrol/coursecompleted/version.php; php -l /var/www/moodle/public/enrol/coursecompleted/classes/plugin.php; php -l /var/www/moodle/public/enrol/coursecompleted/classes/observer.php
