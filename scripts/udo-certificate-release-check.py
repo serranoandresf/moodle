@@ -44,6 +44,16 @@ def main() -> int:
         "release switch must require the exact explicit value '1'",
         failures,
     )
+    require(
+        "get_config('moodle', 'udo_certificate_approval_roles_verified') === '1'" in helper,
+        "approval-role verification acknowledgement must be required",
+        failures,
+    )
+    require(
+        "get_config('moodle', 'udo_certificate_historical_issuance_verified') === '1'" in helper,
+        "historical-issuance verification acknowledgement must be required",
+        failures,
+    )
 
     approval = section(
         source,
