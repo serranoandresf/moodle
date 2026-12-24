@@ -241,7 +241,7 @@ def main() -> int:
             'pg_restore --list',
             'gzip -t',
             'sha256sum',
-            '"$key.sha256"',
+            '"$checksum_file"',
         ]:
             require(token in backup, f"backup integrity step is missing: {token}", failures)
     if backup_doc_path.is_file():
