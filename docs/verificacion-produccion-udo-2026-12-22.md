@@ -462,17 +462,22 @@ La habilitación futura sincroniza `visible`, `visibleoncoursepage` e `issueauto
 
 **Alcance:** lectura estática del código upstream 5.2.16 y cotejo con el constructor UDO de la rama candidata. No se ejecutó cron ni se generó ningún certificado; no se cambió producción.
  
-## 5.22. Diseño de autorización independiente para el visto bueno académico — 24 de diciembre de 2026
+## 5.22. Corrección del diseño de autorización del visto bueno académico — 24 de diciembre de 2026
 
-La revisión de `mod/assign:grade` en Moodle 5.2 confirma que los arquetipos `teacher`, `editingteacher` y `manager` tienen la capacidad permitida por defecto. La actividad UDO `CERT-APPROVAL` se crea como Assign y el constructor no aplica todavía un rol exclusivo ni overrides en el contexto de esa actividad. Por ello el requisito escrito de “aprobador autorizado” aún no está técnicamente garantizado: un docente o manager con permiso heredado puede potencialmente registrar la nota 100/100 cuando la actividad esté disponible.
+La revisión de `mod/assign:grade` en Moodle 5.2 confirma que los arquetipos `teacher`, `editingteacher` y `manager` tienen la capacidad permitida por defecto. La actividad UDO `CERT-APPROVAL` se crea como Assign y el constructor no aplica todavía un rol exclusivo ni overrides en el contexto de esa actividad. Por ello el requisito escrito de “aprobador autorizado” aún no está técnicamente garantizado.
 
-Se creó `docs/udo-academic-approval-role-enforcement-design.md` y se actualizó `docs/udo-english-permission-acceptance-matrix.md`:
-- propone el rol mínimo `udo_certificate_approver`, asignado a nivel de módulo;
-- separa el acceso de lectura al expediente del permiso de calificar;
-- propone `CAP_PREVENT` para roles heredados en el módulo y `CAP_ALLOW` solo para el rol UDO autorizado;
-- descarta `CAP_PROHIBIT` porque es absoluto y bloquearía también al aprobador legítimo;
-- exige probar combinaciones de varios roles, acceso por URL y permisos reales en contexto de actividad;
-- documenta el bypass administrativo global `moodle/site:doanything` como excepción de break-glass sujeta a auditoría.
+**Corrección de una recomendación anterior:** se había propuesto aplicar `CAP_PREVENT` a los roles heredados y `CAP_ALLOW` al rol de aprobación. La documentación oficial de Moodle 5.2 establece que `PREVENT` no deniega la capacidad cuando otro rol asignado al usuario la permite; en un conflicto `ALLOW`/ `PREVENT`, gana `ALLOW`. Por tanto, esa combinación no constituye una barrera de autorización segura y se retira expresamente.
+
+La documentación de Moodle define `CAP_PROHIBIT` como denegación que no puede ser superada por otro rol. El diseño corregido para ensayar Assign como puerta de aprobación exige:
+- aplicar `CAP_PROHIBIT` a todos los roles no aprobadores que puedan conceder `mod/assign:grade` en el módulo, incluidos Teacher, Editing Teacher, Manager y los perfiles UDO de evaluación;
+- conceder `CAP_ALLOW` únicamente a `udo_certificate_approver` en el módulo de aprobación específico;
+- asignar el rol aprobador a una identidad independiente, con acceso de lectura limitado y sin roles protegidos por la prohibición;
+- confirmar que cualquier usuario con Teacher/Manager/evaluador más el rol aprobador sigue bloqueado;
+- probar por interfaz, URL directa y `has_capability()` las identidades ordinarias y privilegiadas.
+
+Si la institución necesita que una misma persona acumule docencia/evaluación y aprobación, no se debe retirar la prohibición ni confiar en la combinación de roles. Se deberá sustituir la puerta Assign por un flujo de aprobación de un plugin institucional con capacidad propia, validación de que evaluador y aprobador sean usuarios distintos y registro de auditoría.
+
+La documentación de referencia es [Moodle 5.2 Override permissions](https://docs.moodle.org/502/en/admin/roles/override) y [Moodle 5.2 Access API](https://moodledev.io/docs/5.2/apis/subsystems/access). Esta corrección es documental: no se ha creado ningún rol, aplicado override ni modificado una cuenta.
 
 No se ha creado el rol ni aplicado overrides. Faltan la aprobación institucional de quién puede revisar y qué evidencias puede ver, y la ejecución del conjunto AP-01–AP-12 en un Moodle de ensayo. No se debe habilitar la liberación de certificados mientras esta separación no esté implementada y demostrada.
 
