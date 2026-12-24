@@ -5,9 +5,12 @@
 #   moodle-restore --verify /tmp/moodle-Thu.tar.gz
 #   MODO_RESTORE_CONFIRM=YES moodle-restore Thu
 #   MODO_RESTORE_CONFIRM=YES moodle-restore /tmp/moodle-Thu.tar.gz
+# Legacy archive without SHA-256 sidecar (only after independent manual checks):
+#   MODO_ALLOW_UNVERIFIED_RESTORE=YES MODO_RESTORE_CONFIRM=YES moodle-restore Thu
 set -euo pipefail
 
 mode=restore
+checksum_verified=0
 if [ "${1:-}" = "--verify" ]; then
   mode=verify
   shift
@@ -29,8 +32,9 @@ trap 'rm -rf "$tmp"' EXIT
 if [ -f "$src" ]; then
   if [ -f "$src.sha256" ]; then
     (cd "$(dirname "$src")" && sha256sum -c "$(basename "$src").sha256")
+    checksum_verified=1
   else
-    echo "moodle-restore: WARNING: no SHA-256 sidecar for local archive; structural checks will still run" >&2
+    echo "moodle-restore: WARNING: no SHA-256 sidecar for local archive" >&2
   fi
 else
   case "$src" in
@@ -53,10 +57,20 @@ else
   curl -fsS --aws-sigv4 "$sigv4" -u "$auth" -o "$backup" "$base/$key"
   if curl -fsS --aws-sigv4 "$sigv4" -u "$auth" -o "$backup.sha256" "$base/$key.sha256"; then
     (cd "$tmp" && sha256sum -c "$key.sha256")
+    checksum_verified=1
   else
-    echo "moodle-restore: WARNING: no SHA-256 sidecar for legacy backup $key; structural checks will still run" >&2
+    echo "moodle-restore: WARNING: no SHA-256 sidecar for legacy backup $key" >&2
   fi
   src=$backup
+fi
+
+# A destructive restore of an unchecksummed legacy archive needs a separate,
+# explicit acknowledgement in addition to MODO_RESTORE_CONFIRM. --verify stays
+# available without either override and reports whether checksum verification ran.
+if [ "$mode" = "restore" ] && [ "$checksum_verified" -ne 1 ] \
+    && [ "${MODO_ALLOW_UNVERIFIED_RESTORE:-}" != "YES" ]; then
+  echo "moodle-restore: REFUSED: archive has no verified SHA-256 sidecar; use --verify or, only after independent manual checks, set MODO_ALLOW_UNVERIFIED_RESTORE=YES together with MODO_RESTORE_CONFIRM=YES" >&2
+  exit 2
 fi
 
 # Preflight is deliberately completed before maintenance mode or any destructive DB/data operation.
@@ -70,7 +84,11 @@ pg_restore --list "$tmp/database.dump" > "$tmp/postgres-archive.list"
 test -s "$tmp/postgres-archive.list"
 
 if [ "$mode" = "verify" ]; then
-  echo "moodle-restore: verification OK; archive structure and PostgreSQL catalog are readable; no Moodle or database data changed"
+  if [ "$checksum_verified" -eq 1 ]; then
+    echo "moodle-restore: verification OK; SHA-256 sidecar, archive structure and PostgreSQL catalog are valid; no Moodle or database data changed"
+  else
+    echo "moodle-restore: structural verification OK; WARNING: no SHA-256 sidecar was available, so archive authenticity/integrity was not cryptographically verified; no Moodle or database data changed"
+  fi
   exit 0
 fi
 
