@@ -76,13 +76,23 @@ if [ "$(q "select to_regclass('mdl_config') is not null")" != t ]; then
 fi
 
 # A new release or plugin in the image: upgrade the database before serving it.
-# --is-pending exits 2 when an upgrade is due.
+# --is-pending exits 0 when current and 2 when an upgrade is due. Any other
+# status is an error: fail closed and leave the startup page in place.
 rc=0; moodle upgrade --is-pending >/dev/null 2>&1 || rc=$?
-if [ "$rc" = 2 ]; then
-  echo "railway: upgrading the database to Moodle $MOODLE_VERSION and the plugins in the image"
-  moodle upgrade --non-interactive | { grep -v -e '^++ Success' -e '^-->' || true; }
-  moodle purge_caches
-fi
+case "$rc" in
+  0)
+    echo "railway: no Moodle or plugin upgrade is pending"
+    ;;
+  2)
+    echo "railway: upgrading the database to Moodle $MOODLE_VERSION and the plugins in the image"
+    moodle upgrade --non-interactive | { grep -v -e '^++ Success' -e '^-->' || true; }
+    moodle purge_caches
+    ;;
+  *)
+    echo "railway: Moodle upgrade precheck failed with exit code $rc; startup remains blocked" >&2
+    exit "$rc"
+    ;;
+esac
 
 # Apply the UDO site identity, Spanish language and Bogota time zone after install/upgrade.
 moodle udo-configure
