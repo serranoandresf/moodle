@@ -7,7 +7,11 @@
  * enables the site setting after role-separation and issuance regression tests pass.
  */
 function umi_english_certificate_release_enabled(): bool {
-    return (string)get_config('moodle', 'udo_certificate_release_enabled') === '1';
+    // Fail closed until an authorised administrator has separately attested that
+    // module-level approver permissions and historical-issuance review were tested.
+    return (string)get_config('moodle', 'udo_certificate_release_enabled') === '1'
+        && (string)get_config('moodle', 'udo_certificate_approval_roles_verified') === '1'
+        && (string)get_config('moodle', 'udo_certificate_historical_issuance_verified') === '1';
 }
 
 function umi_english_certificate_required_activity_ids(string $level): array {
