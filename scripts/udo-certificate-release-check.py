@@ -173,6 +173,42 @@ def main() -> int:
             failures,
         )
 
+    # The A1-C2 progression helper must reject enrolment instances that can filter,
+    # delay, expire or unenrol learners unexpectedly.
+    pathway_path = ROOT / "udo-english-pathway.php"
+    require(pathway_path.is_file(), "A1-C2 progression helper must exist", failures)
+    if pathway_path.is_file():
+        pathway = pathway_path.read_text(encoding="utf-8")
+        for token in [
+            "'customint2' => 0",
+            "'customint3' => 0",
+            "'customint4' => 0",
+            "'customint5' => 0",
+            "'enrolstartdate' => 0",
+            "'enrolenddate' => 0",
+            "'customint3' === 0",
+            "'customint4' === 0",
+            "'enrolstartdate' === 0",
+            "'enrolenddate' === 0",
+            "$hasemptygroupfilter",
+        ]:
+            require(token in pathway, f"A1-C2 progression safeguard is missing: {token}", failures)
+
+    pathway_doc_path = ROOT / "docs" / "udo-english-pathway-enrolment-acceptance.md"
+    require(pathway_doc_path.is_file(), "A1-C2 progression acceptance document must exist", failures)
+    if pathway_doc_path.is_file():
+        pathway_doc = pathway_doc_path.read_text(encoding="utf-8")
+        require(
+            "must be enrolled manually" in pathway_doc,
+            "pathway documentation must disclose manual backfill for historical completers",
+            failures,
+        )
+        require(
+            "no group copying or group filter" in pathway_doc,
+            "pathway documentation must specify the no-filter/no-group-copy policy",
+            failures,
+        )
+
     if failures:
         print("FAIL: UDO certificate release safety checks")
         for failure in failures:
