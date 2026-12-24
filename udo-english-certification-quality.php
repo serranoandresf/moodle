@@ -415,7 +415,7 @@ function umi_english_apply_quality_gates(): void {
         rebuild_course_cache($course->id, true);
         mtrace('umi: assessment quality gates enforced; level=' . $level
             . '; grade-based components=' . count($requiredcmids)
-            . '; hidden academic sign-off=' . $approvalcm->id
+            . '; gradebook-hidden academic sign-off=' . $approvalcm->id
             . '; unit quiz pass=70%; level objective pass=75%; open-task pass=11.2/16 (70%); final attempts=1; course completion=ALL.');
     }
 
