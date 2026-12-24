@@ -97,6 +97,9 @@ La lectura estática de `udo-english-certification-quality.php`, `udo-english-ce
 4. La presencia de una rúbrica activa y de una nota registrada no demuestra calibración entre evaluadores, moderación, identidad supervisada del examinado ni validez externa del instrumento.
 5. Los constructores matriculan la cuenta administrativa con rol estudiante para facilitar una vista previa. Esa cuenta conserva privilegios administrativos del sitio y no es evidencia de una prueba independiente. En los constructores revisados no se crea una cuenta ordinaria de estudiante ni una cuenta de docente para pruebas end-to-end.
 
+
+6. La actividad de aprobación académica se crea con `visible=1` y `visibleoncoursepage=1`. Aunque sus requisitos de disponibilidad evitan que se alcance antes de completar las actividades previas y su nota está oculta del libro de calificaciones, el código no demuestra que la tarea administrativa sea invisible para el estudiante. Antes de habilitar certificados, se debe decidir si el control debe ocultarse del área de curso a estudiantes y comprobar que la coordinación autorizada pueda abrirlo y calificarlo sin conceder permisos innecesarios. No basta con que el ítem de calificación esté oculto: la visibilidad del módulo es un control distinto.
+
 **Prueba necesaria antes de habilitar certificados a estudiantes:** con una cuenta ordinaria de estudiante, verificar que no puede calificar ni aprobar la autorización; con una cuenta de evaluador autorizada, verificar Writing/Speaking y guardar la evidencia requerida; con una cuenta que tenga permisos de coordinación, emitir un único certificado de prueba después de revisar todos los requisitos; comprobar el código/QR público y repetir la prueba con un requisito faltante para confirmar que no se emite. Esta prueba debe hacerse con datos ficticios en un curso/entorno aislado.
 
 
