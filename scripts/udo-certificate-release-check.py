@@ -137,6 +137,42 @@ def main() -> int:
         failures,
     )
 
+    # Keep the documented permission model aligned with Moodle's multi-role semantics.
+    design_path = ROOT / "docs" / "udo-academic-approval-role-enforcement-design.md"
+    matrix_path = ROOT / "docs" / "udo-english-permission-acceptance-matrix.md"
+    require(design_path.is_file(), "approval permission design document must exist", failures)
+    require(matrix_path.is_file(), "permission acceptance matrix must exist", failures)
+
+    if design_path.is_file():
+        design = design_path.read_text(encoding="utf-8")
+        require(
+            "`CAP_PREVENT` **no deniega**" in design,
+            "design must document that PREVENT does not block another role's ALLOW",
+            failures,
+        )
+        require(
+            "`CAP_PROHIBIT` sí es una denegación absoluta" in design,
+            "design must document Moodle's absolute PROHIBIT semantics",
+            failures,
+        )
+        require(
+            "Debe quedar bloqueado por `CAP_PROHIBIT`" in design,
+            "design must require blocking mixed Teacher/Approver identities",
+            failures,
+        )
+    if matrix_path.is_file():
+        matrix = matrix_path.read_text(encoding="utf-8")
+        require(
+            "`CAP_PROHIBIT`" in matrix and "debe seguir bloqueada" in matrix,
+            "permission matrix must require strict prohibition for mixed roles",
+            failures,
+        )
+        require(
+            "overrides `CAP_PREVENT` para roles con capacidad heredada" not in matrix,
+            "permission matrix must not retain the withdrawn PREVENT design",
+            failures,
+        )
+
     if failures:
         print("FAIL: UDO certificate release safety checks")
         for failure in failures:
