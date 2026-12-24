@@ -131,8 +131,16 @@ def main() -> int:
         failures,
     )
     require(
-        "$requiredids[] = $prefix . 'FINAL-WRITING';" in source
-        and "$requiredids[] = $prefix . 'FINAL-SPEAKING';" in source,
+        "$required[] = $prefix . 'FINAL-WRITING';" in section(
+            source,
+            "function umi_english_certificate_required_activity_ids(string $level): array {",
+            "function umi_english_certificate_ensure_element(",
+        )
+        and "$required[] = $prefix . 'FINAL-SPEAKING';" in section(
+            source,
+            "function umi_english_certificate_required_activity_ids(string $level): array {",
+            "function umi_english_certificate_ensure_element(",
+        ),
         "final Writing and Speaking must remain certificate prerequisites",
         failures,
     )
