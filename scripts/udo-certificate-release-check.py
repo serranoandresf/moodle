@@ -209,6 +209,54 @@ def main() -> int:
             failures,
         )
 
+    # A destructive restore without a SHA-256 sidecar needs a second explicit acknowledgement.
+    restore_path = ROOT / "moodle-restore"
+    backup_path = ROOT / "moodle-backup"
+    backup_doc_path = ROOT / "docs" / "udo-backup-restore-acceptance.md"
+    require(restore_path.is_file(), "restore script must exist", failures)
+    require(backup_path.is_file(), "backup script must exist", failures)
+    require(backup_doc_path.is_file(), "backup/restore acceptance document must exist", failures)
+    if restore_path.is_file():
+        restore = restore_path.read_text(encoding="utf-8")
+        require(
+            'MODO_RESTORE_CONFIRM' in restore and 'MODO_ALLOW_UNVERIFIED_RESTORE' in restore,
+            "restore must require separate destructive and unverified-archive acknowledgements",
+            failures,
+        )
+        require(
+            'if [ "$mode" = "restore" ] && [ "$checksum_verified" -ne 1 ]' in restore,
+            "unverified archive guard must apply to destructive restore",
+            failures,
+        )
+        require(
+            'checksum_verified=1' in restore
+            and 'SHA-256 sidecar, archive structure and PostgreSQL catalog are valid' in restore
+            and 'no SHA-256 sidecar was available' in restore,
+            "restore must distinguish hash-verified and structural-only preflight",
+            failures,
+        )
+    if backup_path.is_file():
+        backup = backup_path.read_text(encoding="utf-8")
+        for token in [
+            'pg_restore --list',
+            'gzip -t',
+            'sha256sum',
+            '"$key.sha256"',
+        ]:
+            require(token in backup, f"backup integrity step is missing: {token}", failures)
+    if backup_doc_path.is_file():
+        backup_doc = backup_doc_path.read_text(encoding="utf-8")
+        require(
+            "consistencia transaccional entre la base de datos y los archivos" in backup_doc,
+            "backup/restore documentation must disclose the cross-resource consistency limitation",
+            failures,
+        )
+        require(
+            "MODO_ALLOW_UNVERIFIED_RESTORE=YES" in backup_doc,
+            "backup/restore documentation must explain the legacy restore acknowledgement",
+            failures,
+        )
+
     if failures:
         print("FAIL: UDO certificate release safety checks")
         for failure in failures:
