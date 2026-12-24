@@ -417,6 +417,20 @@ Se cotejaron los bancos GIFT de logro A1/A2/B1 y las respectivas estructuras de 
 
 **Estado:** revisión estática/documental en rama. No se importaron bancos, no se añadieron actividades Moodle, no se modificó producción ni se desplegó código.
 
+## 5.19. Seguridad y emisión de Custom Certificate 5.2.16 — 24 de diciembre de 2026
+
+La revisión del Dockerfile de `main` encontró que Custom Certificate está fijado en el commit `0bb261441e65cb020e2361aea234482f0850409e`, cuyo `version.php` declara **5.2.14** (build `2026042019`). El proveedor publicó **5.2.16** el 23 de diciembre de 2026 (build `2026042024`), compatible en declaración con Moodle 5.2 y con corrección de seguridad para aplicar autorización a nivel de curso al servir imágenes de certificados.
+
+**Cambio de comportamiento relevante:** 5.2.15 corrige la emisión automática sin destinatarios de correo; 5.2.16 elimina el período de ejecución de certificados, por lo que el procesamiento programado puede incluir actividades históricas antes excluidas. El constructor UDO actual establece `issueautomatically=1` y desactiva todos los destinatarios de correo. Por tanto, actualizar sin preauditar la elegibilidad histórica y las condiciones de aprobación puede producir nuevas emisiones no previstas. No se debe actualizar en producción sin un ensayo de cron, historial y emisión.
+
+Se creó la rama candidata `security/customcert-5.2.16-readiness-2026-12-24`, con el commit upstream exacto `3b561713925124ef044917fc046ea0d5745adf9a`. Se compararon estáticamente las interfaces de plantilla y repositorios llamadas por el constructor UDO; los métodos usados siguen presentes. Esa comparación no demuestra que el plugin actualice la base de datos ni que los PDF/QR funcionen tras la migración.
+
+**Salvaguarda añadida en la rama candidata:** el nuevo ajuste de sitio `udo_certificate_release_enabled` debe valer exactamente `1` para mostrar el control de aprobación y la actividad de certificado y habilitar `issueautomatically`. Cuando no existe o no vale `1`, ambos módulos quedan ocultos, la emisión automática queda en cero y el texto del curso informa que esta fase piloto no emite certificados. La verificación pública por código se conserva. Los registros históricos no se eliminan; la ruta para que sus titulares descarguen certificados existentes debe probarse antes de desplegar este cambio. El ajuste es un bloqueo de liberación, **no** una implementación automática de los roles de mínimo privilegio ni una prueba de separación entre evaluador y aprobador.
+
+La etiqueta upstream `v5.2.16` apunta al commit citado. El tag está sin firma verificada; el Dockerfile fija el commit SHA del contenido, no un nombre de rama móvil.
+
+**Estado:** documentación y código candidato en rama aislada. No se realizó build de Docker, lint de la imagen candidata, upgrade Moodle, migración de DB, ejecución de cron, prueba de autorización, emisión, restore ni despliegue. No hay pruebas ni estados de GitHub Actions reportados para el último commit consultado. Producción permanece en `main` y no se modificó.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
