@@ -211,6 +211,12 @@ La versión productiva no cambia: estos commits no se han integrado en `main` ni
 
 **Comprobación de separación de producción:** la comparación GitHub `main...audit/udo-production-verification-2026-12-22` confirma que la rama está 15 commits por delante y 0 por detrás de `main`. La comparación enumera solo tres archivos: este informe, `moodle-backup` y `moodle-restore`. El commit base de `main` continúa siendo `95adba103ac3472f0f61ab65f1ef453712ff624e`; los blobs de los dos scripts en `main` siguen siendo los originales que se compararon antes de estos cambios. No se abrió un pull request, no se hizo merge y no se solicitó ni inició un despliegue.
 
+## 5.7. Lectura de la copia productiva — 24 de diciembre de 2026
+
+Se volvió a consultar el objeto real `moodle-Thu.tar.gz` mediante la lectura de archivos del bucket: la API confirma `13.652.378` bytes y fecha `2026-12-24T03:00:05Z`. El objeto es binario y el conector entregó un enlace temporal de descarga, no el contenido. El entorno de trabajo no pudo descargarlo (la descarga del contenedor no aceptó el enlace firmado y la resolución DNS directa del contenedor falló).
+
+**Conclusión estricta:** se verificaron existencia, tamaño y fecha; no se verificaron los bytes del respaldo real con `gzip -t`, `tar -tzf`, `sha256sum` ni `pg_restore --list`. La simulación local de la sección 5.6 no sustituye esta verificación. La recuperación real continúa pendiente y no se debe declarar el respaldo restaurable hasta probarlo en un entorno aislado.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
