@@ -129,9 +129,9 @@ Solo en un curso de ensayo:
 
 ### P09 — Visibilidad del control académico
 
-En la rama de seguridad candidata, `CERT-APPROVAL` y la actividad Custom Certificate permanecen con `visible=0` y `visibleoncoursepage=0` mientras el ajuste `udo_certificate_release_enabled` no valga exactamente `1`. La emisión automática queda en cero. La actividad no se debe mostrar al estudiante ni emitir certificados durante esta fase.
+En la rama de seguridad candidata, `CERT-APPROVAL` y la actividad Custom Certificate permanecen con `visible=0` y `visibleoncoursepage=0` mientras cualquiera de los tres ajustes (`udo_certificate_release_enabled`, `udo_certificate_approval_roles_verified` y `udo_certificate_historical_issuance_verified`) no valga exactamente `1`. La emisión automática queda en cero. La actividad no se debe mostrar al estudiante ni emitir certificados durante esta fase.
 
-**Aceptación pendiente:** en un curso de ensayo, confirmar que el estudiante no ve el módulo, que el personal de prueba puede revisar el módulo cuando la liberación de ensayo está activada y que las capacidades efectivas siguen protegidas. El interruptor no se debe habilitar en producción antes de AP-01–AP-12.
+**Aceptación pendiente:** en un curso de ensayo, confirmar que el estudiante no ve el módulo, que el personal de prueba puede revisar el módulo cuando la liberación de ensayo está activada y que las capacidades efectivas siguen protegidas. Los tres ajustes no se deben habilitar en producción antes de AP-01–AP-12 y de la verificación de emisión histórica.
 
 ## 4.1. Control técnico del rol de aprobación
 
