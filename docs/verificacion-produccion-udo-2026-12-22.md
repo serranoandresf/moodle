@@ -288,6 +288,26 @@ Cambio en rama: `railway-entrypoint.sh`, commit `0e2cb79c61815887cd70ba570492d55
 
 **Advertencia:** es una mejora de seguridad operativa propuesta. No está en la imagen Docker ni en producción hasta una futura integración y despliegue autorizado.
 
+## 5.13. Ampliación didáctica: mediación lingüística A1–C2 — 24 de diciembre de 2026
+
+Se añadió una capa didáctica original de mediación a las 36 unidades existentes: seis ejercicios para cada uno de los niveles A1, A2, B1, B2, C1 y C2. El diseño toma como referencia las escalas de mediación del Companion Volume del Consejo de Europa: transmitir información simple y predecible en A1; comunicar puntos principales de textos cotidianos en A2; trasladar información estructurada en B1; conservar argumentos y matices en B2; explicar textos complejos en C1; y preservar evaluación, implicaciones socioculturales y matices de estilo en C2.
+
+Los ejercicios conectan la fuente en español con un destinatario angloparlante y exigen reformular significado, no traducir palabra por palabra. Cada uno contiene foco comunicativo, situación, fuente, producto en inglés, apoyo lingüístico graduado y autoevaluación. El mapa completo de los 36 ejercicios está descrito en `docs/udo-english-mediation-framework.md`.
+
+**Integración técnica en la rama:**
+- Nuevo archivo `udo-english-mediation.php`, con seis tareas por nivel.
+- Validación de la estructura completa de 36 tareas antes de cualquier escritura en base de datos.
+- Inserción append-only en la página Moodle de cada unidad mediante identificadores estables `UDO-ENG-{level}-U01…U06`.
+- Marcadores únicos para hacer la operación idempotente y evitar duplicaciones en arranques sucesivos.
+- Se conserva el contenido previo: el integrador no reemplaza la lección, los cuestionarios, las tareas, las notas ni los criterios de finalización.
+- `udo-configure.php` ejecuta la integración después de los constructores de los seis cursos y las compuertas de calidad.
+- `Dockerfile` incluye el nuevo archivo en la imagen y en la lista de comprobación sintáctica PHP.
+- Se añadió `.github/workflows/udo-english-quality.yml` para verificar sintaxis PHP 8.4 y Bash en futuros pushes/pull requests.
+
+**Alcance pedagógico y límites:** las tareas se incorporan como práctica formativa en la página existente. No crean una nota, entrega, intento de cuestionario ni criterio de aprobación adicional. Ver una página no prueba que el ejercicio se haya realizado ni demuestra el nivel MCER. La política de evaluación institucional todavía debe decidir cómo recopilar y moderar evidencia real de mediación.
+
+**Verificación:** un análisis estructural del código encontró exactamente seis tareas por cada uno de los seis niveles (36 en total), que Dockerfile incluye el helper y la configuración lo invoca tras construir los cursos. El validador integrado exige seis unidades ordenadas y los seis campos requeridos antes de cambiar páginas. GitHub no devolvió una ejecución de workflow ni estados de commit para los commits consultados, por lo cual no se declara aprobado el `php -l`; falta ejecutar la comprobación sintáctica y comprobar la aplicación real en un curso de ensayo. No se ha desplegado ni aplicado ningún cambio en Moodle de producción.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
