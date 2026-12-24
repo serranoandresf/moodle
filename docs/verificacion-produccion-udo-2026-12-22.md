@@ -308,6 +308,23 @@ Los ejercicios conectan la fuente en español con un destinatario angloparlante 
 
 **Verificación:** un análisis estructural del código encontró exactamente seis tareas por cada uno de los seis niveles (36 en total), que Dockerfile incluye el helper y la configuración lo invoca tras construir los cursos. El validador integrado exige seis unidades ordenadas y los seis campos requeridos antes de cambiar páginas. GitHub no devolvió una ejecución de workflow ni estados de commit para los commits consultados, por lo cual no se declara aprobado el `php -l`; falta ejecutar la comprobación sintáctica y comprobar la aplicación real en un curso de ensayo. No se ha desplegado ni aplicado ningún cambio en Moodle de producción.
 
+## 5.14. Secuencia obligatoria entre lección y cuestionario de unidad — 24 de diciembre de 2026
+
+Se añadió una condición de disponibilidad a los cuestionarios de unidad A1–C2: el estudiante debe haber completado la visualización de la página de la misma unidad antes de abrir su cuestionario. La función nueva `umi_english_quality_require_lesson_view_before_quiz()` se ejecuta dentro del ciclo de calidad para los seis cursos y las seis unidades por nivel.
+
+La función:
+- verifica la existencia de la página y el cuestionario por identificador estable;
+- exige que la lección use finalización automática por visualización;
+- conserva todas las condiciones de disponibilidad ya existentes y agrega una condición AND a la visita de la lección;
+- rechaza una estructura de condiciones que no sea AND en vez de arriesgarse a debilitar restricciones anteriores;
+- relee el JSON guardado y comprueba que la condición de la lección persiste.
+
+**Flujo previsto:** lección de la unidad → cuestionario con nota de aprobación → Writing con evaluación docente → desbloqueo de la unidad siguiente. La condición de vista no es una nota ni evidencia de comprensión. A2–C2 conservan las dependencias previas de cuestionario y Writing; A1 conserva su estructura de progresión existente y recibe el mismo bloqueo de la lección propia antes del cuestionario.
+
+Se creó `docs/udo-english-progression-acceptance-tests.md` con 12 pruebas de aceptación: comenzar sin visitar la lección, aprobar o no aprobar el quiz, esperar calificación de Writing, desbloquear la siguiente unidad, repetir en las seis unidades y comprobar persistencia tras cerrar sesión/cambiar dispositivo.
+
+**Estado:** cambio estático en rama, todavía sin ejecutar en Moodle. No se ha demostrado el resultado con una cuenta ordinaria, ni se ha probado que las finalizaciones antiguas se conserven al aplicar este cambio. Antes de liberar, ejecutar las pruebas G01–G12 en un curso de ensayo con una cuenta estudiante y una cuenta docente independientes.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
