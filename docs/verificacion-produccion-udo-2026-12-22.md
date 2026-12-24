@@ -251,6 +251,28 @@ Cambios en rama:
 - `udo-english-certificates.php`, commit `e3ab70c1006c6c91d93d0fe0dc0616450f966e17`.
 - `udo-english-certification-quality.php`, commit `4b81af4c4c05b21641451d8805a7162d65f5f774`.
 
+## 5.10. Revalidación operativa y estado de copias — 24 de diciembre de 2026
+
+Una lectura nueva de Railway volvió a encontrar:
+
+- Moodle: `online`, una réplica activa, despliegue vigente `c0de8be3-e43e-4c7a-aabd-d26e9806130e` en estado SUCCESS.
+- PostgreSQL 17: `online`, una réplica activa, despliegue vigente en SUCCESS.
+- En la ventana consultada de 24 horas: cero despliegues fallidos, cero alertas warning/critical y ninguna operación pendiente.
+- PostgreSQL: volumen de 500 MB con 206,97 MB usados; base de datos de aproximadamente 79,7 MB; dos conexiones observadas (una activa y una inactiva, incluyendo la sesión de auditoría); 100% de cache hit, cero deadlocks y ninguna consulta bloqueada.
+- PITR desactivado; calendarios de respaldo nativos de la base de datos vacíos.
+- El bucket Backups vuelve a listar exactamente siete archivos diarios, del 18 al 24 de diciembre. El último continúa siendo `moodle-Thu.tar.gz`, 13.652.378 bytes, modificado `2026-12-24T03:00:05Z`.
+- La lista completa del bucket no contiene objetos `.sha256`; las copias productivas existentes no tienen los manifiestos de checksum que generaría la versión revisada de `moodle-backup`.
+
+No se modificó producción, no se rotaron credenciales y no se creó ningún respaldo manual de pago.
+
+## 5.11. Matriz verificable de separación de funciones
+
+Se creó `docs/udo-english-permission-acceptance-matrix.md` en esta rama. Define cuentas ficticias separadas y nueve pruebas positivas/negativas para estudiante, responsable de contenidos, evaluadores de Writing/Speaking y aprobador académico. Las pruebas comparan la capacidad efectiva en el contexto del módulo y verifican la identidad del evaluador y del aprobador, los controles de certificado y la experiencia de visibilidad.
+
+La matriz está basada en las APIs de Moodle 5.2: la asignación de rol puede hacerse en contextos de categoría, curso o actividad; los permisos se combinan; Moodle recomienda preguntar por la capacidad efectiva mediante `has_capability()` en el contexto concreto y no decidir por el nombre del rol. Además, la documentación describe que Teacher y Non-editing Teacher estándar pueden calificar, de modo que no deben usarse como roles de curso generales para evaluadores restringidos.
+
+**Estado:** documento y plan de aceptación únicamente. No se crearon cuentas, roles ni asignaciones; no se ejecutaron pruebas en Moodle autenticado. La matriz no autoriza activar certificados.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
