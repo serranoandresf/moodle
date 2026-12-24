@@ -12,14 +12,14 @@ import pathlib
 import re
 import sys
 
-QUESTION = re.compile(r"(?m)^::([^\\n]+?)::")
+QUESTION = re.compile(r"(?m)^::([^\r\n]+?)::")
 
 
 def get_answer_block(source: str) -> str | None:
     start = None
     escaped = False
     for i, ch in enumerate(source):
-        if ch == "\\\\" and not escaped:
+        if ch == "\\" and not escaped:
             escaped = True
             continue
         if ch == "{" and not escaped:
@@ -31,7 +31,7 @@ def get_answer_block(source: str) -> str | None:
     escaped = False
     for j in range(start, len(source)):
         ch = source[j]
-        if ch == "\\\\" and not escaped:
+        if ch == "\\" and not escaped:
             escaped = True
             continue
         if ch == "}" and not escaped:
@@ -64,7 +64,7 @@ def inspect(path: pathlib.Path) -> dict:
             correct_markers[1] += 1
             key_positions["T" if stripped.upper() == "T" else "F"] += 1
             continue
-        separators = re.findall(r"(?<!\\\\)([~=])", block)
+        separators = re.findall(r"(?<!\\)([~=])", block)
         if not separators:
             anomalies.append({"item": index + 1, "issue": "no_answer_separator"})
             continue
