@@ -79,10 +79,18 @@ maintenance_template=/usr/local/share/railway/maintenance.html
 test -d "$data"
 test -s "$maintenance_template"
 : "${PGDATABASE:?PGDATABASE is required for a database restore}"
+# Never overwrite an administrator-owned maintenance page or remove it on success.
+# An identical Railway startup page is ours and can be left in place during recovery.
+if [ -e "$data/climaintenance.html" ] && ! cmp -s "$data/climaintenance.html" "$maintenance_template"; then
+  echo "moodle-restore: REFUSED: a different maintenance page already exists; preserve it and resolve maintenance ownership first" >&2
+  exit 2
+fi
 # Check DB connectivity before placing the site in maintenance or dropping schema.
 psql -q -v ON_ERROR_STOP=1 -c 'select 1' >/dev/null
 
-install -o www-data -m 644 "$maintenance_template" "$data/climaintenance.html"
+if [ ! -e "$data/climaintenance.html" ]; then
+  install -o www-data -m 644 "$maintenance_template" "$data/climaintenance.html"
+fi
 psql -q -v ON_ERROR_STOP=1 -c 'set client_min_messages = warning' -c 'drop schema public cascade' -c 'create schema public'
 pg_restore --no-owner --exit-on-error -d "$PGDATABASE" "$tmp/database.dump"
 find "$data" -mindepth 1 -maxdepth 1 ! -name climaintenance.html -exec rm -rf {} +
@@ -90,8 +98,22 @@ tar -xzf "$src" -C /var --exclude=database.dump moodledata
 chown -R www-data: "$data"
 
 # A backup from an older release: bring its database up to this one.
+# Moodle's CLI contract is explicit: 0 = no upgrade pending, 2 = upgrade required.
+# Any other status is an error; keep the maintenance page and stop before serving.
 rc=0; moodle upgrade --is-pending >/dev/null 2>&1 || rc=$?
-[ "$rc" = 2 ] && moodle upgrade --non-interactive | { grep -v -e '^++ Success' -e '^-->' || true; }
+case "$rc" in
+  0)
+    echo "moodle-restore: Moodle upgrade is not pending"
+    ;;
+  2)
+    echo "moodle-restore: applying the pending Moodle/plugin upgrade"
+    moodle upgrade --non-interactive | { grep -v -e '^++ Success' -e '^-->' || true; }
+    ;;
+  *)
+    echo "moodle-restore: upgrade precheck failed with exit code $rc; site remains in maintenance" >&2
+    exit "$rc"
+    ;;
+esac
 moodle purge_caches
 rm -f "$data/climaintenance.html"
 echo "moodle-restore: done"
