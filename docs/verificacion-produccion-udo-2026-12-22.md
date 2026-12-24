@@ -159,6 +159,22 @@ La lectura detallada de la auditoría Postgres confirmó una conexión activa de
 
 **Conclusión:** buen estado operativo puntual; recuperación y pruebas de usuario siguen sin validarse.
 
+
+## 5.5. Mejora del procedimiento de copia y verificación — propuesta en rama de auditoría
+
+Se prepararon cambios en `moodle-backup` y `moodle-restore`, únicamente en esta rama, sin desplegarlos:
+
+- Antes de subir, el respaldo comprueba que el dump PostgreSQL exista y que `pg_restore --list` pueda leer su catálogo.
+- Después de empaquetar, ejecuta `gzip -t`, lista el tar y exige que incluya `database.dump` y `moodledata`.
+- Calcula SHA-256 y sube un archivo lateral `.sha256` con el nombre del respaldo.
+- `moodle-restore --verify DIA` o `moodle-restore --verify /ruta/archivo` permite validar checksum cuando existe, estructura gzip/tar y catálogo PostgreSQL sin activar mantenimiento, eliminar tablas, modificar archivos Moodle ni restaurar datos.
+- El procedimiento de restauración destructiva ahora ejecuta las mismas comprobaciones antes de activar mantenimiento o reemplazar el esquema público y `moodledata`. Si hay un SHA-256 y no coincide, se detiene antes de las operaciones destructivas.
+- Para respaldos heredados sin sidecar, la verificación avisa y realiza las comprobaciones estructurales. No afirma que tengan integridad criptográfica verificada.
+
+**Pruebas locales simuladas:** `bash -n` pasó para el script de copia y el preflight de restauración; una simulación con dump PostgreSQL ficticio verificó que el tar contiene los datos necesarios, excluye cachés y que el SHA-256 coincide; una simulación de `--verify` pasó con sidecar y también comprobó el modo heredado sin sidecar.
+
+**Límite:** estas pruebas usaron archivos y comandos simulados, no la base de datos de producción ni una restauración real. Los archivos modificados en esta rama no han sido desplegados, por lo que la copia de 24 de diciembre y las copias existentes siguen sin disponer de SHA-256 lateral creado por esta versión. Tampoco se debe ejecutar aún la restauración destructiva en producción.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
