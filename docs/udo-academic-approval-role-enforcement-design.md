@@ -74,4 +74,4 @@ Ejecutar en seis cursos de ensayo o en un banco de pruebas reproducible:
 - No se crea una lista de aprobadores sin designación formal del Rectorado.
 - Las capacidades de consulta de rúbricas, evidencias y notas por parte de Rectorado/revisión deben aprobarse antes de concederlas.
 - No se cambian roles globales ni permisos de producción durante la auditoría.
-- El interruptor `udo_certificate_release_enabled` debe permanecer ausente o distinto de `1` hasta concluir AP-01–AP-12, las pruebas de emisión histórica y la restauración de respaldo.
+- Los tres ajustes `udo_certificate_release_enabled`, `udo_certificate_approval_roles_verified` y `udo_certificate_historical_issuance_verified` deben permanecer ausentes o distintos de `1` hasta concluir AP-01–AP-12, las pruebas de emisión histórica y la restauración de respaldo. La aplicación debe establecer los dos reconocimientos antes del interruptor principal.
