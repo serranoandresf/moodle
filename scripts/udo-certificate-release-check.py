@@ -50,11 +50,9 @@ def main() -> int:
         "function umi_english_certificate_ensure_academic_approval(",
         "function umi_english_certificate_ensure_template(",
     )
-    builder = section(
-        source,
-        "function umi_english_build_completion_certificates(): void {",
-        None,
-    ) if False else source[source.find("function umi_english_build_completion_certificates(): void {"):]
+    builderstart = source.find("function umi_english_build_completion_certificates(): void {")
+    builder = source[builderstart:] if builderstart >= 0 else ""
+    require(bool(builder), "certificate builder function must exist", failures)
 
     require(
         "$releaseenabled = umi_english_certificate_release_enabled();" in approval,
