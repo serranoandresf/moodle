@@ -325,6 +325,31 @@ Se creó `docs/udo-english-progression-acceptance-tests.md` con 12 pruebas de ac
 
 **Estado:** cambio estático en rama, todavía sin ejecutar en Moodle. No se ha demostrado el resultado con una cuenta ordinaria, ni se ha probado que las finalizaciones antiguas se conserven al aplicar este cambio. Antes de liberar, ejecutar las pruebas G01–G12 en un curso de ensayo con una cuenta estudiante y una cuenta docente independientes.
 
+## 5.15. Cadena automática entre niveles A1–C2 — 24 de diciembre de 2026
+
+Se incorporó una propuesta de matrícula automática secuencial usando `enrol_coursecompleted`, complemento GPLv3 de código abierto, fijado en el commit upstream `0d435de0ec1fed7553ff0cc9890f282bd4bee3c8` (versión v5.4.1). La versión declara compatibilidad Moodle 5.2/5.3 y requiere Moodle code 2026042000; el Moodle 5.2.6 del proyecto corresponde al código 2026042006. El Marketplace lo cataloga como gratuito y compatible con Moodle 5.2–5.3. 
+
+La integración propuesta configura:
+- A1 completado → matrícula automática como Student en A2.
+- A2 completado → matrícula automática en B1.
+- B1 completado → matrícula automática en B2.
+- B2 completado → matrícula automática en C1.
+- C1 completado → matrícula automática en C2.
+
+El Dockerfile descarga el complemento desde un commit fijo al directorio `public/enrol/coursecompleted` y lo incluye en el proceso de instalación/actualización de Moodle. Su `db/install.php` incorpora el método a la lista de métodos de matrícula habilitados. El helper `udo-english-pathway.php` crea cinco instancias idempotentes en los cursos destino y verifica el curso origen, el rol Student, estado activo, duración ilimitada, correo de bienvenida desactivado y que el estudiante no sea desmatriculado del nivel anterior. El helper se invoca desde `udo-configure.php` después de que los constructores, rúbricas, criterios de finalización y compuertas de certificación han configurado los seis cursos.
+
+**Condición esencial:** la matrícula automática depende de que Moodle registre el curso anterior como completado. Los constructores configuran finalización con agregación ALL y criterios que incluyen los cuestionarios, Writing, tareas finales y aprobación académica. Moodle actualiza finalizaciones automáticas mediante cron; el entrypoint ejecuta cron cada minuto. Por eso la matrícula siguiente puede producirse al procesarse el evento de finalización, no necesariamente en el mismo segundo de la última acción del estudiante.
+
+**Limitaciones que se documentan de forma explícita:**
+1. La matrícula manual del personal sigue siendo una excepción posible. El complemento no quita una matrícula manual ya existente ni impide que un administrador matricule anticipadamente en un nivel superior. La admisión normal debe matricular al estudiante solo en A1; los saltos de nivel requieren excepción académica documentada.
+2. El complemento no garantiza matricular automáticamente a usuarios que ya completaron el curso de origen antes de instalar/configurar la instancia. El documento de aceptación exige reconciliar a esos estudiantes mediante el procedimiento administrativo del complemento, sin inventar ni resetear progreso histórico.
+3. La matrícula automática no es una prueba de competencia lingüística ni una validación externa MCER.
+4. La configuración rechaza instancias existentes con un estado o ajustes distintos de los aprobados; no reactiva silenciosamente una instancia deshabilitada por el administrador.
+
+Se creó `docs/udo-english-pathway-enrolment-acceptance.md` con 13 pruebas PTH-01–PTH-13 para instalación, elegibilidad, ausencia de matrícula con requisitos incompletos, matrícula posterior a la finalización, conservación del curso anterior, ausencia de correo, los cinco saltos, idempotencia, desactivación manual, estudiantes históricos y excepciones administrativas.
+
+**Estado:** diseño/código en la rama de auditoría; no ha sido desplegado ni ejecutado en Moodle. No se han creado instancias de matrícula reales en producción, no se han matriculado estudiantes y no se han modificado sus registros. La cadena A1–C2 no debe declararse operativa hasta que las pruebas PTH-01–PTH-13 se ejecuten con cuentas ordinarias y un evaluador independiente.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
