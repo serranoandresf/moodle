@@ -3,35 +3,47 @@
 # upload them to the Railway bucket. Keyed by weekday: the bucket always holds the
 # last 7 nightly backups. Run it by hand (railway ssh) before risky changes.
 set -euo pipefail
+umask 077
 
-f=/tmp/moodle-$(date -u +%a).tar.gz
-tmp=$(mktemp -d)
-trap 'rm -rf "$f" "$tmp"' EXIT
+: "${S3_BUCKET:?S3_BUCKET is required}"
+: "${S3_ENDPOINT:?S3_ENDPOINT is required}"
+: "${S3_REGION:=auto}"
+: "${S3_ACCESS_KEY_ID:?S3_ACCESS_KEY_ID is required}"
+: "${S3_SECRET_ACCESS_KEY:?S3_SECRET_ACCESS_KEY is required}"
+test -d /var/moodledata
+
+day=$(date -u +%a)
+key="moodle-$day.tar.gz"
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/moodle-backup.XXXXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+archive="$tmp/$key"
+checksum_file="$archive.sha256"
 
 pg_dump -Fc -f "$tmp/database.dump"  # reads the PG* variables
 test -s "$tmp/database.dump"
 # Validate the PostgreSQL custom archive before packaging it.
-pg_restore --list "$tmp/database.dump" >/dev/null
+pg_restore --list "$tmp/database.dump" > "$tmp/postgres-archive.list"
+test -s "$tmp/postgres-archive.list"
 
-tar -czf "$f" -C "$tmp" database.dump -C /var \
+tar -czf "$archive" -C "$tmp" database.dump -C /var \
   --exclude=moodledata/cache --exclude=moodledata/localcache --exclude=moodledata/sessions \
   --exclude=moodledata/temp --exclude=moodledata/trashdir --exclude=moodledata/lock \
   --exclude=moodledata/climaintenance.html moodledata
 # Validate compression and the archive's required top-level entries before upload.
-gzip -t "$f"
-tar -tzf "$f" > "$tmp/archive.list"
+gzip -t "$archive"
+tar -tzf "$archive" > "$tmp/archive.list"
 grep -Fxq 'database.dump' "$tmp/archive.list"
 grep -Eq '^moodledata(/|$)' "$tmp/archive.list"
 
 # Store a portable sidecar: checksum filename is relative, so sha256sum -c works
 # after downloading the archive to any directory.
-checksum=$(sha256sum "$f" | cut -d' ' -f1)
-printf '%s  %s\n' "$checksum" "${f##*/}" > "$tmp/checksum"
+checksum=$(sha256sum "$archive" | cut -d' ' -f1)
+printf '%s  %s\n' "$checksum" "$key" > "$checksum_file"
 
 # Railway buckets are virtual-hosted style: https://<bucket>.<endpoint host>/<key>
 base="https://$S3_BUCKET.${S3_ENDPOINT#https://}"
-sigv4="aws:amz:${S3_REGION:-auto}:s3"
+sigv4="aws:amz:$S3_REGION:s3"
 auth="$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY"
-curl -fsS --aws-sigv4 "$sigv4" -u "$auth" -T "$f" "$base/${f##*/}"
-curl -fsS --aws-sigv4 "$sigv4" -u "$auth" -T "$tmp/checksum" "$base/${f##*/}.sha256"
-echo "moodle-backup: uploaded ${f##*/} with SHA-256 $checksum ($(du -h "$f" | cut -f1))"
+curl -fsS --aws-sigv4 "$sigv4" -u "$auth" -T "$archive" "$base/$key"
+curl -fsS --aws-sigv4 "$sigv4" -u "$auth" -T "$checksum_file" "$base/$key.sha256"
+echo "moodle-backup: uploaded $key with SHA-256 $checksum ($(du -h "$archive" | cut -f1))"
