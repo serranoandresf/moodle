@@ -3,8 +3,8 @@
 # directory. Use --verify to inspect an archive without changing Moodle or PostgreSQL.
 #   moodle-restore --verify Thu
 #   moodle-restore --verify /tmp/moodle-Thu.tar.gz
-#   moodle-restore Thu                        # destructive restore from the bucket
-#   moodle-restore /tmp/moodle-Thu.tar.gz     # destructive restore from a file
+#   MODO_RESTORE_CONFIRM=YES moodle-restore Thu
+#   MODO_RESTORE_CONFIRM=YES moodle-restore /tmp/moodle-Thu.tar.gz
 set -euo pipefail
 
 mode=restore
@@ -13,16 +13,42 @@ if [ "${1:-}" = "--verify" ]; then
   shift
 fi
 src=${1:?usage: moodle-restore [--verify] <Mon|Tue|...|Sun|/path/to/moodle-Day.tar.gz>}
+
+# A normal restore drops the live public schema and replaces moodledata. Require
+# a one-command acknowledgement; --verify remains non-destructive and needs none.
+if [ "$mode" = "restore" ] && [ "${MODO_RESTORE_CONFIRM:-}" != "YES" ]; then
+  echo "moodle-restore: REFUSED: destructive restore requires MODO_RESTORE_CONFIRM=YES" >&2
+  exit 2
+fi
+
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-# Locate the archive. Download it under its real object name so an optional
-# SHA-256 sidecar can be checked with sha256sum -c without rewriting the manifest.
-if [ ! -f "$src" ]; then
+# Locate the archive. Accept only a real local file or an exact weekday key;
+# this prevents a mistyped local path from being treated as a remote object name.
+if [ -f "$src" ]; then
+  if [ -f "$src.sha256" ]; then
+    (cd "$(dirname "$src")" && sha256sum -c "$(basename "$src").sha256")
+  else
+    echo "moodle-restore: WARNING: no SHA-256 sidecar for local archive; structural checks will still run" >&2
+  fi
+else
+  case "$src" in
+    Mon|Tue|Wed|Thu|Fri|Sat|Sun) ;;
+    *)
+      echo "moodle-restore: expected an existing archive file or an exact weekday (Mon..Sun)" >&2
+      exit 2
+      ;;
+  esac
+  : "${S3_BUCKET:?S3_BUCKET is required for a remote backup}"
+  : "${S3_ENDPOINT:?S3_ENDPOINT is required for a remote backup}"
+  : "${S3_REGION:=auto}"
+  : "${S3_ACCESS_KEY_ID:?S3_ACCESS_KEY_ID is required for a remote backup}"
+  : "${S3_SECRET_ACCESS_KEY:?S3_SECRET_ACCESS_KEY is required for a remote backup}"
   key="moodle-$src.tar.gz"
   backup="$tmp/$key"
   base="https://$S3_BUCKET.${S3_ENDPOINT#https://}"
-  sigv4="aws:amz:${S3_REGION:-auto}:s3"
+  sigv4="aws:amz:$S3_REGION:s3"
   auth="$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY"
   curl -fsS --aws-sigv4 "$sigv4" -u "$auth" -o "$backup" "$base/$key"
   if curl -fsS --aws-sigv4 "$sigv4" -u "$auth" -o "$backup.sha256" "$base/$key.sha256"; then
@@ -31,10 +57,6 @@ if [ ! -f "$src" ]; then
     echo "moodle-restore: WARNING: no SHA-256 sidecar for legacy backup $key; structural checks will still run" >&2
   fi
   src=$backup
-elif [ -f "$src.sha256" ]; then
-  (cd "$(dirname "$src")" && sha256sum -c "$(basename "$src").sha256")
-else
-  echo "moodle-restore: WARNING: no SHA-256 sidecar for local archive; structural checks will still run" >&2
 fi
 
 # Preflight is deliberately completed before maintenance mode or any destructive DB/data operation.
@@ -53,7 +75,14 @@ if [ "$mode" = "verify" ]; then
 fi
 
 data=/var/moodledata
-install -o www-data -m 644 /usr/local/share/railway/maintenance.html "$data/climaintenance.html"
+maintenance_template=/usr/local/share/railway/maintenance.html
+test -d "$data"
+test -s "$maintenance_template"
+: "${PGDATABASE:?PGDATABASE is required for a database restore}"
+# Check DB connectivity before placing the site in maintenance or dropping schema.
+psql -q -v ON_ERROR_STOP=1 -c 'select 1' >/dev/null
+
+install -o www-data -m 644 "$maintenance_template" "$data/climaintenance.html"
 psql -q -v ON_ERROR_STOP=1 -c 'set client_min_messages = warning' -c 'drop schema public cascade' -c 'create schema public'
 pg_restore --no-owner --exit-on-error -d "$PGDATABASE" "$tmp/database.dump"
 find "$data" -mindepth 1 -maxdepth 1 ! -name climaintenance.html -exec rm -rf {} +
