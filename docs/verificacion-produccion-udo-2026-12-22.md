@@ -175,6 +175,40 @@ Se prepararon cambios en `moodle-backup` y `moodle-restore`, únicamente en esta
 
 **Límite:** estas pruebas usaron archivos y comandos simulados, no la base de datos de producción ni una restauración real. Los archivos modificados en esta rama no han sido desplegados, por lo que la copia de 24 de diciembre y las copias existentes siguen sin disponer de SHA-256 lateral creado por esta versión. Tampoco se debe ejecutar aún la restauración destructiva en producción.
 
+## 5.6. Endurecimiento adicional de los scripts — 24 de diciembre de 2026
+
+Se realizó una segunda revisión de los scripts completos y se añadieron protecciones adicionales en esta misma rama, sin despliegue:
+
+- `moodle-backup` ahora crea el archivo dentro de un directorio temporal único (`mktemp`) con permisos restringidos por `umask 077). Evita reutilizar o borrar accidentalmente un archivo preexistente con el mismo nombre bajo `/tmp`.
+- El script de copia valida las variables obligatorias del bucket y comprueba que `/var/moodledata` exista antes de empezar.
+- `moodle-restore` solo acepta un archivo local que exista o un nombre exacto de día (`Mon` a `Sun`); una ruta escrita incorrectamente deja de convertirse en una consulta remota al bucket.
+- Toda restauración destructiva requiere la variable de confirmación de una sola ejecución `MODO_RESTORE_CONFIRM=YES`. El modo `--verify` no la requiere y sigue siendo no destructivo.
+- Antes de poner Moodle en mantenimiento o modificar datos, la restauración comprueba que el directorio de datos y la plantilla de mantenimiento existan, exige `PGDATABASE` y prueba la conexión a PostgreSQL con `SELECT 1`.
+- Se mantiene la verificación del checksum, gzip, estructura tar y catálogo del dump PostgreSQL antes de cualquier operación destructiva.
+
+**Pruebas reproducibles ejecutadas en entorno local simulado:**
+
+| Prueba | Resultado |
+|---|---|
+| Sintaxis Bash de ambos scripts (`bash -n`) | Correcta |
+| Empaquetado de dump simulado + `moodledata` | Correcto |
+| Exclusión de cachés | Correcta |
+| Generación y verificación de SHA-256 | Correcta |
+| `moodle-restore --verify` con archivo local y sidecar | Correcto, sin cambios de datos |
+| Restauración sin confirmación explícita | Rechazada con código 2 |
+| Ruta local inexistente / nombre no permitido | Rechazado con código 2 |
+| SHA-256 con formato válido pero valor incorrecto | Rechazado con código 1 |
+
+Los comandos `pg_dump`, `pg_restore` y `curl` se sustituyeron por simulaciones para estas pruebas; el archivo de datos usado fue ficticio. No se verificó acceso real a Railway Object Storage, no se abrió una sesión contra PostgreSQL de producción y no se ejecutó una restauración. Los resultados prueban el comportamiento del flujo local, no la recuperación de un backup real.
+
+**Comando de restauración protegido (solo para un futuro entorno aislado):** `MODO_RESTORE_CONFIRM=YES moodle-restore DIA`. La opción explícita no autoriza por sí sola a restaurar producción; antes debe existir un destino aislado, una copia verificada y una autorización operativa independiente. Para una inspección sin cambios se usa `moodle-restore --verify DIA`.
+
+Cambios versionados en esta rama:
+- `moodle-backup`: commit `ca92d9581447bc21efb79b3c7b38c717affe0dca`.
+- `moodle-restore`: commit `9b5018cdeb89da55638555dddee53c1f15ea28a4`.
+
+La versión productiva no cambia: estos commits no se han integrado en `main` ni desplegado en Railway.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
