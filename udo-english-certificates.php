@@ -2,6 +2,14 @@
 // Issue a verifiable UDO certificate of course completion only after every required
 // course activity has been completed. This is not an external CEFR/IELTS/TOEFL award.
 
+/**
+ * Certificate release is disabled unless an authorised administrator explicitly
+ * enables the site setting after role-separation and issuance regression tests pass.
+ */
+function umi_english_certificate_release_enabled(): bool {
+    return (string)get_config('moodle', 'udo_certificate_release_enabled') === '1';
+}
+
 function umi_english_certificate_required_activity_ids(string $level): array {
     $prefix = 'UDO-ENG-' . $level . '-';
     $required = [];
@@ -75,41 +83,36 @@ function umi_english_certificate_refresh_course_copy(
 ): void {
     global $DB;
 
+    $releaseenabled = umi_english_certificate_release_enabled();
     $marker = '<!-- UMI_COMPLETION_CERTIFICATE_V1 -->';
+    $enabledcopy = 'Al cumplir las condiciones de finalización del curso, Moodle emitirá un certificado institucional verificable. No es una acreditación externa ni una certificación oficial MCER, IELTS o TOEFL.';
+    $pausedcopy = 'La emisión de certificados está temporalmente deshabilitada mientras se validan los permisos de aprobación, la evaluación y la emisión automática. Completar actividades durante esta fase piloto no emite un certificado. La institución habilitará la emisión después de superar esas verificaciones.';
+    $copytext = $releaseenabled ? $enabledcopy : $pausedcopy;
     $notice = $marker
         . '<section class="umi-completion-certificate">'
         . '<h3>Certificado de finalización</h3>'
-        . '<p>Al completar las actividades obligatorias, las evaluaciones con revisión docente y la aprobación académica final, '
-        . 'Moodle emitirá un certificado institucional de finalización de este curso. '
-        . 'El documento tendrá un código único y un código QR de verificación pública.</p>'
-        . '<p>Este certificado acredita la finalización del curso en la Universidad del Oriente. '
+        . '<p>' . $copytext . '</p>'
+        . '<p>Cuando corresponda, el documento acredita la finalización del curso en la Universidad del Oriente. '
         . 'No constituye por sí solo una acreditación externa ni una certificación oficial MCER/CEFR, IELTS o TOEFL.</p>'
         . '</section>';
 
-    $replacements = [
-        'La participación no supone una acreditación ni la expedición de un certificado.' =>
-            'Al cumplir las condiciones de finalización del curso, Moodle emitirá un certificado institucional verificable. No es una acreditación externa ni una certificación oficial MCER, IELTS o TOEFL.',
-        'Este curso piloto no concede por sí mismo un certificado, título ni acreditación.' =>
-            'Al completar todos los requisitos del curso, Moodle emitirá un certificado institucional de finalización verificable. No equivale a un título ni a una acreditación externa.',
-        'Esta página no asigna nota final ni emite certificados.' =>
-            'El certificado institucional de finalización se emite cuando Moodle confirma el cumplimiento de todas las condiciones del curso.',
-        'No se emiten certificados ni se declara acreditación MCER, IELTS o TOEFL.' =>
-            'El campus emite un certificado institucional de finalización al cumplirse todos los requisitos; no acredita oficialmente un nivel MCER, IELTS o TOEFL.',
-        'no se emiten certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.' =>
-            'emite un certificado institucional de finalización al cumplirse los requisitos; no acredita oficialmente nivel MCER, IELTS o TOEFL.',
-        'no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.' =>
-            'emite un certificado institucional de finalización al cumplirse los requisitos; no acredita oficialmente nivel MCER, IELTS o TOEFL.',
-        'no emite certificados ni garantiza puntuaciones IELTS/TOEFL.' =>
-            'emite un certificado institucional de finalización del curso; no garantiza puntuaciones IELTS/TOEFL.',
-        'No se emiten certificados ni se garantizan puntuaciones IELTS/TOEFL.' =>
-            'Se emite un certificado institucional de finalización del curso; no garantiza puntuaciones IELTS/TOEFL.',
-        'No se expiden certificados ni se garantizan resultados IELTS/TOEFL.' =>
-            'Se emite un certificado institucional de finalización del curso; no garantiza resultados IELTS/TOEFL.',
-        'No constituye una certificación MCER, IELTS ni TOEFL y no emite certificados.' =>
-            'El campus emite un certificado institucional de finalización al cumplirse los requisitos. No constituye una certificación MCER, IELTS ni TOEFL.',
-        'no se emite certificado oficial ni se garantiza puntuación de un examen externo.' =>
-            'se emite un certificado institucional de finalización; no acredita una puntuación ni un resultado de un examen externo.',
+    $legacyphrases = [
+        'La participación no supone una acreditación ni la expedición de un certificado.',
+        'Este curso piloto no concede por sí mismo un certificado, título ni acreditación.',
+        'Esta página no asigna nota final ni emite certificados.',
+        'No se emiten certificados ni se declara acreditación MCER, IELTS o TOEFL.',
+        'no se emiten certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.',
+        'no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.',
+        'no emite certificados ni garantiza puntuaciones IELTS/TOEFL.',
+        'No se emiten certificados ni se garantizan puntuaciones IELTS/TOEFL.',
+        'No se expiden certificados ni se garantizan resultados IELTS/TOEFL.',
+        'No constituye una certificación MCER, IELTS ni TOEFL y no emite certificados.',
+        'no se emite certificado oficial ni se garantiza puntuación de un examen externo.',
     ];
+    $replacements = [];
+    foreach ($legacyphrases as $phrase) {
+        $replacements[$phrase] = $copytext;
+    }
 
     $course->summary = (string)$course->summary;
     foreach ($replacements as $old => $new) {
@@ -186,6 +189,8 @@ function umi_english_certificate_ensure_academic_approval(
 ): int {
     global $CFG, $DB, $USER;
 
+    $releaseenabled = umi_english_certificate_release_enabled();
+
     require_once($CFG->dirroot . '/course/lib.php');
     require_once($CFG->dirroot . '/course/modlib.php');
     require_once($CFG->dirroot . '/lib/gradelib.php');
@@ -258,8 +263,8 @@ function umi_english_certificate_ensure_academic_approval(
             'assignfeedback_comments_enabled' => 1,
             'assignfeedback_file_enabled' => 0,
             'assignfeedback_editpdf_enabled' => 0,
-            'visible' => 1,
-            'visibleoncoursepage' => 1,
+            'visible' => $releaseenabled ? 1 : 0,
+            'visibleoncoursepage' => $releaseenabled ? 1 : 0,
             'cmidnumber' => $idnumber,
             'groupmode' => 0,
             'groupingid' => 0,
@@ -315,15 +320,14 @@ function umi_english_certificate_ensure_academic_approval(
         $DB->update_record('assign', $assignment);
     }
 
-    // IMPORTANT: this activity module remains visible on the course page; only its
-    // grade item is hidden from grade reports. Availability locks it until prerequisites
-    // pass, but this is not role-based authorization or learner invisibility. Keep the
-    // certification pilot restricted until module-context approver permissions and the
-    // ordinary-student view are validated in an isolated test course.
+    // The sign-off activity is hidden by default. The release switch may only be
+    // enabled after module-context approver permissions and ordinary-student access
+    // have passed the isolated acceptance tests. Hiding is a release hold, not a
+    // substitute for role separation; staff visibility must also be tested.
     foreach ([
         'availability' => $availabilityjson,
-        'visible' => 1,
-        'visibleoncoursepage' => 1,
+        'visible' => $releaseenabled ? 1 : 0,
+        'visibleoncoursepage' => $releaseenabled ? 1 : 0,
         'completion' => COMPLETION_TRACKING_AUTOMATIC,
         'completiongradeitemnumber' => 0,
         'completionpassgrade' => 1,
@@ -513,6 +517,8 @@ function umi_english_certificate_ensure_template(
 function umi_english_build_completion_certificates(): void {
     global $CFG, $DB, $USER;
 
+    $releaseenabled = umi_english_certificate_release_enabled();
+
     require_once($CFG->dirroot . '/course/lib.php');
     require_once($CFG->dirroot . '/course/modlib.php');
     require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
@@ -618,7 +624,7 @@ function umi_english_build_completion_certificates(): void {
                     'name' => $spec['activity'],
                     'intro' => $certificateintro,
                     'introformat' => FORMAT_HTML,
-                    'visible' => 1,
+                    'visible' => $releaseenabled ? 1 : 0,
                     'cmidnumber' => $activityidnumber,
                     'availability' => $availabilityjson,
                     'completion' => COMPLETION_TRACKING_NONE,
@@ -629,7 +635,7 @@ function umi_english_build_completion_certificates(): void {
                     'notifystudents' => 0,
                     'emailteachers' => 0,
                     'emailothers' => '',
-                    'issueautomatically' => 1,
+                    'issueautomatically' => $releaseenabled ? 1 : 0,
                     'verifyany' => 1,
                     'requiredtime' => 0,
                     'protection_print' => 0,
@@ -644,7 +650,7 @@ function umi_english_build_completion_certificates(): void {
                 ], '*', MUST_EXIST);
             } else {
                 $DB->set_field('course_modules', 'availability', $availabilityjson, ['id' => $cm->id]);
-                $DB->set_field('course_modules', 'visible', 1, ['id' => $cm->id]);
+                $DB->set_field('course_modules', 'visible', $releaseenabled ? 1 : 0, ['id' => $cm->id]);
                 $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_NONE, ['id' => $cm->id]);
             }
 
@@ -659,7 +665,7 @@ function umi_english_build_completion_certificates(): void {
             $customcert->notifystudents = 0;
             $customcert->emailteachers = 0;
             $customcert->emailothers = '';
-            $customcert->issueautomatically = 1;
+            $customcert->issueautomatically = $releaseenabled ? 1 : 0;
             $customcert->verifyany = 1;
             $customcert->requiredtime = 0;
             $customcert->protection = '';
@@ -674,7 +680,10 @@ function umi_english_build_completion_certificates(): void {
                 . '; template elements created=' . $elementscreated
                 . '; academic sign-off CMID=' . $approvalcmid
                 . '; sign-off pass mark=100/100 (authorised reviewer only)'
-                . '; automatic issuance=enabled; public verification=enabled; email=disabled.');
+                . '; release switch=' . ($releaseenabled ? 'enabled' : 'disabled')
+                . '; activity visible=' . ($releaseenabled ? 'yes' : 'no')
+                . '; automatic issuance=' . ($releaseenabled ? 'enabled' : 'disabled')
+                . '; public verification=enabled; email=disabled.');
             umi_english_certificate_refresh_course_copy($course, $spec['idnumber'], $spec['title']);
         }
     } finally {
