@@ -350,6 +350,18 @@ Se creó `docs/udo-english-pathway-enrolment-acceptance.md` con 13 pruebas PTH-0
 
 **Estado:** diseño/código en la rama de auditoría; no ha sido desplegado ni ejecutado en Moodle. No se han creado instancias de matrícula reales en producción, no se han matriculado estudiantes y no se han modificado sus registros. La cadena A1–C2 no debe declararse operativa hasta que las pruebas PTH-01–PTH-13 se ejecuten con cuentas ordinarias y un evaluador independiente.
 
+## 5.16. Examen acumulativo C1 — instrumento nuevo en borrador — 24 de diciembre de 2026
+
+Para cubrir el hueco del núcleo de seis unidades C1, se preparó un instrumento original de logro acumulativo de 60 preguntas objetivas, diez por cada tema C1.1–C1.6, acompañado de Writing y Speaking. El cuadernillo de Writing pide un policy briefing de 250–300 palabras; Speaking exige presentación observada de 3–4 minutos y discusión de seguimiento de 4–5 minutos. La rúbrica provisional tiene cuatro criterios de 0–4 puntos para cada tarea abierta.
+
+**Controles locales del borrador:** 60 identificadores únicos, cuatro opciones por pregunta, una respuesta correcta marcada por ítem, diez preguntas por tema, llaves GIFT equilibradas y CSV de rúbrica con cuatro criterios × cinco anclas de puntuación. Se corrigió la pregunta C1_CA15 para que la inversión condicional sea gramaticalmente correcta. Los dos documentos Word (estudiante y clave docente) se renderizaron y revisaron visualmente: 3 páginas para el cuadernillo del estudiante y 8 páginas para la clave restringida.
+
+**Límites:** el GIFT no ha sido importado mediante el parser de Moodle ni revisado por dos expertos C1; tampoco se ha pilotado ni analizado psicométricamente. Listening queda excluido porque los paquetes fuente disponibles contienen guiones, pero no una grabación C1 verificable. El borrador no acredita por sí mismo las cuatro destrezas ni constituye certificación oficial MCER/CEFR, IELTS, TOEFL o acreditación externa. Los umbrales piloto 75/100 para el objetivo y 11,2/16 para Writing/Speaking requieren aprobación institucional.
+
+**Tratamiento de los materiales:** no se añadieron archivos GIFT, answer keys ni guías docentes a este repositorio público. Se incorporaron únicamente esta nota técnica y `docs/udo-english-c1-assessment-draft-status.md`. El GIFT, la clave y la rúbrica quedan en paquetes privados restringidos; el cuadernillo de estudiante se incluye aparte en el paquete de materiales de estudiante y está marcado DRAFT.
+
+No se modificó Moodle ni producción, no se alteraron intentos, notas o finalizaciones, no se habilitó Listening, no se emitió certificado y no se realizó despliegue.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
