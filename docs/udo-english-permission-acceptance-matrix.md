@@ -87,20 +87,21 @@ La lista anterior es una guía de pruebas. Moodle puede requerir otras capacidad
 
 **Aceptación:** califica únicamente el Speaking designado y no puede aprobar el certificado.
 
-### P05 — Aprobador académico
+### P05 — Revisor académico
 
-1. Mantener una identidad distinta de quienes calificaron Writing y Speaking.
-2. Verificar el expediente completo, incluida evidencia de Writing y observación oral.
-3. Marcar `100/100` solo si la revisión institucional lo autoriza.
-4. Intentar calificar Writing/Speaking y modificar contenido.
+1. Matricular la cuenta de ensayo con un perfil UDO de lectura limitada; no usar Teacher ni Editing Teacher como atajo.
+2. Comprobar que puede consultar únicamente las evidencias aprobadas para revisión.
+3. Sin el rol específico `udo_certificate_approver`, intentar aprobar el módulo `CERT-APPROVAL`.
+4. Asignar el rol únicamente en un módulo de aprobación ficticio y repetir la prueba.
+5. Intentar calificar Writing, Speaking y Quiz de otros módulos.
 
-**Aceptación:** puede actuar solo en el módulo de aprobación asignado; no puede calificar el trabajo del estudiante ni editar el curso.
+**Aceptación:** sin el rol UDO no puede aprobar; con el rol solo puede calificar el módulo de aprobación expresamente asignado y no puede editar contenido ni calificar otras actividades.
 
 ### P06 — Separación de evaluador y aprobador
 
-Comparar el usuario que registra la calificación en los registros de Assign con el usuario que registra la aprobación final. Confirmar que no son la misma identidad cuando la política académica exige doble control. Guardar los identificadores internos, fecha y resultado en el expediente de ensayo.
+Comparar el usuario que registra las calificaciones finales de Writing/Speaking con el usuario que registra la aprobación. Revisar los registros de Assign, usuario modificador y marcas de tiempo. Repetir con un usuario que tenga más de un rol y con un usuario que sea Manager.
 
-**Aceptación:** evaluador y aprobador son personas distintas; una combinación de roles accidental que permita a una sola persona calificar y aprobar provoca fallo de la prueba.
+**Aceptación:** el evaluador y el aprobador son identidades distintas cuando la política exige doble control; una combinación de roles que permita a una sola persona evaluar y aprobar provoca fallo.
 
 ### P07 — No emisión con requisitos incompletos
 
@@ -128,9 +129,17 @@ Solo en un curso de ensayo:
 
 ### P09 — Visibilidad del control académico
 
-El constructor actual mantiene el módulo `CERT-APPROVAL` con `visible=1` y `visibleoncoursepage=1`; sus condiciones de disponibilidad lo bloquean y muestran las condiciones previas. El ítem de calificación está oculto, pero eso no equivale a ocultar la actividad.
+En la rama de seguridad candidata, `CERT-APPROVAL` y la actividad Custom Certificate permanecen con `visible=0` y `visibleoncoursepage=0` mientras el ajuste `udo_certificate_release_enabled` no valga exactamente `1`. La emisión automática queda en cero. La actividad no se debe mostrar al estudiante ni emitir certificados durante esta fase.
 
-**Aceptación pendiente de decisión:** Rectorado debe aprobar si el estudiante debe ver un control bloqueado o si debe desaparecer de su página. Probar la experiencia de estudiante y de aprobador antes de publicar el curso. No cambiar esa configuración en producción como parte de una auditoría estática.
+**Aceptación pendiente:** en un curso de ensayo, confirmar que el estudiante no ve el módulo, que el personal de prueba puede revisar el módulo cuando la liberación de ensayo está activada y que las capacidades efectivas siguen protegidas. El interruptor no se debe habilitar en producción antes de AP-01–AP-12.
+
+## 4.1. Control técnico del rol de aprobación
+
+El código actual no aplica todavía un rol dedicado ni overrides de `mod/assign:grade` en el módulo de aprobación. Moodle 5.2 concede por arquetipo esa capacidad a `teacher`, `editingteacher` y `manager`. Por ello no se debe tratar el texto de la actividad, su disponibilidad o la nota oculta como autorización real.
+
+El diseño objetivo se describe en [udo-academic-approval-role-enforcement-design.md](udo-academic-approval-role-enforcement-design.md). Propone un rol UDO `udo_certificate_approver`, asignado solo en el módulo de aprobación, overrides `CAP_PREVENT` para roles con capacidad heredada y `CAP_ALLOW` para el rol de aprobación. No debe usarse `CAP_PROHIBIT`, porque bloquearía también a la persona expresamente autorizada. Se exige probar el conflicto entre múltiples roles según el motor real de Moodle 5.2.
+
+El superadministrador con `moodle/site:doanything` conserva capacidad de emergencia. Ningún override de módulo sustituye el control de esa identidad privilegiada; su uso debe ser excepcional y auditado.
 
 ## 5. Evidencias que debe conservar el expediente de prueba
 
