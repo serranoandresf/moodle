@@ -44,6 +44,7 @@ The new Writing and Speaking booklet contains alternative tasks for moderation. 
 - Four answer options per item.
 - Exactly one correct-answer marker per item.
 - Ten items per theme.
+- Correct-answer positions are balanced: 15 correct answers at A, 15 at B, 15 at C and 15 at D. Distractors are deterministically shuffled for reproducible builds.
 - Balanced GIFT braces and successful file decoding.
 - The student booklet and restricted teacher key were rendered and visually reviewed; student booklet: three pages; teacher key: eight pages.
 - The rubric CSV contains four criteria × five score anchors (0–4).
