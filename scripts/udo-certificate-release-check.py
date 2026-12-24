@@ -186,10 +186,10 @@ def main() -> int:
             "'customint5' => 0",
             "'enrolstartdate' => 0",
             "'enrolenddate' => 0",
-            "'customint3' === 0",
-            "'customint4' === 0",
-            "'enrolstartdate' === 0",
-            "'enrolenddate' === 0",
+            "(int)$instance->customint3 === 0",
+            "(int)$instance->customint4 === 0",
+            "(int)$instance->enrolstartdate === 0",
+            "(int)$instance->enrolenddate === 0",
             "$hasemptygroupfilter",
         ]:
             require(token in pathway, f"A1-C2 progression safeguard is missing: {token}", failures)
