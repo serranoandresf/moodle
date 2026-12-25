@@ -75,7 +75,27 @@ No se ha ejecutado `moodle-backup` en producción desde este análisis, no se ha
 
 El script antiguo que permanece en `main` no incluye el hash lateral ni todas las verificaciones presentes en la rama candidata. Por eso las copias ya creadas pueden ser archivos legados sin SHA-256; la doble confirmación mantiene una vía explícita de compatibilidad sin tratarlos como verificados.
 
-## 6. Bloqueo de liberación
+## 6. Inventario observado en producción — 25 de diciembre de 2026
+
+La lectura del bucket Railway `Backups` (solo listado de nombres, tamaños y fechas; no se descargó ni restauró ningún objeto) devolvió exactamente siete archivos en la raíz:
+
+| Objeto | Última modificación UTC | Tamaño |
+|---|---|---:|
+| `moodle-Sat.tar.gz` | 19 dic 2026, 03:00:04 | 13.645.025 bytes |
+| `moodle-Sun.tar.gz` | 20 dic 2026, 03:00:05 | 13.646.189 bytes |
+| `moodle-Mon.tar.gz` | 21 dic 2026, 03:00:05 | 13.644.490 bytes |
+| `moodle-Tue.tar.gz` | 22 dic 2026, 03:00:04 | 13.647.366 bytes |
+| `moodle-Wed.tar.gz` | 23 dic 2026, 03:00:05 | 13.648.715 bytes |
+| `moodle-Thu.tar.gz` | 24 dic 2026, 03:00:05 | 13.652.378 bytes |
+| `moodle-Fri.tar.gz` | 25 dic 2026, 03:00:05 | 13.659.833 bytes |
+
+No apareció ningún archivo `.sha256` en el bucket. Por tanto, las siete copias observadas son **legadas sin sidecar**: su existencia, tamaño y hora no permiten afirmar que hayan pasado `gzip -t`, `pg_restore --list`, comparación SHA-256 ni restauración.
+
+La configuración efectiva del servicio Moodle monta un volumen de 500 MB en `/var/moodledata` y utiliza `railway-entrypoint.sh` desde `main`. Ese punto de entrada ejecuta `moodle cron` en un ciclo de 60 segundos y programa `moodle-backup` para las 03:00 UTC mediante el cálculo basado en `97200` segundos (03:00 del día UTC). Las siete marcas de tiempo observadas son coherentes con ese horario. Esta verificación identifica el mecanismo configurado, pero no demuestra el contenido de cada volcado.
+
+**Compatibilidad de restauración:** si fuera imprescindible recuperar uno de estos siete objetos con el script candidato, la ruta exigiría `MODO_RESTORE_CONFIRM=YES` y, al no existir sidecar, también `MODO_ALLOW_UNVERIFIED_RESTORE=YES`. Antes se debe ejecutar `moodle-restore --verify` y comprobar por un canal independiente la procedencia del objeto. No se debe practicar en producción.
+
+## 7. Bloqueo de liberación
 
 No desplegar este cambio de restauración ni iniciar una restauración real durante la auditoría. No declarar el plan de recuperación como probado hasta que BAK-01–BAK-10 tengan evidencia en un entorno aislado, sin alterar datos reales de estudiantes.
 
