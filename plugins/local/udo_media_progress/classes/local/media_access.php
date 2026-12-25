@@ -65,29 +65,29 @@ final class media_access {
             throw new \required_capability_exception($context, 'mod/page:view', 'nopermissions', '');
         }
 
-        $file = $DB->get_record_select(
+        $fileexists = $DB->record_exists_select(
             'files',
             'contextid = :contextid AND component = :component AND filearea = :filearea ' .
-                'AND contenthash = :contenthash AND filename <> :dot',
+                'AND contenthash = :contenthash AND filename <> :dot ' .
+                'AND (mimetype LIKE :audio OR mimetype LIKE :video)',
             [
                 'contextid' => $context->id,
                 'component' => 'mod_page',
                 'filearea' => 'content',
                 'contenthash' => $contenthash,
                 'dot' => '.',
+                'audio' => 'audio/%',
+                'video' => 'video/%',
             ],
-            '*',
-            IGNORE_MULTIPLE,
         );
-        if (!$file || !preg_match('/^(audio|video)\//', (string)$file->mimetype)) {
-            throw new \invalid_parameter_exception('The requested file is not an audio/video resource in this Page activity.');
+        if (!$fileexists) {
+            throw new \\invalid_parameter_exception('The requested file is not an audio/video resource in this Page activity.');
         }
 
         return [
             'course' => $course,
             'cm' => $cm,
             'context' => $context,
-            'file' => $file,
         ];
     }
 }
