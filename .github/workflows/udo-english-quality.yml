@@ -71,3 +71,6 @@ jobs:
 
       - name: Check certificate release safety
         run: python3 scripts/udo-certificate-release-check.py
+
+      - name: Test non-destructive backup restore guards
+        run: python3 scripts/udo-backup-restore-test.py
