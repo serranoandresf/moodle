@@ -58,8 +58,17 @@ function udo_english_a1_attach_listening_audio(stdClass $course): array {
                 'filepath' => '/',
                 'filename' => $item['filename'],
             ], $sourcepath);
+            $storedfile = $fs->get_file($context->id, 'mod_page', 'content', 0, '/', $item['filename']);
             $filescreated++;
         }
+        if (!$storedfile) {
+            $skipped++;
+            continue;
+        }
+        $resourcekey = s($item['idnumber']);
+        $contenthash = s($storedfile->get_contenthash());
+        $mediaattributes = ' data-udo-media-progress="1" data-udo-media-resource="' . $resourcekey
+            . '" data-udo-media-contenthash="' . $contenthash . '"';
 
         $marker = '<!-- UDO_A1_AUDIO_U' . sprintf('%02d', $unit) . ' -->';
         if (!str_contains((string)$page->content, $marker)) {
@@ -70,7 +79,7 @@ function udo_english_a1_attach_listening_audio(stdClass $course): array {
   <p><strong>Step 1:</strong> Listen once without reading the dialogue. Try to understand the situation and the speakers.</p>
   <p><strong>Step 2:</strong> Play it again while following the dialogue above.</p>
   <p><strong>Step 3:</strong> Listen one more time. Pause after each speaker and repeat the sentence aloud.</p>
-  <audio controls preload=\"none\" style=\"width:100%;max-width:640px\">
+  <audio controls preload=\"none\"{$mediaattributes} style=\"width:100%;max-width:640px\">
     <source src=\"@@PLUGINFILE@@/{$filename}\" type=\"audio/mpeg\">
     Your browser does not support the audio player. <a href=\"@@PLUGINFILE@@/{$filename}\">Download the listening dialogue</a>.
   </audio>
@@ -82,6 +91,21 @@ function udo_english_a1_attach_listening_audio(stdClass $course): array {
             $page->timemodified = time();
             $DB->update_record('page', $page);
             $pagesupdated++;
+        } else if (!str_contains((string)$page->content, 'data-udo-media-resource="' . $resourcekey . '" data-udo-media-contenthash="' . $contenthash . '"')) {
+            $markerposition = strpos((string)$page->content, $marker);
+            $audioposition = strpos((string)$page->content, '<audio', $markerposition);
+            $tagend = $audioposition === false ? false : strpos((string)$page->content, '>', $audioposition);
+            if ($tagend !== false) {
+                $oldtag = substr((string)$page->content, $audioposition, $tagend - $audioposition + 1);
+                $newtag = preg_replace('/\sdata-udo-media-[a-z-]+="[^"]*"/', '', $oldtag);
+                $newtag = substr((string)$newtag, 0, -1) . $mediaattributes . '>';
+                $page->content = substr((string)$page->content, 0, $audioposition)
+                    . $newtag . substr((string)$page->content, $tagend + 1);
+                $page->revision = (int)$page->revision + 1;
+                $page->timemodified = time();
+                $DB->update_record('page', $page);
+                $pagesupdated++;
+            }
         }
     }
 

@@ -335,7 +335,8 @@ function udo_english_c1_attach_unit_audio(stdClass $course): array {
             continue;
         }
         $context = context_module::instance((int)$cm->id);
-        if (!$fs->get_file($context->id, 'mod_page', 'content', 0, '/', $item['filename'])) {
+        $storedfile = $fs->get_file($context->id, 'mod_page', 'content', 0, '/', $item['filename']);
+        if (!$storedfile) {
             $fs->create_file_from_pathname([
                 'contextid' => $context->id,
                 'component' => 'mod_page',
@@ -344,8 +345,17 @@ function udo_english_c1_attach_unit_audio(stdClass $course): array {
                 'filepath' => '/',
                 'filename' => $item['filename'],
             ], $source);
+            $storedfile = $fs->get_file($context->id, 'mod_page', 'content', 0, '/', $item['filename']);
             $created++;
         }
+        if (!$storedfile) {
+            $skipped++;
+            continue;
+        }
+        $resourcekey = s($item['idnumber']);
+        $contenthash = s($storedfile->get_contenthash());
+        $mediaattributes = ' data-udo-media-progress="1" data-udo-media-resource="' . $resourcekey
+            . '" data-udo-media-contenthash="' . $contenthash . '"';
         $marker = '<!-- UDO_C1_AUDIO_U' . sprintf('%02d', $unit) . ' -->';
         if (!str_contains((string)$page->content, $marker)) {
             $filename = s($item['filename']);
@@ -353,7 +363,7 @@ function udo_english_c1_attach_unit_audio(stdClass $course): array {
                 . '<section class="udo-c1-listening-practice">'
                 . '<h3>Listening practice — Unit ' . (24 + $unit) . '</h3>'
                 . '<p>Primero escucha sin leer. Después sigue el diálogo y repite cada frase. Puedes reproducirlo de nuevo para practicar.</p>'
-                . '<audio controls preload="none" style="width:100%;max-width:640px">'
+                . '<audio controls preload="none"' . $mediaattributes . ' style="width:100%;max-width:640px">'
                 . '<source src="@@PLUGINFILE@@/' . $filename . '" type="audio/mpeg">'
                 . 'Tu navegador no admite audio HTML5. <a href="@@PLUGINFILE@@/' . $filename . '">Abrir audio</a>.'
                 . '</audio>'
@@ -364,6 +374,21 @@ function udo_english_c1_attach_unit_audio(stdClass $course): array {
             $page->timemodified = time();
             $DB->update_record('page', $page);
             $updated++;
+        } else if (!str_contains((string)$page->content, 'data-udo-media-resource="' . $resourcekey . '" data-udo-media-contenthash="' . $contenthash . '"')) {
+            $markerposition = strpos((string)$page->content, $marker);
+            $audioposition = strpos((string)$page->content, '<audio', $markerposition);
+            $tagend = $audioposition === false ? false : strpos((string)$page->content, '>', $audioposition);
+            if ($tagend !== false) {
+                $oldtag = substr((string)$page->content, $audioposition, $tagend - $audioposition + 1);
+                $newtag = preg_replace('/\sdata-udo-media-[a-z-]+="[^"]*"/', '', $oldtag);
+                $newtag = substr((string)$newtag, 0, -1) . $mediaattributes . '>';
+                $page->content = substr((string)$page->content, 0, $audioposition)
+                    . $newtag . substr((string)$page->content, $tagend + 1);
+                $page->revision = (int)$page->revision + 1;
+                $page->timemodified = time();
+                $DB->update_record('page', $page);
+                $updated++;
+            }
         }
     }
 
