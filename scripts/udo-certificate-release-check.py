@@ -317,7 +317,7 @@ def main() -> int:
             require(token in media_gap, f"media progress gap acceptance is missing: {token}", failures)
 
     # Alpha media-progress plugin must be present, authenticated, privacy-aware and wired to all levels.
-    media_plugin = ROOT / "plugins" / "local_udo_media_progress"
+    media_plugin = ROOT / "plugins" / "local" / "udo_media_progress"
     media_paths = [
         "version.php", "db/install.xml", "db/services.php", "db/hooks.php",
         "classes/hook_callbacks.php", "classes/local/media_access.php",
