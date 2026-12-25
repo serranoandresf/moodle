@@ -5,9 +5,7 @@ define(['core/ajax'], function(Ajax) {
 
     var formatTime = function(milliseconds) {
         var totalSeconds = Math.floor(Math.max(0, milliseconds) / 1000);
-        var minutes = Math.floor(totalSeconds / 60);
-        var seconds = totalSeconds % 60;
-        return minutes + ':' + String(seconds).padStart(2, '0');
+        return Math.floor(totalSeconds / 60) + ':' + String(totalSeconds % 60).padStart(2, '0');
     };
 
     var createCheckpointId = function() {
@@ -52,7 +50,7 @@ define(['core/ajax'], function(Ajax) {
         try {
             window.localStorage.setItem(key, JSON.stringify(payload));
         } catch (error) {
-            // Server-side storage remains authoritative; local storage is only an offline queue.
+            // Server-side storage remains authoritative.
         }
     };
 
@@ -80,7 +78,9 @@ define(['core/ajax'], function(Ajax) {
         var resume = document.createElement('button');
         resume.type = 'button';
         resume.className = 'btn btn-secondary btn-sm mr-2';
-        resume.textContent = 'Continuar desde ' + formatTime(serverState.positionms);
+        resume.textContent = serverState.durationms > 0 &&
+            serverState.positionms >= serverState.durationms - 1000 ?
+            'Reproducir nuevamente' : 'Continuar desde ' + formatTime(serverState.positionms);
 
         var restart = document.createElement('button');
         restart.type = 'button';
@@ -90,6 +90,8 @@ define(['core/ajax'], function(Ajax) {
         resume.addEventListener('click', function() {
             if (media.duration && serverState.positionms / 1000 < media.duration) {
                 media.currentTime = serverState.positionms / 1000;
+            } else {
+                media.currentTime = 0;
             }
             wrapper.remove();
             media.focus();
@@ -111,6 +113,7 @@ define(['core/ajax'], function(Ajax) {
         if (media.dataset.udoMediaAttached === '1') {
             return;
         }
+
         var resourcekey = media.dataset.udoMediaResource || '';
         var contenthash = media.dataset.udoMediaContenthash || '';
         if (!resourcekey || !/^[a-f0-9]{40}$/.test(contenthash)) {
@@ -123,10 +126,12 @@ define(['core/ajax'], function(Ajax) {
         var state = null;
         var saving = false;
         var queued = false;
+        var conflict = false;
         var lastSavedPosition = 0;
         var maxPosition = 0;
         var lastSaveAt = 0;
         var metadataReady = false;
+        var conflictControls = null;
 
         var applyServerState = function(result) {
             state = result;
@@ -134,17 +139,71 @@ define(['core/ajax'], function(Ajax) {
             lastSavedPosition = Number(result.positionms || 0);
         };
 
+        var showServerConflict = function(serverState) {
+            conflict = true;
+            media.pause();
+            if (conflictControls) {
+                conflictControls.remove();
+            }
+
+            conflictControls = document.createElement('div');
+            conflictControls.className = 'udo-media-progress-conflict mt-2';
+
+            var message = document.createElement('p');
+            message.className = 'small';
+            message.textContent = 'Otro dispositivo guardó un punto más reciente. Moodle conserva ese registro.';
+
+            var resume = document.createElement('button');
+            resume.type = 'button';
+            resume.className = 'btn btn-secondary btn-sm';
+            resume.textContent = 'Reanudar desde ' + formatTime(serverState.positionms);
+            resume.addEventListener('click', function() {
+                if (media.duration && serverState.positionms / 1000 < media.duration) {
+                    media.currentTime = serverState.positionms / 1000;
+                } else {
+                    media.currentTime = 0;
+                }
+                conflict = false;
+                conflictControls.remove();
+                conflictControls = null;
+                media.focus();
+                status.textContent = 'Se ha sincronizado el punto confirmado por Moodle.';
+            });
+
+            conflictControls.appendChild(message);
+            conflictControls.appendChild(resume);
+            media.insertAdjacentElement('afterend', conflictControls);
+            status.textContent = 'Revisa el punto más reciente antes de continuar en este dispositivo.';
+        };
+
+        var handleSaveResult = function(result) {
+            applyServerState(result);
+            clearQueue(key);
+            if (result.accepted) {
+                status.textContent = 'Progreso guardado en Moodle.';
+            } else {
+                showServerConflict(result);
+            }
+        };
+
         var saveNow = function() {
-            if (!metadataReady || !state || !navigator.onLine) {
+            if (!metadataReady || !state || conflict) {
                 return;
             }
+
             var positionms = Math.floor(Math.max(0, media.currentTime || 0) * 1000);
             var durationms = isFinite(media.duration) ? Math.floor(media.duration * 1000) : 0;
-            if (durationms > maximumDurationMs) {
-                durationms = maximumDurationMs;
-            }
+            durationms = Math.min(durationms, maximumDurationMs);
             positionms = Math.min(positionms, durationms || maximumDurationMs);
             maxPosition = Math.max(maxPosition, positionms);
+
+            var existingQueue = readQueue(key);
+            if (positionms === lastSavedPosition &&
+                    durationms === Number(state.durationms || 0) &&
+                    !existingQueue) {
+                return;
+            }
+
             var payload = {
                 cmid: cmid,
                 resourcekey: resourcekey,
@@ -156,35 +215,33 @@ define(['core/ajax'], function(Ajax) {
                 checkpointid: createCheckpointId()
             };
 
+            // Keep the original server revision in the offline queue.
+            // It must never be silently upgraded on reconnect.
+            writeQueue(key, payload);
+
             if (saving) {
                 queued = true;
                 return;
             }
-            if (positionms === lastSavedPosition && durationms === Number(state.durationms || 0)) {
+
+            if (!navigator.onLine) {
+                status.textContent = 'Sin conexión: el checkpoint quedó en cola temporal hasta recuperar internet.';
                 return;
             }
 
             saving = true;
-            writeQueue(key, payload);
             callSave(payload).then(function(result) {
                 saving = false;
                 lastSaveAt = Date.now();
-                if (result.accepted) {
-                    applyServerState(result);
-                    clearQueue(key);
-                    status.textContent = 'Progreso guardado en Moodle.';
-                } else {
-                    applyServerState(result);
-                    clearQueue(key);
-                    status.textContent = 'Moodle conservó un checkpoint más reciente de otro dispositivo. Puedes continuar desde ese punto.';
-                }
-                if (queued) {
+                handleSaveResult(result);
+
+                if (queued && !conflict) {
                     queued = false;
                     saveNow();
                 }
             }).catch(function() {
                 saving = false;
-                status.textContent = 'Sin conexión: el último checkpoint quedó en cola temporal y se sincronizará al volver la conexión.';
+                status.textContent = 'No se pudo sincronizar todavía. El checkpoint permanece en cola temporal.';
             });
         };
 
@@ -192,6 +249,7 @@ define(['core/ajax'], function(Ajax) {
             callGet(cmid, resourcekey, contenthash).then(function(result) {
                 applyServerState(result);
                 metadataReady = true;
+
                 if (result.hasprogress && result.positionms > 1500) {
                     addResumeControls(media, status, result);
                 } else {
@@ -199,24 +257,37 @@ define(['core/ajax'], function(Ajax) {
                 }
 
                 var queuedPayload = readQueue(key);
-                if (queuedPayload && navigator.onLine) {
-                    queuedPayload.expectedrevision = Number(state.revision || 0);
-                    callSave(queuedPayload).then(function(saved) {
-                        applyServerState(saved);
-                        clearQueue(key);
-                        if (!saved.accepted) {
-                            status.textContent = 'Se recuperó el último checkpoint confirmado por Moodle; un registro pendiente de otro dispositivo no lo sobrescribió.';
-                        }
-                    }).catch(function() {
-                        // Keep pending data until the next online event.
+                if (queuedPayload) {
+                    if (!navigator.onLine) {
+                        status.textContent = 'Hay un checkpoint pendiente de sincronizar cuando regrese internet.';
+                        return;
+                    }
+
+                    // Replay with its original revision. If the server has advanced,
+                    // it will reject the stale write and return the current position.
+                    callSave(queuedPayload).then(handleSaveResult).catch(function() {
+                        status.textContent = 'El checkpoint pendiente permanece en cola temporal.';
                     });
                 }
             }).catch(function() {
-                status.textContent = 'No fue posible consultar el progreso guardado. La reproducción sigue disponible; sincronizaremos cuando haya conexión.';
+                var queuedPayload = readQueue(key);
+                state = {
+                    revision: queuedPayload ? Number(queuedPayload.expectedrevision || 0) : 0,
+                    positionms: 0,
+                    maxpositionms: 0,
+                    durationms: 0
+                };
+                metadataReady = true;
+                status.textContent = 'No fue posible consultar el servidor. La reproducción sigue disponible y el avance quedará en cola temporal.';
             });
         };
 
-        media.addEventListener('loadedmetadata', load, {once: true});
+        if (media.readyState >= 1) {
+            load();
+        } else {
+            media.addEventListener('loadedmetadata', load, {once: true});
+        }
+
         media.addEventListener('timeupdate', function() {
             var current = Math.floor(Math.max(0, media.currentTime || 0) * 1000);
             maxPosition = Math.max(maxPosition, current);
@@ -235,18 +306,12 @@ define(['core/ajax'], function(Ajax) {
         window.addEventListener('pagehide', saveNow);
         window.addEventListener('online', function() {
             var pending = readQueue(key);
-            if (pending && state) {
-                pending.expectedrevision = Number(state.revision || 0);
-                callSave(pending).then(function(result) {
-                    applyServerState(result);
-                    clearQueue(key);
-                    status.textContent = result.accepted ?
-                        'Progreso sincronizado con Moodle.' :
-                        'Moodle conservó el checkpoint más reciente del servidor.';
-                }).catch(function() {
-                    // Preserve the queue for the next connection.
-                });
+            if (!pending || !state || conflict) {
+                return;
             }
+            callSave(pending).then(handleSaveResult).catch(function() {
+                status.textContent = 'El checkpoint permanece en cola temporal hasta recuperar la conexión con Moodle.';
+            });
         });
     };
 
