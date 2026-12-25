@@ -1,7 +1,8 @@
 #!/bin/bash
 # Pack a database dump and the data directory (uploaded files, without caches) and
 # upload them to the Railway bucket. Keyed by weekday: the bucket always holds the
-# last 7 nightly backups. Run it by hand (railway ssh) before risky changes.
+# last 7 nightly backups. The Railway entrypoint runs it daily at 03:00 UTC;
+# it can also be run by hand (railway ssh) before risky changes.
 set -euo pipefail
 umask 077
 
