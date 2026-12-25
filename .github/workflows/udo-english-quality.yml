@@ -13,6 +13,7 @@ on:
       - "moodle-restore"
       - "audio-scripts/**"
       - "scripts/**"
+      - "plugins/**"
       - "docs/**"
       - ".github/workflows/udo-english-quality.yml"
   pull_request:
@@ -26,6 +27,7 @@ on:
       - "moodle-restore"
       - "audio-scripts/**"
       - "scripts/**"
+      - "plugins/**"
       - "docs/**"
       - ".github/workflows/udo-english-quality.yml"
 
@@ -68,6 +70,14 @@ jobs:
           for file in audio-scripts/*.sh; do
             bash -n "$file"
           done
+
+      - name: Lint UDO media progress plugin
+        shell: bash
+        run: |
+          set -euo pipefail
+          find plugins/local_udo_media_progress -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
+          node --check plugins/local_udo_media_progress/amd/src/player.js
+          node --check plugins/local_udo_media_progress/amd/build/player.min.js
 
       - name: Check certificate release safety
         run: python3 scripts/udo-certificate-release-check.py

@@ -40,6 +40,7 @@ RUN set -eux; \
 	rm -rf /usr/local/bin/composer /tmp/composer
 COPY config.php /var/www/moodle/
 COPY plugins/ /var/www/moodle/public/
+RUN set -eux; find /var/www/moodle/public/local/udo_media_progress -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
 # Pin Custom Certificate 5.2.16 (Moodle 5.2) with the 2026-12-23 course-image access fix.
 RUN set -eux; mkdir -p /var/www/moodle/public/mod/customcert; curl -fLsS "https://github.com/mdjnelson/moodle-mod_customcert/archive/3b561713925124ef044917fc046ea0d5745adf9a.tar.gz" | tar -xz --strip-components=1 -C /var/www/moodle/public/mod/customcert; php -l /var/www/moodle/public/mod/customcert/version.php
 # Pin the free GPL course-completion enrolment plugin compatible with Moodle 5.2.

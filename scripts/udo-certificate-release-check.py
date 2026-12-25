@@ -316,6 +316,111 @@ def main() -> int:
         ]:
             require(token in media_gap, f"media progress gap acceptance is missing: {token}", failures)
 
+    # Alpha media-progress plugin must be present, authenticated, privacy-aware and wired to all levels.
+    media_plugin = ROOT / "plugins" / "local_udo_media_progress"
+    media_paths = [
+        "version.php", "db/install.xml", "db/services.php", "db/hooks.php",
+        "classes/hook_callbacks.php", "classes/local/media_access.php",
+        "classes/local/progress_repository.php", "classes/external/get_progress.php",
+        "classes/external/save_progress.php", "classes/privacy/provider.php",
+        "amd/src/player.js", "amd/build/player.min.js",
+    ]
+    for relative in media_paths:
+        require((media_plugin / relative).is_file(), f"media progress plugin file missing: {relative}", failures)
+
+    if (media_plugin / "classes/local/media_access.php").is_file():
+        access = (media_plugin / "classes/local/media_access.php").read_text(encoding="utf-8")
+        require(
+            "is_enrolled($coursecontext, $USER, '', true)" in access
+            and "require_capability('mod/page:view', $context)" in access
+            and "'component' => 'mod_page'" in access
+            and "'filearea' => 'content'" in access
+            and "audio|video" in access,
+            "media endpoint must enforce active enrolment, Page access and audio/video file ownership",
+            failures,
+        )
+
+    if (media_plugin / "classes/local/progress_repository.php").is_file():
+        repository = (media_plugin / "classes/local/progress_repository.php").read_text(encoding="utf-8")
+        for token in [
+            "WHERE id = :id AND userid = :userid AND revision = :expectedrevision",
+            "maxpositionms = max((int)$record->maxpositionms, $maxpositionms, $positionms)",
+            "hash_equals((string)$record->lastcheckpointid",
+        ]:
+            require(token in repository, f"media checkpoint concurrency guard missing: {token}", failures)
+
+    if (media_plugin / "classes/privacy/provider.php").is_file():
+        privacy = (media_plugin / "classes/privacy/provider.php").read_text(encoding="utf-8")
+        for token in [
+            "core_privacy\\local\\metadata\\provider",
+            "core_privacy\\local\\request\\plugin\\provider",
+            "core_privacy\\local\\request\\core_userlist_provider",
+            "function export_user_data",
+            "function delete_data_for_user",
+            "function delete_data_for_users",
+        ]:
+            require(token in privacy, f"media progress privacy control missing: {token}", failures)
+
+    if (media_plugin / "amd/src/player.js").is_file():
+        player = (media_plugin / "amd/src/player.js").read_text(encoding="utf-8")
+        require(
+            "writeQueue(key, payload);" in player and "if (!navigator.onLine)" in player,
+            "media player must queue checkpoints during temporary network loss",
+            failures,
+        )
+        require(
+            "queuedPayload.expectedrevision = Number(state.revision || 0)" not in player
+            and "pending.expectedrevision = Number(state.revision || 0)" not in player,
+            "offline replay must preserve the original revision to reject stale devices",
+            failures,
+        )
+        require(
+            "showServerConflict(serverState)" in player,
+            "media player must present an explicit resolution for multi-device conflicts",
+            failures,
+        )
+
+    if (media_plugin / "classes/hook_callbacks.php").is_file():
+        callback = (media_plugin / "classes/hook_callbacks.php").read_text(encoding="utf-8")
+        require(
+            "during_initial_install()" in callback
+            and "get_config('local_udo_media_progress', 'version')" in callback,
+            "media hook must not run before plugin installation completes",
+            failures,
+        )
+
+    # Course builders attach a stable Page key and stored-file contenthash to unit audio.
+    for path in [
+        "udo-english-a1-audio.php", "udo-english-a2.php", "udo-english-b1.php",
+        "udo-english-b2.php", "udo-english-c1.php", "udo-english-c2.php",
+    ]:
+        source_path = ROOT / path
+        require(source_path.is_file(), f"audio builder missing: {path}", failures)
+        if source_path.is_file():
+            audio_builder = source_path.read_text(encoding="utf-8")
+            require(
+                'data-udo-media-progress="1"' in audio_builder
+                and "$storedfile->get_contenthash()" in audio_builder
+                and "$mediaattributes" in audio_builder,
+                f"audio builder must set stable server-side media identity: {path}",
+                failures,
+            )
+
+    if workflow_path.is_file():
+        workflow = workflow_path.read_text(encoding="utf-8")
+        require(
+            "Lint UDO media progress plugin" in workflow,
+            "quality workflow must lint the alpha media progress plugin",
+            failures,
+        )
+    if (ROOT / "Dockerfile").is_file():
+        dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+        require(
+            "find /var/www/moodle/public/local/udo_media_progress" in dockerfile,
+            "Docker build must PHP-lint the media progress plugin",
+            failures,
+        )
+
     if failures:
         print("FAIL: UDO certificate release safety checks")
         for failure in failures:
