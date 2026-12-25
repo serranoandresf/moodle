@@ -43,4 +43,6 @@ The plugin registers Moodle privacy metadata, exports the user's stored checkpoi
 
 Copying this directory into Moodle's public/local/udo_media_progress and running the Moodle CLI upgrade installs the table and AJAX services. The UDO Dockerfile in the candidate branch copies plugins/ into Moodle's public plugin directory.
 
-The plugin and player are alpha candidate code. Before any deployment, run PHP lint, XMLDB validation, PHPUnit, Moodle upgrade in an isolated site, AJAX authorization tests, two-device concurrency tests and backup/restore tests. Do not deploy to the live UDO site based only on static review.
+The hook callback is guarded during initial installation and plugin upgrade. The media endpoint additionally requires an active enrolment, `mod/page:view`, a visible Page module and an actual `audio/*` or `video/*` Moodle stored file in that module context.
+
+The plugin and player are alpha candidate code. `amd/build/player.min.js` currently contains the same functional source as `amd/src/player.js` so the Moodle page loader resolves the same logic; it has not been compiled or minified by Moodle Grunt. Before any deployment, run PHP lint, XMLDB validation, the Moodle AMD build, PHPUnit, Moodle upgrade in an isolated site, AJAX authorization tests, two-device concurrency tests and backup/restore tests. Do not deploy to the live UDO site based only on static review.
