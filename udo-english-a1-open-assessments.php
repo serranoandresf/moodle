@@ -24,7 +24,7 @@ function udo_english_a1_open_task_data(): array {
             'writing' => [
                 'idnumber' => 'UDO-ENG-A1-U02-WRITING',
                 'name' => 'Writing — Unit 2: My family profile',
-                'prompt' => '<p><strong>Task:</strong> Write a family or people profile (40–60 words). Mention at least three people, their relationship to one another, and two simple descriptions. Use possessive adjectives (my, his, her, their) and have/has.</p><p>You may invent the people. Do not disclose private information about real family members.</p>',
+                'prompt' => '<p><strong>Task:</strong> Write a family or people profile (50–70 words). Mention at least three people, their relationship to one another, and two simple descriptions. Use possessive adjectives (my, his, her, their) and have/has.</p><p>You may invent the people. Do not disclose private information about real family members.</p>',
             ],
             'speaking' => [
                 'idnumber' => 'UDO-ENG-A1-U02-SPEAKING',
@@ -678,6 +678,21 @@ function udo_english_a1_ensure_open_assignment(
     // Assignment submission completion is stored on {assign}; it records receipt,
     // not automatic grading or a formal academic PASS.
     $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', MUST_EXIST);
+
+    // Bring the existing A1.2 assignment into line with the source task's 50–70-word
+    // requirement without recreating the activity or touching submissions, grades or feedback.
+    if ($task['idnumber'] === 'UDO-ENG-A1-U02-WRITING') {
+        $legacywordlimit = 'Write a family or people profile (40–60 words).';
+        $sourcewordlimit = 'Write a family or people profile (50–70 words).';
+        $updatedintro = str_replace($legacywordlimit, $sourcewordlimit, (string)$assignment->intro);
+        if ($updatedintro !== (string)$assignment->intro) {
+            $assignment->intro = $updatedintro;
+            $assignment->introformat = FORMAT_HTML;
+            $assignment->timemodified = time();
+            $DB->update_record('assign', $assignment);
+        }
+    }
+
     if ((int)$assignment->completionsubmit !== 1) {
         $assignment->completionsubmit = 1;
         $DB->update_record('assign', $assignment);
