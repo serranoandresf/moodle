@@ -503,3 +503,176 @@ function udo_english_build_a1_assessments(stdClass $course): void {
     }
 }
 
+/**
+ * Source-aligned written assessment package for A1.2 — Family and People.
+ * The source contains 50 MCQ + 10 short-answer practice items and 20 objective final items.
+ * This is supplemental to the six 12-item A1 unit quizzes; it does not replace them.
+ */
+function udo_english_a1_a12_question_sets(): array {
+    return [
+        'practice' => [
+            ['My mother and father are my ___.', ['parents', 'cousins', 'children'], 0, 'Parents means mother and father.'],
+            ['Your mother’s sister is your ___.', ['aunt', 'niece', 'daughter'], 0, 'Your mother’s sister is your aunt.'],
+            ['Your uncle’s child is your ___.', ['cousin', 'grandmother', 'husband'], 0, 'A cousin is the child of your aunt or uncle.'],
+            ['The plural of child is ___.', ['childs', 'children', 'childes'], 1, 'Child has an irregular plural: children.'],
+            ['The plural of sister is ___.', ['sisteres', 'sisters', 'sisteries'], 1, 'Most nouns add -s.'],
+            ['Which word means “esposo”?', ['husband', 'nephew', 'parent'], 0, 'Husband means esposo.'],
+            ['Which word means “primo / prima”?', ['cousin', 'aunt', 'wife'], 0, 'Cousin is used for both masculine and feminine.'],
+            ['One child; two ___.', ['child', 'childrens', 'children'], 2, 'Children is already plural; do not add -s.'],
+            ['I love ___ family.', ['my', 'me', 'I'], 0, 'My is the possessive adjective used with I.'],
+            ['Daniel has a sister. ___ sister is kind.', ['Her', 'His', 'Their'], 1, 'Daniel is referred to as he; his means belonging to him.'],
+            ['Lucía has two brothers. ___ brothers are students.', ['Her', 'His', 'Our'], 0, 'Lucía is she; her is the possessive adjective.'],
+            ['My parents love ___ grandchildren.', ['their', 'his', 'its'], 0, 'Parents is plural; their refers to them.'],
+            ['We live with ___ grandmother.', ['our', 'your', 'their'], 0, 'We pairs with our.'],
+            ['You and your sister: ___ family is large.', ['your', 'his', 'her'], 0, 'Your can refer to one person or more than one.'],
+            ['The dog is with ___ owner.', ['its', 'their', 'our'], 0, 'Its is the possessive form for it.'],
+            ['Choose the correct sentence.', ['She have one brother.', 'She has one brother.', 'She haves one brother.'], 1, 'He/she/it uses has in the affirmative.'],
+            ['I ___ two cousins.', ['has', 'have', 'haves'], 1, 'I uses have.'],
+            ['They ___ three children.', ['have', 'has', 'is'], 0, 'They uses have.'],
+            ['My brother ___ a new job.', ['have', 'has', 'are'], 1, 'My brother = he; use has.'],
+            ['She doesn’t ___ a sister.', ['has', 'have', 'having'], 1, 'After doesn’t, use the base form have.'],
+            ['___ you have any brothers?', ['Does', 'Do', 'Are'], 1, 'You uses do in questions with have.'],
+            ['Does your father ___ a sister?', ['has', 'have', 'is'], 1, 'After does, use have, not has.'],
+            ['Choose the correct short answer: Does she have children? (yes)', ['Yes, she does.', 'Yes, she has.', 'Yes, she do.'], 0, 'The short answer repeats does.'],
+            ['Choose the correct short answer: Do they have a car? (no)', ['No, they don’t.', 'No, they doesn’t.', 'No, they aren’t.'], 0, 'They uses do not / don’t.'],
+            ['Which question asks about the number of brothers?', ['How old are your brothers?', 'How many brothers do you have?', 'Who are your brothers?'], 1, 'How many asks for a number.'],
+            ['Ana’s brother means ___.', ['the brother of Ana', 'Ana is a brother', 'Ana and her brother'], 0, 'Apostrophe + s can show possession or relationship.'],
+            ['Choose the correct phrase: the house of my parents.', ['my parents house', 'my parents’ house', 'my parentss’ house'], 1, 'For a plural owner ending in -s, add the apostrophe after s.'],
+            ['“She’s my sister” means ___.', ['She is my sister.', 'Her sister.', 'She has my sister.'], 0, 'She’s is a contraction of she is.'],
+            ['“Her sister” means ___.', ['She is sister.', 'The sister belonging to her.', 'She has a sister.'], 1, 'Her is a possessive adjective before a noun.'],
+            ['My grandparents ___ very friendly.', ['is', 'are', 'am'], 1, 'Grandparents is plural; use are.'],
+            ['My sister is ___.', ['friendly', 'friendlies', 'a friendly'], 0, 'An adjective after be does not take plural -s.'],
+            ['Choose the correct phrase.', ['a kind person', 'a person kind', 'a kindness person'], 0, 'An adjective normally comes before a noun.'],
+            ['My two ___ are at home.', ['child', 'childs', 'children'], 2, 'Children is the irregular plural.'],
+            ['There are four ___ in the photo.', ['people', 'personses', 'peoples'], 0, 'People is the usual plural of person.'],
+            ['My ___ is 70 years old.', ['grandmother', 'grandparents', 'cousins'], 0, 'A singular subject takes is.'],
+            ['My brothers ___ students.', ['is', 'are', 'has'], 1, 'Brothers is plural; use are.'],
+            ['Choose the correct question.', ['Is your mother kind?', 'Does your mother kind?', 'Are your mother kind?'], 0, 'Kind is an adjective; use be.'],
+            ['Choose the correct question about possession.', ['Is your sister have a son?', 'Does your sister have a son?', 'Do your sister has a son?'], 1, 'Does + singular subject + have.'],
+            ['Read: “Nora has one brother and two sisters.” How many sisters does Nora have?', ['one', 'two', 'three'], 1, 'The profile says two sisters.'],
+            ['Read: “Ben is married to Luis. They have a daughter.” Who has a daughter?', ['Ben and Luis', 'only Ben', 'their teacher'], 0, 'They refers to Ben and Luis together.'],
+            ['The plural of family is ___.', ['familys', 'families', 'familyes'], 1, 'Consonant + y changes to -ies: family/families.'],
+            ['The plural of woman is ___.', ['womans', 'women', 'womanes'], 1, 'Woman has an irregular plural: women.'],
+            ['My uncle’s wife is my ___.', ['aunt', 'niece', 'daughter'], 0, 'The wife of your uncle is your aunt.'],
+            ['Choose the correct sentence.', ['My parents is kind.', 'My parents are kind.', 'My parents am kind.'], 1, 'Plural subject parents takes are.'],
+            ['Which sentence is correct?', ['Does your brother has a child?', 'Do your brother have a child?', 'Does your brother have a child?'], 2, 'Does + your brother + base verb have.'],
+            ['“Our” refers to ___.', ['I', 'we', 'he'], 1, 'We pairs with our.'],
+            ['Choose the correct phrase: one aunt and one uncle.', ['an aunt and an uncle', 'a aunt and a uncle', 'aunt and uncle one'], 0, 'Both aunt and uncle begin with vowel sounds.'],
+            ['Which is correct?', ['two cousin', 'two cousins', 'two cousinies'], 1, 'Plural countable nouns need plural form after two.'],
+            ['How do you ask who a person is?', ['Who is she?', 'Who she is?', 'Who does she?'], 0, 'Question word + be + subject.'],
+            ['Choose the best answer: “Do you have any brothers?”', ['Yes, I do.', 'Yes, I am.', 'Yes, I have.'], 0, 'The question uses do, so the short answer uses do.'],
+            ['Complete: My mother and father are my ___.', ['parents'], 0, 'parents is plural for mother and father.', 'shortanswer'],
+            ['Complete: She ___ two sisters.', ['has'], 0, 'She uses has.', 'shortanswer'],
+            ['Complete: They ___ a small family.', ['have'], 0, 'They uses have.', 'shortanswer'],
+            ['Complete: Does he ___ a brother?', ['have'], 0, 'After does, use have.', 'shortanswer'],
+            ['Complete: I love ___ family.', ['my'], 0, 'I pairs with my.', 'shortanswer'],
+            ['Write the plural of child.', ['children'], 0, 'This plural is irregular.', 'shortanswer'],
+            ['Write the plural of family.', ['families'], 0, 'Consonant + y changes to -ies.', 'shortanswer'],
+            ['Complete: ___ you have a sister?', ['Do'], 0, 'You uses do for questions with have.', 'shortanswer'],
+            ['Complete: Ana___ brother is Tom.', ['Ana’s', 'Ana\'s'], 0, 'Add apostrophe + s to a singular owner. =Ana\'s#Add apostrophe + s to a singular owner.', 'shortanswer'],
+            ['Complete: My brothers ___ friendly.', ['are'], 0, 'Plural subject brothers uses are.', 'shortanswer'],
+        ],
+        'final' => [
+            ['My father and mother are my ___.', ['parents', 'cousins', 'children'], 0, 'Parents means mother and father.'],
+            ['Your father’s brother is your ___.', ['uncle', 'nephew', 'grandson'], 0, 'Your father’s brother is your uncle.'],
+            ['The plural of person is usually ___.', ['personses', 'people', 'peoples'], 1, 'People is the usual plural in everyday English.'],
+            ['My sister and I live with ___ parents.', ['our', 'their', 'his'], 0, 'My sister and I = we; possessive adjective our.'],
+            ['David has a daughter. ___ daughter is five.', ['His', 'Her', 'Their'], 0, 'David is he; use his.'],
+            ['She ___ three cousins.', ['have', 'has', 'haves'], 1, 'She uses has.'],
+            ['We don’t ___ any children.', ['has', 'have', 'having'], 1, 'After don’t, use have.'],
+            ['___ your aunt have a son?', ['Do', 'Does', 'Is'], 1, 'Aunt is she; use does.'],
+            ['Choose the correct short answer: Do they have a car? (yes)', ['Yes, they do.', 'Yes, they are.', 'Yes, they have.'], 0, 'Do they takes Yes, they do.'],
+            ['The name of the brother of Maria: ___.', ['Maria brother', 'Maria’s brother', 'Marias brother'], 1, 'A singular owner takes apostrophe + s.'],
+            ['My parents ___ very helpful.', ['is', 'are', 'has'], 1, 'Parents is plural; use are.'],
+            ['Choose the correct sentence.', ['My cousin is friendly.', 'My cousin friendly is.', 'My cousin are friendly.'], 0, 'Use subject + be + adjective.'],
+            ['There are three ___ in the picture.', ['child', 'childrens', 'children'], 2, 'Children is already plural.'],
+            ['Choose the correct form: two ___.', ['families', 'familys', 'familyes'], 0, 'Family changes to families.'],
+            ['Which question asks about the number of sisters?', ['Who are your sisters?', 'How many sisters do you have?', 'How old are your sisters?'], 1, 'How many asks for a number.'],
+            ['Choose the correct question.', ['Does your mother have a brother?', 'Do your mother has a brother?', 'Is your mother have a brother?'], 0, 'Does + singular subject + have.'],
+            ['Read: “Alex and Priya have two sons. Their sons are nine and twelve.” How many children do they have?', ['one', 'two', 'twelve'], 1, 'They have two sons.'],
+            ['Read: “Mila’s grandmother lives in Quito.” Where does the grandmother live?', ['Lima', 'Quito', 'Bogotá'], 1, 'The text says Quito.'],
+            ['“He’s my cousin” means ___.', ['He is my cousin.', 'His cousin.', 'He has cousin.'], 0, 'He’s is a contraction of he is.'],
+            ['Choose the polite and clear question.', ['Who this?', 'Who is this?', 'Who does this?'], 1, 'Question word + be + subject.'],
+        ],
+    ];
+}
+
+function udo_english_a1_build_a12_assessments(stdClass $course): array {
+    global $DB, $USER;
+
+    if (!function_exists('udo_english_a1_build_one_quiz')) {
+        throw new coding_exception('The shared Moodle quiz builder is not loaded for A1.2.');
+    }
+
+    $sets = udo_english_a1_a12_question_sets();
+    $specs = [
+        'practice' => [
+            'idnumber' => 'UDO-ENG-A1-A12-Q-PRACTICE',
+            'name' => 'A1.2 — Banco de práctica (50 preguntas + 10 respuestas breves)',
+            'intro' => '<p>Práctica formativa de la unidad A1.2. Contiene 50 preguntas de selección múltiple y 10 respuestas breves. Puedes realizar varios intentos y revisar la retroalimentación. Este cuestionario no sustituye la evaluación final ni certifica por sí solo el nivel A1.</p>',
+            'passmark' => null,
+            'perpage' => 5,
+        ],
+        'final' => [
+            'idnumber' => 'UDO-ENG-A1-A12-Q-FINAL',
+            'name' => 'A1.2 — Evaluación objetiva final (20 preguntas)',
+            'intro' => '<p>Evaluación objetiva escrita de la unidad Family and People. La referencia provisional de pilotaje es 80/100 (16 de 20). Se permiten nuevos intentos para estudiar y demostrar el aprendizaje. Esta prueba cubre contenidos escritos y no mide por sí sola Listening, Speaking ni el dominio integral del nivel A1. Los umbrales requieren calibración y aprobación académica.</p>',
+            'passmark' => 80,
+            'perpage' => 5,
+        ],
+    ];
+
+    $previoususer = $USER;
+    $USER = get_admin();
+    $results = [];
+    try {
+        foreach ($specs as $key => $spec) {
+            $questions = $sets[$key];
+            $existingcm = $DB->get_record('course_modules', [
+                'course' => $course->id,
+                'idnumber' => $spec['idnumber'],
+            ], 'id,instance', IGNORE_MISSING);
+
+            if ($existingcm) {
+                // Never rebuild a quiz that may already contain attempts. Inspect it and fail closed.
+                $existingquiz = $DB->get_record('quiz', ['id' => $existingcm->instance], 'id', MUST_EXIST);
+                $actual = (int)$DB->count_records('quiz_slots', ['quizid' => $existingquiz->id]);
+                if ($actual !== count($questions)) {
+                    throw new coding_exception(
+                        'A1.2 quiz ' . $spec['idnumber'] . ' has ' . $actual
+                        . ' questions; expected ' . count($questions)
+                        . '. Existing attempts and slots were not changed.'
+                    );
+                }
+                $results[$key] = ['cmid' => (int)$existingcm->id, 'questions' => $actual, 'created' => false];
+                continue;
+            }
+
+            $built = udo_english_a1_build_one_quiz(
+                $course,
+                2,
+                $spec['idnumber'],
+                $spec['name'],
+                $spec['intro'],
+                $questions,
+                $spec['passmark'],
+                $spec['perpage']
+            );
+            if ((int)$built['questions'] !== count($questions)) {
+                throw new coding_exception(
+                    'A1.2 quiz ' . $spec['idnumber'] . ' imported '
+                    . $built['questions'] . ' questions; expected ' . count($questions)
+                    . '. Do not publish this activity until the question bank is repaired.'
+                );
+            }
+            $results[$key] = ['cmid' => (int)$built['cmid'], 'questions' => (int)$built['questions'], 'created' => true];
+            mtrace('udo: A1.2 ' . $key . ' quiz ready; questions=' . $built['questions']
+                . '; pass=' . ($spec['passmark'] === null ? 'attempt recorded' : $spec['passmark'] . '%') . '.');
+        }
+    } finally {
+        $USER = $previoususer;
+    }
+
+    rebuild_course_cache($course->id, true);
+    return $results;
+}
