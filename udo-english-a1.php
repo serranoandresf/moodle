@@ -602,6 +602,376 @@ if ($englishsectionupdates > 0 || $englishpagescreated > 0) {
     rebuild_course_cache($englishcourse->id, true);
 }
 
+/*
+ * Full source-aligned A1.2 learning sequence.
+ * The existing UDO-ENG-A1-U02 activity remains unchanged; these seven stable,
+ * additive Page activities expand the unit without deleting or recreating it.
+ */
+$a12lessonpages = [
+    [
+        'idnumber' => 'UDO-ENG-A1-U02-L01',
+        'name' => 'A1.2 · Lección 1 — Family members',
+        'intro' => 'Vocabulario familiar, relaciones y plurales.',
+        'html' => <<<'HTML'
+<h2>Lesson 1 — Family members</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> nombrar familiares y explicar relaciones básicas.</p>
+<h3>1. Una familia puede tener muchas formas</h3>
+<p>Algunas personas viven con sus padres; otras con un solo padre o madre, abuelos, pareja, hijos, hermanos, tutores o personas que consideran parte de su familia. Puedes describir tu realidad o utilizar una familia ficticia. No hay un único modelo de familia que debas copiar.</p>
+<h3>2. Vocabulario esencial</h3>
+<table><thead><tr><th>English</th><th>Español</th><th>Example</th></tr></thead><tbody>
+<tr><td>mother / father</td><td>madre / padre</td><td>My mother is Ana. My father is Luis.</td></tr>
+<tr><td>parent / parents</td><td>padre o madre / padres</td><td>My parents are kind.</td></tr>
+<tr><td>brother / sister</td><td>hermano / hermana</td><td>I have one brother.</td></tr>
+<tr><td>son / daughter</td><td>hijo / hija</td><td>Their daughter is ten.</td></tr>
+<tr><td>child / children</td><td>hijo o niño / hijos o niños</td><td>They have two children.</td></tr>
+<tr><td>husband / wife / partner</td><td>esposo / esposa / pareja</td><td>Her husband is a teacher. My partner is Alex.</td></tr>
+<tr><td>grandmother / grandfather</td><td>abuela / abuelo</td><td>My grandmother is 70.</td></tr>
+<tr><td>grandparents</td><td>abuelos</td><td>Our grandparents live nearby.</td></tr>
+<tr><td>aunt / uncle</td><td>tía / tío</td><td>My aunt is friendly.</td></tr>
+<tr><td>cousin</td><td>primo o prima</td><td>My cousin is 18.</td></tr>
+<tr><td>niece / nephew</td><td>sobrina / sobrino</td><td>His nephew is five.</td></tr>
+<tr><td>relative / relatives</td><td>familiar / familiares</td><td>I have many relatives.</td></tr>
+<tr><td>family</td><td>familia</td><td>My family is small.</td></tr>
+</tbody></table>
+<p><strong>Atención:</strong> parents significa padres (madre y/o padre), no parientes. Relatives significa familiares o parientes. Children puede significar hijos o niños; el contexto indica cuál sentido corresponde.</p>
+<h3>3. Aprende las palabras por relaciones</h3>
+<table><thead><tr><th>Word</th><th>Relationship</th><th>Example</th></tr></thead><tbody>
+<tr><td>parents</td><td>mother + father</td><td>My parents are at home.</td></tr>
+<tr><td>grandparents</td><td>grandmother + grandfather</td><td>My grandparents are kind.</td></tr>
+<tr><td>siblings</td><td>brothers and sisters</td><td>I have two siblings.</td></tr>
+<tr><td>aunt / uncle</td><td>brother or sister of a parent</td><td>My uncle is Pedro.</td></tr>
+<tr><td>cousin</td><td>child of an aunt or uncle</td><td>My cousin is Sara.</td></tr>
+</tbody></table>
+<p><em>Siblings</em> permite hablar de hermanos y hermanas sin especificar el género. También puedes decir <em>brothers and sisters</em>.</p>
+<h3>4. Singular and plural</h3>
+<table><thead><tr><th>Singular</th><th>Plural</th><th>Rule</th></tr></thead><tbody>
+<tr><td>brother / parent</td><td>brothers / parents</td><td>Normalmente se añade -s.</td></tr>
+<tr><td>watch</td><td>watches</td><td>Después de ciertos sonidos se añade -es.</td></tr>
+<tr><td>family</td><td>families</td><td>Consonante + y cambia a -ies.</td></tr>
+<tr><td>child</td><td>children</td><td>Plural irregular: se aprende como una palabra distinta.</td></tr>
+<tr><td>person</td><td>people</td><td>Plural irregular frecuente.</td></tr>
+<tr><td>man / woman</td><td>men / women</td><td>Plurales irregulares frecuentes.</td></tr>
+</tbody></table>
+<p><strong>No escribas:</strong> childs, childrens, familys ni womans. Las formas correctas son children, families y women.</p>
+<h3>5. Práctica guiada</h3>
+<ol>
+<li>Complete: My mother and father are my ______.</li>
+<li>Choose: The child of your aunt is your (cousin / niece / grandfather).</li>
+<li>Change to plural: one sister → two ______.</li>
+<li>Correct the phrase: two childs.</li>
+<li>Classify: mother, uncle and cousin — immediate family or extended family?</li>
+</ol>
+<h3>6. Práctica independiente</h3>
+<p>Escribe seis palabras de familiares que sean importantes para ti o para una familia ficticia. Después escribe tres frases: <em>I have…</em>, <em>My … is…</em> y <em>My … are…</em>. Comprueba que el sustantivo sea singular o plural según corresponda.</p>
+<h3>7. Reto de ampliación</h3>
+<p>Escribe cuatro frases sobre una familia que tenga una composición distinta de la tuya. Incluye <em>partner</em>, <em>grandparents</em>, <em>relatives</em> o <em>children</em> si son apropiadas. El objetivo es ampliar vocabulario sin asumir que todas las familias son iguales.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U02-L02',
+        'name' => 'A1.2 · Lección 2 — Who does it belong to?',
+        'intro' => 'Adjetivos posesivos: my, your, his, her, its, our y their.',
+        'html' => <<<'HTML'
+<h2>Lesson 2 — Who does it belong to?</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> identificar a quién pertenece una relación o cosa mediante adjetivos posesivos.</p>
+<h3>1. La idea sencilla</h3>
+<p>En español decimos mi madre, tu hermano, su hermana o nuestra familia. En inglés, el posesivo va antes del sustantivo y cambia según la persona de la que hablamos.</p>
+<table><thead><tr><th>Subject</th><th>Possessive</th><th>Example</th><th>Traducción</th></tr></thead><tbody>
+<tr><td>I</td><td>my</td><td>My sister is kind.</td><td>Mi hermana es amable.</td></tr>
+<tr><td>you</td><td>your</td><td>Your brother is tall.</td><td>Tu hermano es alto.</td></tr>
+<tr><td>he</td><td>his</td><td>His mother is a doctor.</td><td>Su madre (de él) es médica.</td></tr>
+<tr><td>she</td><td>her</td><td>Her father is 50.</td><td>Su padre (de ella) tiene 50 años.</td></tr>
+<tr><td>it</td><td>its</td><td>The dog is with its owner.</td><td>El perro está con su dueño.</td></tr>
+<tr><td>we</td><td>our</td><td>Our family is small.</td><td>Nuestra familia es pequeña.</td></tr>
+<tr><td>they</td><td>their</td><td>Their children are happy.</td><td>Sus hijos (de ellos) están felices.</td></tr>
+</tbody></table>
+<h3>2. Elige el posesivo según quién tiene la relación</h3>
+<p>No elijas <em>his</em> o <em>her</em> por la persona que aparece después del sustantivo. El posesivo depende de quién es el dueño o de quién estamos hablando:</p>
+<ul><li>Daniel loves <strong>his</strong> sister. <em>His</em> se refiere a Daniel.</li><li>Sofía loves <strong>her</strong> brother. <em>Her</em> se refiere a Sofía.</li><li>Daniel and Sofía are here. <strong>Their</strong> parents are here. <em>Their</em> se refiere a ambos.</li><li>My brother and I live here. <strong>Our</strong> parents are here. <em>Our</em> se refiere a nosotros.</li></ul>
+<p><strong>Error común:</strong> no escribas “she sister” ni “he mother”. El sustantivo necesita el posesivo: <em>her sister</em>, <em>his mother</em>.</p>
+<h3>3. No confundas he / his ni she / her</h3>
+<table><thead><tr><th>Subject pronoun</th><th>Possessive</th><th>Example</th></tr></thead><tbody>
+<tr><td>he = él</td><td>his = su / de él</td><td>He is Tom. His sister is Ana.</td></tr>
+<tr><td>she = ella</td><td>her = su / de ella</td><td>She is Ana. Her brother is Tom.</td></tr>
+</tbody></table>
+<p><em>He</em> y <em>she</em> funcionan como sujeto. <em>His</em> y <em>her</em> se colocan antes de un sustantivo para indicar relación o pertenencia.</p>
+<h3>4. Práctica guiada</h3>
+<ol><li>Daniel has a sister. ______ sister is 12.</li><li>Maya has two brothers. ______ brothers are students.</li><li>My parents are here. ______ car is outside.</li><li>Change the person: I love my family. (we) → ______ love ______ family.</li><li>Correct: Tom is my friend. Her mother is a nurse.</li></ol>
+<h3>5. Práctica independiente</h3>
+<p>Escribe cinco frases sobre una familia ficticia. Usa, al menos una vez, <em>my</em>, <em>his</em>, <em>her</em>, <em>our</em> y <em>their</em>. Subraya el nombre o pronombre que indica quién tiene la relación. Si el referente no está claro, añade el nombre de la persona.</p>
+<h3>6. Reto de ampliación</h3>
+<p>Compara estas frases y explica quién tiene la hermana: <em>Daniel is with his sister</em> y <em>Sofía is with her sister</em>. Después crea dos ejemplos propios que incluyan dos personas en la misma oración.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U02-L03',
+        'name' => 'A1.2 · Lección 3 — Have and has',
+        'intro' => 'Afirmaciones, negaciones, preguntas y respuestas cortas con have / has.',
+        'html' => <<<'HTML'
+<h2>Lesson 3 — Have and has</h2>
+<p><strong>Tiempo orientativo:</strong> 75–90 minutos. <strong>Resultado:</strong> decir qué familiares tiene una persona, negarlo y preguntar por ello.</p>
+<h3>1. ¿Qué significa have?</h3>
+<p><em>Have</em> puede significar tener. Se usa para hablar de familiares: <em>I have one sister</em> = Tengo una hermana. No uses el verbo <em>be</em> para expresar esta relación: <em>I am one sister</em> no significa “Tengo una hermana”.</p>
+<h3>2. Construye una afirmación</h3>
+<table><thead><tr><th>Subject</th><th>Verb</th><th>Example</th></tr></thead><tbody><tr><td>I / you / we / they</td><td>have</td><td>I have two cousins.</td></tr><tr><td>he / she / it</td><td>has</td><td>She has one brother.</td></tr></tbody></table>
+<p>Patrón: <strong>SUJETO + HAVE/HAS + CANTIDAD + FAMILIAR</strong>. Ejemplo: <em>My brother has two children.</em> “My brother” equivale a <em>he</em>; por eso usamos <em>has</em>. “My parents” equivale a <em>they</em>; por eso usamos <em>have</em>.</p>
+<h3>3. Cómo negar</h3>
+<table><thead><tr><th>Subject</th><th>Negative</th><th>Example</th></tr></thead><tbody><tr><td>I / you / we / they</td><td>do not have / don’t have</td><td>I don’t have a sister.</td></tr><tr><td>he / she / it</td><td>does not have / doesn’t have</td><td>He doesn’t have children.</td></tr></tbody></table>
+<p><strong>Regla esencial:</strong> después de <em>doesn’t</em> se escribe <em>have</em>, no <em>has</em>. <em>She doesn’t have…</em> es correcto; <em>She doesn’t has…</em> es incorrecto. <em>Any</em> suele aparecer en preguntas y negaciones: <em>Do you have any brothers?</em> / <em>I don’t have any brothers.</em></p>
+<h3>4. Cómo preguntar</h3>
+<table><thead><tr><th>Subject</th><th>Question</th><th>Short answer</th></tr></thead><tbody><tr><td>you</td><td>Do you have a brother?</td><td>Yes, I do. / No, I don’t.</td></tr><tr><td>they</td><td>Do they have children?</td><td>Yes, they do. / No, they don’t.</td></tr><tr><td>he / she</td><td>Does she have a sister?</td><td>Yes, she does. / No, she doesn’t.</td></tr><tr><td>your father</td><td>Does your father have a brother?</td><td>Yes, he does. / No, he doesn’t.</td></tr></tbody></table>
+<p>Construye la pregunta paso a paso: (1) Do para I, you, we, they; Does para he, she, it. (2) Coloca el sujeto. (3) Usa <em>have</em>, nunca <em>has</em> después de Does. (4) Añade lo que preguntas: <em>Does your sister have a son?</em></p>
+<h3>5. No confundas be con do / does</h3>
+<table><thead><tr><th>Question</th><th>Qué pregunta</th><th>Respuesta modelo</th></tr></thead><tbody>
+<tr><td>Is she your sister?</td><td>Identidad o relación.</td><td>Yes, she is.</td></tr>
+<tr><td>Does she have a sister?</td><td>Si ella tiene una hermana.</td><td>Yes, she does.</td></tr>
+<tr><td>Is your brother friendly?</td><td>Una característica.</td><td>Yes, he is.</td></tr>
+<tr><td>Does your brother have children?</td><td>Si él tiene hijos.</td><td>No, he doesn’t.</td></tr>
+</tbody></table>
+<h3>6. Práctica guiada e independiente</h3>
+<ol><li>My aunt ______ two children.</li><li>My cousins ______ a dog.</li><li>Correct: He doesn’t has a brother.</li><li>Turn into a question: Your sister has a son.</li><li>Answer: Do they have children? (no)</li></ol>
+<p>Escribe cuatro frases: dos afirmativas, una negativa y una pregunta. Usa al menos tres sujetos distintos (I, she, they, my uncle). Después escribe la respuesta corta a tu pregunta.</p>
+<h3>7. Reto de ampliación</h3>
+<p>Imagina que entrevistas a una persona sobre su familia. Escribe cinco preguntas distintas, incluyendo <em>How many…?</em> y dos preguntas con <em>Does</em>. Responde como si fueras esa persona.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U02-L04',
+        'name' => 'A1.2 · Lección 4 — Family relationships with ’s',
+        'intro' => 'Posesivo singular, plural y diferencia entre ’s posesivo y contracción.',
+        'html' => <<<'HTML'
+<h2>Lesson 4 — Family relationships with ’s</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> expresar de quién es una relación o cosa usando el posesivo apostrophe + s.</p>
+<h3>1. La idea sencilla</h3>
+<p>En inglés puedes decir “el hermano de Ana” así: <em>Ana’s brother</em>. Primero escribes el nombre de la persona y después <em>’s</em> y el familiar u objeto.</p>
+<h3>2. Regla básica</h3>
+<p>Con una persona singular normalmente añadimos apóstrofo + s: <em>Ana’s</em>, <em>Daniel’s</em>, <em>my brother’s</em>. El apóstrofo es importante: “Anas brother” no es la forma correcta.</p>
+<p><strong>Estructura:</strong> POSEEDOR + ’s + PERSONA / COSA. <em>Daniel’s mother</em> = la madre de Daniel.</p>
+<h3>3. Cuando el dueño es plural y termina en -s</h3>
+<p>Si el dueño es plural y ya termina en s, normalmente se añade solo el apóstrofo: <em>my parents’ house</em> = la casa de mis padres. En este nivel basta reconocer y utilizar esta forma frecuente.</p>
+<table><thead><tr><th>Form</th><th>Meaning</th></tr></thead><tbody><tr><td>my mother’s name</td><td>el nombre de mi madre</td></tr><tr><td>my parents’ house</td><td>la casa de mis padres</td></tr><tr><td>the children’s room</td><td>la habitación de los niños</td></tr></tbody></table>
+<h3>4. No confundas ’s con una contracción</h3>
+<table><thead><tr><th>Phrase</th><th>Meaning</th><th>Clue</th></tr></thead><tbody>
+<tr><td>She’s my sister.</td><td>She is my sister.</td><td>’s reemplaza is.</td></tr>
+<tr><td>Her sister is kind.</td><td>La hermana de ella es amable.</td><td>Her es posesivo antes del sustantivo.</td></tr>
+<tr><td>Ana’s sister is kind.</td><td>La hermana de Ana es amable.</td><td>Ana’s expresa relación o posesión.</td></tr>
+</tbody></table>
+<p>Truco: si puedes sustituir <em>She’s</em> por <em>She is</em>, es una contracción. En <em>Ana’s sister</em>, el ’s muestra la relación; no significa <em>Ana is</em>.</p>
+<h3>5. Práctica guiada</h3>
+<ol><li>Translate: el hermano de Laura.</li><li>Correct: my parents house.</li><li>Choose: “He’s my uncle” means (He is my uncle / His uncle).</li><li>Complete: Emma___ mother is a doctor.</li><li>Rewrite: the room of the children.</li></ol>
+<h3>6. Práctica independiente</h3>
+<p>Escribe cinco relaciones: nombre de una persona + <em>’s</em> + familiar. Incluye una con <em>parents’</em> o <em>children’s</em> si puedes. Después convierte dos frases en oraciones completas.</p>
+<h3>7. Reto de ampliación</h3>
+<p>Explica la diferencia entre <em>She’s Tom’s sister</em> y <em>Her sister is Tom</em>. Revisa quién es el sujeto, qué expresa el posesivo y quién es la persona relacionada.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U02-L05',
+        'name' => 'A1.2 · Lección 5 — Describing people',
+        'intro' => 'Describir personas usando be + adjective y have / has para rasgos.',
+        'html' => <<<'HTML'
+<h2>Lesson 5 — Describing people</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> describir características básicas utilizando <em>be</em> y adjetivos.</p>
+<h3>1. Describe sin complicarte</h3>
+<p>Para decir cómo es una persona, puedes usar <em>be + adjective</em>. En inglés el adjetivo no cambia a plural o femenino: <em>My brother is friendly</em> y <em>My sisters are friendly</em>.</p>
+<h3>2. Vocabulary</h3>
+<table><thead><tr><th>English</th><th>Español</th><th>Example</th></tr></thead><tbody>
+<tr><td>kind</td><td>amable</td><td>My aunt is kind.</td></tr>
+<tr><td>friendly</td><td>amigable</td><td>My cousins are friendly.</td></tr>
+<tr><td>quiet</td><td>tranquilo/a, callado/a</td><td>My brother is quiet.</td></tr>
+<tr><td>funny</td><td>gracioso/a</td><td>My sister is funny.</td></tr>
+<tr><td>helpful</td><td>servicial</td><td>My parents are helpful.</td></tr>
+<tr><td>young / old</td><td>joven / mayor</td><td>My nephew is young. My grandfather is old.</td></tr>
+<tr><td>tall / short</td><td>alto/a / bajo/a o corto/a</td><td>My uncle is tall.</td></tr>
+<tr><td>curly hair</td><td>cabello rizado</td><td>She has curly hair.</td></tr>
+<tr><td>straight hair</td><td>cabello liso</td><td>He has straight hair.</td></tr>
+<tr><td>glasses</td><td>gafas</td><td>My mother wears glasses.</td></tr>
+</tbody></table>
+<h3>3. Be + adjective</h3>
+<table><thead><tr><th>Subject</th><th>Structure</th><th>Example</th></tr></thead><tbody><tr><td>I</td><td>am + adjective</td><td>I am friendly.</td></tr><tr><td>he / she / it</td><td>is + adjective</td><td>She is kind.</td></tr><tr><td>you / we / they</td><td>are + adjective</td><td>They are helpful.</td></tr></tbody></table>
+<h3>4. Adjective before a noun</h3>
+<p>También puedes describir un sustantivo: <em>a friendly person</em>, <em>a kind grandmother</em>, <em>a quiet child</em>. El adjetivo va normalmente antes del sustantivo. Con un sustantivo contable singular, recuerda <em>a/an</em>: <em>a kind person</em>.</p>
+<h3>5. Have para características</h3>
+<p>Para hablar del pelo u otros rasgos que una persona tiene, puedes utilizar <em>have/has</em>: <em>She has curly hair.</em> / <em>He has glasses.</em> No digas “She is curly hair”.</p>
+<h3>6. Lenguaje respetuoso</h3>
+<p>Describe solo lo que sea relevante para la tarea. Evita burlas, juicios sobre el cuerpo o etiquetas negativas. Puedes describir personalidad, intereses o características neutrales. El propósito es comunicar información, no juzgar a nadie.</p>
+<h3>7. Práctica guiada e independiente</h3>
+<ol><li>My grandmother ______ kind.</li><li>My brothers ______ funny.</li><li>Order: friendly / is / my / cousin.</li><li>Choose: She (is / has) curly hair.</li><li>Correct: My sisters is helpful.</li></ol>
+<p>Elige tres personas de una familia real o ficticia. Escribe dos frases sobre cada una: una con <em>be + adjective</em> y otra con <em>have/has</em> si corresponde. Usa al menos cuatro adjetivos distintos.</p>
+<h3>8. Reto de ampliación</h3>
+<p>Describe a una persona sin decir su nombre. Incluye relación familiar, edad aproximada, dos características y una cosa que tiene. Otra persona debe poder identificarla con las pistas.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U02-L06',
+        'name' => 'A1.2 · Lección 6 — Ask about family',
+        'intro' => 'Preguntas con who, how many, do / does, is / are y respuestas cortas.',
+        'html' => <<<'HTML'
+<h2>Lesson 6 — Ask about family</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> preguntar y responder quién es una persona, cómo es y qué familiares tiene.</p>
+<h3>1. Pregunta quién es una persona</h3>
+<table><thead><tr><th>Question</th><th>Meaning</th><th>Model answer</th></tr></thead><tbody><tr><td>Who is she?</td><td>¿Quién es ella?</td><td>She is my aunt.</td></tr><tr><td>Who is he?</td><td>¿Quién es él?</td><td>He is my cousin.</td></tr><tr><td>Who are they?</td><td>¿Quiénes son ellos?</td><td>They are my grandparents.</td></tr><tr><td>Who is this?</td><td>¿Quién es esta persona?</td><td>This is my brother.</td></tr></tbody></table>
+<h3>2. Pregunta por relaciones con have</h3>
+<p>Usa <em>Do / Does + subject + have…?</em> para preguntar si alguien tiene familiares. Usa <em>How many</em> para preguntar por una cantidad:</p>
+<ul><li>Do you have a sister? — Yes, I do. / No, I don’t.</li><li>Does she have children? — Yes, she does. / No, she doesn’t.</li><li>How many cousins do you have? — I have three cousins.</li></ul>
+<h3>3. Pregunta por características con be</h3>
+<ul><li>Is your uncle friendly? — Yes, he is.</li><li>Are your parents at home? — No, they aren’t.</li><li>How old is your sister? — She is 19 years old.</li><li>What is your cousin like? — She is quiet and helpful.</li></ul>
+<p><strong>Recuerda:</strong> <em>Does your sister have a child?</em> pregunta si tiene un hijo. <em>Is your sister kind?</em> pregunta cómo es. La primera necesita <em>do/does</em>; la segunda necesita <em>be</em>.</p>
+<h3>4. Una conversación modelo</h3>
+<table><thead><tr><th>Speaker</th><th>Dialogue</th></tr></thead><tbody>
+<tr><td>A</td><td>Do you have any brothers or sisters?</td></tr>
+<tr><td>B</td><td>Yes, I do. I have one brother and two sisters.</td></tr>
+<tr><td>A</td><td>What is your brother’s name?</td></tr>
+<tr><td>B</td><td>His name is Mateo. He is 16 years old.</td></tr>
+<tr><td>A</td><td>Is he friendly?</td></tr>
+<tr><td>B</td><td>Yes, he is. He is very helpful.</td></tr>
+<tr><td>A</td><td>Does he have children?</td></tr>
+<tr><td>B</td><td>No, he doesn’t. He is still a student.</td></tr>
+</tbody></table>
+<p>La conversación combina <em>have/has</em>, posesivos, <em>be</em>, edad, preguntas y respuestas cortas.</p>
+<h3>5. Práctica guiada</h3>
+<ol><li>Who ______ they?</li><li>How many sisters ______ you have?</li><li>______ your aunt friendly? (Is / Does)</li><li>Answer: Does your brother have a son? (no)</li><li>Correct: How many cousins does you have?</li></ol>
+<h3>6. Práctica independiente</h3>
+<p>Escribe un diálogo de ocho intervenciones entre dos personas que se conocen. Debe incluir: una pregunta con <em>Who</em>, una con <em>Do</em> o <em>Does</em>, una con <em>Is</em> o <em>Are</em>, una respuesta corta y una frase con <em>his</em>, <em>her</em>, <em>our</em> o <em>their</em>.</p>
+<h3>7. Reto de ampliación</h3>
+<p>Crea una conversación con preguntas de seguimiento. Si la persona responde “I have two sisters”, pregunta sus nombres, edades o cómo son. El objetivo es mantener el intercambio, no solo formular preguntas aisladas.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U02-L07',
+        'name' => 'A1.2 · Lección 7 — Read, write and integrate',
+        'intro' => 'Lectura comprensiva, perfil escrito y práctica oral individual.',
+        'html' => <<<'HTML'
+<h2>Lesson 7 — Read, write and integrate</h2>
+<p><strong>Tiempo orientativo:</strong> 90–110 minutos. <strong>Resultado:</strong> comprender un perfil familiar y producir uno propio.</p>
+<h3>1. Reading — A family profile</h3>
+<blockquote>
+<p>Hello! My name is Emma Rivera and I live in Cali. I have a small but close family. My mother’s name is Julia and my father’s name is Andrés. They are friendly and helpful. I have one younger brother, Mateo, and one older sister, Paula. Mateo is 13 and Paula is 22. My sister has a daughter. Her name is Luna and she is three years old. Luna is my niece. My grandparents live in Palmira. Their house is near a park, and we visit them on Sundays. I love my family, but I also have close friends who feel like family to me.</p>
+</blockquote>
+<h3>2. Comprende el texto</h3>
+<ol>
+<li>Where does Emma live? Answer in English.</li>
+<li>What are her parents’ names?</li>
+<li>How many siblings does Emma have?</li>
+<li>How old is Mateo?</li>
+<li>Who is Luna?</li>
+<li>Where do the grandparents live?</li>
+<li>When does the family visit the grandparents?</li>
+<li>Does the text say Emma has three brothers?</li>
+</ol>
+<p>Busca en el texto la frase que respalda cada respuesta. No añadas información que el texto no proporciona.</p>
+<h3>3. Writing — My family or my people</h3>
+<p>Escribe un texto de <strong>50–70 palabras</strong>. Puedes describir tu familia real, una familia ficticia o las personas que consideras cercanas. Incluye:</p>
+<ul><li>Quiénes son al menos tres personas y qué relación tienen contigo.</li><li>Al menos dos frases con <em>have/has</em>.</li><li>Al menos dos posesivos entre <em>my, his, her, our</em> y <em>their</em>.</li><li>Una frase con <em>’s</em> para expresar una relación.</li><li>Dos adjetivos para describir personas.</li></ul>
+<h3>4. Revisión de tu texto</h3>
+<ul><li>¿Escribí entre 50 y 70 palabras?</li><li>¿Usé have/has correctamente?</li><li>¿Elegí my/his/her/our/their según la persona?</li><li>¿Incluí correctamente ’s o parents’ si los utilicé?</li><li>¿Revisé plurales como children, families o people?</li><li>¿Cada oración tiene sujeto y verbo?</li><li>¿Usé mayúsculas en nombres y ciudades?</li></ul>
+<h3>5. Speaking — práctica individual no calificada</h3>
+<p>Sin leer el texto completo, describe una familia durante 45–60 segundos. Mira solo cinco palabras clave. Luego responde en voz alta: <em>Who is this person?</em> <em>How many brothers or sisters do you have?</em> <em>What is your mother like?</em> <em>Does your cousin have children?</em></p>
+<p>Esta actividad es de auto-práctica. No subas una grabación de voz a Moodle en este piloto y no se registra como una calificación oral certificable.</p>
+<h3>6. Proyecto final</h3>
+<p>Crea un perfil de una familia de cuatro a seis personas. Incluye nombres, relaciones, edades, características y una actividad que realizan juntos. Puede ser una familia ficticia. Entrega un texto de 50–70 palabras y prepara una descripción oral breve para practicar.</p>
+<h3>7. Evaluación complementaria de la unidad</h3>
+<p>Después de estudiar las siete lecciones, realiza el banco de práctica A1.2 y la evaluación objetiva final. La evaluación objetiva tiene una referencia provisional de 16/20 (80 %). Además, la entrega de Writing requiere revisión docente. Esta unidad no mide por sí sola Listening ni Speaking y no constituye una certificación completa del nivel A1.</p>
+HTML,
+    ],
+];
+
+$englisha12pagescreated = 0;
+$englisha12pagesupdated = 0;
+$englisha12pageerrors = 0;
+foreach ($a12lessonpages as $lesson) {
+    $idnumber = $lesson['idnumber'];
+    $marker = '<!-- UDO_A12_CONTENT_' . substr($idnumber, -3) . '_V1 -->';
+    $existingcm = $DB->get_record('course_modules', [
+        'course' => $englishcourse->id,
+        'idnumber' => $idnumber,
+    ], 'id,instance', IGNORE_MISSING);
+
+    if (!$existingcm) {
+        $moduleinfo = (object)[
+            'modulename' => 'page',
+            'module' => (int)$englishpagemodule->id,
+            'course' => (int)$englishcourse->id,
+            'section' => 2,
+            'name' => $lesson['name'],
+            'intro' => $lesson['intro'],
+            'introformat' => FORMAT_HTML,
+            'content' => $marker . "\n" . $lesson['html'],
+            'contentformat' => FORMAT_HTML,
+            'display' => RESOURCELIB_DISPLAY_AUTO,
+            'printintro' => 0,
+            'printlastmodified' => 0,
+            'revision' => 1,
+            'legacyfiles' => 0,
+            'visible' => 1,
+            'visibleoncoursepage' => 1,
+            'completion' => COMPLETION_VIEWED,
+            'completionview' => 1,
+            'completionexpected' => 0,
+            'cmidnumber' => $idnumber,
+            'groupmode' => 0,
+            'groupingid' => 0,
+            'showdescription' => 0,
+        ];
+        try {
+            add_moduleinfo($moduleinfo, $englishcourse);
+            $englisha12pagescreated++;
+        } catch (Throwable $e) {
+            $englisha12pageerrors++;
+            mtrace('udo: unable to create A1.2 lesson page ' . $idnumber . ': ' . $e->getMessage());
+            continue;
+        }
+    } else {
+        $existingpage = $DB->get_record('page', ['id' => $existingcm->instance], '*', IGNORE_MISSING);
+        if ($existingpage && strpos((string)$existingpage->content, $marker) === false) {
+            // Append the versioned lesson; keep any material already authored on this activity.
+            $existingpage->content = rtrim((string)$existingpage->content) . "\n\n" . $marker . "\n" . $lesson['html'];
+            $existingpage->revision = (int)$existingpage->revision + 1;
+            $existingpage->timemodified = time();
+            $DB->update_record('page', $existingpage);
+            $englisha12pagesupdated++;
+        }
+    }
+}
+
+$englisha12indexmarker = '<!-- UDO_A1_2_LESSON_INDEX_V1 -->';
+$englisha12basecm = $DB->get_record('course_modules', [
+    'course' => $englishcourse->id,
+    'idnumber' => 'UDO-ENG-A1-U02',
+], 'id,instance', IGNORE_MISSING);
+if ($englisha12basecm) {
+    $englisha12basepage = $DB->get_record('page', ['id' => $englisha12basecm->instance], '*', IGNORE_MISSING);
+    if ($englisha12basepage && strpos((string)$englisha12basepage->content, $englisha12indexmarker) === false) {
+        $links = '';
+        foreach ($a12lessonpages as $lesson) {
+            $lessoncm = $DB->get_record('course_modules', [
+                'course' => $englishcourse->id,
+                'idnumber' => $lesson['idnumber'],
+            ], 'id', IGNORE_MISSING);
+            if ($lessoncm) {
+                $url = $CFG->wwwroot . '/mod/page/view.php?id=' . (int)$lessoncm->id;
+                $links .= '<li><a href="' . s($url) . '">' . format_string($lesson['name']) . '</a></li>';
+            }
+        }
+        if ($links !== '') {
+            $englisha12basepage->content = rtrim((string)$englisha12basepage->content)
+                . "\n\n" . $englisha12indexmarker
+                . '<h3>Ruta completa de la unidad A1.2</h3><p>Estudia las siete lecciones en orden y después completa las actividades de práctica y evaluación.</p><ol>'
+                . $links . '</ol>';
+            $englisha12basepage->revision = (int)$englisha12basepage->revision + 1;
+            $englisha12basepage->timemodified = time();
+            $DB->update_record('page', $englisha12basepage);
+            $englisha12pagesupdated++;
+        }
+    }
+}
+if ($englisha12pagescreated > 0 || $englisha12pagesupdated > 0) {
+    rebuild_course_cache($englishcourse->id, true);
+}
+mtrace('udo: A1.2 seven-lesson sequence ensured; created=' . $englisha12pagescreated
+    . '; appended=' . $englisha12pagesupdated
+    . '; errors=' . $englisha12pageerrors . '.');
+
 // Enrol the existing site administrator as a student in this pilot so it appears
 // on the administrator's Area personal page. Public self-enrolment stays disabled.
 $englishadmin = $DB->get_record('user', [
@@ -684,6 +1054,15 @@ try {
     udo_english_build_a1_assessments($englishcourse);
 } catch (Throwable $e) {
     mtrace('udo: A1 assessment builder failed safely: ' . get_class($e) . ': ' . $e->getMessage());
+    mtrace($e->getTraceAsString());
+}
+
+try {
+    $a12assessmentresult = udo_english_a1_build_a12_assessments($englishcourse);
+    mtrace('udo: A1.2 source-aligned quizzes ensured; practice=' . $a12assessmentresult['practice']['questions']
+        . '; final=' . $a12assessmentresult['final']['questions'] . '.');
+} catch (Throwable $e) {
+    mtrace('udo: A1.2 assessment builder failed safely: ' . get_class($e) . ': ' . $e->getMessage());
     mtrace($e->getTraceAsString());
 }
 
