@@ -265,6 +265,43 @@ def main() -> int:
             failures,
         )
 
+    # Check the scheduled backup hook and the isolated restore regression suite.
+    entrypoint_path = ROOT / "railway-entrypoint.sh"
+    restore_test_path = ROOT / "scripts" / "udo-backup-restore-test.py"
+    workflow_path = ROOT / ".github" / "workflows" / "udo-english-quality.yml"
+    require(entrypoint_path.is_file(), "Railway entrypoint must exist", failures)
+    require(restore_test_path.is_file(), "non-destructive restore regression suite must exist", failures)
+    require(workflow_path.is_file(), "quality workflow must exist", failures)
+    if entrypoint_path.is_file():
+        entrypoint = entrypoint_path.read_text(encoding="utf-8")
+        require(
+            "while sleep $(( (97200 - $(date +%s) % 86400) % 86400 )); do moodle-backup || true; done &" in entrypoint,
+            "Railway entrypoint must keep the daily 03:00 UTC backup loop",
+            failures,
+        )
+        require(
+            "moodle cron 2>&1" in entrypoint and "sleep 60" in entrypoint,
+            "Railway entrypoint must keep Moodle cron running",
+            failures,
+        )
+    if restore_test_path.is_file():
+        restore_tests = restore_test_path.read_text(encoding="utf-8")
+        for test_name in [
+            "test_verify_without_sidecar_is_structural_only",
+            "test_verify_with_matching_sha256",
+            "test_verify_rejects_mismatched_sha256",
+            "test_destructive_restore_requires_hash_override_for_legacy_archive",
+            "test_destructive_restore_requires_primary_confirmation",
+        ]:
+            require(test_name in restore_tests, f"restore regression test is missing: {test_name}", failures)
+    if workflow_path.is_file():
+        workflow = workflow_path.read_text(encoding="utf-8")
+        require(
+            "python3 scripts/udo-backup-restore-test.py" in workflow,
+            "quality workflow must execute the non-destructive restore regression suite",
+            failures,
+        )
+
     if failures:
         print("FAIL: UDO certificate release safety checks")
         for failure in failures:
