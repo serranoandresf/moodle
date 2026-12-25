@@ -2,17 +2,20 @@
 namespace local_udo_media_progress\local;
 
 use core_external\external_api;
+use context_course;
 use context_module;
 
+defined('MOODLE_INTERNAL') || die();
+
 /**
- * Authorise access to a UDO audio file attached to a Moodle Page activity.
+ * Authorise access to media attached to a Moodle Page activity.
  *
- * The browser never chooses a user id. First release intentionally supports
- * mod_page/content file areas only; question and third-party media are excluded.
+ * The browser never chooses a user id. First release supports mod_page/content
+ * audio and video files only; question and third-party media are excluded.
  */
 final class media_access {
     /**
-     * Validate module, resource key, user access and stored file.
+     * Validate module, resource key, current enrolment and stored media file.
      *
      * @param int $cmid Course module id.
      * @param string $resourcekey Stable Page idnumber.
@@ -20,7 +23,7 @@ final class media_access {
      * @return array
      */
     public static function require_page_media(int $cmid, string $resourcekey, string $contenthash): array {
-        global $DB;
+        global $DB, $USER;
 
         if ($cmid <= 0 ||
                 !preg_match('/^[A-Za-z0-9._-]{1,100}$/D', $resourcekey) ||
@@ -50,6 +53,11 @@ final class media_access {
             throw new \moodle_exception('requireloginerror', 'error');
         }
 
+        $coursecontext = context_course::instance((int)$course->id);
+        if (!is_enrolled($coursecontext, $USER, '', true)) {
+            throw new \moodle_exception('requireloginerror', 'error');
+        }
+
         $context = context_module::instance($cmid);
         external_api::validate_context($context);
         require_capability('mod/page:view', $context);
@@ -57,7 +65,7 @@ final class media_access {
             throw new \required_capability_exception($context, 'mod/page:view', 'nopermissions', '');
         }
 
-        $fileexists = $DB->record_exists_select(
+        $file = $DB->get_record_select(
             'files',
             'contextid = :contextid AND component = :component AND filearea = :filearea ' .
                 'AND contenthash = :contenthash AND filename <> :dot',
@@ -68,15 +76,18 @@ final class media_access {
                 'contenthash' => $contenthash,
                 'dot' => '.',
             ],
+            '*',
+            IGNORE_MULTIPLE,
         );
-        if (!$fileexists) {
-            throw new \invalid_parameter_exception('Media file is not part of this Page activity.');
+        if (!$file || !preg_match('/^(audio|video)\//', (string)$file->mimetype)) {
+            throw new \invalid_parameter_exception('The requested file is not an audio/video resource in this Page activity.');
         }
 
         return [
             'course' => $course,
             'cm' => $cm,
             'context' => $context,
+            'file' => $file,
         ];
     }
 }
