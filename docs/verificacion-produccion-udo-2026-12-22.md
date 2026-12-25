@@ -518,6 +518,18 @@ La configuración efectiva de Railway mantiene el servicio Moodle en main, con e
 
 **Estado:** solo lectura del inventario de producción y cambios en la rama candidata; ningún objeto se descargó o modificó, no se ejecutó restore ni --verify sobre datos reales, no se desplegó ni se generó costo adicional.
 
+## 5.26. Persistencia de posición multimedia — 25 de diciembre de 2026
+
+Se realizó una revisión estática de los seis constructores de Inglés A1–C2 y del auxiliar de audio A1. No se encontró ninguna etiqueta `<video>` en esos constructores. Los cursos A2–C2 generan reproductores HTML5 `<audio controls preload="none">`; el audio A1 se incorpora mediante un auxiliar separado. No se encontró un listener `timeupdate`, lectura/escritura de `currentTime`, uso de `localStorage`/`sessionStorage` como cola de reproducción, llamadas xAPI/SCORM/H5P, ni endpoint UDO para guardar checkpoints de audio. Tampoco se encontró captura de grabación de voz del estudiante mediante `getUserMedia` en esos archivos.
+
+Los constructores y el endurecimiento académico sí configuran seguimiento Moodle de páginas, cuestionarios, tareas, calificaciones, criterios de finalización y agregación ALL. Esto corresponde a registros de actividad, no a la posición del reproductor. La visita de una página puede habilitar el cuestionario como requisito de navegación, pero no demuestra comprensión ni aprobación. La reproducción de audio tampoco debe conceder un PASS ni emitir certificado.
+
+**Brecha confirmada en código:** el campus no demuestra actualmente que un estudiante pueda reanudar el audio desde el último segundo en otro dispositivo. Los constructores tampoco incluyen vídeos. No se debe presentar la ruta A1–C2 como una plataforma con vídeo o con reanudación exacta de medios hasta desarrollar y probar ese comportamiento.
+
+Se creó `docs/udo-media-progress-persistence-gap.md` con diseño de un plugin local `local_udo_media_progress`: guardar checkpoints del usuario autenticado en PostgreSQL, identificar contenido por versión/hash, sincronizar cada 10 segundos y al pausar/buscar/salir, usar el almacenamiento del navegador solo como cola offline temporal y no como fuente de verdad. Se añadieron doce pruebas MED-01–MED-12 para segundo dispositivo, caché borrada, desconexión, sesiones simultáneas, contenido cambiado, seguridad de usuario/recurso, y separación entre reproducción y calificación.
+
+**Estado:** solo documentación/diseño y un guard estático en la rama candidata. No se implementó el plugin, no se modificó el reproductor, no se añadieron vídeos ni grabaciones, no se probaron sesiones de alumnos reales ni la persistencia cross-device. Mantener el bloqueo de publicación de esta capacidad hasta aprobar y completar MED-01–MED-12.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
