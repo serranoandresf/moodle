@@ -302,6 +302,20 @@ def main() -> int:
             failures,
         )
 
+    # Do not overstate media resume support while the course builders lack server checkpoints.
+    media_gap_path = ROOT / "docs" / "udo-media-progress-persistence-gap.md"
+    require(media_gap_path.is_file(), "media progress persistence gap document must exist", failures)
+    if media_gap_path.is_file():
+        media_gap = media_gap_path.read_text(encoding="utf-8")
+        for token in [
+            "No se ha encontrado en el código de los cursos una garantía de persistencia",
+            "no se debe anunciar que el curso permite reanudar audio/video",
+            "MED-01",
+            "MED-12",
+            "La base de datos es la fuente de verdad",
+        ]:
+            require(token in media_gap, f"media progress gap acceptance is missing: {token}", failures)
+
     if failures:
         print("FAIL: UDO certificate release safety checks")
         for failure in failures:
