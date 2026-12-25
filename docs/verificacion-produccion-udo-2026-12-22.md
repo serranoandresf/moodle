@@ -506,6 +506,18 @@ Después de la corrección, se cotejaron mediante lectura de los archivos exacto
 
 **Estado:** revisión estática de contenido 50/50; ejecución real pendiente. Sin merge, despliegue ni cambios en Moodle de producción.
 
+## 5.25. Inventario real del bucket y horario del respaldo — 25 de diciembre de 2026
+
+Se consultó directamente el listado del bucket de producción Backups, sin descargar objetos ni modificar contenido. La raíz contiene siete objetos: moodle-Sat.tar.gz, moodle-Sun.tar.gz, moodle-Mon.tar.gz, moodle-Tue.tar.gz, moodle-Wed.tar.gz, moodle-Thu.tar.gz y moodle-Fri.tar.gz. Sus marcas UTC son diarias a las 03:00:04–03:00:05 desde el 19 hasta el 25 de diciembre de 2026. El objeto más reciente es moodle-Fri.tar.gz, actualizado el 25 de diciembre de 2026 a las 03:00:05 UTC, con 13.659.833 bytes.
+
+No aparece ningún objeto .sha256 en el bucket. Las siete copias son por tanto legadas sin sidecar. Se comprueba que existen y tienen tamaños aproximados de 13,64 MB; no se ha comprobado todavía la legibilidad del gzip, la estructura tar, el catálogo PostgreSQL ni la restauración de ninguna. No se debe afirmar que estas copias actuales están verificadas criptográficamente.
+
+La configuración efectiva de Railway mantiene el servicio Moodle en main, con el despliegue exitoso c0de8be3-e43e-4c7a-aabd-d26e9806130e (15 de diciembre de 2026), PostgreSQL operativo y un volumen de 500 MB montado en /var/moodledata. La rama main ejecuta desde railway-entrypoint.sh un ciclo de moodle cron cada 60 segundos y un bucle diario que llama moodle-backup a las 03:00 UTC. Las fechas observadas en el bucket coinciden con ese mecanismo. El encabezado del script candidato moodle-backup se corrigió para describir el uso diario del entrypoint además de la ejecución manual previa a cambios de riesgo.
+
+**Nueva prueba añadida:** scripts/udo-backup-restore-test.py crea archivos tar.gz temporales, usa un ejecutable falso de pg_restore y prueba cinco casos sin conectarse a PostgreSQL ni acceder a /var/moodledata: verificación estructural sin sidecar, hash válido, hash alterado, rechazo de restauración legado sin doble autorización y rechazo sin confirmación principal. El workflow incorpora esa batería; aún no hay ejecución de GitHub Actions para el último commit, por lo que los casos están escritos, no certificados como pasados.
+
+**Estado:** solo lectura del inventario de producción y cambios en la rama candidata; ningún objeto se descargó o modificó, no se ejecutó restore ni --verify sobre datos reales, no se desplegó ni se generó costo adicional.
+
 ## 6. Pruebas pendientes para liberar el curso
 
 - Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
