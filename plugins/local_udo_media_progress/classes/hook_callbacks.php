@@ -15,21 +15,27 @@ final class hook_callbacks {
     public static function before_standard_top_of_body_html_generation(
         \core\hook\output\before_standard_top_of_body_html_generation $hook,
     ): void {
-        global $USER;
+        global $CFG, $PAGE, $USER;
 
+        // Hooks can be dispatched during installation and upgrade.
+        if (during_initial_install() || !get_config('local_udo_media_progress', 'version')) {
+            return;
+        }
         if (!isloggedin() || isguestuser()) {
             return;
         }
-
-        $page = $hook->renderer->get_page();
-        if (empty($page->cm) || empty($page->course) || $page->cm->modname !== 'page') {
+        if (isset($CFG->upgraderunning) && $CFG->upgraderunning) {
             return;
         }
 
-        $page->requires->js_call_amd(
+        if (empty($PAGE->cm) || $PAGE->cm->modname !== 'page') {
+            return;
+        }
+
+        $PAGE->requires->js_call_amd(
             'local_udo_media_progress/player',
             'init',
-            [(int)$page->cm->id, (int)$USER->id],
+            [(int)$PAGE->cm->id, (int)$USER->id],
         );
     }
 }
