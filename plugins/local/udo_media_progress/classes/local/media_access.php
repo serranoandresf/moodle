@@ -81,7 +81,7 @@ final class media_access {
             ],
         );
         if (!$fileexists) {
-            throw new \\invalid_parameter_exception('The requested file is not an audio/video resource in this Page activity.');
+            throw new \invalid_parameter_exception('The requested file is not an audio/video resource in this Page activity.');
         }
 
         return [
