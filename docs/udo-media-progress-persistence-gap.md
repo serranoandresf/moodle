@@ -1,12 +1,12 @@
 # UDO English A1–C2 — Persistencia de posición de medios y reanudación
 
-**Estado:** brecha confirmada en lectura estática de la rama candidata. No hay código de checkpoint de audio/video implementado ni prueba real entre dispositivos.  
+**Estado:** existe una implementación alpha en la rama candidata y los reproductores de audio A1–C2 ya están integrados con identificador de archivo. El plugin no está instalado ni desplegado, y no se ha demostrado todavía la persistencia real entre dispositivos.  
 **Prioridad:** bloqueo del requisito de reanudación multimedia, no de los intentos, entregas o calificaciones estándar de Moodle.  
 **Alcance:** constructores de los seis niveles A1, A2, B1, B2, C1 y C2, más el auxiliar de audio A1.
 
 ## 1. Hallazgo verificable
 
-Se leyeron los seis constructores UDO y `udo-english-a1-audio.php`. Los resultados de búsqueda en esos archivos fueron:
+Se leyeron los seis constructores UDO y `udo-english-a1-audio.php` antes de desarrollar el plugin. Los siguientes resultados documentan la línea base previa a la integración:
 
 | Recurso/control | A1 | A2 | B1 | B2 | C1 | C2 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -19,7 +19,7 @@ Se leyeron los seis constructores UDO y `udo-english-a1-audio.php`. Los resultad
 
 El auxiliar A1 incluye un reproductor `<audio controls>`. En A2–C2 los constructores generan reproductores HTML5 `<audio controls preload="none">` con archivos Moodle. No se encontró una función JavaScript de checkpoint, llamada AJAX de guardado, API local de progreso ni tabla propia que registre la posición reproducida. Tampoco se encontró implementación de grabación de voz del alumno mediante `getUserMedia`; las páginas Speaking son indicaciones de práctica y el cierre oral se describe como observación docente en vivo.
 
-**Conclusión delimitada:** no se ha encontrado en el código de los cursos una garantía de persistencia de la posición multimedia en el servidor. El navegador puede mantener un estado de reproducción durante una sesión determinada, pero eso no equivale a un registro Moodle recuperable desde otro dispositivo. Los constructores tampoco crean actividades de vídeo. No se debe anunciar que el curso permite reanudar audio/video desde el segundo exacto o que contiene lecciones en vídeo hasta implementar y probar esa capacidad.
+**Conclusión delimitada de la línea base:** antes de integrar el plugin no existía guardado de posición multimedia en el servidor. La incorporación alpha descrita en la sección 7 intenta resolver esa brecha para audio almacenado en actividades Page. No se ha demostrado todavía la reanudación desde otro dispositivo. Los constructores no crean actividades de vídeo; no se debe anunciar que el curso contiene lecciones en vídeo.
 
 ## 2. Qué sí está diseñado para quedar en Moodle
 
@@ -34,9 +34,9 @@ Estos son tipos de evidencia académica diferentes de la posición del reproduct
 
 Esta es una revisión del diseño/código, no una lectura de los registros reales de producción ni una prueba de que cada intento o nota sobreviva ya a una restauración.
 
-## 3. Diseño propuesto de guardado de posición en servidor
+## 3. Diseño de guardado de posición en servidor
 
-Añadir un plugin local pequeño, por ejemplo `local_udo_media_progress`, que escriba checkpoints autenticados en PostgreSQL mediante las APIs Moodle. La base de datos es la fuente de verdad. Un almacenamiento del navegador solo puede actuar como cola temporal cuando no haya conexión.
+La rama candidata ya contiene el plugin local `local_udo_media_progress`, que escribe checkpoints autenticados en la base de datos Moodle mediante servicios AJAX y APIs Moodle. La base de datos es la fuente de verdad. El almacenamiento del navegador solo actúa como cola temporal cuando no hay conexión.
 
 ### Registro mínimo por estudiante y recurso
 
@@ -95,9 +95,31 @@ No se debe convertir una posición de reproducción, una página visitada o un i
 
 ## 6. Estado y decisión
 
-- **Configurado:** seguimiento estándar de actividades y criterios de calificación/finalización en los constructores.
-- **No demostrado en runtime:** persistencia entre dispositivos de intentos, entregas, notas, finalización y recuperación desde una copia.
-- **Ausente en el código del curso:** checkpoint servidor de audio/video, reanudación cross-device del reproductor y páginas de vídeo.
-- **Pendiente de desarrollo:** plugin local de checkpoints, migración/versionado de contenido, política de privacidad, sincronización offline y las pruebas MED-01–MED-12.
+- **Configurado en los cursos:** seguimiento Moodle de páginas, cuestionarios, tareas, calificaciones, criterios de finalización y agregación ALL.
+- **Implementado en rama candidata alpha:** plugin `local_udo_media_progress`; tabla XMLDB; servicios AJAX para el usuario autenticado; validación de matrícula, módulo Page visible, permiso `mod/page:view` y archivo audio/video de la misma actividad; control de concurrencia por revisión; cola offline temporal con revisión original; conflicto multi-dispositivo con elección explícita del punto del servidor; proveedor de privacidad para exportar y eliminar checkpoints.
+- **Integrado en los seis niveles:** los constructores A1–C2 añaden al reproductor un idnumber estable y el hash Moodle del archivo. El constructor actualiza actividades Page existentes sin recrearlas ni borrar su contenido.
+- **No demostrado en runtime:** instalación de plugin, que Moodle conserve atributos `data-*` al filtrar el HTML, petición AJAX real, sincronización offline, continuidad entre dispositivos, backup/restore de los checkpoints.
+- **No incluido:** vídeos educativos integrados; audios de preguntas Quiz; grabación de Speaking del alumno; xAPI/SCORM/H5P; proveedor externo.
+- **Pendiente de prueba:** PHP lint, XMLDB, PHPUnit, compilación AMD oficial Moodle Grunt, instalación/upgrade aislado, MED-01–MED-12 y revisión de privacidad.
 
-No implementar el plugin en producción sin un Moodle de ensayo funcional. No desplegar ni habilitar servicios de pago para este trabajo. Mantener los controles actuales: una visita a página o reproducción no equivale a aprobación y los certificados siguen bloqueados hasta completar todos los requisitos de seguridad y evaluación.
+No desplegar el plugin en producción sin un Moodle de ensayo funcional y sin pasar las pruebas correspondientes. No activar servicios de pago. Una visita, una posición de reproducción o un checkpoint no equivalen a aprobación académica; los certificados siguen bloqueados hasta completar todos los requisitos de seguridad y evaluación.
+
+
+## 7. Implementación alpha incorporada — 25 de diciembre de 2026
+
+El plugin se ubica en `plugins/local/udo_media_progress`, la estructura del repositorio que Docker copia a Moodle como `public/local/udo_media_progress`. Contiene:
+
+- `db/install.xml`: tabla con usuario, curso, módulo, idnumber de recurso, hash de contenido, posición actual, posición máxima, duración, revisión y UUID del último checkpoint.
+- `db/services.php`: funciones AJAX de lectura y guardado.
+- `classes/local/media_access.php`: exige sesión autenticada, matrícula activa, Page visible, permiso de lectura y archivo audio/video almacenado dentro del mismo módulo.
+- `classes/local/progress_repository.php`: guardado por revisión compare-and-set, idempotencia de UUID y conservación del máximo alcanzado.
+- `amd/src/player.js`: checkpoint periódico, al pausar/buscar/finalizar/salir, reanudación explícita, reinicio explícito y resolución de conflicto multi-dispositivo.
+- `classes/privacy/provider.php`: metadatos, exportación y borrado de datos personales.
+
+Los constructores de audio de A1–C2 ahora agregan al reproductor los atributos `data-udo-media-progress`, `data-udo-media-resource` y `data-udo-media-contenthash`. La clave del recurso coincide con el idnumber de la actividad Moodle Page; el hash cambia cuando se sustituye el archivo y evita mezclar un progreso antiguo con un medio distinto.
+
+La cola offline conserva la revisión que se leyó originalmente del servidor. No se eleva la revisión al reconectar: si otro dispositivo ya guardó una versión más reciente, el servidor rechaza la escritura obsoleta y el reproductor pausa para ofrecer reanudar desde el checkpoint confirmado. Los checkpoints nunca cambian notas, intentos, entregas, finalización ni certificados.
+
+Se añadieron cuatro pruebas PHPUnit en `tests/progress_repository_test.php`: creación/lectura, rechazo de revisión atrasada, retroceso con máximo preservado e idempotencia. También se añadieron controles de construcción y de lectura estática. El archivo `amd/build/player.min.js` contiene el mismo fuente funcional que `amd/src/player.js` y todavía no se ha generado con Moodle Grunt; no se considera un build oficial.
+
+**No instalado ni probado en un Moodle real.** Faltan PHP lint, validación XMLDB, Moodle Grunt, ejecución PHPUnit, upgrade aislado, comprobación de filtrado HTML `data-*`, llamadas AJAX de usuario real, segundo dispositivo, pérdida/reconexión, exportación/borrado de privacidad y restauración de un backup con checkpoints. MED-01–MED-12 continúan como criterios obligatorios de liberación.
