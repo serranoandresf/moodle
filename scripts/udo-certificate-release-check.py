@@ -323,7 +323,7 @@ def main() -> int:
         "classes/hook_callbacks.php", "classes/local/media_access.php",
         "classes/local/progress_repository.php", "classes/external/get_progress.php",
         "classes/external/save_progress.php", "classes/privacy/provider.php",
-        "amd/src/player.js", "amd/build/player.min.js",
+        "amd/src/player.js", "amd/build/player.min.js", "tests/progress_repository_test.php",
     ]
     for relative in media_paths:
         require((media_plugin / relative).is_file(), f"media progress plugin file missing: {relative}", failures)
