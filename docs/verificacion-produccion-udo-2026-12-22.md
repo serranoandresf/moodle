@@ -496,6 +496,21 @@ La restauración de una copia con SHA-256 incorrecto falla durante el preflight,
 **Estado:** cambios solo en `security/customcert-5.2.16-readiness-2026-12-24`; sin merge, sin despliegue, sin cambios de base de datos o `moodledata`, sin costo adicional. Producción permanece en `main`. No ejecutar `moodle-restore` en producción durante esta fase.
 
 
+## 5.23. Salvaguardas de copias y restauración — 24 de diciembre de 2026
+
+Se comparó el script de copias de la rama candidata con el que permanece en `main`. La versión candidata añade validación del dump PostgreSQL con `pg_restore --list`, validación del paquete gzip/tar y un archivo lateral SHA-256. Ese hash solo compara los bytes del paquete con el sidecar alojado junto a él; no es una firma independiente ni protege contra quien pueda sustituir ambos objetos. La versión que sigue en producción no contiene esas nuevas validaciones ni el hash lateral; por ello no se debe asumir que las copias ya existentes cuentan con verificación criptográfica.
+
+**Hallazgo de seguridad:** la restauración destructiva ya exigía `MODO_RESTORE_CONFIRM=YES`, pero permitía continuar con una copia legada sin SHA-256 después de mostrar una advertencia. Se añadió una segunda barrera: si no se encuentra un hash verificable, el modo destructivo se rechaza salvo que se proporcione `MODO_ALLOW_UNVERIFIED_RESTORE=YES` además de la confirmación destructiva. La opción `--verify` no requiere esos consentimientos y distingue expresamente entre verificación estructural y verificación criptográfica. Un hash ausente no se presenta como hash válido.
+
+La restauración de una copia con SHA-256 incorrecto falla durante el preflight, antes de activar mantenimiento, borrar el esquema PostgreSQL o reemplazar `moodledata`. La ruta de recuperación de respaldos antiguos sigue siendo posible, pero solo mediante una doble confirmación consciente y tras comprobar la procedencia por un medio independiente.
+
+**Límite adicional:** el dump de PostgreSQL y el tar de `moodledata` se generan como operaciones separadas. Aun cuando ambos archivos sean legibles y el SHA-256 coincida con el sidecar, eso no demuestra autenticidad independiente ni que la base de datos y los archivos representen el mismo instante si hubo escrituras durante el empaquetado. La documentación nueva `docs/udo-backup-restore-acceptance.md` especifica pruebas para consistencia, archivos referenciados, restauración aislada, fallos intermedios y retención de las siete claves diarias.
+
+**Pruebas pendientes:** no se ha ejecutado el nuevo backup en producción, no se ha descargado ni calculado un hash de los objetos existentes, no se ha ejecutado `moodle-restore --verify` contra una copia real y no se ha restaurado nada en un entorno aislado. El script de comprobación estática se amplió, pero GitHub Actions todavía no devolvió una ejecución para el último commit. No se declara probado el proceso de recuperación.
+
+**Estado:** cambios solo en `security/customcert-5.2.16-readiness-2026-12-24`; sin merge, sin despliegue, sin cambios de base de datos o `moodledata`, sin costo adicional. Producción permanece en `main`. No ejecutar `moodle-restore` en producción durante esta fase.
+
+
 ## 5.24. Revisión cruzada del control estático — 24 de diciembre de 2026
 
 Se amplió `scripts/udo-certificate-release-check.py` para comprobar no solo la liberación de certificados, sino también la semántica de roles en la documentación, los límites de la matrícula automática A1–C2 y las barreras de respaldo/restauración.
@@ -562,3 +577,60 @@ La restauración de una copia con SHA-256 incorrecto falla durante el preflight,
 **Pruebas pendientes:** no se ha ejecutado el nuevo backup en producción, no se ha descargado ni calculado un hash de los objetos existentes, no se ha ejecutado `moodle-restore --verify` contra una copia real y no se ha restaurado nada en un entorno aislado. El script de comprobación estática se amplió, pero GitHub Actions todavía no devolvió una ejecución para el último commit. No se declara probado el proceso de recuperación.
 
 **Estado:** cambios solo en `security/customcert-5.2.16-readiness-2026-12-24`; sin merge, sin despliegue, sin cambios de base de datos o `moodledata`, sin costo adicional. Producción permanece en `main`. No ejecutar `moodle-restore` en producción durante esta fase.
+
+
+## 5.24. Revisión cruzada del control estático — 24 de diciembre de 2026
+
+Se amplió `scripts/udo-certificate-release-check.py` para comprobar no solo la liberación de certificados, sino también la semántica de roles en la documentación, los límites de la matrícula automática A1–C2 y las barreras de respaldo/restauración.
+
+La primera lectura cruzada encontró una aserción mal ubicada: buscaba los prerrequisitos finales Writing y Speaking en el constructor de certificados como si fueran agregados por una variable `$requiredids`. El código real los define en `umi_english_certificate_required_activity_ids()` mediante `$required[]`. Se corrigió el test para inspeccionar esa función auxiliar, que es la fuente real del conjunto de actividades obligatorias.
+
+Después de la corrección, se cotejaron mediante lectura de los archivos exactos de la rama **50 condiciones de código y documentación; las 50 coincidieron**. Además, se ejecutó localmente la batería `scripts/udo-backup-restore-test.py`: **5/5 pruebas pasaron** usando archivos tar.gz temporales y un `pg_restore` simulado. Se verificó que el archivo local de la prueba y el script `moodle-restore` tenían exactamente los mismos Git blob SHA que los archivos consultados en GitHub. También pasaron `python3 -m py_compile` y `bash -n` para esos dos archivos. No se accedió a PostgreSQL, `/var/moodledata` ni a respaldos reales. GitHub Actions sigue sin registrar ejecuciones para la rama; no se declara aprobado el lint de todos los PHP, el build Docker, PHPUnit ni una prueba funcional Moodle.
+
+**Estado:** lectura estática 50/50 y batería local aislada 5/5; CI de GitHub y pruebas de Moodle completo pendientes. Sin merge, despliegue ni cambios en Moodle de producción.
+
+
+
+## 5.25. Inventario real del bucket y horario del respaldo — 25 de diciembre de 2026
+
+Se consultó directamente el listado del bucket de producción Backups, sin descargar objetos ni modificar contenido. La raíz contiene siete objetos: moodle-Sat.tar.gz, moodle-Sun.tar.gz, moodle-Mon.tar.gz, moodle-Tue.tar.gz, moodle-Wed.tar.gz, moodle-Thu.tar.gz y moodle-Fri.tar.gz. Sus marcas UTC son diarias a las 03:00:04–03:00:05 desde el 19 hasta el 25 de diciembre de 2026. El objeto más reciente es moodle-Fri.tar.gz, actualizado el 25 de diciembre de 2026 a las 03:00:05 UTC, con 13.659.833 bytes.
+
+No aparece ningún objeto .sha256 en el bucket. Las siete copias son por tanto legadas sin sidecar. Se comprueba que existen y tienen tamaños aproximados de 13,64 MB; no se ha comprobado todavía la legibilidad del gzip, la estructura tar, el catálogo PostgreSQL ni la restauración de ninguna. No se debe afirmar que estas copias actuales están verificadas criptográficamente.
+
+La configuración efectiva de Railway mantiene el servicio Moodle en main, con el despliegue exitoso c0de8be3-e43e-4c7a-aabd-d26e9806130e (15 de diciembre de 2026), PostgreSQL operativo y un volumen de 500 MB montado en /var/moodledata. La rama main ejecuta desde railway-entrypoint.sh un ciclo de moodle cron cada 60 segundos y un bucle diario que llama moodle-backup a las 03:00 UTC. Las fechas observadas en el bucket coinciden con ese mecanismo. El encabezado del script candidato moodle-backup se corrigió para describir el uso diario del entrypoint además de la ejecución manual previa a cambios de riesgo.
+
+**Nueva prueba añadida y ejecutada localmente:** scripts/udo-backup-restore-test.py crea archivos tar.gz temporales, usa un ejecutable falso de pg_restore y prueba cinco casos sin conectarse a PostgreSQL ni acceder a /var/moodledata: verificación estructural sin sidecar, hash válido, hash alterado, rechazo de restauración legado sin doble autorización y rechazo sin confirmación principal. Las cinco pruebas pasaron en un entorno temporal, y se comprobó la identidad exacta de ambos archivos fuente mediante sus Git blob SHA. El workflow también incluye la batería, pero GitHub Actions todavía no ha registrado una ejecución para el último commit.
+
+**Estado:** solo lectura del inventario de producción y cambios en la rama candidata; ningún objeto se descargó o modificó, no se ejecutó restore ni --verify sobre datos reales, no se desplegó ni se generó costo adicional.
+
+
+
+## 5.26. Persistencia de posición multimedia — 25 de diciembre de 2026
+
+Se realizó una revisión estática de los seis constructores de Inglés A1–C2 y del auxiliar de audio A1. No se encontró ninguna etiqueta `<video>` en esos constructores. Los cursos A2–C2 generan reproductores HTML5 `<audio controls preload="none">`; el audio A1 se incorpora mediante un auxiliar separado. No se encontró un listener `timeupdate`, lectura/escritura de `currentTime`, uso de `localStorage`/`sessionStorage` como cola de reproducción, llamadas xAPI/SCORM/H5P, ni endpoint UDO para guardar checkpoints de audio. Tampoco se encontró captura de grabación de voz del estudiante mediante `getUserMedia` en esos archivos.
+
+Los constructores y el endurecimiento académico sí configuran seguimiento Moodle de páginas, cuestionarios, tareas, calificaciones, criterios de finalización y agregación ALL. Esto corresponde a registros de actividad, no a la posición del reproductor. La visita de una página puede habilitar el cuestionario como requisito de navegación, pero no demuestra comprensión ni aprobación. La reproducción de audio tampoco debe conceder un PASS ni emitir certificado.
+
+**Brecha confirmada en código:** el campus no demuestra actualmente que un estudiante pueda reanudar el audio desde el último segundo en otro dispositivo. Los constructores tampoco incluyen vídeos. No se debe presentar la ruta A1–C2 como una plataforma con vídeo o con reanudación exacta de medios hasta desarrollar y probar ese comportamiento.
+
+Se creó `docs/udo-media-progress-persistence-gap.md` con diseño de un plugin local `local_udo_media_progress`: guardar checkpoints del usuario autenticado en PostgreSQL, identificar contenido por versión/hash, sincronizar cada 10 segundos y al pausar/buscar/salir, usar el almacenamiento del navegador solo como cola offline temporal y no como fuente de verdad. Se añadieron doce pruebas MED-01–MED-12 para segundo dispositivo, caché borrada, desconexión, sesiones simultáneas, contenido cambiado, seguridad de usuario/recurso, y separación entre reproducción y calificación.
+
+**Estado:** solo documentación/diseño y un guard estático en la rama candidata. No se implementó el plugin, no se modificó el reproductor, no se añadieron vídeos ni grabaciones, no se probaron sesiones de alumnos reales ni la persistencia cross-device. Mantener el bloqueo de publicación de esta capacidad hasta aprobar y completar MED-01–MED-12.
+
+
+
+## 6. Pruebas pendientes para liberar el curso
+
+- Crear o designar una cuenta de prueba de estudiante ordinario y una cuenta de docente con permisos separados.
+- Probar matrícula, permisos, visibilidad y secuencia interna de cada unidad.
+- Registrar intentos fallidos y aprobados, entregar Writing, calificar con rúbrica, completar Speaking oral con evaluador y comprobar el registro.
+- Cerrar sesión y repetir la consulta desde otro navegador/dispositivo; verificar que intentos, entregas, notas, finalización y última actividad permanecen.
+- Verificar que el estudiante no pueda alterar notas ni acceder a claves docentes.
+- Restaurar una copia diaria en un entorno aislado y comparar cursos, usuarios ficticios, intentos, calificaciones, archivos y finalización.
+- Probar accesibilidad, móvil, audio, teclado, transcripciones y conexiones lentas.
+- Definir formalmente el prerequisito entre niveles y el procedimiento de recuperación/reintento para pruebas finales.
+- Conciliar los bancos y paquetes fuente con las actividades Moodle, respetando derechos, IDs y versiones.
+- Completar las aprobaciones académicas y jurídicas antes de cualquier afirmación de certificación oficial.
+
+
+
