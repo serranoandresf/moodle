@@ -375,7 +375,7 @@ def main() -> int:
             failures,
         )
         require(
-            "showServerConflict(serverState)" in player,
+            "showServerConflict = function(serverState)" in player and "showServerConflict(result)" in player,
             "media player must present an explicit resolution for multi-device conflicts",
             failures,
         )
