@@ -71,7 +71,7 @@ La verificación estructural sin hash no acredita integridad de bytes. Incluso c
 
 ## 5. Estado de ejecución
 
-No se ha ejecutado `moodle-backup` en producción desde este análisis, no se ha descargado ni validado el hash de las copias existentes, no se ha ejecutado `moodle-restore --verify` y no se ha restaurado ningún respaldo. La existencia de un objeto en el bucket y su tamaño no equivalen a una prueba de restauración.
+No se ha ejecutado `moodle-backup` en producción desde este análisis, no se ha descargado ni validado el hash de las copias existentes, no se ha ejecutado `moodle-restore --verify` sobre un objeto real y no se ha restaurado ningún respaldo. Sí se ejecutó localmente la batería aislada `scripts/udo-backup-restore-test.py`: 5/5 casos pasaron con archivos sintéticos y `pg_restore` simulado. Los archivos usados coincidieron exactamente con los Git blob SHA de la rama candidata. Esta prueba valida las barreras del script, no el contenido de las siete copias reales ni un restore completo de Moodle. La existencia de un objeto en el bucket y su tamaño no equivalen a una prueba de restauración.
 
 El script antiguo que permanece en `main` no incluye el hash lateral ni todas las verificaciones presentes en la rama candidata. Por eso las copias ya creadas pueden ser archivos legados sin SHA-256; la doble confirmación mantiene una vía explícita de compatibilidad sin tratarlos como verificados.
 
