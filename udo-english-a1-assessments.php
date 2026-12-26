@@ -1032,3 +1032,183 @@ function udo_english_a1_build_a14_assessments(stdClass $course): array {
     rebuild_course_cache($course->id, true);
     return $results;
 }
+
+/**
+ * Source-aligned written assessment package for A1.5 — Places and directions.
+ * The practice bank contains 50 multiple-choice and 10 short-answer items.
+ * The final objective quiz is supplementary and does not change level gates.
+ */
+function udo_english_a1_a15_question_sets(): array {
+    return [
+        'practice' => [
+            ["Which place has books for people to read?", ["library", "bank", "station"], 0, "A library has books."],
+            ["Which place is used for trains?", ["station", "supermarket", "clinic"], 0, "A train station is where trains arrive and leave."],
+            ["Where can you buy food?", ["supermarket", "library", "museum"], 0, "People buy food at a supermarket."],
+            ["Which place provides medical help?", ["hospital", "park", "bank"], 0, "A hospital provides medical care."],
+            ["What does corner mean?", ["esquina", "biblioteca", "estación"], 0, "Corner means esquina."],
+            ["What does street mean?", ["calle", "parque", "banco"], 0, "Street means calle."],
+            ["Which place is a public green space?", ["park", "pharmacy", "station"], 0, "A park is a public green space."],
+            ["Complete: There ___ a library near the station.", ["is", "are", "am"], 0, "Use there is with one singular place."],
+            ["Complete: There ___ two banks in the town.", ["are", "is", "be"], 0, "Use there are with plural places."],
+            ["Choose the correct sentence.", ["There is a park.", "There are a park.", "There park is."], 0, "Use there is with a singular countable noun."],
+            ["Choose the correct sentence.", ["There are three shops.", "There is three shops.", "There are a shop."], 0, "Use there are with plural nouns."],
+            ["Complete: There ___ a hospital in this town. (negative)", ["isn't", "aren't", "don't"], 0, "Use there isn't with a singular place."],
+            ["Complete: There ___ any cinemas here. (negative)", ["aren't", "isn't", "doesn't"], 0, "Use there aren't with plural places."],
+            ["Choose the correct question.", ["Is there a bank near here?", "Are there a bank near here?", "There is a bank near here?"], 0, "Use Is there with one place."],
+            ["Choose the correct question.", ["Are there any parks?", "Is there any parks?", "There are any parks?"], 0, "Use Are there with plural places."],
+            ["Choose the correct short answer: Is there a library? (yes)", ["Yes, there is.", "Yes, there are.", "Yes, it do."], 0, "Repeat is in the short answer."],
+            ["Choose the correct short answer: Are there any banks? (no)", ["No, there aren't.", "No, there isn't.", "No, they don't."], 0, "Repeat are in the negative short answer."],
+            ["Choose the correct question about location.", ["Where is the station?", "Where the station is?", "Where does the station?"], 0, "Use Where + is + singular place."],
+            ["Complete: There aren't ___ banks near the park.", ["any", "a", "an"], 0, "Use any in this negative plural structure."],
+            ["Choose the correct sentence.", ["There is a clinic behind the library.", "There are a clinic behind the library.", "There is clinic behind the library."], 0, "There is agrees with the singular noun clinic."],
+            ["The bank is ___ to the library.", ["next", "between", "behind of"], 0, "Next to means al lado de."],
+            ["The café is ___ the park and the station.", ["between", "opposite", "behind"], 0, "Between introduces two reference places."],
+            ["The supermarket is ___ the park, on the other side of the street.", ["opposite", "between", "in front"], 0, "Opposite means enfrente de."],
+            ["The garden is ___ the library.", ["behind", "between", "next"], 0, "Behind means detrás de."],
+            ["The bus is ___ front of the school.", ["in", "on", "at"], 0, "The full expression is in front of."],
+            ["Which phrase means cerca de?", ["near", "behind", "opposite"], 0, "Near means cerca de."],
+            ["Complete: The pharmacy is on the ___.", ["corner", "between", "straight"], 0, "On the corner describes a place at a street corner."],
+            ["Choose the correct sentence.", ["The shops are near the station.", "The shops is near the station.", "The shops be near the station."], 0, "Use are with a plural subject."],
+            ["Choose the correct sentence.", ["The library is next to the bank.", "The library are next to the bank.", "The library next to is the bank."], 0, "Use is with the singular subject library."],
+            ["What does Go straight mean?", ["Sigue derecho.", "Gira a la izquierda.", "Detente aquí."], 0, "Go straight means continue forward."],
+            ["What does Turn left mean?", ["Gira a la izquierda.", "Gira a la derecha.", "Cruza la calle."], 0, "Turn left means gira a la izquierda."],
+            ["What does Turn right mean?", ["Gira a la derecha.", "Sigue derecho.", "Entra a la biblioteca."], 0, "Turn right means gira a la derecha."],
+            ["Choose the correct imperative.", ["Cross the street.", "Crosses the street.", "To cross the street."], 0, "Use the base verb for an imperative."],
+            ["Choose the correct instruction.", ["Take the first street on the left.", "Takes the first street on the left.", "Taking first street left."], 0, "An imperative begins with the base verb take."],
+            ["Complete: Turn ___ at the corner.", ["left", "between", "near"], 0, "Left is a direction."],
+            ["Which phrase politely starts a request for help?", ["Excuse me.", "Go straight.", "Behind the bank."], 0, "Excuse me is a polite way to get someone's attention."],
+            ["Choose the question that asks for a route.", ["How do I get to the library?", "How many books are there?", "What time is lunch?"], 0, "How do I get to…? asks for directions."],
+            ["Choose the polite question.", ["Can you help me, please?", "Help me now.", "You help me."], 0, "Can you help me, please? is polite."],
+            ["In the unit dialogue, which place does the visitor ask for first?", ["the library", "the hospital", "the supermarket"], 0, "The visitor first asks if there is a library near here."],
+            ["In the unit dialogue, what direction is given first?", ["Go straight.", "Turn right.", "Cross the bridge."], 0, "The first instruction is Go straight on this street."],
+            ["In the unit dialogue, where is the library?", ["next to the bank", "behind the station", "opposite the park"], 0, "The dialogue says the library is next to the bank."],
+            ["In the unit dialogue, what is between the park and the station?", ["the supermarket", "the library", "the hospital"], 0, "The supermarket is between the park and the station."],
+            ["In My town, how many banks are there?", ["two", "one", "three"], 0, "The reading says there are two banks."],
+            ["In My town, where is the supermarket?", ["opposite the park", "behind the station", "next to the hospital"], 0, "The reading says the supermarket is opposite the park."],
+            ["In River Town, where is the clinic?", ["behind the library", "opposite the station", "between the bank and park"], 0, "The River Town reading places the clinic behind the library."],
+            ["In River Town, where is the museum?", ["on the corner of King Street and Green Road", "behind the library", "next to the supermarket"], 0, "The reading says the museum is on that corner."],
+            ["Choose the correct order for directions.", ["Go straight. Turn left. Stop at the library.", "Stop at the library. Go straight. Turn left.", "Turn left. Stop. Go straight to the start."], 0, "Directions should be given in the order someone follows them."],
+            ["Which is a safe fictional writing topic for this unit?", ["directions from a station to a library", "your exact home address", "the route to your home"], 0, "Use public places in an imaginary town and keep home details private."],
+            ["Choose the correct sentence.", ["There isn't a hospital, but there is a clinic.", "There aren't a hospital, but there are a clinic.", "There isn't any hospital, but there are a clinic."], 0, "Use isn't with one singular place and is with one clinic."],
+            ["Complete: Excuse me, where ___ the library?", ["is", "are", "do"], 0, "Use is with the singular place library."],
+            ["Complete: There ___ two banks next to the library.", ["are", "is", "be"], 0, "Use are with two banks."],
+            ["Complete: There ___ a park near the station.", ["is", "are", "do"], 0, "Use is with a singular place."],
+            ["Complete: The café is ___ the bank and the park.", ["between", "opposite of", "next"], 0, "Use between with two reference places.", "shortanswer"],
+            ["Complete: The library is next ___ the bank.", ["to"], 0, "The fixed expression is next to.", "shortanswer"],
+            ["Complete: There ___ two supermarkets in the town.", ["are"], 0, "Use are with plural places.", "shortanswer"],
+            ["Complete: ___ there a hospital near here?", ["Is"], 0, "Use Is there with one singular place.", "shortanswer"],
+            ["Complete: There aren't ___ parks in this area.", ["any"], 0, "Use any in a negative plural sentence.", "shortanswer"],
+            ["Complete: Turn ___ at the corner.", ["left"], 0, "Left is one direction.", "shortanswer"],
+            ["Complete: Go ___. Do not turn left or right.", ["straight"], 0, "Go straight means continue forward.", "shortanswer"],
+            ["Complete: The pharmacy is ___ the bank and the café.", ["between"], 0, "Between introduces two places.", "shortanswer"],
+            ["Complete: Excuse me, how do I get ___ the library?", ["to"], 0, "The expression is get to a place.", "shortanswer"],
+            ["Write the English word for esquina.", ["corner"], 0, "Corner means esquina.", "shortanswer"],
+        ],
+        'final' => [
+            ["Which place has books?", ["library", "station", "bank"], 0, "A library has books."],
+            ["Complete: There ___ a park near the station.", ["is", "are", "be"], 0, "Use there is with a singular place."],
+            ["Complete: There ___ two banks in the town.", ["are", "is", "am"], 0, "Use there are with plural places."],
+            ["Choose the correct negative.", ["There isn't a hospital.", "There aren't a hospital.", "There don't a hospital."], 0, "Use there isn't with one place."],
+            ["Choose the correct question.", ["Is there a supermarket?", "Are there a supermarket?", "There is a supermarket?"], 0, "Use Is there with a singular place."],
+            ["Choose the correct short answer: Are there any parks? (yes)", ["Yes, there are.", "Yes, there is.", "Yes, they do."], 0, "Repeat are in the short answer."],
+            ["The library is ___ to the bank.", ["next", "between", "behind of"], 0, "Next to means al lado de."],
+            ["The café is ___ the park and the station.", ["between", "opposite", "behind"], 0, "Between refers to two places."],
+            ["The supermarket is ___ the park, across the street.", ["opposite", "behind", "between"], 0, "Opposite means enfrente de."],
+            ["Choose the correct sentence.", ["The shops are near the station.", "The shops is near the station.", "The shops be near the station."], 0, "Use are with plural places."],
+            ["What does Go straight mean?", ["Sigue derecho.", "Gira a la derecha.", "Detente."], 0, "Go straight means continue forward."],
+            ["Choose the correct imperative.", ["Turn left at the corner.", "Turns left at the corner.", "To turn left at the corner."], 0, "Use the base verb in an imperative."],
+            ["Which question asks how to reach a place?", ["How do I get to the library?", "How many libraries are there?", "Where do you live?"], 0, "How do I get to…? asks for directions."],
+            ["In the unit dialogue, where is the library?", ["next to the bank", "opposite the park", "behind the station"], 0, "The dialogue says next to the bank."],
+            ["In the unit dialogue, what is between the park and the station?", ["the supermarket", "the library", "the bank"], 0, "The supermarket is between the park and the station."],
+            ["In My town, what is opposite the park?", ["the supermarket", "the hospital", "the school"], 0, "The reading says the supermarket is opposite the park."],
+            ["In River Town, where is the clinic?", ["behind the library", "next to the station", "opposite the park"], 0, "The clinic is behind the library."],
+            ["Choose the polite opening.", ["Excuse me.", "Turn right.", "There are two banks."], 0, "Excuse me is a polite opening."],
+            ["Choose the correct phrase.", ["Can you help me, please?", "Can you to help me?", "You can helps me?"], 0, "Can + subject + base verb forms the question."],
+            ["Which place is safe to use as the start of a fictional route?", ["a public station", "your real home address", "your private front door"], 0, "Use public places and fictional routes."],
+        ],
+    ];
+}
+
+/**
+ * Ensure the A1.5 supplementary quizzes without rebuilding any existing attempts.
+ * These quizzes do not alter the existing A1 level completion criteria.
+ */
+function udo_english_a1_build_a15_assessments(stdClass $course): array {
+    global $DB, $USER;
+
+    if (!function_exists('udo_english_a1_build_one_quiz')) {
+        throw new coding_exception('The shared Moodle quiz builder is not loaded for A1.5.');
+    }
+
+    $sets = udo_english_a1_a15_question_sets();
+    $specs = [
+        'practice' => [
+            'idnumber' => 'UDO-ENG-A1-A15-Q-PRACTICE',
+            'name' => 'A1.5 — Banco de práctica (50 preguntas + 10 respuestas breves)',
+            'intro' => '<p>Práctica formativa de Places and directions. Incluye 50 preguntas de selección múltiple y 10 respuestas breves sobre lugares de la ciudad, there is/are, preposiciones, imperativos y direcciones. Usa únicamente ubicaciones ficticias en los ejercicios.</p>',
+            'passmark' => null,
+            'perpage' => 5,
+        ],
+        'final' => [
+            'idnumber' => 'UDO-ENG-A1-A15-Q-FINAL',
+            'name' => 'A1.5 — Evaluación objetiva complementaria (20 preguntas)',
+            'intro' => '<p>Evaluación escrita complementaria de Places and directions. La referencia provisional de pilotaje es 80/100 (16 de 20). Esta prueba no mide por sí sola Listening, Speaking ni el dominio integral del nivel A1. Los umbrales requieren calibración y aprobación académica.</p>',
+            'passmark' => 80,
+            'perpage' => 5,
+        ],
+    ];
+
+    $previoususer = $USER;
+    $USER = get_admin();
+    $results = [];
+    try {
+        foreach ($specs as $key => $spec) {
+            $questions = $sets[$key];
+            $existingcm = $DB->get_record('course_modules', [
+                'course' => $course->id,
+                'idnumber' => $spec['idnumber'],
+            ], 'id,instance', IGNORE_MISSING);
+
+            if ($existingcm) {
+                // Never rebuild a quiz that may contain real student attempts.
+                $existingquiz = $DB->get_record('quiz', ['id' => $existingcm->instance], 'id', MUST_EXIST);
+                $actual = (int)$DB->count_records('quiz_slots', ['quizid' => $existingquiz->id]);
+                if ($actual !== count($questions)) {
+                    throw new coding_exception(
+                        'A1.5 quiz ' . $spec['idnumber'] . ' has ' . $actual
+                        . ' questions; expected ' . count($questions)
+                        . '. Existing attempts and slots were not changed.'
+                    );
+                }
+                $results[$key] = ['cmid' => (int)$existingcm->id, 'questions' => $actual, 'created' => false];
+                continue;
+            }
+
+            $built = udo_english_a1_build_one_quiz(
+                $course,
+                5,
+                $spec['idnumber'],
+                $spec['name'],
+                $spec['intro'],
+                $questions,
+                $spec['passmark'],
+                $spec['perpage']
+            );
+            if ((int)$built['questions'] !== count($questions)) {
+                throw new coding_exception(
+                    'A1.5 quiz ' . $spec['idnumber'] . ' imported '
+                    . $built['questions'] . ' questions; expected ' . count($questions)
+                    . '. Do not publish this activity until the question bank is repaired.'
+                );
+            }
+            $results[$key] = ['cmid' => (int)$built['cmid'], 'questions' => (int)$built['questions'], 'created' => true];
+            mtrace('udo: A1.5 ' . $key . ' quiz ready; questions=' . $built['questions']
+                . '; pass=' . ($spec['passmark'] === null ? 'attempt recorded' : $spec['passmark'] . '%') . '.');
+        }
+    } finally {
+        $USER = $previoususer;
+    }
+
+    rebuild_course_cache($course->id, true);
+    return $results;
+}
