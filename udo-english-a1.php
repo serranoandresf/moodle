@@ -1685,6 +1685,316 @@ mtrace('udo: A1.4 seven-lesson sequence ensured; created=' . $englisha14pagescre
     . '; errors=' . $englisha14pageerrors . '.');
 
 
+
+$a15lessonpages = [
+    [
+        'idnumber' => 'UDO-ENG-A1-U05-L01',
+        'name' => 'A1.5 · Lección 1 — Places in town',
+        'intro' => 'Vocabulario de lugares y servicios de la ciudad.',
+        'html' => <<<'HTML'
+<h2>Lesson 1 — Places in town</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> reconocer lugares públicos y decir dónde están en una ciudad imaginaria.</p>
+<h3>1. Places and services</h3>
+<table><thead><tr><th>English</th><th>Español</th><th>Example</th></tr></thead><tbody>
+<tr><td>bank</td><td>banco</td><td>The bank is on Main Street.</td></tr>
+<tr><td>train station / bus station</td><td>estación de tren / autobús</td><td>The station is near the park.</td></tr>
+<tr><td>library</td><td>biblioteca</td><td>I read books at the library.</td></tr>
+<tr><td>park</td><td>parque</td><td>There is a park in the town.</td></tr>
+<tr><td>hospital / clinic</td><td>hospital / clínica</td><td>The clinic is next to the bank.</td></tr>
+<tr><td>supermarket</td><td>supermercado</td><td>We buy food at the supermarket.</td></tr>
+<tr><td>school</td><td>escuela</td><td>The school is opposite the park.</td></tr>
+<tr><td>restaurant / café</td><td>restaurante / café</td><td>There is a café near the station.</td></tr>
+<tr><td>museum</td><td>museo</td><td>The museum is on King Street.</td></tr>
+<tr><td>pharmacy</td><td>farmacia</td><td>The pharmacy is between the bank and the café.</td></tr>
+</tbody></table>
+<h3>2. Street words</h3>
+<p><em>street</em> = calle; <em>road</em> = vía/carretera; <em>corner</em> = esquina; <em>traffic lights</em> = semáforo; <em>crossroads</em> = cruce; <em>bridge</em> = puente; <em>square</em> = plaza. Example: <em>Turn left at the corner.</em></p>
+<h3>3. Ask what is in a town</h3>
+<ul><li><em>Is there a library?</em> — <em>Yes, there is.</em></li><li><em>Are there any banks?</em> — <em>Yes, there are two.</em></li><li><em>Is there a hospital?</em> — <em>No, there isn't. There is a clinic.</em></li></ul>
+<h3>4. Read a simple town description</h3>
+<blockquote><p>Green Town is small. There is a park near the station. There is a library on Main Street. There are two banks. There is a supermarket opposite the park. There isn't a hospital, but there is a clinic.</p></blockquote>
+<h3>5. Guided practice</h3>
+<ol><li>Name three places where people can go in a town.</li><li>Which place has books: a library or a bank?</li><li>Which place sells food: a supermarket or a station?</li><li>Complete: There is a ______ near the station. (park / parks)</li><li>Write one sentence about an imaginary town.</li></ol>
+<h3>6. Independent practice</h3>
+<p>Choose a fictional town name. List six public places in it and write three simple sentences describing the places. Do not use your real address or describe how to reach your home.</p>
+<h3>7. Check your learning</h3>
+<p>Can you recognize at least eight places in town? Can you say which place has books, sells food or provides medical help? Review the table and repeat each word aloud.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U05-L02',
+        'name' => 'A1.5 · Lección 2 — There is and there are',
+        'intro' => 'Describir la existencia de lugares con there is/there are.',
+        'html' => <<<'HTML'
+<h2>Lesson 2 — There is and there are</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> describir los lugares que existen en una ciudad usando singular y plural.</p>
+<h3>1. There is with one place</h3>
+<p>Usa <em>there is</em> con un sustantivo singular: <em>There is a library. There is a park near the station. There is an old museum.</em> La forma corta es <em>there's</em>.</p>
+<h3>2. There are with two or more places</h3>
+<p>Usa <em>there are</em> con sustantivos plurales: <em>There are two banks. There are three cafés on this street.</em></p>
+<table><thead><tr><th>Singular</th><th>Plural</th></tr></thead><tbody>
+<tr><td>There is a park.</td><td>There are two parks.</td></tr>
+<tr><td>There is a bank.</td><td>There are three banks.</td></tr>
+<tr><td>There is a library.</td><td>There are two libraries.</td></tr>
+</tbody></table>
+<h3>3. Negative forms</h3>
+<p>Para decir que algo no existe en el lugar, usa <em>there isn't</em> con singular y <em>there aren't</em> con plural: <em>There isn't a hospital. There aren't any cinemas.</em></p>
+<h3>4. Any in negative plural statements</h3>
+<p>En frases negativas plurales, <em>any</em> es frecuente: <em>There aren't any banks near the park.</em> La frase <em>There are no banks near the park</em> también es correcta, pero practica primero la estructura con <em>aren't any</em>.</p>
+<h3>5. Compare the subject</h3>
+<p>No uses <em>there is</em> con un plural ni <em>there are</em> con un singular: <em>There is a school</em>; <em>There are two schools</em>.</p>
+<h3>6. Guided practice</h3>
+<ol><li>______ a library near here. (There is / There are)</li><li>There ______ two parks in the town. (is / are)</li><li>Complete: There ______ a hospital. (isn't / aren't)</li><li>Complete: There aren't ______ banks on this street. (any / a)</li><li>Correct: There is two supermarkets.</li></ol>
+<h3>7. Independent practice</h3>
+<p>Describe an imaginary town in five sentences. Include at least three affirmative sentences and one negative sentence. Use <em>there is</em> once, <em>there are</em> twice, and <em>there isn't</em> or <em>there aren't</em> once.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U05-L03',
+        'name' => 'A1.5 · Lección 3 — Questions with is there and are there',
+        'intro' => 'Preguntar por la existencia y responder brevemente.',
+        'html' => <<<'HTML'
+<h2>Lesson 3 — Questions with Is there and Are there?</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> preguntar si un lugar existe y responder con yes/no short answers.</p>
+<h3>1. Questions with a singular noun</h3>
+<p>Coloca <em>is</em> al inicio: <em>Is there a bank near here?</em> — <em>Yes, there is.</em> / <em>No, there isn't.</em></p>
+<h3>2. Questions with plural nouns</h3>
+<p>Coloca <em>are</em> al inicio: <em>Are there any parks in the town?</em> — <em>Yes, there are.</em> / <em>No, there aren't.</em></p>
+<table><thead><tr><th>Question</th><th>Yes</th><th>No</th></tr></thead><tbody>
+<tr><td>Is there a library?</td><td>Yes, there is.</td><td>No, there isn't.</td></tr>
+<tr><td>Are there any banks?</td><td>Yes, there are.</td><td>No, there aren't.</td></tr>
+</tbody></table>
+<h3>3. Ask where a place is</h3>
+<p>Usa <em>Where is the station?</em> para preguntar por un lugar conocido. Usa <em>Where are the shops?</em> para preguntar por varios. La palabra interrogativa va antes del verbo <em>be</em>.</p>
+<h3>4. Polite questions</h3>
+<ul><li><em>Excuse me, is there a library near here?</em></li><li><em>Excuse me, are there any cafés on this street?</em></li><li><em>Can you help me, please?</em></li></ul>
+<p>Comienza con <em>Excuse me</em> cuando necesitas llamar la atención de una persona desconocida de manera amable.</p>
+<h3>5. Guided practice</h3>
+<ol><li>______ there a supermarket? (Is / Are)</li><li>______ there any parks? (Is / Are)</li><li>Answer: Is there a library? (yes)</li><li>Answer: Are there any hospitals? (no)</li><li>Put in order: there / a bank / is / near here?</li></ol>
+<h3>6. Independent practice</h3>
+<p>Write six questions about an imaginary town: three with <em>Is there</em> and three with <em>Are there</em>. Add a short answer to each one. Use fictional public places.</p>
+<h3>7. Self-check</h3>
+<p>For one place, start with <em>Is there</em>. For two or more places, start with <em>Are there</em>. Check that your short answer repeats the same form: <em>Yes, there is</em> or <em>No, there aren't</em>.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U05-L04',
+        'name' => 'A1.5 · Lección 4 — Prepositions of place',
+        'intro' => 'Ubicar lugares con next to, between, opposite y otras preposiciones.',
+        'html' => <<<'HTML'
+<h2>Lesson 4 — Prepositions of place</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> explicar la ubicación de un lugar con preposiciones frecuentes.</p>
+<h3>1. Key prepositions</h3>
+<table><thead><tr><th>English</th><th>Español</th><th>Example</th></tr></thead><tbody>
+<tr><td>next to</td><td>al lado de</td><td>The bank is next to the library.</td></tr>
+<tr><td>between</td><td>entre dos lugares</td><td>The café is between the bank and the park.</td></tr>
+<tr><td>opposite</td><td>enfrente de</td><td>The supermarket is opposite the station.</td></tr>
+<tr><td>in front of</td><td>delante de</td><td>The bus is in front of the school.</td></tr>
+<tr><td>behind</td><td>detrás de</td><td>The garden is behind the library.</td></tr>
+<tr><td>near</td><td>cerca de</td><td>The park is near the station.</td></tr>
+<tr><td>on the corner</td><td>en la esquina</td><td>The pharmacy is on the corner.</td></tr>
+</tbody></table>
+<h3>2. Use is with a singular place</h3>
+<p>El modelo es <strong>place + is + preposition + place</strong>: <em>The library is next to the bank.</em> / <em>The café is opposite the park.</em></p>
+<h3>3. Use are with plural places</h3>
+<p>Con un sujeto plural, usa <em>are</em>: <em>The shops are near the station.</em> / <em>The banks are on Main Street.</em></p>
+<h3>4. Between needs two reference points</h3>
+<p><em>Between</em> normalmente presenta los dos lugares de referencia con <em>and</em>: <em>The café is between the park and the station.</em></p>
+<h3>5. Guided practice</h3>
+<ol><li>The library is ______ the bank and the park. (between / under)</li><li>The supermarket is ______ the school. It is on the other side of the street. (opposite / behind)</li><li>The café is ______ to the station. (next / between)</li><li>Complete: The shops ______ near the park. (is / are)</li><li>Write a sentence using behind.</li></ol>
+<h3>6. Independent practice</h3>
+<p>Imagine a simple street with a library, a bank, a park, a café and a station. Write five sentences describing where the places are. Use five different prepositions and keep all locations fictional and public.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U05-L05',
+        'name' => 'A1.5 · Lección 5 — Imperatives for directions',
+        'intro' => 'Dar instrucciones sencillas para caminar por la ciudad.',
+        'html' => <<<'HTML'
+<h2>Lesson 5 — Imperatives for directions</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> dar instrucciones sencillas usando imperativos para guiar a una persona entre lugares públicos.</p>
+<h3>1. Direction verbs</h3>
+<table><thead><tr><th>Expression</th><th>Español</th><th>Example</th></tr></thead><tbody>
+<tr><td>Go straight.</td><td>Sigue derecho.</td><td>Go straight for one block.</td></tr>
+<tr><td>Turn left.</td><td>Gira a la izquierda.</td><td>Turn left at the corner.</td></tr>
+<tr><td>Turn right.</td><td>Gira a la derecha.</td><td>Turn right at the traffic lights.</td></tr>
+<tr><td>Cross the street.</td><td> cruza la calle.</td><td>Cross the street carefully.</td></tr>
+<tr><td>Take the first street.</td><td>Toma la primera calle.</td><td>Take the first street on the left.</td></tr>
+<tr><td>Stop here.</td><td>Detente aquí.</td><td>Stop in front of the library.</td></tr>
+</tbody></table>
+<h3>2. Imperative form</h3>
+<p>Para dar una instrucción, usa el verbo en forma base al comienzo: <em>Go straight. Turn left. Cross the street.</em> No agregues <em>-s</em> ni uses <em>to</em> después del verbo en estas instrucciones.</p>
+<h3>3. Add a landmark</h3>
+<p>Una referencia pública facilita la ruta: <em>Turn left at the bank.</em> / <em>Go straight to the station.</em> / <em>The library is next to the park.</em></p>
+<h3>4. Make the route clear</h3>
+<p>Divide la ruta en pasos cortos y en orden. Usa primero una instrucción y después la siguiente: <em>Go straight. Turn right at the corner. The bank is on your left.</em></p>
+<h3>5. Guided practice</h3>
+<ol><li>Choose: Go straight / Goes straight.</li><li>Complete: Turn ______ at the corner. (left / between)</li><li>Put in order: left / turn / at / the bank.</li><li>Correct: To turn right at the station.</li><li>Write two instructions to reach a library from a park.</li></ol>
+<h3>6. Independent practice</h3>
+<p>Draw a small imaginary map with four public places. Write four numbered directions from the station to the library. Use <em>go straight</em>, <em>turn left/right</em> and at least one landmark. Do not draw or describe your real home route.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U05-L06',
+        'name' => 'A1.5 · Lección 6 — Asking for and giving directions',
+        'intro' => 'Conversaciones breves para pedir y dar indicaciones.',
+        'html' => <<<'HTML'
+<h2>Lesson 6 — Asking for and giving directions</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> pedir indicaciones de manera cortés y comprender una ruta con referencias públicas.</p>
+<h3>1. Ask for help</h3>
+<ul><li><em>Excuse me, where is the library?</em></li><li><em>Is there a supermarket near here?</em></li><li><em>How do I get to the station?</em></li><li><em>Can you help me, please?</em></li></ul>
+<h3>2. Give a simple route</h3>
+<ul><li><em>Go straight on this street.</em></li><li><em>Turn left at the corner.</em></li><li><em>Take the second street on the right.</em></li><li><em>It's next to the bank.</em></li></ul>
+<h3>3. Model dialogue</h3>
+<table><thead><tr><th>Speaker</th><th>Dialogue</th></tr></thead><tbody>
+<tr><td>A</td><td>Excuse me. Is there a library near here?</td></tr>
+<tr><td>B</td><td>Yes. Go straight on this street. Turn left at the corner. The library is next to the bank.</td></tr>
+<tr><td>A</td><td>Thank you. Is there a supermarket too?</td></tr>
+<tr><td>B</td><td>Yes, there is. It's between the park and the station.</td></tr>
+</tbody></table>
+<h3>4. Listen for landmarks and turns</h3>
+<p>Al escuchar, identifica primero el destino (library, supermarket), luego las instrucciones (go straight, turn left) y finalmente el punto de referencia (bank, park, station). No supongas calles o pasos que el hablante no menciona.</p>
+<h3>5. Guided practice</h3>
+<ol><li>What place does the visitor ask for?</li><li>Which direction does the speaker give first?</li><li>Where is the library?</li><li>What two places is the supermarket between?</li><li>Which phrase is polite at the beginning of a request?</li></ol>
+<h3>6. Independent practice</h3>
+<p>Write a conversation of six to eight lines. One person asks how to get to a library; the other gives three simple instructions and one landmark. Add a polite opening and a thank-you. Use an imaginary town only.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U05-L07',
+        'name' => 'A1.5 · Lección 7 — Read, listen and navigate an imaginary town',
+        'intro' => 'Integración de lectura, escucha, instrucciones y descripción de lugares.',
+        'html' => <<<'HTML'
+<h2>Lesson 7 — Read, listen and navigate an imaginary town</h2>
+<p><strong>Tiempo orientativo:</strong> 90–110 minutos. <strong>Resultado:</strong> comprender una descripción de ciudad y explicar una ruta sencilla entre lugares públicos.</p>
+<h3>1. Reading — A walk in River Town</h3>
+<blockquote><p>River Town is a small town. There is a train station on King Street. There is a park opposite the station. There are two banks next to the library. There is a supermarket between the park and the bus station. There isn't a hospital, but there is a clinic behind the library. The museum is on the corner of King Street and Green Road. On Saturday, visitors walk to the park and buy food at the supermarket.</p></blockquote>
+<h3>2. Reading comprehension</h3>
+<ol><li>Where is the train station?</li><li>What is opposite the station?</li><li>How many banks are there?</li><li>Where is the supermarket?</li><li>Is there a hospital?</li><li>Where is the clinic?</li><li>Where is the museum?</li></ol>
+<p>Responde en inglés con frases cortas y usa la lectura para verificar cada dato.</p>
+<h3>3. Listening — Asking for directions</h3>
+<p>Abre la página principal de A1.5 y reproduce el diálogo. Escucha una vez para identificar el destino. En la segunda escucha, anota las instrucciones en orden. En la tercera escucha, repite las expresiones de dirección y los lugares de referencia.</p>
+<p><!-- UDO_A15_OVERVIEW_LINK --></p>
+<p>La reproducción del audio es práctica formativa; no constituye por sí sola una calificación de Listening.</p>
+<h3>4. Writing — Directions in an imaginary town</h3>
+<p>Escribe <strong>5–7 oraciones sencillas</strong> dando direcciones en una ciudad imaginaria. Empieza en un lugar público, por ejemplo la estación, indica cómo llegar a una biblioteca y describe dónde está un segundo lugar. Usa <em>there is/there are</em>, preposiciones de lugar e imperativos. No incluyas tu dirección real ni una ruta hacia tu casa.</p>
+<h3>5. Revising your directions</h3>
+<ul><li>¿Escribí entre cinco y siete oraciones?</li><li>¿Usé there is con singular y there are con plural?</li><li>¿Incluí al menos dos preposiciones?</li><li>¿Usé imperativos como Go straight o Turn left?</li><li>¿Mi mapa y mis instrucciones usan lugares ficticios?</li></ul>
+<h3>6. Speaking — individual practice</h3>
+<p>Practica durante 45–60 segundos dando indicaciones desde un lugar público hasta una biblioteca y después hasta otro lugar público imaginario. Utiliza <em>Go straight, turn left/right, next to, opposite</em> o <em>between</em>. Esta es una práctica de autoestudio, no una evaluación oral calificada.</p>
+<h3>7. Unit project and assessment</h3>
+<p>Dibuja un mapa pequeño de una ciudad imaginaria con seis lugares públicos. Escribe una descripción de cinco a siete oraciones y una ruta desde la estación a la biblioteca. Practica explicar la ruta en voz alta. Después completa el banco de práctica A1.5 y la evaluación objetiva complementaria. El logro integral A1 sigue dependiendo de las evidencias de las cuatro destrezas en la evaluación final del nivel.</p>
+HTML,
+    ],
+];
+
+$englisha15overviewcm = $DB->get_record('course_modules', [
+    'course' => $englishcourse->id,
+    'idnumber' => 'UDO-ENG-A1-U05',
+], 'id', IGNORE_MISSING);
+if ($englisha15overviewcm) {
+    $englisha15url = $CFG->wwwroot . '/mod/page/view.php?id=' . (int)$englisha15overviewcm->id;
+    $englisha15link = '<p><a href="' . s($englisha15url) . '">Abrir la página principal de A1.5 y escuchar el diálogo de Listening</a>.</p>';
+    $a15lessonpages[6]['html'] = str_replace('<!-- UDO_A15_OVERVIEW_LINK -->', $englisha15link, $a15lessonpages[6]['html']);
+}
+
+$englisha15pagescreated = 0;
+$englisha15pagesupdated = 0;
+$englisha15pageerrors = 0;
+foreach ($a15lessonpages as $lesson) {
+    $idnumber = $lesson['idnumber'];
+    $marker = '<!-- UDO_A15_CONTENT_' . substr($idnumber, -3) . '_V1 -->';
+    $existingcm = $DB->get_record('course_modules', [
+        'course' => $englishcourse->id,
+        'idnumber' => $idnumber,
+    ], 'id,instance', IGNORE_MISSING);
+
+    if (!$existingcm) {
+        $moduleinfo = (object)[
+            'modulename' => 'page',
+            'module' => (int)$englishpagemodule->id,
+            'course' => (int)$englishcourse->id,
+            'section' => 5,
+            'name' => $lesson['name'],
+            'intro' => $lesson['intro'],
+            'introformat' => FORMAT_HTML,
+            'content' => $marker . "\n" . $lesson['html'],
+            'contentformat' => FORMAT_HTML,
+            'display' => RESOURCELIB_DISPLAY_AUTO,
+            'printintro' => 0,
+            'printlastmodified' => 0,
+            'revision' => 1,
+            'legacyfiles' => 0,
+            'visible' => 1,
+            'visibleoncoursepage' => 1,
+            'completion' => COMPLETION_VIEWED,
+            'completionview' => 1,
+            'completionexpected' => 0,
+            'cmidnumber' => $idnumber,
+            'groupmode' => 0,
+            'groupingid' => 0,
+            'showdescription' => 0,
+        ];
+        try {
+            add_moduleinfo($moduleinfo, $englishcourse);
+            $englisha15pagescreated++;
+        } catch (Throwable $e) {
+            $englisha15pageerrors++;
+            mtrace('udo: unable to create A1.5 lesson page ' . $idnumber . ': ' . $e->getMessage());
+            continue;
+        }
+    } else {
+        $existingpage = $DB->get_record('page', ['id' => $existingcm->instance], '*', IGNORE_MISSING);
+        if ($existingpage && strpos((string)$existingpage->content, $marker) === false) {
+            // Preserve any previously authored page content and append this version once.
+            $existingpage->content = rtrim((string)$existingpage->content) . "\n\n" . $marker . "\n" . $lesson['html'];
+            $existingpage->revision = (int)$existingpage->revision + 1;
+            $existingpage->timemodified = time();
+            $DB->update_record('page', $existingpage);
+            $englisha15pagesupdated++;
+        }
+    }
+}
+
+$englisha15indexmarker = '<!-- UDO_A1_5_LESSON_INDEX_V1 -->';
+$englisha15basecm = $DB->get_record('course_modules', [
+    'course' => $englishcourse->id,
+    'idnumber' => 'UDO-ENG-A1-U05',
+], 'id,instance', IGNORE_MISSING);
+if ($englisha15basecm) {
+    $englisha15basepage = $DB->get_record('page', ['id' => $englisha15basecm->instance], '*', IGNORE_MISSING);
+    if ($englisha15basepage && strpos((string)$englisha15basepage->content, $englisha15indexmarker) === false) {
+        $links = '';
+        foreach ($a15lessonpages as $lesson) {
+            $lessoncm = $DB->get_record('course_modules', [
+                'course' => $englishcourse->id,
+                'idnumber' => $lesson['idnumber'],
+            ], 'id', IGNORE_MISSING);
+            if ($lessoncm) {
+                $url = $CFG->wwwroot . '/mod/page/view.php?id=' . (int)$lessoncm->id;
+                $links .= '<li><a href="' . s($url) . '">' . format_string($lesson['name']) . '</a></li>';
+            }
+        }
+        if ($links !== '') {
+            $englisha15basepage->content = rtrim((string)$englisha15basepage->content)
+                . "\n\n" . $englisha15indexmarker
+                . '<h3>Ruta completa de la unidad A1.5</h3><p>Estudia las siete lecciones en orden, escucha el diálogo y completa las actividades de práctica y evaluación.</p><ol>'
+                . $links . '</ol>';
+            $englisha15basepage->revision = (int)$englisha15basepage->revision + 1;
+            $englisha15basepage->timemodified = time();
+            $DB->update_record('page', $englisha15basepage);
+            $englisha15pagesupdated++;
+        }
+    }
+}
+if ($englisha15pagescreated > 0 || $englisha15pagesupdated > 0) {
+    rebuild_course_cache($englishcourse->id, true);
+}
+mtrace('udo: A1.5 seven-lesson sequence ensured; created=' . $englisha15pagescreated
+    . '; appended=' . $englisha15pagesupdated
+    . '; errors=' . $englisha15pageerrors . '.');
+
+
 // Enrol the existing site administrator as a student in this pilot so it appears
 // on the administrator's Area personal page. Public self-enrolment stays disabled.
 $englishadmin = $DB->get_record('user', [
