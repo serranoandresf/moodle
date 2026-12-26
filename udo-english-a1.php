@@ -98,7 +98,7 @@ if (!$englishcourse) {
         'shortname' => 'UDO-ENG-A1',
         'idnumber' => $courseidnumber,
         'summary' => '<p>Curso piloto de autoestudio para desarrollar las bases de inglés del nivel A1. Incluye seis unidades: presentaciones, familia, rutina diaria, comida y compras, lugares y direcciones, y habilidades y tiempo libre.</p>'
-            . '<p>Contiene seis lecciones, diálogos escritos, seis audios de práctica con voz sintética, seis cuestionarios de unidad, una prueba integradora formativa y seis entregas de Writing con rúbricas y seis páginas de Speaking para práctica oral autónoma. Las páginas de Speaking no aceptan grabaciones. La evaluación oral final requiere observación en vivo por un docente; las entregas de Writing registran evidencia y requieren revisión humana.</p>'
+            . '<p>Contiene seis lecciones, diálogos escritos, seis audios de práctica con voz sintética, seis cuestionarios de unidad, una prueba integradora, seis entregas de Writing con rúbricas y seis páginas de Speaking para práctica oral autónoma. La evaluación oral final se entrega como un único archivo de audio en Moodle y recibe revisión docente asincrónica mediante rúbrica; no requiere una sesión en directo.</p>'
             . '<p><strong>Estado:</strong> piloto formativo. El banco final y los criterios de certificación requieren validación académica y técnica. La finalización puede dar lugar a un certificado interno de curso cuando se cumplan los requisitos y la aprobación académica; no equivale a una certificación externa MCER, IELTS o TOEFL.</p>',
         'summaryformat' => FORMAT_HTML,
         'format' => 'topics',
@@ -122,7 +122,7 @@ if (!$englishcourse) {
             "La participación no supone una acreditación ni la expedición de un certificado.",
         ],
         [
-            "seis entregas de Writing con rúbricas y seis páginas de Speaking para práctica oral autónoma. Las páginas de Speaking no aceptan grabaciones. La evaluación oral final requiere observación en vivo por un docente; las entregas de Writing registran evidencia y requieren revisión humana.",
+            "seis entregas de Writing con rúbricas y seis páginas de Speaking para práctica oral autónoma. La evaluación oral final se entrega como un único archivo de audio en Moodle y recibe revisión docente asincrónica mediante rúbrica; no requiere una sesión en directo.",
             "La finalización puede dar lugar a un certificado interno de curso cuando se cumplan los requisitos y la aprobación académica; no equivale a una certificación externa MCER, IELTS o TOEFL.",
         ],
         $updatedcoursesummary
@@ -178,7 +178,7 @@ $unitpages = [
 <h3>Ruta sugerida</h3>
 <p>El índice curricular organiza seis unidades para A1. Puedes recorrer una unidad por semana y distribuir el trabajo entre vocabulario/gramática, lectura, práctica oral y escrita y repaso.</p>
 <h3>Alcance del piloto</h3>
-<p><strong>Este es un curso piloto de autoestudio.</strong> Cada unidad incluye una lección, un audio sintético de práctica, un cuestionario autocorregible, una entrega de Writing con retroalimentación docente y una página de Speaking para practicar en voz alta. Las páginas de Speaking no reciben grabaciones. La evaluación oral de cierre se realiza mediante observación en vivo por un docente. Las entregas de Writing requieren revisión humana y no equivalen por sí solas a aprobación académica. Los umbrales y las reglas de certificación están sujetos a aprobación institucional. Los audios sintéticos son recursos de práctica, no una prueba estandarizada ni una certificación externa.</p>
+<p><strong>Este es un curso piloto de autoestudio.</strong> Cada unidad incluye una lección, un audio sintético de práctica, un cuestionario autocorregible, una entrega de Writing con retroalimentación docente y una página de Speaking para practicar en voz alta. Las páginas de práctica no se califican ni reciben grabaciones. La evaluación oral final sí requiere una grabación de audio entregada en Moodle; un docente la escucha y califica asincrónicamente mediante una rúbrica. No hace falta conectarse en directo. Las entregas de Writing también requieren revisión humana y no equivalen por sí solas a aprobación académica. Los umbrales y las reglas de certificación están sujetos a aprobación institucional. Los audios sintéticos son recursos de práctica, no una prueba estandarizada ni una certificación externa.</p>
 HTML,
     ],
     1 => [
@@ -220,7 +220,7 @@ HTML,
 <ol><li>Complete: We ___ friends. (is / am / are)</li><li>Complete: He ___ a doctor. (is / am / are)</li><li>Put in order: from / I / Colombia / am.</li><li>Write three sentences: your name, where you are from, and whether you are a student or work.</li><li>Spell your first name in English.</li></ol>
 <details><summary><strong>Check your answers</strong></summary><ol><li>are</li><li>is</li><li>I am from Colombia.</li><li>Respuesta personal; revisa que uses “I am…”.</li><li>Respuesta personal, letra por letra.</li></ol></details>
 <h3>Speaking and writing task</h3>
-<p>Entrega tu texto de presentación en <strong>Writing — Unit 1: My introduction</strong>. Después abre <strong>Speaking practice — Unit 1: Meet me</strong> y practica en voz alta durante 30–45 segundos. Puedes grabarte de forma privada en tu dispositivo para escucharte, pero no subas grabaciones a Moodle en este piloto. Esta práctica no se califica; la evaluación oral de cierre requiere observación en vivo por un docente.</p>
+<p>Entrega tu texto de presentación en <strong>Writing — Unit 1: My introduction</strong>. Después abre <strong>Speaking practice — Unit 1: Meet me</strong> y practica en voz alta durante 30–45 segundos. Puedes grabarte de forma privada en tu dispositivo para escucharte, pero no subas grabaciones a Moodle en este piloto. Esta práctica no se califica. La evaluación oral final es una actividad independiente: sube un audio a Moodle para revisión docente asincrónica.</p>
 HTML,
     ],
     2 => [
@@ -418,7 +418,7 @@ HTML,
 <h3>Practice</h3>
 <ol><li>She ___ swim very well. (can / cans / can to)</li><li>I ___ drive. I don't have a licence. (can / can't)</li><li>Complete: ___ you cook? Yes, I can.</li><li>Put in order: swimming / likes / she.</li><li>Which word means “invitar”: invite / weekend / read?</li><li>Write an invitation of 3–5 sentences. Include greeting, activity, day/time and farewell.</li></ol>
 <details><summary><strong>Check your answers</strong></summary><ol><li>can</li><li>can't</li><li>Can</li><li>She likes swimming.</li><li>invite</li><li>Respuesta personal; usa can/Let's de manera correcta.</li></ol></details>
-<p><strong>Writing and Speaking:</strong> entrega una invitación escrita en <strong>Writing — Unit 6: An invitation</strong>. Después abre <strong>Speaking practice — Unit 6: My free time</strong> y practica en voz alta durante 45–60 segundos. Puedes grabarte solo para escucharte, pero no subas grabaciones a Moodle en este piloto. La página de práctica no se califica; la evaluación oral de cierre requiere observación en vivo por un docente.</p>
+<p><strong>Writing and Speaking:</strong> entrega una invitación escrita en <strong>Writing — Unit 6: An invitation</strong>. Después abre <strong>Speaking practice — Unit 6: My free time</strong> y practica en voz alta durante 45–60 segundos. Puedes grabarte solo para escucharte, pero no subas grabaciones a Moodle en este piloto. La página de práctica no se califica. La evaluación oral final es una actividad independiente: sube un audio a Moodle para revisión docente asincrónica.</p>
 HTML,
     ],
     7 => [
@@ -449,10 +449,10 @@ HTML,
 <li>Escribe una invitación para el fin de semana.</li>
 </ol>
 <h3>Estado de las evaluaciones</h3>
-<p>El curso incluye seis cuestionarios autocorregibles de unidad y evaluaciones integradoras en Moodle. Las tareas de Writing reciben revisión docente; las páginas de Speaking son de práctica oral personal y no recogen grabaciones. La evaluación oral final requiere observación en vivo por un docente. Estas evaluaciones siguen siendo formativas y no constituyen por sí solas una acreditación ni una certificación externa.</p>
+<p>El curso incluye seis cuestionarios autocorregibles de unidad y evaluaciones integradoras en Moodle. Las tareas de Writing reciben revisión docente; las páginas de Speaking son de práctica oral personal y no recogen grabaciones. La evaluación oral final se entrega como archivo de audio y recibe revisión docente asincrónica mediante rúbrica, sin requerir sesión en vivo. Estas evaluaciones siguen siendo formativas y no constituyen por sí solas una acreditación ni una certificación externa.</p>
 <p>El umbral curricular de referencia y las condiciones para la prueba A1 necesitan cierre de control de calidad y aprobación institucional antes de usarse como evaluación final. Esta página no asigna nota final ni emite certificados.</p>
 <h3>Listening y Speaking</h3>
-<p>El curso contiene seis audios de práctica con voz sintética en inglés estadounidense lento, alojados en Moodle. Son recursos de entrenamiento auditivo, no una prueba estandarizada ni una medición validada de Listening. Las seis páginas de Speaking permiten practicar oralmente sin subir grabaciones al campus. La evaluación oral de cierre exige una observación en vivo por un docente y una valoración registrada en Moodle.</p>
+<p>El curso contiene seis audios de práctica con voz sintética en inglés estadounidense lento, alojados en Moodle. Son recursos de entrenamiento auditivo, no una prueba estandarizada ni una medición validada de Listening. Las seis páginas de Speaking permiten practicar oralmente sin subir grabaciones al campus. La evaluación oral final se presenta en un archivo de audio independiente que el docente califica asincrónicamente en Moodle; no requiere entrevista en directo.</p>
 HTML,
     ],
 ];
@@ -475,12 +475,12 @@ foreach ($DB->get_records('course_sections', ['course' => $englishcourse->id]) a
 }
 $existingpageupdates = 0;
 $oldassessment = 'El currículo A1 dispone de un banco de práctica y un banco de evaluación final en archivos de trabajo. No se han importado aquí como cuestionarios Moodle ni se ha completado su revisión y aceptación en la instancia UDO. Por eso, esta sección es una autoevaluación formativa y no una prueba oficial de logro.';
-$newassessment = 'El curso incluye seis cuestionarios autocorregibles de unidad y evaluaciones integradoras en Moodle. Las tareas de Writing reciben revisión docente; las páginas de Speaking son de práctica oral personal y no recogen grabaciones. La evaluación oral final requiere observación en vivo por un docente. Estas evaluaciones siguen siendo formativas y no constituyen por sí solas una acreditación ni una certificación externa.';
+$newassessment = 'El curso incluye seis cuestionarios autocorregibles de unidad y evaluaciones integradoras en Moodle. Las tareas de Writing reciben revisión docente; las páginas de Speaking son de práctica oral personal y no recogen grabaciones. La evaluación oral final se entrega como audio y recibe calificación docente asincrónica en Moodle, sin sesión en directo. Estas evaluaciones siguen siendo formativas y no constituyen por sí solas una acreditación ni una certificación externa.';
 $a1speakingcopyfixes = [
-    "<p><strong>Este es un curso piloto de autoestudio.</strong> Las seis unidades incluyen lecciones escritas, diálogos de lectura y seis audios de práctica con voz sintética lenta. Cada unidad dispone de un cuestionario autocorregible y de dos actividades de entrega: Writing (texto) y Speaking (grabación de voz), revisadas por un docente mediante rúbricas formativas. La entrega registra evidencia, pero no equivale por sí sola a una aprobación académica; los criterios PASS, la validación CEFR y las reglas de acreditación requieren aprobación institucional. La prueba integradora actual es formativa y no es un examen IELTS/TOEFL ni una certificación externa. Este curso piloto no concede por sí mismo un certificado, título ni acreditación.</p>" => "<p><strong>Este es un curso piloto de autoestudio.</strong> Cada unidad incluye una lección, un audio sintético de práctica, un cuestionario autocorregible, una entrega de Writing con retroalimentación docente y una página de Speaking para practicar en voz alta. Las páginas de Speaking no reciben grabaciones. La evaluación oral de cierre se realiza mediante observación en vivo por un docente. Las entregas de Writing requieren revisión humana y no equivalen por sí solas a aprobación académica. Los umbrales y las reglas de certificación están sujetos a aprobación institucional. Los audios sintéticos son recursos de práctica, no una prueba estandarizada ni una certificación externa.</p>",
-    "<p>Entrega tu texto de presentación en la actividad <strong>Writing — Unit 1: My introduction</strong> y sube una grabación de 30–45 segundos en <strong>Speaking — Unit 1: Meet me</strong>. El docente revisará ambas evidencias con rúbricas formativas y comentarios. La entrega no se convierte automáticamente en una calificación aprobatoria.</p>" => "<p>Entrega tu texto de presentación en <strong>Writing — Unit 1: My introduction</strong>. Después abre <strong>Speaking practice — Unit 1: Meet me</strong> y practica en voz alta durante 30–45 segundos. Puedes grabarte de forma privada en tu dispositivo para escucharte, pero no subas grabaciones a Moodle en este piloto. Esta práctica no se califica; la evaluación oral de cierre requiere observación en vivo por un docente.</p>",
-    "<p><strong>Writing and Speaking:</strong> entrega una invitación escrita en <strong>Writing — Unit 6: An invitation</strong> y una grabación de 45–60 segundos en <strong>Speaking — Unit 6: My free time</strong>. El docente revisará las evidencias con rúbricas formativas y comentarios. No se asigna un PASS institucional automático.</p>" => "<p><strong>Writing and Speaking:</strong> entrega una invitación escrita en <strong>Writing — Unit 6: An invitation</strong>. Después abre <strong>Speaking practice — Unit 6: My free time</strong> y practica en voz alta durante 45–60 segundos. Puedes grabarte solo para escucharte, pero no subas grabaciones a Moodle en este piloto. La página de práctica no se califica; la evaluación oral de cierre requiere observación en vivo por un docente.</p>",
-    "<p>El curso contiene seis audios de práctica con voz sintética en inglés estadounidense lento, alojados en Moodle y probados en vista de estudiante. Son recursos de entrenamiento auditivo, no una prueba estandarizada ni una medición validada de Listening. Las entregas Speaking aceptan grabaciones de voz auténticas del estudiante y requieren revisión humana con la rúbrica formativa; no se califican automáticamente.</p>" => "<p>El curso contiene seis audios de práctica con voz sintética en inglés estadounidense lento, alojados en Moodle. Son recursos de entrenamiento auditivo, no una prueba estandarizada ni una medición validada de Listening. Las seis páginas de Speaking permiten practicar oralmente sin subir grabaciones al campus. La evaluación oral de cierre exige una observación en vivo por un docente y una valoración registrada en Moodle.</p>",
+    "<p><strong>Este es un curso piloto de autoestudio.</strong> Las seis unidades incluyen lecciones escritas, diálogos de lectura y seis audios de práctica con voz sintética lenta. Cada unidad dispone de un cuestionario autocorregible y de dos actividades de entrega: Writing (texto) y Speaking (grabación de voz), revisadas por un docente mediante rúbricas formativas. La entrega registra evidencia, pero no equivale por sí sola a una aprobación académica; los criterios PASS, la validación CEFR y las reglas de acreditación requieren aprobación institucional. La prueba integradora actual es formativa y no es un examen IELTS/TOEFL ni una certificación externa. Este curso piloto no concede por sí mismo un certificado, título ni acreditación.</p>" => "<p><strong>Este es un curso piloto de autoestudio.</strong> Cada unidad incluye una lección, un audio sintético de práctica, un cuestionario autocorregible, una entrega de Writing con retroalimentación docente y una página de Speaking para practicar en voz alta. Las páginas de práctica no se califican ni reciben grabaciones. La evaluación oral final sí requiere una grabación de audio entregada en Moodle; un docente la escucha y califica asincrónicamente mediante una rúbrica. No hace falta conectarse en directo. Las entregas de Writing también requieren revisión humana y no equivalen por sí solas a aprobación académica. Los umbrales y las reglas de certificación están sujetos a aprobación institucional. Los audios sintéticos son recursos de práctica, no una prueba estandarizada ni una certificación externa.</p>",
+    "<p>Entrega tu texto de presentación en la actividad <strong>Writing — Unit 1: My introduction</strong> y sube una grabación de 30–45 segundos en <strong>Speaking — Unit 1: Meet me</strong>. El docente revisará ambas evidencias con rúbricas formativas y comentarios. La entrega no se convierte automáticamente en una calificación aprobatoria.</p>" => "<p>Entrega tu texto de presentación en <strong>Writing — Unit 1: My introduction</strong>. Después abre <strong>Speaking practice — Unit 1: Meet me</strong> y practica en voz alta durante 30–45 segundos. Puedes grabarte de forma privada en tu dispositivo para escucharte, pero no subas grabaciones a Moodle en este piloto. Esta práctica no se califica. La evaluación oral final es una actividad independiente: sube un audio a Moodle para revisión docente asincrónica.</p>",
+    "<p><strong>Writing and Speaking:</strong> entrega una invitación escrita en <strong>Writing — Unit 6: An invitation</strong> y una grabación de 45–60 segundos en <strong>Speaking — Unit 6: My free time</strong>. El docente revisará las evidencias con rúbricas formativas y comentarios. No se asigna un PASS institucional automático.</p>" => "<p><strong>Writing and Speaking:</strong> entrega una invitación escrita en <strong>Writing — Unit 6: An invitation</strong>. Después abre <strong>Speaking practice — Unit 6: My free time</strong> y practica en voz alta durante 45–60 segundos. Puedes grabarte solo para escucharte, pero no subas grabaciones a Moodle en este piloto. La página de práctica no se califica. La evaluación oral final es una actividad independiente: sube un audio a Moodle para revisión docente asincrónica.</p>",
+    "<p>El curso contiene seis audios de práctica con voz sintética en inglés estadounidense lento, alojados en Moodle y probados en vista de estudiante. Son recursos de entrenamiento auditivo, no una prueba estandarizada ni una medición validada de Listening. Las entregas Speaking aceptan grabaciones de voz auténticas del estudiante y requieren revisión humana con la rúbrica formativa; no se califican automáticamente.</p>" => "<p>El curso contiene seis audios de práctica con voz sintética en inglés estadounidense lento, alojados en Moodle. Son recursos de entrenamiento auditivo, no una prueba estandarizada ni una medición validada de Listening. Las seis páginas de Speaking permiten practicar oralmente sin subir grabaciones al campus. La evaluación oral final se presenta en un archivo de audio independiente que el docente califica asincrónicamente en Moodle; no requiere entrevista en directo.</p>",
 ];
 
 foreach ($unitpages as $unitpage) {
@@ -688,7 +688,7 @@ try {
 }
 
 
-// Add six Writing submissions with teacher rubrics and six Speaking self-practice pages; final oral achievement requires live teacher observation.
+// Add six Writing submissions with teacher rubrics and six Speaking self-practice pages; final oral achievement is submitted as audio for asynchronous teacher grading.
 require_once(__DIR__ . '/udo-english-a1-open-assessments.php');
 try {
     $openresult = udo_english_a1_build_open_assessments($englishcourse);
@@ -714,10 +714,10 @@ try {
     mtrace('udo: A1 four-skills achievement assessment ensured; objective questions='
         . $finalskillresult['questions']
         . '; writing assignment=' . $finalskillresult['writingcmid']
-        . '; speaking observation=' . $finalskillresult['speakingcmid']
+        . '; Speaking audio assignment=' . $finalskillresult['speakingcmid']
         . '; new course completion criteria=' . $finalskillresult['criteriaadded']
         . '; integrity checks=' . $finalskillresult['verification']['passed'] . '/' . $finalskillresult['verification']['total']
-        . '; no voice upload; teacher grading required for open skills.');
+        . '; asynchronous audio upload enabled; teacher grading required for open skills.');
 } catch (Throwable $e) {
     mtrace('udo: A1 four-skills achievement assessment failed safely: ' . get_class($e) . ': ' . $e->getMessage());
     mtrace($e->getTraceAsString());
@@ -777,4 +777,33 @@ try {
 } catch (Throwable $e) {
     mtrace('udo: C2 pilot builder failed safely: ' . get_class($e) . ': ' . $e->getMessage());
     mtrace($e->getTraceAsString());
+}
+
+// Attach the supplemental locally generated A1-C2 listening and speaking-practice
+// tracks after all six level builders have created their unit pages.
+require_once(__DIR__ . '/udo-english-additional-audio.php');
+try {
+    $additionalAudio = umi_english_attach_supplemental_audio();
+    $attachedcount = (int)$additionalAudio['tracksattached'] + (int)$additionalAudio['alreadyattached'];
+    if ((int)$additionalAudio['expected'] !== 24
+        || (int)$additionalAudio['skipped'] !== 0
+        || $attachedcount !== (int)$additionalAudio['expected']) {
+        throw new coding_exception(
+            'Supplemental audio is incomplete: expected=' . (int)$additionalAudio['expected']
+            . '; attached or already attached=' . $attachedcount
+            . '; skipped=' . (int)$additionalAudio['skipped']
+            . '. The setup must stop rather than publish a course with missing required audio.'
+        );
+    }
+    mtrace('udo: supplemental audio ensured; expected=' . $additionalAudio['expected']
+        . '; attached=' . $additionalAudio['tracksattached']
+        . '; already attached=' . $additionalAudio['alreadyattached']
+        . '; files created=' . $additionalAudio['filescreated']
+        . '; pages updated=' . $additionalAudio['pagesupdated']
+        . '; skipped=' . $additionalAudio['skipped']
+        . '; formative practice only; no quiz or grade policy changed.');
+} catch (Throwable $e) {
+    mtrace('udo: supplemental audio attachment failed; setup aborted: ' . get_class($e) . ': ' . $e->getMessage());
+    mtrace($e->getTraceAsString());
+    throw $e;
 }

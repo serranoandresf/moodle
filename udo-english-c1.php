@@ -19,8 +19,8 @@ function udo_english_c1_unit_pages(): array {
 <li><strong>Unit 29 — Science, ethics and the future:</strong> marcadores discursivos avanzados, concesión, síntesis de evidencia y ética científica.</li>
 <li><strong>Unit 30 — Law, governance and public policy:</strong> registro formal, subjuntivo mandativo, pasiva impersonal, estructuras con whereby y lenguaje jurídico.</li>
 </ol>
-<h3>Ruta de trabajo</h3><ol><li>Estudia el vocabulario en colocaciones y la pronunciación de la unidad.</li><li>Escucha los diálogos o conferencias a velocidad normal y toma notas.</li><li>Lee textos largos; distingue la postura del autor, el grado de certeza y la evidencia.</li><li>Resuelve el cuestionario de 12 preguntas y revisa las explicaciones.</li><li>Entrega Writing en Moodle y practica Speaking con las consignas; el examen oral final lo observa un docente.</li></ol>
-<h3>Evaluación</h3><p>Las pruebas de unidad usan una referencia formativa del 70%. La prueba de logro C1 tiene 45 minutos de referencia: Listening, Reading, gramática/datos en el cuestionario, Writing docente y Speaking docente. Las rúbricas de esta versión son piloto; requieren aprobación y calibración académica antes de usarse para decisiones oficiales de nivel. No se expiden certificados ni se garantizan resultados IELTS/TOEFL.</p>
+<h3>Ruta de trabajo</h3><ol><li>Estudia el vocabulario en colocaciones y la pronunciación de la unidad.</li><li>Escucha los diálogos o conferencias a velocidad normal y toma notas.</li><li>Lee textos largos; distingue la postura del autor, el grado de certeza y la evidencia.</li><li>Resuelve el cuestionario de 12 preguntas y revisa las explicaciones.</li><li>Entrega Writing en Moodle y practica Speaking con las consignas; la evaluación oral final se entrega como archivo de audio para revisión docente asincrónica.</li></ol>
+<h3>Evaluación</h3><p>Las pruebas de unidad usan una referencia formativa del 70%. La prueba de logro C1 tiene 45 minutos de referencia: Listening, Reading, gramática/datos en el cuestionario, Writing docente y Speaking grabado con revisión docente asincrónica. Las rúbricas de esta versión son piloto; requieren aprobación y calibración académica antes de usarse para decisiones oficiales de nivel. El curso puede emitir un certificado interno de finalización, pero no una certificación oficial de dominio MCER ni equivale a IELTS/TOEFL.</p>
 HTML
         ],
         1 => [
@@ -43,6 +43,15 @@ HTML
 <p>Condicional invertido: <em>Had I known, I would have objected</em> (= If I had known); <em>Were the council to expand the metro, congestion might fall</em>; <em>Should you require further information, contact the planning office.</em> No uses <em>if</em> con esta inversión.</p>
 <h3>Listening — Closing Harbour Street to traffic</h3><blockquote><p><strong>A:</strong> The proposal is to close Harbour Street to private cars from June.<br><strong>B:</strong> Not only would that reduce congestion, but it might also improve air quality.<br><strong>C:</strong> I support the idea, although residents must still be able to reach their homes.<br><strong>A:</strong> Under no circumstances should emergency vehicles be delayed. We will consult shop owners before the final decision.<br><strong>B:</strong> Only after the consultation should the council publish the timetable.</p></blockquote>
 <h3>Reading — What happened when Corvane took down its highway</h3><blockquote><p>When Corvane removed an elevated highway in 2018, critics predicted gridlock. Instead, traffic gradually dispersed across several routes. New public spaces were created along the river, and local businesses reported more visitors. Yet the regeneration also raised rents and displaced some long-term residents. The project is now regarded as a success by transport planners, although its social costs remain contested.</p></blockquote>
+<!-- UDO_C1_U25_FICTIONAL_TRANSPORT_CHART_V1 -->
+<h3>Chart — Travel to work in Corvane</h3>
+<p><strong>Datos completamente ficticios para práctica académica; no representan estadísticas reales.</strong> Share of journeys by transport mode:</p>
+<table><thead><tr><th>Mode</th><th>2000</th><th>2025</th></tr></thead><tbody>
+<tr><td>Private car</td><td>62%</td><td>41%</td></tr>
+<tr><td>Public transport</td><td>24%</td><td>27%</td></tr>
+<tr><td>Cycling</td><td>4%</td><td>22%</td></tr>
+</tbody></table>
+<p>Use the figures to compare the largest changes. Do not add causes that the data do not show.</p>
 <h3>Exam focus</h3><p>En Listening Section 3 distingue la opinión de cada participante y la decisión final. En Task 1 agrupa series por tendencia y compara con precisión. En una queja formal, explica el problema, el impacto y la solución solicitada.</p>
 <h3>Practice</h3><ol><li>Never ___ (we / see) such a rapid increase.</li><li>Had the council acted earlier, rents ___ (not rise) so sharply.</li><li>Rewrite with inversion: If you need help, contact reception.</li><li>Write one sentence with Not only… but also…</li></ol><p><strong>Respuestas:</strong> have we seen; would not have risen; Should you need help, contact reception.</p>
 HTML
@@ -87,7 +96,7 @@ HTML
 </tbody></table>
 <h3>Grammar — Hedging</h3>
 <p>Hedging suaviza una afirmación para ajustarla a la evidencia: <em>may, might, could, tend to, seem, appear, arguably, relatively, to some extent, it is likely that, there is some evidence that</em>. Evita absolutos como <em>always, never, everyone</em>, salvo que la evidencia sea absoluta. No debilites tu propia postura: <em>I largely agree</em> es clara; <em>I might perhaps possibly agree</em> no lo es.</p>
-<h3>Listening — A media literacy project</h3><blockquote><p>Our survey suggests that most students tend to trust a story if several friends have shared it. More than seventy per cent said they rarely look for the original source. However, we only surveyed first-year students, so the results may not apply to the whole university. Journalism students were sceptical about headlines but less sceptical about photographs. Apparently, they assumed that a photo could not be edited. We should therefore include a short quiz about manipulated images.</p></blockquote>
+<!-- UDO_C1_U27_AUDIO_TRANSCRIPT_V2 --><h3>Listening — A media literacy project</h3><blockquote><p><strong>A:</strong> For our media literacy project, I've been looking at how students check whether a news story is true.<br><strong>B:</strong> And what did you find?<br><strong>A:</strong> It seems that most students tend to trust a story if several friends have shared it. More than seventy per cent said they rarely look for the original source.<br><strong>B:</strong> That's higher than I'd have guessed. Though to be fair, we only surveyed first-year students, so it may not apply to the whole university.<br><strong>A:</strong> I should definitely say that in the limitations section.<br><strong>B:</strong> Journalism students were sceptical about headlines, but not about photographs. They assume a photo can't be edited.<br><strong>A:</strong> Perhaps we should add a short quiz showing edited images. The final draft is due on the twenty-second, not the twenty-ninth.</p></blockquote>
 <h3>Reading — Is misinformation really new?</h3><blockquote><p>Headlines about fake news can give the impression that misinformation is a product of the digital age. Historians, however, tend to disagree: printed pamphlets spread invented stories in sixteenth-century Europe. What has changed, arguably, is their speed. Studies suggest that false stories travel further and faster than accurate ones, particularly when they provoke surprise or anger. Ordinary users appear to be responsible for much of the spread. Governments and platforms have tried warning labels and fact-checking, but the results remain mixed. Teaching people how to evaluate sources may be the most promising approach.</p></blockquote>
 <h3>Exam focus — IELTS Reading and TOEFL Academic Discussion</h3><p>En Yes/No/Not Given la fuerza de la afirmación debe coincidir con el texto. Si la afirmación dice always y el texto tend to, probablemente es No. En una discusión académica expresa postura, razón o ejemplo y añade un punto nuevo en respuesta a otra persona.</p>
 <h3>Practice</h3><ol><li>Rewrite cautiously: Social media causes polarisation.</li><li>Complete: Young people ___ to trust influencers. (appear)</li><li>Choose the hedged sentence: Newspapers will disappear / Newspapers may decline.</li><li>Write one argument with arguably and one with to some extent.</li></ol><p><strong>Respuestas:</strong> Social media may contribute to polarisation; appear; Newspapers may decline.</p>
@@ -176,8 +185,8 @@ function udo_english_c1_question_sets(): array {
             ["What did the city remove in 2018?",["A railway station","An elevated highway","A shopping centre","A river bridge"],1,"The reading says an elevated highway was removed."],
             ["What happened to traffic after the highway was removed?",["It disappeared completely.","It dispersed across several routes.","It doubled on every road.","It moved to the river."],1,"The text says traffic gradually dispersed across several routes."],
             ["Some long-term residents were displaced by rising rents.",[],1,"The reading says regeneration displaced some long-term residents.","truefalse"],
-            ["The visitor centre is on the left of the path.",[],1,"The audio states that the visitor centre is the large building on the left.","truefalse"],
-            ["What is opposite the visitor centre?",["The café","The recycling workshop","The lake","The metro station"],1,"The workshop is opposite the visitor centre."],
+            ["Emergency vehicles must not be delayed by the proposed street closure.",[],1,"Speaker A says: Under no circumstances should emergency vehicles be delayed.","truefalse"],
+            ["When should the council publish the timetable?",["Before consulting shop owners","Only after the consultation","Immediately, before June","After the street has closed"],1,"Speaker B says the timetable should be published only after the consultation."],
             ["Which expression means 'building work to improve an existing structure'?",["urban sprawl","retrofit","zoning","commuter"],1,"Retrofit means add new features to an existing building."],
             ["Choose the correct inverted conditional.",["Should you need further information, contact the office.","If should you need further information, contact the office.","Should you needed information, contact the office.","Do you need information, contact the office."],0,"Should you need… is a formal inverted conditional."]
         ],
@@ -193,7 +202,7 @@ function udo_english_c1_question_sets(): array {
             ["Which paragraph in the reading discusses pressure to work harder?",["A","B","C","D"],3,"Paragraph D focuses on work intensity."],
             ["Which expression means yearly sales or income generated by a business?",["turnover","subsidy","tariff","austerity"],0,"Turnover is the amount of business done or revenue generated."],
             ["Household spending on housing increased from 28% to 36%. It rose by ______ percentage points.",["eight","8"],0,"36 minus 28 equals eight percentage points.","shortanswer"],
-            ["Choose the correct cleft sentence.",["It was the shareholders that approved the merger.","It was the shareholders who approved the merger yesterday.","What it was the shareholders approved.","It the shareholders were who approved."],1,"It-cleft uses a focused noun phrase and a relative clause."]
+            ["Choose the correct cleft sentence.",["It were the shareholders who approved the merger.","It was the shareholders who approved the merger yesterday.","What it was the shareholders approved.","It the shareholders were who approved."],1,"It-cleft uses a focused noun phrase and a relative clause."]
         ],
         3 => [
             ["A cautious alternative to 'Social media causes polarisation' is:",["Social media always causes polarisation.","Social media may contribute to polarisation.","Social media proves polarisation.","Social media never causes polarisation."],1,"May contribute to expresses a qualified claim."],
@@ -299,6 +308,91 @@ function udo_english_c1_ensure_page(stdClass $course, int $section, array $page)
     } finally {
         $USER = $previoususer;
     }
+    return true;
+}
+
+function udo_english_c1_ensure_page_block(
+    stdClass $course,
+    string $idnumber,
+    string $marker,
+    string $requiredtext,
+    string $html
+): bool {
+    global $DB;
+
+    $cm = $DB->get_record('course_modules', [
+        'course' => $course->id,
+        'idnumber' => $idnumber,
+    ], '*', MUST_EXIST);
+    $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
+    if ($modulename !== 'page') {
+        throw new coding_exception('Expected a Moodle page for supplemental curriculum content: ' . $idnumber);
+    }
+    $page = $DB->get_record('page', ['id' => $cm->instance], '*', MUST_EXIST);
+    $content = (string)$page->content;
+    $normalisehtml = static function(string $value): string {
+        return trim((string)preg_replace('/\\s+/', ' ', $value));
+    };
+    $normalisedcontent = $normalisehtml($content);
+    $normalisedrequiredtext = $normalisehtml($requiredtext);
+    $normalisedhtml = $normalisehtml($html);
+    if (str_contains($content, $marker)) {
+        if (substr_count($content, $marker) !== 1
+            || !str_contains($normalisedcontent, $normalisedrequiredtext)) {
+            throw new coding_exception('Supplemental page marker exists but the complete required data is missing or duplicated: ' . $idnumber);
+        }
+        return false;
+    }
+    if (!str_contains($html, $marker) || !str_contains($normalisedhtml, $normalisedrequiredtext)) {
+        throw new coding_exception('Supplemental page block is missing its marker or complete verification data: ' . $idnumber);
+    }
+
+    $page->content = rtrim($content) . "\n\n" . $html;
+    $page->revision = (int)$page->revision + 1;
+    $page->timemodified = time();
+    $DB->update_record('page', $page);
+    rebuild_course_cache($course->id, true);
+    return true;
+}
+
+function udo_english_c1_ensure_transcript_version(
+    stdClass $course,
+    string $idnumber,
+    string $marker,
+    string $oldblock,
+    string $newblock,
+    string $requiredtext
+): bool {
+    global $DB;
+
+    $cm = $DB->get_record('course_modules', [
+        'course' => $course->id,
+        'idnumber' => $idnumber,
+    ], '*', MUST_EXIST);
+    $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
+    if ($modulename !== 'page') {
+        throw new coding_exception('Expected a Moodle page for transcript synchronization: ' . $idnumber);
+    }
+    $page = $DB->get_record('page', ['id' => $cm->instance], '*', MUST_EXIST);
+    $content = (string)$page->content;
+    if (!str_contains($newblock, $marker) || !str_contains($newblock, $requiredtext)) {
+        throw new coding_exception('New transcript version is missing its marker or required audio line: ' . $idnumber);
+    }
+    if (str_contains($content, $marker)) {
+        if (substr_count($content, $marker) !== 1 || substr_count($content, $newblock) !== 1) {
+            throw new coding_exception('Transcript marker exists but the full approved audio-matched block is missing or duplicated: ' . $idnumber);
+        }
+        return false;
+    }
+    if (substr_count($content, $oldblock) !== 1) {
+        throw new coding_exception('Existing transcript differs from the known version; manual review required before updating ' . $idnumber);
+    }
+
+    $page->content = str_replace($oldblock, $newblock, $content);
+    $page->revision = (int)$page->revision + 1;
+    $page->timemodified = time();
+    $DB->update_record('page', $page);
+    rebuild_course_cache($course->id, true);
     return true;
 }
 
@@ -529,7 +623,23 @@ function udo_english_c1_attach_final_language_heading(int $questionid): void {
         $html = $marker
             . '<section class="udo-c1-achievement-language">'
             . '<h3>Language use — Grammar and everyday English</h3>'
-            . '<p>Answer questions 9–15.</p></section><hr>';
+            . '<p>Answer questions 9–14. Question 15 refers to the library data chart in the reading passage.</p></section><hr>';
+        $question->questiontext = $html . (string)$question->questiontext;
+        $question->questiontextformat = FORMAT_HTML;
+        $DB->update_record('question', $question);
+    }
+}
+
+function udo_english_c1_attach_final_data_heading(int $questionid): void {
+    global $DB;
+    $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
+    $marker = '<!-- UDO_C1_ACHIEVEMENT_DATA_HEADING -->';
+    if (!str_contains((string)$question->questiontext, $marker)) {
+        $html = $marker
+            . '<section class="udo-c1-achievement-data">'
+            . '<h3>Reading and data interpretation</h3>'
+            . '<p>Use the fictional library data table in the reading passage above. Answer question 15.</p>'
+            . '</section><hr>';
         $question->questiontext = $html . (string)$question->questiontext;
         $question->questiontextformat = FORMAT_HTML;
         $DB->update_record('question', $question);
@@ -565,9 +675,9 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
         foreach($required as $id) if(!in_array((int)$id,$actual,true)) return false;
         return true;
     };
-    $pluginvalue=static function(int $assignmentid,string $plugin) use ($DB): string {
+    $pluginvalue=static function(int $assignmentid,string $plugin,string $name='enabled') use ($DB): string {
         return (string)$DB->get_field('assign_plugin_config','value',[
-            'assignment'=>$assignmentid,'subtype'=>'assignsubmission','plugin'=>$plugin,'name'=>'enabled',
+            'assignment'=>$assignmentid,'subtype'=>'assignsubmission','plugin'=>$plugin,'name'=>$name,
         ],IGNORE_MISSING);
     };
 
@@ -689,10 +799,13 @@ function udo_english_c1_verify_integrity(stdClass $course, array $build): array 
 
     $finalspeakingcm=$getcm('UDO-ENG-C1-FINAL-SPEAKING');
     $finalspeaking=$DB->get_record('assign',['id'=>$finalspeakingcm->instance],'*',MUST_EXIST);
-    $assert('final Speaking is teacher observed without text or file uploads',
-        (int)$finalspeaking->nosubmissions===1
+    $assert('final Speaking accepts one audio upload for asynchronous teacher grading',
+        (int)$finalspeaking->nosubmissions===0
         && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
-        && $pluginvalue((int)$finalspeaking->id,'file')==='0');
+        && $pluginvalue((int)$finalspeaking->id,'file')==='1'
+        && $pluginvalue((int)$finalspeaking->id,'file','maxfilesubmissions')==='1'
+        && $pluginvalue((int)$finalspeaking->id,'file','filetypeslist')==='.mp3,.m4a,.ogg'
+        && $pluginvalue((int)$finalspeaking->id,'file','maxsubmissionsizebytes')===(string)udo_english_a1_speaking_file_limit_bytes($course));
     $assert('final Speaking has active C1 rubric and grading completion',
         $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
     $assert('final Speaking waits for final Writing grading',
@@ -730,7 +843,7 @@ function udo_english_c1_build_course(): void {
         $course=create_course((object)[
             'category'=>$categoryid,'fullname'=>'Inglés C1 — Comunicación independiente (piloto)',
             'shortname'=>'UDO-ENG-C1','idnumber'=>'UDO-ENG-C1',
-            'summary'=>'<p>Curso piloto C1 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas C1, seis páginas Speaking y una prueba de logro de cuatro destrezas.</p><p>Writing se revisa mediante rúbrica docente y Speaking se observa en directo. Las rúbricas son provisionales; el curso no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
+            'summary'=>'<p>Curso piloto C1 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas C1, seis páginas de práctica Speaking y una prueba de logro de cuatro destrezas.</p><p>Writing y el audio final de Speaking se entregan en Moodle y reciben calificación docente asincrónica mediante rúbricas. No se requiere una sesión en directo. Las rúbricas son provisionales; el curso no acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
             'summaryformat'=>FORMAT_HTML,'format'=>'topics','numsections'=>7,
             'visible'=>1,'enablecompletion'=>1,'showcompletionconditions'=>1,
         ]);
@@ -783,6 +896,60 @@ function udo_english_c1_build_course(): void {
         }
     } finally{$USER=$previous;}
 
+    $pageblocksupdated = 0;
+    $chartblock = '<!-- UDO_C1_U25_FICTIONAL_TRANSPORT_CHART_V1 -->'
+        . '<h3>Chart — Travel to work in Corvane</h3>'
+        . '<p><strong>Datos completamente ficticios para práctica académica; no representan estadísticas reales.</strong> Share of journeys by transport mode:</p>'
+        . '<table><thead><tr><th>Mode</th><th>2000</th><th>2025</th></tr></thead><tbody>'
+        . '<tr><td>Private car</td><td>62%</td><td>41%</td></tr>'
+        . '<tr><td>Public transport</td><td>24%</td><td>27%</td></tr>'
+        . '<tr><td>Cycling</td><td>4%</td><td>22%</td></tr>'
+        . '</tbody></table>'
+        . '<p>Use the figures to compare the largest changes. Do not add causes that the data do not show.</p>';
+    if (udo_english_c1_ensure_page_block(
+        $course,
+        'UDO-ENG-C1-U01',
+        '<!-- UDO_C1_U25_FICTIONAL_TRANSPORT_CHART_V1 -->',
+        '<tr><td>Private car</td><td>62%</td><td>41%</td></tr> <tr><td>Public transport</td><td>24%</td><td>27%</td></tr> <tr><td>Cycling</td><td>4%</td><td>22%</td></tr>',
+        $chartblock
+    )) {
+        $pageblocksupdated++;
+    }
+
+    $oldtranscript = <<<'OLD'
+<h3>Listening — A media literacy project</h3><blockquote><p>Our survey suggests that most students tend to trust a story if several friends have shared it. More than seventy per cent said they rarely look for the original source. However, we only surveyed first-year students, so the results may not apply to the whole university. Journalism students were sceptical about headlines but less sceptical about photographs. Apparently, they assumed that a photo could not be edited. We should therefore include a short quiz about manipulated images.</p></blockquote>
+OLD;
+    $newtranscript = <<<'NEW'
+<!-- UDO_C1_U27_AUDIO_TRANSCRIPT_V2 --><h3>Listening — A media literacy project</h3><blockquote><p><strong>A:</strong> For our media literacy project, I've been looking at how students check whether a news story is true.<br><strong>B:</strong> And what did you find?<br><strong>A:</strong> It seems that most students tend to trust a story if several friends have shared it. More than seventy per cent said they rarely look for the original source.<br><strong>B:</strong> That's higher than I'd have guessed. Though to be fair, we only surveyed first-year students, so it may not apply to the whole university.<br><strong>A:</strong> I should definitely say that in the limitations section.<br><strong>B:</strong> Journalism students were sceptical about headlines, but not about photographs. They assume a photo can't be edited.<br><strong>A:</strong> Perhaps we should add a short quiz showing edited images. The final draft is due on the twenty-second, not the twenty-ninth.</p></blockquote>
+NEW;
+    if (udo_english_c1_ensure_transcript_version(
+        $course,
+        'UDO-ENG-C1-U03',
+        '<!-- UDO_C1_U27_AUDIO_TRANSCRIPT_V2 -->',
+        $oldtranscript,
+        $newtranscript,
+        'For our media literacy project, I\'ve been looking at how students check whether a news story is true.'
+    )) {
+        $pageblocksupdated++;
+    }
+
+    $oldidentitytranscript = <<<'OLD'
+<h3>Listening — Why languages disappear</h3><blockquote><p>There are currently around seven thousand languages in the world. Researchers estimate that nearly half may disappear by the end of this century. Economic pressure, urbanisation and the weakening of intergenerational transmission are major factors. Yet language revival is possible: Welsh has gained speakers through schools, broadcasting and public services. The preservation of a language requires not only documentation but also opportunities to use it in daily life.</p></blockquote>
+OLD;
+    $newidentitytranscript = <<<'NEW'
+<!-- UDO_C1_U28_AUDIO_TRANSCRIPT_V1 --><h3>Listening — Why languages disappear</h3><blockquote><p><strong>A:</strong> There are currently around seven thousand languages in the world.<br><strong>B:</strong> And researchers estimate that nearly half may disappear by the end of this century.<br><strong>A:</strong> Economic pressure, urbanisation and the weakening of intergenerational transmission are major factors.<br><strong>B:</strong> Yet language revival is possible. Welsh has gained speakers through schools, broadcasting and public services.<br><strong>A:</strong> The preservation of a language requires not only documentation but also opportunities to use it in daily life.</p></blockquote>
+NEW;
+    if (udo_english_c1_ensure_transcript_version(
+        $course,
+        'UDO-ENG-C1-U04',
+        '<!-- UDO_C1_U28_AUDIO_TRANSCRIPT_V1 -->',
+        $oldidentitytranscript,
+        $newidentitytranscript,
+        'And researchers estimate that nearly half may disappear by the end of this century.'
+    )) {
+        $pageblocksupdated++;
+    }
+
     $audio=udo_english_c1_attach_unit_audio($course);
     $writingtasks=udo_english_c1_writing_tasks();$speakingtasks=udo_english_c1_speaking_pages();
     $writingcmids=[];$assignmentscreated=0;$rubricscreated=0;$speakingcreated=0;
@@ -819,7 +986,7 @@ function udo_english_c1_build_course(): void {
         $finalquestions=udo_english_c1_final_questions();
         $final=udo_english_a1_build_one_quiz(
             $course,7,'UDO-ENG-C1-Q-ACHIEVEMENT','Prueba de logro C1 — Listening, Reading y Language',
-            '<p>Prueba de logro C1 basada en EX-C1-1. Tiempo total de referencia: 45 minutos: Listening (10 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (12 min) y Speaking docente (5 min) en las actividades siguientes. Los dos audios aparecen en las preguntas 1 y 4; el texto de lectura y sus párrafos aparecen en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
+            '<p>Prueba de logro C1 basada en EX-C1-1. Tiempo total de referencia: 45 minutos: Listening (10 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (12 min) y Speaking grabado con revisión docente (5 min) en las actividades siguientes. Los dos audios aparecen en las preguntas 1 y 4; el texto de lectura y sus párrafos aparecen en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
             $finalquestions,null,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('C1 achievement quiz must have 15 questions.');
@@ -850,6 +1017,12 @@ function udo_english_c1_build_course(): void {
              WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
             ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-C1-Q-ACHIEVEMENT_Q09'],MUST_EXIST);
         udo_english_c1_attach_final_language_heading((int)$languagequestion->id);
+        $dataquestion=$DB->get_record_sql(
+            "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
+             JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
+             WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
+            ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-C1-Q-ACHIEVEMENT_Q15'],MUST_EXIST);
+        udo_english_c1_attach_final_data_heading((int)$dataquestion->id);
 
         $core=array_merge(array_values($quizcmids),array_values($writingcmids));
         udo_english_a1_apply_completion_restriction((int)$final['cmid'],$core);
@@ -861,8 +1034,8 @@ function udo_english_c1_build_course(): void {
         );
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
-            $course,7,'speaking','UDO-ENG-C1-FINAL-SPEAKING','Speaking — Prueba oral C1 (observación docente)',
-            '<h2>Speaking — C1 live oral assessment (5 min)</h2><p>En una sesión en directo con un docente, describe un servicio público importante de tu ciudad (por ejemplo, una biblioteca, un hospital o el transporte público). Explica cómo lo utiliza la gente, qué problemas tiene y por qué importa a la comunidad. Después responde: ¿deberían los gobiernos gastar más en servicios públicos aunque suban los impuestos?</p><p>El docente observará fluidez, desarrollo, interacción, inteligibilidad, vocabulario académico, hedging, nominalización y control de estructuras C1, y registrará la rúbrica C1 y comentarios en Moodle. No se solicitan ni se aceptan archivos de voz.</p><p>La rúbrica es piloto y no constituye una certificación oficial.</p>',
+            $course,7,'speaking','UDO-ENG-C1-FINAL-SPEAKING','Speaking — Prueba oral C1 (audio asincrónico)',
+            '<h2>Speaking — C1 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 4–5 minutos. Graba una presentación crítica sobre un servicio público importante de tu ciudad o de una ciudad ficticia. Explica cómo funciona, qué problemas enfrenta, qué evidencia permite evaluar su impacto y qué mejoras serían prioritarias. Después responde: Should governments increase spending on public services even when taxes rise? Present a balanced position and acknowledge a counterargument.</p><p>Utiliza hedging, nominalización, conectores argumentativos y registro académico. El docente escuchará el audio y calificará fluidez, desarrollo crítico, inteligibilidad, vocabulario y control de estructuras C1 con la rúbrica en Moodle. No necesitas una sesión en directo.</p><p>Entrega un solo audio MP3, M4A u OGG de máximo 10 MB; Moodle puede mostrar un límite menor según la configuración del sitio; no envíes video, transcripción ni datos sensibles. La entrega no equivale por sí sola a aprobación. La rúbrica es piloto y no constituye una certificación oficial.</p>',
             'C1'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
@@ -881,6 +1054,7 @@ function udo_english_c1_build_course(): void {
     mtrace('udo: C1 pilot course '.($created?'created':'ensured')
         .'; courseid='.$course->id
         .'; lesson pages created='.$pagescreated
+        .'; additive source page blocks updated='.$pageblocksupdated
         .'; unit audio files created='.$audio['created']
         .'; audio pages updated='.$audio['updated']
         .'; audio skipped='.$audio['skipped']

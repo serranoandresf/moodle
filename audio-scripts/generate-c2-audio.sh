@@ -2,9 +2,31 @@
 set -euo pipefail
 
 OUT=/usr/local/share/udo-audio
+BASE_VOICE=en-gb
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$OUT"
+
+# Verify that the installed local eSpeak-NG package provides three distinct
+# timbre profiles for this level's base accent. Fail the image build if not.
+for profile in f2 m3 f4; do
+  probe="$TMP/voice-profile-${profile}.wav"
+  espeak-ng -v "${BASE_VOICE}+${profile}" -s 165 -p 55 -a 175 -w "$probe" "Voice profile check."
+  test -s "$probe"
+done
+cmp -s "$TMP/voice-profile-f2.wav" "$TMP/voice-profile-m3.wav" && {
+  echo "eSpeak-NG f2 and m3 profiles are identical for $BASE_VOICE" >&2
+  exit 1
+}
+cmp -s "$TMP/voice-profile-f2.wav" "$TMP/voice-profile-f4.wav" && {
+  echo "eSpeak-NG f2 and f4 profiles are identical for $BASE_VOICE" >&2
+  exit 1
+}
+cmp -s "$TMP/voice-profile-m3.wav" "$TMP/voice-profile-f4.wav" && {
+  echo "eSpeak-NG m3 and f4 profiles are identical for $BASE_VOICE" >&2
+  exit 1
+}
+
 
 make_dialogue() {
   filename="$1"
@@ -14,9 +36,14 @@ make_dialogue() {
   while IFS='|' read -r speaker text; do
     [ -z "$speaker" ] && continue
     n=$((n + 1))
-    if [ "$speaker" = "A" ]; then pitch=67; else pitch=45; fi
+    case "$speaker" in
+      A) voice="${BASE_VOICE}+f2"; pitch=58 ;;
+      B) voice="${BASE_VOICE}+m3"; pitch=52 ;;
+      C) voice="${BASE_VOICE}+f4"; pitch=55 ;;
+      *) echo "Unknown speaker '$speaker' in $filename" >&2; return 1 ;;
+    esac
     wav="$TMP/$filename"_"$n.wav"
-    espeak-ng -v en-gb -s 165 -p "$pitch" -a 175 -g 3 -w "$wav" "$text"
+    espeak-ng -v "$voice" -s 165 -p "$pitch" -a 175 -g 3 -w "$wav" "$text"
     printf "file '%s'\n" "$wav" >> "$list"
     silence="$TMP/silence_$n.wav"
     ffmpeg -y -loglevel error -f lavfi -i anullsrc=r=22050:cl=mono -t 0.30 -c:a pcm_s16le "$silence"

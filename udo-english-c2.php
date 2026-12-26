@@ -20,7 +20,7 @@ function udo_english_c2_unit_pages(): array {
 <li><strong>Unit 36 — Specialised texts and exam mastery:</strong> textos densos de investigación, economía y derecho; estructuras nominales complejas y cláusulas participiales.</li>
 </ol>
 <h3>Cómo estudiar</h3><ol><li>Aprende las palabras por connotación, colocación y registro; registra por qué un sinónimo no siempre es intercambiable.</li><li>Escucha los audios a velocidad normal y observa sarcasmo, ironía, intención y matices de tono.</li><li>Lee textos extensos y especializados; distingue afirmaciones, inferencias y reservas.</li><li>Practica paráfrasis a nivel de oración y párrafo sin cambiar datos ni postura del autor.</li><li>Completa el cuestionario y la tarea Writing; practica Speaking en voz alta y con retroalimentación docente al final.</li></ol>
-<h3>Evaluación</h3><p>El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking. La prueba de logro EX-C2-1 tiene 45 minutos de referencia: Listening (8), Reading (10), lenguaje y datos (8), Writing (14) y Speaking (5). Hay además un simulacro independiente EX-C2-2 con tareas de escritura y TOEFL. La rúbrica y los umbrales son pilotos académicos; no se emite certificado oficial ni se garantiza puntuación de un examen externo.</p>
+<h3>Evaluación</h3><p>El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking. La prueba de logro EX-C2-1 tiene 45 minutos de referencia: Listening (8), Reading (10), lenguaje y datos (8), Writing (14) y Speaking grabado con revisión docente (5). Hay además un simulacro independiente EX-C2-2 con tareas de escritura y TOEFL. La rúbrica y los umbrales son pilotos académicos. Moodle puede emitir un certificado interno de finalización, pero este no certifica oficialmente dominio MCER ni equivale a un examen externo.</p>
 HTML
         ],
         1 => [
@@ -169,7 +169,7 @@ function udo_english_c2_question_sets(): array {
             ["What did the reviewer think of the final sculpture?",["It was technically poor.","It was extraordinary.","It was too sentimental.","It was badly arranged."],1,"The reviewer describes the final sculpture as absolutely extraordinary."],
             ["Why did the reviewer call the portrait poignant?",["It was expensive.","It conveyed a whole life without sentimentality.","It was unusually large.","It copied an older artist."],1,"The portrait conveyed a life without looking sentimental."],
             ["The speaker considered the artist arrogant.",[],0,"The dialogue says the artist was self-assured but never arrogant.","truefalse"],
-            ["The speaker found the exhibition conventional.",[],0,"The speaker expected it to be conventional but found it unconventional.","truefalse"],
+            ["The speaker says some paintings felt sentimental rather than genuinely moving.",[],1,"Speaker B says that some paintings felt sentimental rather than genuinely moving.","truefalse"],
             ["Which word means 'intact and apparently unused'?",["pristine","eccentric","slim","sentimental"],0,"Pristine means in its original condition and not damaged or used."],
             ["Choose the correct sentence.",["The painting is absolutely unique.","The painting is very unique.","The painting is fairly unique.","The painting is quite unique."],0,"Unique is conventionally treated as non-gradable in formal usage."],
             ["Which word best describes a design that deliberately rejects convention but is not strange?",["unconventional","bizarre","arrogant","stingy"],0,"Unconventional means not following traditional patterns."]
@@ -180,9 +180,9 @@ function udo_english_c2_question_sets(): array {
             ["Which binomial means 'small miscellaneous items'?",["give and take","odds and ends","wear and tear","trial and error"],1,"Odds and ends means small, assorted things."],
             ["Which phrase means 'a process of experimenting until something works'?",["under the weather","back to square one","trial and error","the tip of the iceberg"],2,"Trial and error is a process of repeated testing."],
             ["What did the speakers say about digital contact?",["It always replaces face-to-face contact.","It is a double-edged sword.","It has no effect on wellbeing.","It is useful only for children."],1,"The speakers note both connection and the risk of comparison."],
-            ["What was the main finding of the survey?",["Most students trusted a story shared by friends.","Most students checked every source.","No one used social media.","All students rejected online support."],0,"The speaker says most students tend to trust shared stories."],
-            ["What proportion rarely look for the original source?",["More than 20 per cent","More than 40 per cent","More than 70 per cent","More than 90 per cent"],2,"More than seventy per cent rarely check the source."],
-            ["The survey included students from every year at the university.",[],0,"It surveyed first-year students only.","truefalse"],
+            ["What did the speakers say happened to the peer-support group?",["Attendance dropped after the first week.","Attendance doubled after the first week.","The group moved online permanently.","The group was replaced by a lecture."],0,"Speaker A says that attendance dropped after the first week."],
+            ["According to the reading, what can survey data fail to reveal fully?",["The scale of the isolation problem","The cost of community centres","The number of online messages","The success of every programme"],0,"The reading says survey data are unlikely to reveal the whole problem."],
+            ["The reading says online messages can always replace face-to-face interaction.",[],0,"The passage says an online message cannot always replace face-to-face interaction.","truefalse"],
             ["Which expression is more formal than 'under the weather'?",["feeling a little rough","experiencing mild symptoms","a bit off-colour","not feeling great"],1,"Experiencing mild symptoms is more formal and precise."],
             ["The programme needs some give and ______ between students and staff.",["take"],0,"The fixed binomial is give and take.","shortanswer"],
             ["Which statement best captures the meaning of 'back to square one'?",["The plan has succeeded.","The group must start again.","The group has reached its target.","The plan is almost complete."],1,"Back to square one means returning to the starting point."],
@@ -292,6 +292,47 @@ function udo_english_c2_ensure_page(stdClass $course, int $section, array $page)
     } finally {
         $USER = $previoususer;
     }
+    return true;
+}
+
+function udo_english_c2_ensure_transcript_version(
+    stdClass $course,
+    string $idnumber,
+    string $marker,
+    string $oldblock,
+    string $newblock,
+    string $requiredtext
+): bool {
+    global $DB;
+
+    $cm = $DB->get_record('course_modules', [
+        'course' => $course->id,
+        'idnumber' => $idnumber,
+    ], '*', MUST_EXIST);
+    $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
+    if ($modulename !== 'page') {
+        throw new coding_exception('Expected a Moodle page for transcript synchronization: ' . $idnumber);
+    }
+    $page = $DB->get_record('page', ['id' => $cm->instance], '*', MUST_EXIST);
+    $content = (string)$page->content;
+    if (!str_contains($newblock, $marker) || !str_contains($newblock, $requiredtext)) {
+        throw new coding_exception('New transcript version is missing its marker or required audio line: ' . $idnumber);
+    }
+    if (str_contains($content, $marker)) {
+        if (substr_count($content, $marker) !== 1 || substr_count($content, $newblock) !== 1) {
+            throw new coding_exception('Transcript marker exists but the full approved audio-matched block is missing or duplicated: ' . $idnumber);
+        }
+        return false;
+    }
+    if (substr_count($content, $oldblock) !== 1) {
+        throw new coding_exception('Existing transcript differs from the known version; manual review required before updating ' . $idnumber);
+    }
+
+    $page->content = str_replace($oldblock, $newblock, $content);
+    $page->revision = (int)$page->revision + 1;
+    $page->timemodified = time();
+    $DB->update_record('page', $page);
+    rebuild_course_cache($course->id, true);
     return true;
 }
 
@@ -522,7 +563,23 @@ function udo_english_c2_attach_final_language_heading(int $questionid): void {
         $html = $marker
             . '<section class="udo-c2-achievement-language">'
             . '<h3>Language use — Grammar and everyday English</h3>'
-            . '<p>Answer questions 8–15.</p></section><hr>';
+            . '<p>Answer questions 8–14. Question 15 refers to the seasonal visitor chart in the reading passage.</p></section><hr>';
+        $question->questiontext = $html . (string)$question->questiontext;
+        $question->questiontextformat = FORMAT_HTML;
+        $DB->update_record('question', $question);
+    }
+}
+
+function udo_english_c2_attach_final_data_heading(int $questionid): void {
+    global $DB;
+    $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
+    $marker = '<!-- UDO_C2_ACHIEVEMENT_DATA_HEADING -->';
+    if (!str_contains((string)$question->questiontext, $marker)) {
+        $html = $marker
+            . '<section class="udo-c2-achievement-data">'
+            . '<h3>Reading and data interpretation</h3>'
+            . '<p>Use the fictional seasonal visitor chart in the reading passage above. Answer question 15.</p>'
+            . '</section><hr>';
         $question->questiontext = $html . (string)$question->questiontext;
         $question->questiontextformat = FORMAT_HTML;
         $DB->update_record('question', $question);
@@ -558,9 +615,9 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
         foreach($required as $id) if(!in_array((int)$id,$actual,true)) return false;
         return true;
     };
-    $pluginvalue=static function(int $assignmentid,string $plugin) use ($DB): string {
+    $pluginvalue=static function(int $assignmentid,string $plugin,string $name='enabled') use ($DB): string {
         return (string)$DB->get_field('assign_plugin_config','value',[
-            'assignment'=>$assignmentid,'subtype'=>'assignsubmission','plugin'=>$plugin,'name'=>'enabled',
+            'assignment'=>$assignmentid,'subtype'=>'assignsubmission','plugin'=>$plugin,'name'=>$name,
         ],IGNORE_MISSING);
     };
 
@@ -682,10 +739,13 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
 
     $finalspeakingcm=$getcm('UDO-ENG-C2-FINAL-SPEAKING');
     $finalspeaking=$DB->get_record('assign',['id'=>$finalspeakingcm->instance],'*',MUST_EXIST);
-    $assert('final Speaking is teacher observed without text or file uploads',
-        (int)$finalspeaking->nosubmissions===1
+    $assert('final Speaking accepts one audio upload for asynchronous teacher grading',
+        (int)$finalspeaking->nosubmissions===0
         && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
-        && $pluginvalue((int)$finalspeaking->id,'file')==='0');
+        && $pluginvalue((int)$finalspeaking->id,'file')==='1'
+        && $pluginvalue((int)$finalspeaking->id,'file','maxfilesubmissions')==='1'
+        && $pluginvalue((int)$finalspeaking->id,'file','filetypeslist')==='.mp3,.m4a,.ogg'
+        && $pluginvalue((int)$finalspeaking->id,'file','maxsubmissionsizebytes')===(string)udo_english_a1_speaking_file_limit_bytes($course));
     $assert('final Speaking has active C2 rubric and grading completion',
         $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
     $assert('final Speaking waits for final Writing grading',
@@ -723,7 +783,7 @@ function udo_english_c2_build_course(): void {
         $course=create_course((object)[
             'category'=>$categoryid,'fullname'=>'Inglés C2 — Comunicación independiente (piloto)',
             'shortname'=>'UDO-ENG-C2','idnumber'=>'UDO-ENG-C2',
-            'summary'=>'<p>Curso piloto C2 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas C2, seis páginas Speaking y una prueba de logro de cuatro destrezas.</p><p>Writing se revisa mediante rúbrica docente y Speaking se observa en directo. Las rúbricas son provisionales; el curso no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
+            'summary'=>'<p>Curso piloto C2 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas C2, seis páginas de práctica Speaking y una prueba de logro de cuatro destrezas.</p><p>Writing y el audio final de Speaking se entregan en Moodle y reciben calificación docente asincrónica mediante rúbricas. No se requiere una sesión en directo. Las rúbricas son provisionales; el curso no acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
             'summaryformat'=>FORMAT_HTML,'format'=>'topics','numsections'=>7,
             'visible'=>1,'enablecompletion'=>1,'showcompletionconditions'=>1,
         ]);
@@ -776,6 +836,41 @@ function udo_english_c2_build_course(): void {
         }
     } finally{$USER=$previous;}
 
+    $oldtranscript = <<<'OLD'
+<h3>Listening — Reviewing a sculpture exhibition</h3><blockquote><p><strong>A:</strong> I expected the exhibition to be rather conventional, but the final sculpture was absolutely extraordinary.<br><strong>B:</strong> I agree. The first room was beautifully arranged, although some pieces felt sentimental rather than genuinely moving.<br><strong>A:</strong> The portrait of the old sailor was particularly poignant. It conveyed a whole life without looking sentimental.<br><strong>B:</strong> Exactly. The artist is clearly self-assured, but never arrogant. I would call the collection unconventional rather than bizarre.</p></blockquote>
+OLD;
+    $newtranscript = <<<'NEW'
+<!-- UDO_C2_U31_AUDIO_TRANSCRIPT_V1 --><h3>Listening — Reviewing a sculpture exhibition</h3><blockquote><p><strong>A:</strong> The final exhibition was absolutely extraordinary.<br><strong>B:</strong> I agree about the sculpture, although some of the paintings felt sentimental rather than genuinely moving.<br><strong>A:</strong> The portrait of the old sailor was particularly poignant.<br><strong>B:</strong> Yes. It conveyed a whole life without looking sentimental.<br><strong>A:</strong> The artist is clearly self-assured, but never arrogant.</p></blockquote>
+NEW;
+    $transcriptspagesupdated = 0;
+    if (udo_english_c2_ensure_transcript_version(
+        $course,
+        'UDO-ENG-C2-U01',
+        '<!-- UDO_C2_U31_AUDIO_TRANSCRIPT_V1 -->',
+        $oldtranscript,
+        $newtranscript,
+        'I agree about the sculpture, although some of the paintings felt sentimental rather than genuinely moving.'
+    )) {
+        $transcriptspagesupdated++;
+    }
+
+    $oldwellbeingtranscript = <<<'OLD'
+<h3>Listening — A discussion about wellbeing</h3><blockquote><p><strong>A:</strong> The problems in the survey may be only the tip of the iceberg.<br><strong>B:</strong> True. Online support is a double-edged sword: it can connect people, but it can also intensify comparison.<br><strong>A:</strong> We tried a peer-support group, but attendance dropped after the first week.<br><strong>B:</strong> Then we may be back to square one. It takes trial and error to find a format that works.<br><strong>A:</strong> Agreed. And the programme needs some give and take between students and staff.</p></blockquote>
+OLD;
+    $newwellbeingtranscript = <<<'NEW'
+<!-- UDO_C2_U32_AUDIO_TRANSCRIPT_V1 --><h3>Listening — A discussion about wellbeing</h3><blockquote><p><strong>A:</strong> The problems in the survey may be only the tip of the iceberg.<br><strong>B:</strong> True. Online support is a double-edged sword. It can connect people, but it can also intensify comparison.<br><strong>A:</strong> We tried a peer-support group, but attendance dropped after the first week.<br><strong>B:</strong> Then we may be back to square one. It takes trial and error to find a format that works.<br><strong>A:</strong> The programme needs some give and take between students and staff.</p></blockquote>
+NEW;
+    if (udo_english_c2_ensure_transcript_version(
+        $course,
+        'UDO-ENG-C2-U02',
+        '<!-- UDO_C2_U32_AUDIO_TRANSCRIPT_V1 -->',
+        $oldwellbeingtranscript,
+        $newwellbeingtranscript,
+        'The programme needs some give and take between students and staff.'
+    )) {
+        $transcriptspagesupdated++;
+    }
+
     $audio=udo_english_c2_attach_unit_audio($course);
     $writingtasks=udo_english_c2_writing_tasks();$speakingtasks=udo_english_c2_speaking_pages();
     $writingcmids=[];$assignmentscreated=0;$rubricscreated=0;$speakingcreated=0;
@@ -812,7 +907,7 @@ function udo_english_c2_build_course(): void {
         $finalquestions=udo_english_c2_final_questions();
         $final=udo_english_a1_build_one_quiz(
             $course,7,'UDO-ENG-C2-Q-ACHIEVEMENT','Prueba de logro C2 — Listening, Reading y Language',
-            '<p>Prueba de logro C2 basada en EX-C2-1. Tiempo total de referencia: 45 minutos: Listening (10 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (12 min) y Speaking docente (5 min) en las actividades siguientes. Los dos audios aparecen en las preguntas 1 y 4; el texto de lectura y sus párrafos aparecen en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
+            '<p>Prueba de logro C2 basada en EX-C2-1. Tiempo total de referencia: 45 minutos: Listening (10 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (12 min) y Speaking grabado con revisión docente (5 min) en las actividades siguientes. Los dos audios aparecen en las preguntas 1 y 4; el texto de lectura y sus párrafos aparecen antes de la primera pregunta de Reading, la pregunta 5.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
             $finalquestions,null,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('C2 achievement quiz must have 15 questions.');
@@ -835,7 +930,7 @@ function udo_english_c2_build_course(): void {
             "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
              JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
              WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
-            ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-C2-Q-ACHIEVEMENT_Q06'],MUST_EXIST);
+            ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-C2-Q-ACHIEVEMENT_Q05'],MUST_EXIST);
         udo_english_c2_attach_final_reading((int)$readingquestion->id);
         $languagequestion=$DB->get_record_sql(
             "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
@@ -843,19 +938,25 @@ function udo_english_c2_build_course(): void {
              WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
             ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-C2-Q-ACHIEVEMENT_Q09'],MUST_EXIST);
         udo_english_c2_attach_final_language_heading((int)$languagequestion->id);
+        $dataquestion=$DB->get_record_sql(
+            "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
+             JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
+             WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
+            ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-C2-Q-ACHIEVEMENT_Q15'],MUST_EXIST);
+        udo_english_c2_attach_final_data_heading((int)$dataquestion->id);
 
         $core=array_merge(array_values($quizcmids),array_values($writingcmids));
         udo_english_a1_apply_completion_restriction((int)$final['cmid'],$core);
 
         $finalwriting=udo_english_a1_ensure_final_skill_assignment(
             $course,7,'writing','UDO-ENG-C2-FINAL-WRITING','Writing — Prueba de logro C2',
-            '<h2>Writing — C2 achievement task (12 min)</h2><p>Escribe un ensayo de al menos 200 palabras: “Some people believe that public libraries are no longer necessary because information is available online. To what extent do you agree or disagree?” Usa registro formal, al menos dos expresiones de hedging, una topic sentence nominalizada y una oración hendida o una inversión. Desarrolla razones, ejemplos y una conclusión.</p><p>Entrega el texto en el editor de Moodle. El docente revisará la respuesta con la rúbrica C2 piloto y dejará comentarios. No adjuntes archivos.</p>',
+            '<h2>Writing — C2 critical synthesis task (12 min; pilot timing)</h2><p>Escribe un informe de política de al menos 220 palabras para un comité municipal sobre el futuro de las bibliotecas públicas. Integra y evalúa críticamente estas dos posturas ficticias:</p><blockquote><p><strong>Position A:</strong> Replacing most face-to-face library services with a digital platform could reduce operating costs and provide access at any time. Existing online resources may meet most information needs.</p><p><strong>Position B:</strong> Physical libraries remain essential for residents without reliable devices or connectivity. They also provide study space, guidance and community services; digital expansion should supplement rather than replace them.</p></blockquote><p>Sintetiza los puntos de acuerdo y desacuerdo, examina los supuestos y límites de ambas posturas, y formula una recomendación matizada que responda a la objeción más sólida. Mantén registro formal, precisión léxica y control retórico. No te limites a resumir los dos textos.</p><p>Estas posturas son material original y ficticio de evaluación. El tiempo de referencia debe pilotarse antes de cualquier uso de alto impacto. El docente revisará la entrega con la rúbrica C2 piloto y dejará comentarios.</p>',
             'C2'
         );
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
-            $course,7,'speaking','UDO-ENG-C2-FINAL-SPEAKING','Speaking — Prueba oral C2 (observación docente)',
-            '<h2>Speaking — C2 live oral assessment (5 min)</h2><p>En una sesión en directo con un docente, describe un servicio público importante de tu ciudad (por ejemplo, una biblioteca, un hospital o el transporte público). Explica cómo lo utiliza la gente, qué problemas tiene y por qué importa a la comunidad. Después responde: ¿deberían los gobiernos gastar más en servicios públicos aunque suban los impuestos?</p><p>El docente observará fluidez, desarrollo, interacción, inteligibilidad, vocabulario académico, hedging, nominalización y control de estructuras C2, y registrará la rúbrica C2 y comentarios en Moodle. No se solicitan ni se aceptan archivos de voz.</p><p>La rúbrica es piloto y no constituye una certificación oficial.</p>',
+            $course,7,'speaking','UDO-ENG-C2-FINAL-SPEAKING','Speaking — Prueba oral C2 (audio asincrónico)',
+            '<h2>Speaking — C2 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 5 minutos. Una ciudad dispone de un presupuesto limitado y debe decidir entre ampliar servicios universales de biblioteca, financiar programas focalizados de alfabetización digital o combinar ambas vías. Presenta una recomendación, compara los efectos en distintos grupos, evalúa los costes de oportunidad y responde a la objeción más sólida. Concluye indicando qué evidencia adicional podría hacerte revisar tu postura.</p><p>Utiliza hedging preciso, nominalización, estructuras complejas y vocabulario académico especializado. El docente escuchará el archivo y aplicará la rúbrica C2 en Moodle, valorando fluidez, desarrollo crítico, inteligibilidad, precisión léxica y control gramatical. No se requiere una sesión en directo.</p><p>Sube un único audio MP3, M4A u OGG de máximo 10 MB; Moodle puede mostrar un límite menor según la configuración del sitio. No envíes video, transcripción ni datos sensibles. La entrega no equivale por sí sola a aprobación. La rúbrica es piloto y no constituye una certificación oficial.</p>',
             'C2'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],
@@ -874,6 +975,7 @@ function udo_english_c2_build_course(): void {
     mtrace('udo: C2 pilot course '.($created?'created':'ensured')
         .'; courseid='.$course->id
         .'; lesson pages created='.$pagescreated
+        .'; audio transcript pages updated='.$transcriptspagesupdated
         .'; unit audio files created='.$audio['created']
         .'; audio pages updated='.$audio['updated']
         .'; audio skipped='.$audio['skipped']

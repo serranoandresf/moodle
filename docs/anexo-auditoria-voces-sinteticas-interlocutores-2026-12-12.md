@@ -1,51 +1,63 @@
 # Auditoría de variedad de voces y diferenciación de interlocutores en los audios sintéticos
 
-**Corte:** 12 de diciembre de 2026  
-**Alcance:** lectura estática de los seis scripts locales de síntesis. No se escucharon ni analizaron espectralmente todos los MP3 finales, ni se midió comprensión con estudiantes.
+**Corte:** 13 de diciembre de 2026  
+**Alcance:** revisión estática de los seis generadores locales y de la propuesta de 24 pistas complementarias. La prueba de compilación de los perfiles se incorpora al proceso de imagen, pero todavía debe ejecutarse en un build real y los MP3 requieren escucha humana antes de liberarse.
 
-## 1. Mecanismo de voces utilizado
+## 1. Mecanismo de voces
 
-Los seis scripts definen un helper común con estas reglas:
-- cada turno llega con una etiqueta de hablante (A, B y en algunos guiones C);
-- si la etiqueta es A, se asigna un valor de pitch;
-- cualquier etiqueta distinta de A recibe un segundo valor de pitch;
-- se ejecuta `espeak-ng` con una sola voz base por nivel y con los mismos parámetros generales de velocidad y amplitud;
-- FFmpeg concatena los turnos y silencios en un único MP3.
+Los seis generadores principales conservan la base regional ya usada por nivel:
 
-Perfiles base observados:
-- A1, A2 y B1: `en-us`;
+- A1, A2 y B1: `en-us`.
 - B2, C1 y C2: `en-gb`.
 
-La diferenciación entre interlocutores se hace por pitch (voz más aguda para A y más grave para los demás), no mediante identificadores de voz/locutores separados. En los guiones C1 que usan hablante C, C recibe la misma voz base y pitch que B porque todo turno distinto de A cae en la misma rama. En consecuencia, B y C no se distinguen por timbre/pitch en el MP3 generado.
+Cada turno ahora selecciona un perfil local de eSpeak-NG en lugar de usar una sola voz con una gran diferencia de pitch:
 
-## 2. Consecuencia didáctica
+| Etiqueta del diálogo | Perfil eSpeak-NG | Pitch de apoyo |
+|---|---|---:|
+| A | `f2` | 58 |
+| B | `m3` | 52 |
+| C | `f4` | 55 |
 
-La síntesis puede ser suficiente para practicar ritmo, vocabulario y comprensión básica del contenido, pero no simula de forma robusta una conversación entre personas distintas:
-- los interlocutores comparten la misma voz sintética base;
-- A/B se diferencian principalmente por altura de tono, no por timbre, identidad vocal o acento;
-- B y C se oyen con el mismo perfil en los guiones de tres interlocutores;
-- los audios de un mismo nivel usan el mismo perfil regional de voz, por lo que no existe diversidad de acentos dentro del nivel.
+Los perfiles se combinan con el dialecto base de cada nivel. Los archivos de variante de eSpeak-NG modifican características acústicas como pitch y formantes; no son grabaciones ni identidades de personas reales. La selección de un perfil no debe interpretarse como una atribución de género o identidad humana.
 
-Esto no invalida automáticamente el audio sintético ni exige usar APIs comerciales. Sí limita el valor de los diálogos para aprender a reconocer hablantes, adaptarse a voces/timbres distintos y manejar interacción conversacional variada. También impide afirmar que la práctica ofrece diversidad auténtica de interlocutores o acentos.
+Los 24 recursos complementarios de la propuesta de ampliación conservan perfiles regionales locales por pista (`en-gb`, `en-uk-rp` y `en-us`) cuando la actividad lo justifica.
 
-## 3. Control recomendado sin gasto obligatorio
+## 2. Control técnico incorporado
 
-1. Mantener la ruta local de síntesis con espeak-ng/ffmpeg como alternativa sin servicio de pago.
-2. Explorar en staging varios perfiles de voz locales realmente disponibles, documentando el dialecto y las limitaciones de cada uno.
-3. Asignar un perfil estable por hablante: A, B y C deben ser distinguibles por más que solo pitch; no usar un acento como sustituto de la identidad o género del hablante.
-4. Mantener consistencia de voz por personaje dentro de un diálogo y revisar que la velocidad sea adecuada para el nivel.
-5. Incluir algunos diálogos con dos o tres hablantes diferenciables y conversaciones con voces de distintos perfiles regionales cuando el objetivo de aprendizaje lo justifique.
-6. Revisar manualmente inteligibilidad, naturalidad, pausas y comprensión, sin presentar voces sintéticas como grabaciones de personas reales.
-7. Verificar que las transcripciones coincidan con el audio final aprobado (E2E-28), y que los controles de reproducción/teclado funcionen (E2E-16/E2E-48).
+Cada generador principal crea, durante el build, una muestra corta de los tres perfiles con la misma frase, velocidad y pitch de prueba. La imagen debe fallar si:
 
-## 4. Prueba añadida
+- eSpeak-NG no puede generar alguno de los tres WAV;
+- el archivo de prueba no existe o está vacío;
+- dos perfiles producen archivos WAV idénticos.
 
-E2E-51 compara los perfiles de voz generados, confirma la separación de A/B/C, verifica consistencia de hablantes y comprueba la comprensión de turnos con usuarios/pilotos ficticios. No requiere usar APIs de pago.
+Esto comprueba que el paquete local incluye los perfiles y que sus resultados no son idénticos byte a byte. **No demuestra naturalidad, inteligibilidad, reconocimiento por estudiantes ni validez de una prueba de Listening.** Esos aspectos requieren escucha humana.
 
-## 5. Estado
+## 3. Consecuencia didáctica y límites
 
-- Una voz base en-US para A1–B1 y una voz base en-GB para B2–C2: confirmado por lectura de scripts.
-- Diferenciación A/B por pitch: confirmada.
-- B/C con mismo pitch/voz en la rama de hablante no-A: confirmado.
-- Diferencias reales de timbre, reconocimiento y comprensión por estudiantes: no probadas.
-- No se cambió ningún script ni MP3; no se activó ningún servicio.
+La mejora corrige la limitación técnica que hacía que A/B se distinguieran principalmente por altura de tono y que B/C compartieran perfil en diálogos de tres participantes. Ahora cada etiqueta usa un perfil acústico diferente y estable en los seis niveles.
+
+Persisten límites importantes:
+
+- todos los perfiles siguen siendo síntesis local; no representan hablantes reales;
+- cada nivel mantiene un dialecto principal; no hay diversidad auténtica de acentos dentro de todos los diálogos;
+- la voz sintética no sustituye conversaciones espontáneas, interacción real ni evaluación oral;
+- el MP3 no debe anunciarse como material de examen auditivo validado.
+
+## 4. Control de liberación sin gasto obligatorio
+
+1. Mantener eSpeak-NG y FFmpeg locales; no introducir TTS comercial, APIs de pago ni servicios externos.
+2. Ejecutar el build de la imagen y conservar sus registros de generación y validación.
+3. Escuchar una muestra de cada perfil y de cada nivel; revisar naturalidad, inteligibilidad, pronunciación, pausas y velocidad.
+4. Confirmar que A/B/C se reconocen de forma consistente dentro de cada diálogo, incluida la unidad C1 con tres participantes.
+5. Cotejar cada MP3 con su transcripción aprobada y registrar versión, duración, idioma/dialecto y checksum.
+6. Probar el reproductor por teclado y en escritorio/móvil con un rol de estudiante independiente.
+7. Mantener todos los audios como práctica hasta completar la revisión académica y la validación de los instrumentos.
+
+## 5. Estado de la propuesta
+
+- Perfiles diferenciados A/B/C: cambio preparado en la rama de trabajo de audio.
+- Verificación de los tres perfiles durante el build: incorporada a los seis generadores; ejecución pendiente.
+- Comparación auditiva humana y prueba con estudiantes: pendiente.
+- Diversidad de acentos reales, validez de Listening y alineación MCER: pendientes.
+- Producción Moodle: sin cambios; ninguna pista nueva se ha desplegado.
+- Servicios comerciales o de pago: ninguno contratado ni activado.

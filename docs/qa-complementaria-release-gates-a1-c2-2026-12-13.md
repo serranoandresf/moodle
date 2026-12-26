@@ -1,0 +1,354 @@
+# Anexo de bloqueo de aceptación — Inglés A1–C2
+
+**Corte:** 13 de diciembre de 2026  
+**Rama revisada:** `qa/combined-audio-async-speaking` (PR #40)  
+**Estado:** revisión documental/estática. Los casos E2E citados no se consideran aprobados por lectura de código; deben repetirse en una instancia Moodle aislada, con cuentas ficticias y evidencia conservada.
+
+## 1. Dictamen
+
+La rama #40 reúne la ampliación de audio local, la entrega asincrónica de Speaking y las barreras técnicas del certificado. No convierte por sí sola el piloto en un programa académico validado ni resuelve las brechas de contenido, medición, privacidad, accesibilidad, seguridad y recuperación registradas en la auditoría global #36.
+
+**No apto todavía para publicación como evaluación de alto impacto ni para emisión real de certificados.** La credencial debe seguir limitada a constancia interna de finalización, pendiente de autorización del titular legal y de la política institucional. No se ha aprobado equivalencia MCER, IELTS o TOEFL.
+
+## 2. Discrepancias matemáticas de los umbrales
+
+Los porcentajes escritos en Moodle no coinciden necesariamente con la primera puntuación alcanzable, porque los reactivos y la rúbrica usan puntos discretos e iguales.
+
+| Componente | Configuración | Escala efectiva | Primer resultado aprobatorio |
+|---|---:|---:|---:|
+| Cuestionario de unidad (12 reactivos) | 70/100 | 12 puntos iguales | 9/12 = 75% |
+| Examen objetivo final (15 reactivos) | 75/100 | 15 puntos iguales | 12/15 = 80% |
+| Writing/Speaking (4 criterios × 0–4) | 11,2/16 | suma entera de 0 a 16 | 12/16 = 75% |
+
+Consecuencias y decisiones necesarias:
+
+- El umbral de 11,2/16 está anunciado como 70%, pero la escala bruta actual salta de 11/16 (68,75%) a 12/16 (75%). La rúbrica, descrita como piloto/formativa, se utiliza además como puerta obligatoria de finalización.
+- El modelo de suma compensatoria permite que 4+4+4+0 = 12/16 complete el corte. Coordinación debe decidir si basta la compensación o si algún criterio esencial necesita mínimo propio.
+- Los verificadores internos de A2–C2 describen un número de intentos diferente al que aplica después la capa común. La prueba de aceptación debe comprobar el estado final persistido, no solo los logs parciales del constructor.
+- El corte y su redacción deben aprobarse formalmente. No cambiar unilateralmente las notas, los pesos o la política de intentos.
+
+**Aceptación:** tabla de conversión estudiantil, umbrales ratificados, casos de frontera probados en Moodle y logs que reporten la configuración final efectiva.
+
+## 3. Coherencia entre preguntas, fuentes y habilidades
+
+La auditoría global #36 registró estos casos concretos. PR #40 no modifica los bancos principales de preguntas A2–C2; por tanto siguen abiertos hasta cotejar la versión exacta de la rama y corregirla con fuentes aprobadas:
+
+| Caso | Hallazgo que se debe resolver |
+|---|---|
+| B1 U15 Q10 | Afirma una variación de propiedad de computadores de 55% a 45% entre 2010 y 2025, pero la lección revisada no presenta esa serie. |
+| B1 U18 T/F/Not Given | “Mr Adams is retired” se marca Not Given, aunque el referente no aparece en la lectura. |
+| C1 U25 Q09–Q10 | Pregunta por Greenfield Eco-Park, pero el audio/reading de esa unidad tratan otros contenidos; el material Greenfield corresponde a B2 U19. |
+| B2 U24 Q10–Q11 | Requiere un aviso de piscina y una regla de recepción no localizados en la lección/audio revisados. |
+| C2 U32 Q06–Q08 | Utiliza datos de una encuesta de alfabetización mediática asociada a C1 U27, no de la unidad C2 sobre bienestar y aislamiento. |
+| C1/C2 examen final | Q15 interpreta una fuente de Reading/datos, pero aparece dentro del bloque rotulado Language use; el blueprint y la clasificación necesitan corrección y aprobación. |
+| B2 examen final Q03 | El mapa espacial se presenta como tabla visual sin una descripción lineal accesible. |
+| C1 U27 | El audio incluye una frase y fechas que no aparecen en la transcripción visible. |
+
+También permanecen como controles de aceptación: revisar los 432 reactivos de unidad y 90 de examen final contra objetivo, fuente, clave, distractores y feedback; comprobar las variantes shortanswer y hacer exportación/importación GIFT de ida y vuelta con fixtures; confirmar la secuencia del texto de apoyo frente a las preguntas que dependen de él.
+
+**Aceptación:** matriz pregunta→objetivo→fuente→clave→feedback, correspondencia exacta audio/transcripción y un solo bloque/habilidad por reactivo, con versión y aprobación académica registradas. No alterar intentos o bancos de producción para resolver hallazgos.
+
+## 3A. Sincronización de bancos de preguntas existentes
+
+La lectura del helper compartido de construcción de cuestionarios detecta que importa el GIFT únicamente cuando el banco/categoría de preguntas está vacío (`existingquestions === 0`). Cuando ya existe al menos una pregunta, el código reutiliza los registros persistidos y los agrega al cuestionario; no reconcilia cada pregunta con la definición actual del array PHP.
+
+**Consecuencia:** corregir el array de preguntas de un constructor no garantiza que el cambio llegue a un curso Moodle ya creado. Incluso un nuevo build puede seguir usando preguntas antiguas. Una reparación de C1 U25, B2 U24, C2 U32 u otro banco necesita una migración versionada, no destructiva y específica por pregunta.
+
+**Distinción importante:** Moodle 5.2 core `quiz_add_quiz_question()` busca la entrada de banco (`question_bank_entry`) ya incluida en el quiz y devuelve `false` si esa misma entrada ya tiene slot. Por tanto, repetir la llamada para la misma pregunta no debería duplicar la ranura. El hueco real está antes: el constructor UDO solo importa GIFT cuando la categoría no contiene ninguna pregunta; si la categoría ya está poblada, las nuevas preguntas o correcciones del array no se importan automáticamente. Además, una nueva versión del banco necesita una decisión de actualización explícita para intentos futuros, preservando el historial.
+
+### Correcciones de fuente aplicadas en esta rama (sin sincronización de banco todavía)
+
+- **B1 U15:** la lección contiene ahora una tabla de tecnología de uso completamente ficticia, identificada expresamente como material de práctica. Computer ownership baja de 55% a 45% entre 2010 y 2025; también hay dos series adicionales para la tarea Writing.
+- **B1 U18:** el reactivo Not Given se refiere al adolescente que sí aparece en la lectura y pregunta por un dato de residencia que el texto no revela.
+- **C1 U25:** se añadió la tabla de transporte ficticia que ya pedía la consigna Writing (car 62→41%, public transport 24→27%, cycling 4→22%). Los dos reactivos que dependían de Greenfield Eco-Park se sustituyeron por evidencia del audio de Harbour Street.
+- **B2 U24:** las dos preguntas que dependían de un aviso de piscina/recepción inexistente se sustituyeron por detalles presentes en la lectura sobre Valdora.
+- **C2 U32:** las tres preguntas copiadas de una encuesta de alfabetización mediática se sustituyeron por preguntas sobre el grupo de apoyo, la limitación de las encuestas y el contacto digital, a partir del audio/lectura de bienestar.
+
+Estas son correcciones de los arrays de construcción y del contenido de página, no pruebas de que un banco Moodle ya poblado se haya actualizado. El estado de persistencia permanece **Not run** hasta ejecutar E2E-57; no se deben declarar corregidos en producción solo por el cambio en Git.
+
+### E2E-57 — Sincronización no destructiva de bancos preexistentes
+
+1. Crear una copia descartable de cada curso afectado y registrar cantidad de intentos, cuestionarios, question-bank entries, versiones y slots.
+2. Ejecutar el constructor dos veces sin cambios; confirmar que no duplica preguntas, slots, criterios ni archivos.
+3. Modificar en la rama una sola pregunta de prueba y volver a ejecutar el constructor; confirmar si el banco y el slot cambian o permanecen con la versión antigua.
+4. Repetir con un curso que tenga intentos históricos ficticios. El proceso debe preservar intentos, notas, feedback, question usage y la versión que sirvió cada intento.
+5. Diseñar una estrategia explícita de versionado: conservar versión usada por intentos históricos, crear revisión nueva para intentos futuros y actualizar slots solo cuando la política de publicación lo autorice. No borrar preguntas ni resetear intentos.
+6. Confirmar con query/API Moodle la correspondencia de cada número de ítem con el identificador, versión, stem, opciones, clave, feedback y fuente esperados.
+7. Añadir controles de conteo y nombres exactos: un banco no debe importar preguntas ajenas ni permitir que un número superior al blueprint se agregue al quiz.
+8. Documentar cómo se propaga una corrección en el futuro, quién la autoriza y qué sucede con estudiantes que ya iniciaron o completaron una evaluación.
+
+**Aprobado cuando:** la definición del constructor y las versiones persistidas coinciden para nuevas sesiones, los intentos históricos permanecen íntegros, no hay preguntas duplicadas o ajenas y la migración se prueba dos veces sin efectos laterales.
+
+**Estado:** Not run. No modificar bancos ni intentos de producción.
+
+### Correcciones complementarias de esta rama que aún necesitan prueba
+
+- **B2 mapa Northbridge:** el helper de mapa ahora incluye una descripción espacial lineal vinculada al diagrama por `aria-describedby`, sin asociar funciones a números de sala ni revelar respuestas. Esto mejora instalaciones limpias; el helper actual solo lo inserta cuando falta el marcador, por lo que una pregunta que ya tenga el mapa no recibe la descripción automáticamente. Requiere migración versionada y prueba con lector de pantalla.
+- **C2 tareas finales:** la consigna final de Writing ahora exige síntesis crítica de dos posturas ficticias sobre biblioteca física/acceso digital; Speaking propone un dilema de asignación de presupuesto con intereses en conflicto. Se distingue así el estímulo C2 del C1. El tiempo de referencia y la longitud de Writing siguen sujetos a pilotaje; no se consideran validados.
+
+### E2E-58 — Accesibilidad y versionado del mapa B2
+
+1. Instalar el cuestionario B2 final en un Moodle de prueba y confirmar que el mapa conserva su geometría.
+2. Confirmar que la descripción lineal está disponible mediante el texto asociado a `aria-describedby` y que el lector de pantalla anuncia entrada, corredor, habitaciones izquierda/derecha y habitación al final.
+3. Verificar que la descripción no asigna funciones a habitaciones ni contiene pistas de respuestas del audio.
+4. Probar teclado, zoom, móvil y ambos idiomas de interfaz; confirmar que la tabla visual y la descripción no se contradicen.
+5. Repetir con pregunta existente que ya tenga el marcador del mapa. Si no contiene descripción accesible, diseñar una nueva versión de la pregunta y preservar la versión que usaron intentos históricos.
+
+**Estado:** Not run. No editar preguntas de producción en el lugar.
+
+### E2E-59 — Protección de consignas finales con evidencia histórica
+
+1. En staging, crear una actividad final sin entregas y comprobar que una modificación autorizada de la consigna puede aplicarse.
+2. Crear una segunda actividad con una entrega ficticia y una tercera con calificación ficticia; volver a ejecutar el constructor con texto cambiado.
+3. Confirmar que el constructor se detiene ante registros en `assign_submission` o `assign_grades` y que el nombre, texto, formato, entrega y calificación existentes permanecen intactos.
+4. Verificar que una consigna no modificada sigue siendo idempotente aunque tenga evidencia histórica.
+5. Si hace falta modificar una tarea que ya recibió evidencia, crear una actividad versionada aprobada por coordinación; no sobrescribir, borrar ni reiniciar los registros antiguos.
+6. Comparar la tarea C1/C2 visible, la rúbrica activa y muestras ancla; validar el tiempo, la longitud, la carga de síntesis y los ajustes razonables antes de aceptación.
+
+**Estado:** Not run. Esta protección no sustituye la creación de una actividad versionada cuando ya existe evidencia.
+
+### E2E-60 — Secuencia de lectura y clasificación de habilidades en finales C1/C2
+
+1. En staging limpio, abrir el examen C1 como estudiante. Confirmar que la lectura y su tabla aparecen en la primera pregunta dependiente (Q06), antes de responder Q06–Q08 y Q15.
+2. Abrir el examen C2 como estudiante. Confirmar que el pasaje y el gráfico aparecen antes de Q05, primera pregunta de Reading; las preguntas Q05–Q07 deben poder contestarse con el mismo texto mostrado arriba.
+3. Verificar que el encabezado Language use cubre Q09–Q14 en C1 y Q08–Q14 en C2; Q15 debe tener su encabezado independiente de Reading/data interpretation.
+4. Comparar el blueprint de 15 ítems con la clasificación efectiva de cada pregunta y confirmar que Q15 no se informa como Language use.
+   - C1 en esta rama: Q01–Q05 Listening; Q06–Q08 Reading; Q09–Q14 Language use; Q15 Reading/data (5/4/6).
+   - C2 en esta rama: Q01–Q04 Listening; Q05–Q07 Reading; Q08–Q14 Language use; Q15 Reading/data (4/4/7).
+   - Estas distribuciones reflejan la clasificación de los reactivos, no una ponderación aprobada. Al ser reactivos de igual marca, también son los pesos efectivos aproximados; el comité debe ratificarlos o rediseñarlos.
+5. Repetir con un banco Moodle que ya tenga la versión anterior, que insertaba el pasaje C2 en Q06 y mezclaba Q15 bajo el encabezado Language use. La corrección debe crear versiones nuevas y conservar intentos/uso de preguntas históricos; no actualizar directamente preguntas usadas.
+6. Confirmar orden visual, foco, lector de pantalla y móvil: lectura primero, preguntas después, y referencias claras a la tabla en Q15.
+
+**Estado:** Not run. La rama corrige la definición del constructor para instalaciones limpias; bancos previos necesitan migración versionada.
+
+### E2E-61 — Integridad de los 24 audios suplementarios
+
+1. En una instancia Moodle descartable, generar los 24 MP3 desde los scripts locales incluidos en la imagen y conservar el inventario de nombre, tamaño, duración y SHA-1 de cada archivo.
+2. Ejecutar el configurador por primera vez. Confirmar que las 24 pistas se adjuntan a las páginas U01–U06 previstas, que cada reproductor usa el archivo correspondiente y que no hay pistas omitidas.
+3. Ejecutar el configurador una segunda vez sin cambiar fuentes. Confirmar que todas las pistas quedan reconocidas como ya adjuntadas, no se crean duplicados de HTML o archivo y las páginas no reciben revisiones innecesarias.
+4. En una copia descartable, sustituir deliberadamente un MP3 generado por un archivo distinto con el mismo nombre, manteniendo el archivo Moodle previamente adjuntado. Ejecutar de nuevo el helper y confirmar que compara el SHA-1 de la fuente con el `contenthash` del archivo almacenado, detecta la diferencia, registra el recurso omitido y no sobrescribe el archivo ni modifica el contenido de página.
+5. Confirmar que el control de inicio aborta si `skipped > 0` o si el número de recursos adjuntados/ya adjuntados es distinto de 24.
+6. Si el marcador de una pista ya existe, comprobar que el fragmento contenga el elemento `<audio>`, la ruta `@@PLUGINFILE@@` esperada, el enlace alternativo y el título esperado. Simular un marcador conservado con el reproductor eliminado o alterado; el helper debe marcarlo como omitido y el arranque debe abortar, sin asumir que el marcador por sí solo significa que el audio funciona.
+7. Publicar cualquier audio revisado con un nombre versionado nuevo, actualizar el mapa de referencia y probar la sustitución en una nueva instancia o revisión de página; no sobrescribir medios históricos en el lugar.
+8. Reproducir muestras en cada nivel y verificar con audición humana que el MP3 no está truncado, vacío, silencioso ni intercambiado entre unidades. La igualdad de hash valida integridad binaria, no calidad didáctica ni sincronización de transcripción.
+
+**Aprobado cuando:** generación y adjuntos son 24/24; segunda ejecución idempotente; una discrepancia artificial es detectada y bloquea inicio sin sobrescribir datos; los audios versionados se reproducen y se verifican contra sus textos.
+
+**Estado:** Not run. La rama añade detección de discrepancias SHA-1; no se ha ejecutado el build ni una instalación Moodle aislada.
+
+### E2E-62 — Round-trip del serializador GIFT A1–C2
+
+1. En staging con Moodle 5.2, generar un fixture de prueba que incluya en stem, respuesta y feedback cada carácter reservado: barra invertida, `#`, `=`, `~`, llaves, dos puntos, saltos de línea y retorno de carro.
+2. Ejecutar el generador GIFT y revisar que cada carácter se escape según el importador oficial de Moodle; confirmar que no se crean accidentalmente respuestas, separadores de feedback o nombres de preguntas adicionales.
+3. Importar el fixture con `qformat_gift` usando la misma configuración que los constructores UDO; confirmar la cantidad de preguntas, tipo, respuesta correcta, alternativas aceptadas y feedback.
+4. Exportar las preguntas importadas nuevamente a GIFT y comparar semánticamente el resultado con el fixture original; ignorar únicamente normalizaciones permitidas de espacios/HTML.
+5. Probar los cuatro tipos que usa el generador (multichoice, truefalse, shortanswer y los casos específicos definidos en bancos finales), incluidos shortanswer con dos variantes genuinamente equivalentes.
+6. Confirmar que una alternativa shortanswer incorrecta no queda aceptada. En A1 final Q02 la rama ahora solo acepta “next to the library”; “next to library” se retiró.
+7. Ejecutar los constructores dos veces en una copia descartable, verificar que no se duplican preguntas/slots y probar el caso con un banco ya poblado por separado (E2E-57).
+
+**Aprobado cuando:** el round-trip conserva significado, claves, distractores y feedback en todos los fixtures; no se crean reactivos espurios y las variantes shortanswer son exactamente las aprobadas.
+
+**Estado:** Not run. La rama incorpora escapes; no se ha ejecutado importación/exportación Moodle ni se han migrado bancos persistidos.
+
+### E2E-63 — Unicidad de clave en reactivos de opción múltiple
+
+1. En staging, revisar el reactivo C1 U26 sobre la oración hendida (cleft sentence) después de la corrección de esta rama.
+2. Confirmar que la opción incorrecta usa una discordancia sujeto-verbo (“It were the shareholders…”) y que la opción con “It was the shareholders who approved…” es la única respuesta aceptada.
+3. Aplicar el mismo criterio a cada pregunta de opción múltiple: leer todas las opciones en su contexto completo y comprobar que ningún distractor sea gramatical o semánticamente defendible bajo la consigna.
+4. Registrar para cada respuesta candidata la razón lingüística de aceptación/rechazo; no asumir que la clave numérica demuestra unicidad.
+5. Probar la pregunta importada en Moodle y verificar que solo la clave aprobada recibe fracción 100%; revisar feedback tras una respuesta correcta e incorrecta.
+6. Repetir con cualquier reactivo modificado dentro de un banco ya existente mediante versión nueva, preservando los intentos que usaron la versión anterior.
+
+**Estado:** Not run. La rama corrige C1 U26; no se ha ejecutado la revisión completa de los 432 reactivos de unidad y 90 finales ni una importación real.
+
+### E2E-64 — Sincronización completa de la transcripción de Listening C1 U27
+
+1. En staging, generar el MP3 de C1 U27 desde generate-c1-audio.sh y conservar el hash, duración y guion utilizado.
+2. Abrir la lección C1 U27 con perfil de estudiante. Confirmar que la transcripción contiene los siete turnos del guion, en el mismo orden y sin omisiones: presentación del proyecto; pregunta “And what did you find?”; hallazgo del 70%; limitación de la muestra de primer año; registro de esa limitación; contraste entre titulares y fotografías; y propuesta de quiz con la fecha final 22, no 29.
+3. Comparar palabra por palabra el texto de la página con los siete turnos del script, ignorando solo los rótulos A/B, las etiquetas HTML y los espacios. La rama ya incluye la transcripción V2 cuyo texto, sin esos rótulos, coincide con el guion fuente.
+4. Abrir las preguntas de la unidad y comprobar que porcentaje, fecha límite y limitación de la muestra se pueden responder usando tanto el audio como la transcripción visible.
+5. En una copia antigua del curso, confirmar que el migrador reemplaza el bloque anterior completo solo si coincide exactamente con la versión de main; preserva el resto de la página. Una segunda ejecución debe reconocer el marcador V2 y no crear otra revisión.
+6. Simular una edición manual en el bloque antiguo antes de migrar. El constructor debe detenerse con revisión manual requerida, no sobrescribirla.
+7. Inspeccionar el texto con teclado/lector de pantalla; la transcripción completa debe estar disponible incluso cuando el audio no se reproduce.
+
+**Estado:** Not run. El texto V2 y el reemplazo versionado están en la rama; el MP3 no se reprodujo y la migración Moodle todavía no se ha ejecutado.
+
+### E2E-65 — Backfill aditivo de fuentes B1 U15 y C1 U25 en páginas existentes
+
+1. Crear una copia Moodle con páginas B1 U15 y C1 U25 anteriores a las nuevas tablas. Conservar copias de su HTML, revisión, timemodified y archivos embebidos.
+2. Ejecutar los constructores. Confirmar que B1 U15 recibe el bloque ficticio de tecnología (55→45% de propiedad de computadores, smartphone y online study) y C1 U25 recibe la tabla de transporte de Corvane (car 62→41%, public transport 24→27%, cycling 4→22%).
+3. Verificar que todo el contenido original permanece idéntico antes de los bloques nuevos y que los archivos/recursos existentes no cambian.
+4. Ejecutar el constructor por segunda vez. Confirmar que cada marcador existe una sola vez y que la revisión de página no incrementa por un bloque ya válido.
+5. Corromper deliberadamente un marcador conservando el comentario pero quitando uno de los datos requeridos. Confirmar que la función falla cerrada y no añade otra copia.
+6. En una instalación limpia, comprobar que el HTML inicial ya contiene los marcadores y que el configurador no añade una segunda tabla.
+7. Probar las tres tareas dependientes: B1 U15 Q10 y Writing; C1 U25 Writing; confirmar que las cifras visibles corresponden exactamente a las consignas y preguntas.
+8. Registrar versiones y hashes de los fragmentos añadidos; cualquier cambio posterior debe usar un nuevo marcador/versionado y no sobrescribir el contenido histórico.
+
+**Aprobado cuando:** el backfill es aditivo, idempotente, no destructivo y los reactivos y consignas utilizan exactamente los datos visibles.
+
+**Estado:** Not run. El código de esta rama agrega bloques de contenido en páginas existentes sin sustituir el resto de la página.
+
+### E2E-66 — Sincronización de transcripciones B1 U14/U16/U17/U18
+
+1. En Moodle de prueba, regenerar los audios locales B1 U14, U16, U17 y U18 desde generate-b1-audio.sh; conservar hashes y guiones fuente.
+2. Confirmar que las páginas muestran el texto exacto, incluyendo las frases añadidas:
+   - U14: introducción “Today I'd like to tell you about my childhood in a small fishing village on the coast.”
+   - U16: turno final “Let's use both ideas. We can start the talk with the bike lanes.”
+   - U17: introducción “Today I'll explain how glass is recycled.” y cierre “This process can be repeated many times, and it saves a lot of energy.”
+   - U18: pregunta “Who will use the centre?” y respuesta “Families and young people who live in the neighbourhood.”
+3. Reproducir cada audio y seguir la transcripción; comprobar que no hay frases extra, omisiones o datos distintos.
+4. En una copia antigua del curso, confirmar que el constructor reemplaza solo el bloque previo exacto y añade su marcador de versión. Preservar todo el resto del HTML de la página.
+5. Cambiar manualmente una palabra del bloque antiguo antes de actualizar y volver a ejecutar el constructor. Debe detenerse con revisión manual requerida, sin reemplazar la página.
+6. Ejecutar dos veces después de una migración correcta. La segunda pasada debe detectar el marcador y no crear otra revisión ni duplicar texto.
+7. Comprobar que los cuestionarios/consignas dependientes conservan los datos del audio actualizado.
+
+**Estado:** Not run. La rama contiene los cuatro reemplazos exactos con guarda de versión; no se ha ejecutado la migración Moodle ni se escucharon los MP3.
+
+### E2E-67 — Sincronización de transcripciones B2 U20/U22/U23
+
+1. En staging, generar localmente los MP3 de B2 U20, U22 y U23 y comparar su contenido hablado con la transcripción que ve el estudiante.
+2. U20 debe incluir “Let's check his email” en el turno de A antes de “Look. He says…”.
+3. U22 debe mostrar los turnos de A/B completos, incluida la elección entre doctor y nurse, “The nurse is easier to reach”, preparación de preguntas y la frase final sobre cerrar la ventana porque hace frío.
+4. U23 debe incluir “How can I help?”, el deletreo “M E N D E S” y “How much is the course?”, con turnos A/B y todos los importes.
+5. Verificar escucha, texto, teclas, lector de pantalla y reproducción en móvil/escritorio.
+6. Migrar páginas antiguas solo si el bloque anterior completo coincide exactamente; preservar ediciones manuales desconocidas y detenerse si no coincide.
+7. Ejecutar el constructor dos veces para verificar que los marcadores evitan duplicados y que el recuento de revisiones solo aumenta en la primera migración.
+
+**Estado:** Not run. La rama actualiza las transcripciones conocidas con una guarda de reemplazo exacto.
+
+### E2E-68 — Sincronización de transcripciones y evidencia C2 U31/U32
+
+1. Regenerar los audios locales C2 U31 y U32 y comprobar que sus cinco turnos coinciden exactamente con las transcripciones nuevas, ignorando solo rótulos de hablante y HTML.
+2. En U31 confirmar que la página ya no contiene frases no pronunciadas en el MP3 (“I expected the exhibition…”, “The first room was beautifully arranged” o “I would call the collection…”).
+3. En U31 verificar que las preguntas usan solo evidencia audible. El reactivo True/False que antes afirmaba que el expositor encontró la muestra convencional se sustituyó por uno sobre la descripción audible de las pinturas como “sentimental rather than genuinely moving”; la clave esperada es True.
+4. En U32 confirmar que la transcripción no introduce “Agreed. And” y termina con el turno exacto “The programme needs some give and take between students and staff.”
+5. En un Moodle limpio, comprobar stem, tipo truefalse, clave y feedback tras importar el banco. En uno ya poblado, usar nueva versión de pregunta y preservar intentos históricos (E2E-57).
+6. En páginas antiguas, comprobar que la migración actualiza solo los bloques anteriores exactos y se detiene ante cualquier edición manual; repetir el constructor para verificar idempotencia.
+7. Escuchar ambos MP3 completos y comparar la transcripción palabra por palabra; no dar la prueba por aprobada solo por leer el script de síntesis.
+
+**Estado:** Not run. La rama sincroniza ambas transcripciones y el reactivo de U31; no se han generado ni reproducido los MP3 ni migrado bancos persistidos.
+
+### E2E-69 — Sincronización de transcripción C1 U28
+
+1. Regenerar el audio C1 U28 con generate-c1-audio.sh y comparar cada turno con la transcripción V1.
+2. Confirmar que la página incluye el turno inicial de B: “And researchers estimate that nearly half may disappear by the end of this century.”
+3. Comprobar que los otros cuatro turnos permanecen exactos: número aproximado de idiomas, factores de pérdida, caso del galés y necesidad de oportunidades de uso cotidiano.
+4. En una página antigua, comprobar que el constructor sustituye únicamente el bloque conocido que coincide exactamente con main y conserva el resto del contenido.
+5. Cambiar una palabra manualmente antes de la migración y confirmar que el constructor se detiene, sin sobrescribir la edición.
+6. Repetir después de una migración correcta; el marcador UDO_C1_U28_AUDIO_TRANSCRIPT_V1 debe impedir una segunda revisión.
+7. Reproducir el MP3 y validar transcripción accesible en escritorio, móvil y lector de pantalla.
+
+**Estado:** Not run. La definición fuente y el migrador versionado están en la rama; no se ha ejecutado la migración ni se ha reproducido el MP3.
+
+### E2E-70 — Reconciliación textual completa de los 36 diálogos A1–C2
+
+1. En staging, obtener los 36 guiones canónicos de audio (seis por nivel A1, A2, B1, B2, C1 y C2) y las 36 transcripciones de página que ve el estudiante, después de aplicar las migraciones aprobadas.
+2. Para cada unidad, comparar el orden de las palabras del guion con el bloque de transcripción correspondiente. Se permite normalizar únicamente etiquetas A/B/C/Journalist/Volunteer, etiquetas HTML, espacios, puntuación y marcas diacríticas; no se permite omitir, resumir, añadir o cambiar palabras de contenido.
+3. La revisión estática de esta rama ya obtuvo 36/36 pares coincidentes tras esa normalización. Repetir el cotejo sobre el contenido persistido de Moodle y guardar el informe por nivel/unidad.
+4. Verificar que cada página apunta al MP3 del mismo nivel/unidad y que ninguna pista se intercambia, trunca o deja sin recurso alternativo.
+5. Reproducir las 36 pistas en escritorio y móvil; revisar pronunciación, acento, velocidad, pausas, inteligibilidad, volumen, corte inicial/final y coherencia con la transcripción mediante revisión humana.
+6. Probar con perfil estudiante y lector de pantalla que la transcripción está disponible y completa sin depender del audio.
+7. Cuando una revisión cambie el guion, actualizar el texto mediante nuevo marcador/versionado, preservar historial y volver a ejecutar todo el cotejo. No sobrescribir una transcripción editada manualmente sin revisión.
+8. Registrar cada MP3 final con nombre, tamaño, duración, hash, fecha de generación y nivel/unidad.
+
+**Aprobado cuando:** las 36 parejas persistidas de guion/transcripción coinciden, las pistas se reproducen correctamente y la revisión humana confirma calidad de voz y contenido. La igualdad de texto no sustituye la escucha de los MP3.
+
+**Estado:** La comparación estática de los 36 pares fuente de esta rama pasó 36/36. No se ha ejecutado la migración Moodle, regenerado/reproducido los 36 MP3 ni completado la revisión humana.
+
+### E2E-71 — Separación técnica de funciones en aprobación de certificados
+
+1. En un Moodle 5.2 de staging, instalar local_udogradeguard desde plugins/local/udogradeguard y ejecutar la actualización normal del sitio. Confirmar que el componente aparece instalado, que ambos observers quedan registrados y que la capability local/udogradeguard:approve existe en contexto de actividad.
+2. Confirmar que Manager y Editing teacher reciben la capability por arquetipo; crear además un usuario sin ese permiso. La cuenta de estudiante no debe recibir la capability.
+3. Probar cada una de las seis actividades internas UDO-ENG-A1/A2/B1/B2/C1/C2-CERT-APPROVAL, no una tarea ordinaria.
+4. Intentar autoaprobar como estudiante normal y como administrador inscrito como estudiante: introducir 100/100 desde la interfaz de calificación de Assignment. El observer debe rechazar la nota, limpiar assign_grades.grade y el valor del Gradebook, y dejar la actividad explícitamente incompleta.
+5. Repetir el intento desde una modificación directa/override del Gradebook. El observer core user_graded debe producir el mismo resultado; el evento de limpieza con finalgrade null no debe crear recursión.
+6. Hacer que una cuenta distinta, pero sin local/udogradeguard:approve, intente registrar 100/100. Debe rechazarse igual. El historial de Gradebook y el registro de evento deben conservar la trazabilidad del intento.
+7. Con una cuenta distinta y autorizada (Manager o Editing teacher con permiso), registrar 100/100 en la actividad de aprobación. Debe conservarse en Assignment y Gradebook, y completar el criterio correspondiente.
+8. Repetir correcciones y reintentos: una nota inválida no debe dejar una nota pass residual; una nota válida de revisor independiente debe poder completar el gate después de la revisión.
+9. Comprobar que los eventos en tareas normales de Writing/Speaking, cuestionarios y actividades de otros cursos no son alterados por el plugin.
+10. Bloquear temporalmente el item de aprobación en staging y repetir el caso de autoaprobación. Confirmar que el fallo se registra y la actividad permanece incompleta; no aceptar la release si un grade lock permite un certificado.
+11. Ejecutar el cálculo de finalización del curso y la tarea de Custom certificate: una autoaprobación no debe emitir certificado ni generar QR verificable; una aprobación independiente válida, junto con los demás requisitos, debe emitir como máximo un certificado interno por alumno/nivel.
+12. Repetir en escritorio/móvil y comprobar que el estudiante no puede ver ni acceder a la actividad oculta para autoaprobarse, sin ocultar el estado de finalización al personal académico.
+13. En una instancia descartable de staging, asignar 100/100 con un revisor válido, cambiar temporalmente el `multfactor` del grade item Assignment (por ejemplo, 1.00 a 0.99) y ejecutar la recalificación para provocar `core\event\user_graded` con actor `USER_OTHER`; restaurar después el multiplicador. El recálculo debe conservar la nota solo si `assign_grades.grader` identifica un revisor distinto con permiso. Repetir con un registro ausente, nulo, autoasignado o sin permiso: debe anular la aprobación y dejar el gate incompleto. Confirmar también que un override manual se valida contra el actor real que lo ejecuta.
+
+**Aprobado cuando:** self-approval y aprobación por actor no autorizado dejan módulo, Gradebook y completion incompletos; un revisor distinto con permiso sí puede aprobar; no hay falsos positivos en otras actividades ni emisión/duplicación indebida de certificados.
+
+**Estado:** Not run. El plugin y sus observers se han añadido a esta rama y el Dockerfile incorpora PHP lint; no se ha instalado el plugin en staging ni ejecutado la batería E2E.
+
+### E2E-72 — La emisión automática de CustomCert respeta la aprobación independiente
+
+1. En staging, confirmar en cada uno de los seis CM CustomCert que su campo availability contiene una conjunción AND de todas las actividades obligatorias del nivel y de la actividad CERT-APPROVAL. El requisito interno debe usar completion=COMPLETE y estar oculto solo en el texto de disponibilidad (showc=false).
+2. Confirmar que la condición de finalización de la actividad de aprobación está presente con completion=complete y que su entrada showc está establecida en false; el estudiante no debe ver el requisito interno de personal ni la actividad oculta.
+3. Confirmar que CustomCert queda configurado con issueautomatically=1, emailstudents=0, emailteachers=0 y emailothers vacío. La consulta del scheduler debe incluir c.issueautomatically=1 como candidato aunque todos los canales de correo estén desactivados. El Docker build aplica el parche exacto y fail-closed a la consulta upstream fijada. Crear un estudiante de prueba con permisos mod_customcert:view y mod_customcert:receiveissue, sin issue previo. Completar todas las actividades del curso, pero dejar CERT-APPROVAL incompleta. Ejecutar la tarea programada mod_customcert\task\issue_certificates_task.
+4. Confirmar que la tarea no crea ningún registro en customcert_issues para ese usuario/nivel y que no aparece ningún PDF ni QR de verificación.
+5. Como administrador del sitio, con cuenta que pueda ver/recibir CustomCert, abrir directamente view.php?id=CM&downloadown=1 para un estudiante que todavía no complete CERT-APPROVAL. Aunque require_login permite a los site admins saltarse el control visual del CM, el servicio central de emisión debe comprobar get_fast_modinfo(course, learnerid)->get_cm(cmid)->uservisible y available, rechazar con notavailable y no crear ningún registro en customcert_issues.
+6. Registrar un intento de autoaprobación y confirmar que local_udogradeguard elimina la calificación, mantiene la finalización incompleta y la tarea CustomCert sigue sin emitir.
+7. Con una cuenta revisora diferente y con local/udogradeguard:approve, registrar la aprobación 100/100. Confirmar que la actividad completa, que todas las actividades necesarias permanecen completas y que la tarea programada crea exactamente un issue para ese alumno/nivel.
+8. Ejecutar otra vez la tarea: no debe crear un segundo issue. Comprobar que el PDF/QR contiene los datos del alumno autorizado y que el verificador público no expone datos adicionales a los aprobados institucionalmente.
+9. Repetir la prueba con cada nivel A1–C2 y con un usuario Manager que no cumpla las actividades de aprendizaje: ni el privilegio de manager ni el enlace directo deben saltarse el filtro de disponibilidad del certificado.
+10. Verificar el resultado desde la tarea programada real, no solo desde una llamada directa a la API; conservar Task logs y consulta de customcert_issues para evidencia. Confirmar que una segunda ejecución del patcher del build no duplica el SQL y que el patcher rechaza una versión inesperada del archivo upstream.
+
+**Aprobado cuando:** ningún estudiante sin aprobación válida e independiente recibe un registro de emisión; tras la aprobación legítima se emite un solo certificado interno; las ejecuciones posteriores son idempotentes.
+
+**Estado:** Not run. El builder asigna disponibilidad AND con todos los prerrequisitos y la aprobación oculta. El patch de la versión CustomCert fijada incluye issueautomatically en la consulta programada y añade un guard al servicio central de emisión para comprobar disponibilidad del estudiante, incluso en llamadas directas iniciadas por site admins. El patcher pasó localmente lint, aplicación, lint de ambos archivos resultantes e idempotencia; también pasó una prueba de fail-closed al simular drift upstream, sin escribir el otro archivo que sí coincidía. No se ha ejecutado en la imagen Docker. El plugin local de separación de funciones está añadido como beta. No se ha instalado ni ejecutado el plugin ni la tarea programada en staging.
+
+## 4. Validez de evaluación y diferenciación A1–C2
+
+- Los exámenes finales usan 15 reactivos fijos por nivel; barajar opciones no crea formas paralelas ni aleatoriza preguntas. Se necesitan blueprint, banco ampliado, equivalencia y decisión sobre exposición.
+- La distribución de reactivos por habilidad no es uniforme en B2–C2. Al usar igual puntuación por reactivo, el número de ítems determina el peso real. Debe aprobarse qué representa la nota global y evitar afirmar resultados separados por habilidad que Moodle no calcula.
+- La rúbrica compensatoria puede aprobar con cero en un criterio. Se requiere decisión sobre mínimos críticos.
+- La auditoría #36 registró consignas Writing/Speaking finales C1/C2 idénticas; validar que cada tarea permita demostrar el desempeño que su nivel exige.
+- B2 Writing solicita una producción de 120–150 palabras en 12 minutos, mientras el descriptor superior de su rúbrica exige desarrollo completo, equilibrio y persuasión. C1/C2 piden 200+ palabras en tiempo de referencia corto. Requiere pilotaje de carga, tiempo, dispositivos y ajustes razonables.
+- No hay evidencia de calibración interevaluador: muestras ancla por nivel/destreza, doble calificación ciega, acuerdo por criterio/total, moderación y adjudicación.
+- No se encontró una matriz completa de trazabilidad MCER Companion Volume 2020 → descriptor → tarea → evidencia → criterio → decisión. Las dimensiones de interacción, mediación, pragmática y sociolingüística no deben afirmarse como medidas si no tienen evidencia.
+- Un intento final necesita una política de recuperación por fallo técnico, enfermedad o ajuste razonable, con autorización, forma equivalente, auditoría y apelación. No aumentar intentos globalmente sin decisión.
+
+## 5. Privacidad del audio, certificado y roles
+
+### Grabaciones Speaking
+Antes de aceptar audios reales deben aprobarse aviso, finalidad/base jurídica, acceso, duración de conservación, borrado, atención de solicitudes y procedimiento de incidentes. Probar con grabaciones ficticias y cuentas separadas. No usar servicios externos de transcripción, voz o puntuación automática.
+
+### Verificación QR pública
+La configuración de Custom Certificate usa `verifyany=1`. La auditoría del código exacto del complemento identificó que la vista pública puede exponer nombre completo, perfil Moodle, curso, nombre del certificado y fecha. Antes de emisión debe probarse la ruta anónima con un certificado ficticio, minimizar campos, aprobar la divulgación, proteger frente a enumeración y definir revocación. El envío por correo está deshabilitado en el constructor.
+
+### Separación de funciones
+El plugin beta `local_udogradeguard` ahora aplica la separación: rechaza la autoaprobación y la calificación por cuentas sin `local/udogradeguard:approve`, y trata las recalificaciones de sistema solo cuando el registro Assignment acredita a un revisor distinto. Aún se requieren cuentas ficticias independientes de estudiante, docente/calificador, revisor académico y administrador, roles mínimos y pruebas en staging, incluyendo acceso directo. Verificar que el estudiante no pueda ver/editar el control interno y que el docente/revisor autorizado opere según la política aprobada.
+
+## 6. Accesibilidad, navegación y experiencia real
+
+- Marcar segmentos en inglés/español con etiquetas de idioma apropiadas; la configuración de idioma del sitio no marca automáticamente cada fragmento bilingüe.
+- Probar teclado, lector de pantalla, foco, reproductor de audio, móvil/escritorio y compatibilidad de cada formato.
+- Proporcionar una alternativa accesible al mapa espacial B2 sin revelar la clave del Listening.
+- Definir si abrir la lección es requisito obligatorio antes del quiz o solo una recomendación; alinear texto y restricciones.
+- Confirmar la ubicación/secuencia real de actividades existentes: los constructores idempotentes no necesariamente mueven actividades antiguas.
+- Provisionar matrícula manual con criterios de ubicación por evidencia; no usar la cuenta administradora matriculada como prueba de experiencia estudiante. No hay prueba de ubicación/placement test automatizado entre A1 y C2.
+
+## 7. Fuentes curriculares y carga horaria
+
+La auditoría #36 señaló que la línea base localizada contenía 18/36 paquetes individuales completos y verificados (B2/C1/C2); A1/A2/B1 no estaban localizados en esa línea base. La creación de contenido en constructores no demuestra importación literal ni equivalencia con el paquete curricular fuente. Cotejar ítem por ítem y documentar decisiones de adaptación.
+
+También se registró una discrepancia grande entre las horas guiadas calculadas en el manual (22,4 horas) y una propuesta separada de 1.160 horas. Falta un plan verificado por nivel con horas de contacto/estudio autónomo, actividades, evaluación y justificación. No publicar duración ni créditos hasta conciliarlos y aprobarlos.
+
+## 8. Continuidad, seguridad y restauración
+
+- La auditoría del proceso de backup observó que `pg_dump` y `moodledata` se copian en momentos distintos mientras Moodle está activo; no demuestra consistencia temporal conjunta.
+- El restaurador reemplaza datos/esquema activos y no tiene demostración documentada de checksum integral previo ni rollback conjunto. No hay prueba de restauración aislada confirmada.
+- Ejecutar backup/restore solo en un entorno descartable con copia de prueba, validar integridad completa y documentar recuperación. No ejecutar restauraciones sobre producción durante esta etapa.
+- Releer ajustes efectivos de cookies seguras, HTTPOnly/SameSite, política de contraseñas, roles, perfiles públicos, cURL y registros. Un archivo estático `/healthz` no demuestra salud funcional de Moodle y PostgreSQL.
+- La auditoría anterior no encontró ejecuciones de GitHub Actions para la rama; en la comprobación actual tampoco se registran ejecuciones para el commit revisado.
+
+## 9. Condiciones de liberación
+
+El estado de cada control comienza como **Not run** salvo evidencia verificable de ejecución. La revisión estática y los contadores del constructor no equivalen a Pass.
+
+1. Ejecutar PHP lint de todos los archivos PHP modificados y `bash -n` de todos los scripts; completar construcción de imagen y smoke checks de eSpeak/FFmpeg.
+2. Generar archivos en build local; validar conteo, tamaño, duración y metadatos; escuchar muestras de A1–C2 y A/B/C; cotejar cada MP3 con la transcripción.
+3. Instalar/actualizar en Moodle aislado; ejecutar configuradores dos veces y demostrar idempotencia, 24/24 archivos adjuntos, páginas, criterios y ausencia de duplicados.
+4. Ejecutar casos de frontera de umbrales y validar en la interfaz qué notas reales pasan y completan actividad.
+5. Ejecutar todo el recorrido con cuentas ficticias independientes: matrícula, progresión, subida Speaking, reproducción docente, rúbrica, feedback, aprobación académica y desbloqueo/descarga del PDF.
+6. Validar como visitante anónimo el QR/código, datos expuestos, revocación y controles aprobados.
+7. Ejecutar la matriz pedagógica, accesibilidad, dispositivo y revisión humana en A1–C2; archivar evidencias, fallos, correcciones y aprobación.
+8. Ejecutar restauración aislada desde un backup nuevo y coherente, verificar Moodle y archivos, y documentar rollback.
+9. Adjuntar documentos legales/institucionales vigentes, registro/metodología aplicable, horas, plan curricular y política de evaluación antes de publicidad o credenciales oficiales.
+
+**Regla de seguridad:** hasta completar estas condiciones, mantener la rama en borrador; no fusionar ni desplegar cambios en producción, no emitir certificados a estudiantes reales y no habilitar grabaciones reales. No se requieren proveedores pagos, APIs comerciales, mejoras de plan ni compras para los controles descritos en este anexo.
