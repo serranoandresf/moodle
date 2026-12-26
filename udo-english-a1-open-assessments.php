@@ -1,8 +1,8 @@
 <?php
-// Create learner writing and speaking evidence tasks for the UDO A1 pilot.
-// Each task accepts one authentic student submission and gives the teacher
-// a native Moodle rubric. Rubric scores are formative and do not set an
-// institutional pass threshold until Academic Coordination approves one.
+// Create A1 unit Writing submissions and self-practice Speaking pages.
+// Writing is submitted as text; unit Speaking practice is ungraded.
+// The final Speaking task is a separate level-specific audio assignment with
+// asynchronous teacher grading. Rubrics remain provisional pending approval.
 
 function udo_english_a1_open_task_data(): array {
     return [
@@ -226,12 +226,12 @@ function udo_english_a2_rubric_criteria(string $type): array {
             'Most speech is intelligible; pronunciation errors rarely obscure meaning.',
             'Speech is clear and intelligible at a natural, careful A2 pace.',
         ]],
-        ['Fluency and interaction', [
+        ['Fluency and response development', [
             'No assessable spoken evidence.',
             'Only isolated words or long incomplete pauses are produced.',
-            'Short connected phrases are produced, with frequent pauses or difficulty responding.',
+            'Short connected phrases are produced, with frequent pauses or incomplete answers to the recorded prompts.',
             'Simple connected speech is maintained and common questions are answered.',
-            'A steady response is maintained with appropriate pauses and basic interaction.',
+            'A coherent response is delivered with appropriate pauses and clear answers to the recorded prompts.',
         ]],
         ['Vocabulary and grammatical range', [
             'No assessable language.',
@@ -278,12 +278,12 @@ function udo_english_b1_rubric_criteria(string $type): array {
     }
 
     return [
-        ['Task fulfilment and interaction', [
+        ['Task fulfilment and response development', [
             'No assessable spoken evidence.',
             'The response is mostly isolated words or does not address the prompt.',
-            'The main topic is addressed, but detail or follow-up responses are limited.',
-            'The task is developed with relevant details and understandable interaction.',
-            'The response is fully developed, with clear explanations and relevant follow-up answers.',
+            'The main topic is addressed, but details or answers to the recorded follow-up prompts are limited.',
+            'The task is developed with relevant details and clear responses to each recorded prompt.',
+            'The response is fully developed, with clear explanations and complete answers to all recorded prompts.',
         ]],
         ['Intelligibility and pronunciation', [
             'No assessable spoken evidence.',
@@ -343,12 +343,12 @@ function udo_english_b2_rubric_criteria(string $type): array {
         ];
     }
     return [
-        ['Task fulfilment and interaction', [
+        ['Task fulfilment and response development', [
             'No assessable spoken evidence.',
             'The response does not address the task beyond isolated statements.',
-            'The main points are covered, but explanations or follow-up interaction are limited.',
-            'The task is fully addressed with clear explanations, relevant examples and responsive interaction.',
-            'The response is nuanced and well developed, with flexible interaction and clear support for ideas.',
+            'The main points are covered, but explanations or answers to the recorded follow-up prompt are limited.',
+            'The task is fully addressed with clear explanations, relevant examples and complete answers to all recorded prompts.',
+            'The response is nuanced and well developed, with flexible argument development and clear support for ideas.',
         ]],
         ['Intelligibility, pronunciation and prosody', [
             'No assessable spoken evidence.',
@@ -408,12 +408,12 @@ function udo_english_c1_rubric_criteria(string $type): array {
         ];
     }
     return [
-        ['Task fulfilment, argument and interaction', [
+        ['Task fulfilment, argument and response development', [
             'No assessable spoken evidence.',
             'The response is limited, unclear or does not address the task.',
-            'Main ideas are expressed but development, nuance or follow-up interaction is limited.',
-            'Complex issues are developed with relevant evidence, balanced views and responsive interaction.',
-            'Arguments are nuanced and persuasive; interaction is flexible, spontaneous and fully responsive.',
+            'Main ideas are expressed but development, nuance or response to the supporting question is limited.',
+            'Complex issues are developed with relevant evidence, balanced views and a clear response to the supporting question.',
+            'Arguments are nuanced and persuasive; the response is flexible, spontaneous and fully developed.',
         ]],
         ['Intelligibility, pronunciation and prosody', [
             'No assessable spoken evidence.',
@@ -427,7 +427,7 @@ function udo_english_c1_rubric_criteria(string $type): array {
             'Frequent hesitation prevents sustained communication.',
             'Can sustain an extended response, but progression or linking is sometimes uneven.',
             'Sustains well-structured discourse with effective signposting, emphasis and natural pauses.',
-            'Manages extended discourse effortlessly, adapting structure, pace and emphasis to the discussion.',
+            'Manages extended discourse effortlessly, adapting structure, pace and emphasis to the prompt.',
         ]],
         ['Lexical and grammatical range', [
             'No assessable language.',
@@ -473,12 +473,12 @@ function udo_english_c2_rubric_criteria(string $type): array {
         ];
     }
     return [
-        ['Task fulfilment, critical insight and interaction', [
+        ['Task fulfilment, critical insight and response development', [
             'No assessable spoken evidence.',
             'The response is limited, unclear or does not address the task.',
-            'The topic is addressed, but nuance, evaluation or follow-up interaction is limited.',
-            'Complex ideas are explored critically and with nuance; interaction is responsive and sustained.',
-            'The speaker demonstrates exceptional insight, spontaneity and intellectual flexibility, handling follow-up challenges with ease.',
+            'The topic is addressed, but nuance, evaluation or response to the supporting prompt is limited.',
+            'Complex ideas are explored critically and with nuance; the response is sustained and addresses counterarguments effectively.',
+            'The speaker demonstrates exceptional critical insight and intellectual flexibility, weighing counterarguments and refining the argument with ease.',
         ]],
         ['Intelligibility, pronunciation and prosodic control', [
             'No assessable spoken evidence.',
@@ -491,8 +491,8 @@ function udo_english_c2_rubric_criteria(string $type): array {
             'No assessable spoken evidence.',
             'Frequent hesitation prevents sustained communication.',
             'A sustained response is possible, but transitions, emphasis or spontaneity are uneven.',
-            'Extended discourse is managed effortlessly with precise signposting, emphasis and natural turn-taking.',
-            'Discourse is exceptionally fluent and well managed, with persuasive rhetorical control and spontaneous adaptation.',
+            'Extended discourse is managed effortlessly with precise signposting, emphasis and natural transitions.',
+            'Discourse is exceptionally fluent and well managed, with persuasive rhetorical control and flexible development of the argument.',
         ]],
         ['Lexical and grammatical mastery', [
             'No assessable language.',
@@ -502,6 +502,35 @@ function udo_english_c2_rubric_criteria(string $type): array {
             'Language is highly sophisticated, idiomatic and accurate, with exceptional sensitivity to register and nuance.',
         ]],
     ];
+}
+
+function udo_english_a1_verify_async_speaking_rubric($controller, string $level): void {
+    $definition = $controller->get_definition(true);
+    $rubriccriteria = $definition->rubric_criteria ?? [];
+    if (!$rubriccriteria) {
+        throw new coding_exception('Missing Speaking rubric criteria for ' . $level . '.');
+    }
+
+    $rubrictext = '';
+    foreach ($rubriccriteria as $criterion) {
+        $rubrictext .= ' ' . (string)($criterion['description'] ?? '');
+        foreach (($criterion['levels'] ?? []) as $rubriclevel) {
+            $rubrictext .= ' ' . (string)($rubriclevel['definition'] ?? '');
+        }
+    }
+    $rubrictext = core_text::strtolower(html_entity_decode(strip_tags($rubrictext), ENT_QUOTES, 'UTF-8'));
+
+    // These constructs cannot be demonstrated by the recorded monologue task.
+    $liveonly = str_contains($rubrictext, 'interaction')
+        || str_contains($rubrictext, 'turn-taking')
+        || str_contains($rubrictext, 'turn taking')
+        || str_contains($rubrictext, 'spontaneous')
+        || str_contains($rubrictext, 'discussion');
+    if ($liveonly || !str_contains($rubrictext, 'task fulfilment')) {
+        throw new coding_exception(
+            'Speaking rubric still contains live-interaction criteria or lacks a task-fulfilment criterion for ' . $level . '.'
+        );
+    }
 }
 
 function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit, string $level = 'A1'): bool {
@@ -519,7 +548,11 @@ function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit, string
 
     $manager->set_active_method('rubric');
     $controller = $manager->get_controller('rubric');
-    if ($controller->get_definition(true)) {
+    $existingdefinition = $controller->get_definition(true);
+
+    // Unit-level Writing rubrics are left untouched once created. Final Speaking
+    // rubrics are version-aligned to the asynchronous audio task below.
+    if ($existingdefinition && $type !== 'speaking') {
         return false;
     }
 
@@ -554,7 +587,7 @@ function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit, string
     $rubriclabel = $unit > 0 ? 'Unit ' . $unit : 'Final achievement task';
     $definition = (object)[
         'name' => $level . ' ' . ucfirst($type) . ' — ' . $rubriclabel . ' (pilot rubric)',
-        'description' => '<p><strong>Formative ' . s($level) . ' pilot rubric.</strong> Four criteria are scored from 0 to 4 (maximum 16). This rubric supports feedback and consistent observation; it is not a validated CEFR assessment or a certification decision. Academic Coordination must approve the descriptors, weighting and any pass threshold before they are used as a formal progression or award rule.</p>',
+        'description' => '<p><strong>Formative ' . s($level) . ' pilot rubric.</strong> Four criteria are scored from 0 to 4 (maximum 16). This rubric supports feedback and consistent teacher review of submitted evidence; it is not a validated CEFR assessment or a certification decision. Academic Coordination must approve the descriptors, weighting and any pass threshold before they are used as a formal progression or award rule.</p>',
         'descriptionformat' => FORMAT_HTML,
         'status' => gradingform_controller::DEFINITION_STATUS_READY,
         'rubric' => [
@@ -564,6 +597,95 @@ function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit, string
     ];
     $definition->rubric['options']['lockzeropoints'] = 0;
 
+    if ($existingdefinition && $type === 'speaking') {
+        $editing = $controller->get_definition_for_editing();
+        if ((string)($editing->name ?? '') !== (string)$definition->name) {
+            throw new coding_exception(
+                'Existing Speaking rubric is not the expected generated pilot rubric; refusing to overwrite it for ' . $level . '.'
+            );
+        }
+        if (!isset($editing->rubric['criteria']) || !is_array($editing->rubric['criteria'])) {
+            throw new coding_exception('Existing Speaking rubric has an unsupported editing structure for ' . $level . '.');
+        }
+
+        $existingcriteria = $editing->rubric['criteria'];
+        uasort($existingcriteria, static function(array $left, array $right): int {
+            return ((int)($left['sortorder'] ?? 0)) <=> ((int)($right['sortorder'] ?? 0));
+        });
+        if (count($existingcriteria) !== count($rubriccriteria)) {
+            throw new coding_exception('Speaking rubric criterion count changed; manual academic review is required for ' . $level . '.');
+        }
+
+        $updatedcriteria = [];
+        $criterionindex = 0;
+        foreach ($existingcriteria as $criterionid => $existingcriterion) {
+            [$criterionname, $descriptors] = $rubriccriteria[$criterionindex];
+            $existinglevels = $existingcriterion['levels'] ?? [];
+            if (!is_array($existinglevels) || count($existinglevels) !== count($descriptors)) {
+                throw new coding_exception('Speaking rubric level count changed; manual academic review is required for ' . $level . '.');
+            }
+            uasort($existinglevels, static function(array $left, array $right): int {
+                return ((float)($left['score'] ?? 0)) <=> ((float)($right['score'] ?? 0));
+            });
+
+            $updatedlevels = [];
+            $expectedscore = 0;
+            foreach ($existinglevels as $levelid => $existinglevel) {
+                if (abs((float)($existinglevel['score'] ?? -999) - $expectedscore) > 0.0001) {
+                    throw new coding_exception('Speaking rubric score scale changed; manual academic review is required for ' . $level . '.');
+                }
+                $updatedlevels[$levelid] = [
+                    'score' => (float)$expectedscore,
+                    'definition' => $descriptors[$expectedscore],
+                    'definitionformat' => FORMAT_MOODLE,
+                ];
+                $expectedscore++;
+            }
+
+            $updatedcriteria[$criterionid] = [
+                'sortorder' => $criterionindex,
+                'description' => $criterionname,
+                'descriptionformat' => FORMAT_MOODLE,
+                'levels' => $updatedlevels,
+            ];
+            $criterionindex++;
+        }
+
+        // Keep Moodle's persisted criterion/level IDs so existing grade fillings
+        // are not orphaned. Only text fields and sort order may change.
+        $editing->rubric['criteria'] = $updatedcriteria;
+        if (!isset($editing->rubric['options']) || !is_array($editing->rubric['options'])) {
+            $editing->rubric['options'] = gradingform_rubric_controller::get_default_options();
+        }
+        $editing->rubric['options']['lockzeropoints'] = 0;
+
+        $changelevel = $controller->update_or_check_rubric($editing, $USER->id, false);
+        if ($changelevel === 0) {
+            udo_english_a1_verify_async_speaking_rubric($controller, $level);
+            return false;
+        }
+        if ($changelevel > 2) {
+            throw new coding_exception(
+                'Speaking rubric change would alter scoring or require regrading; manual academic review is required for ' . $level . '.'
+            );
+        }
+        if ($controller->has_active_instances()) {
+            throw new coding_exception(
+                'Speaking rubric has existing graded attempts. The asynchronous rubric update is held to preserve historic assessment records for ' . $level . '.'
+            );
+        }
+
+        $previoususer = $USER;
+        $USER = get_admin();
+        try {
+            $controller->update_definition($editing, $USER->id);
+        } finally {
+            $USER = $previoususer;
+        }
+        udo_english_a1_verify_async_speaking_rubric($controller, $level);
+        return true;
+    }
+
     $previoususer = $USER;
     $USER = get_admin();
     try {
@@ -572,6 +694,9 @@ function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit, string
         $USER = $previoususer;
     }
 
+    if ($type === 'speaking') {
+        udo_english_a1_verify_async_speaking_rubric($controller, $level);
+    }
     return true;
 }
 
