@@ -1341,6 +1341,350 @@ mtrace('udo: A1.3 seven-lesson sequence ensured; created=' . $englisha13pagescre
     . '; errors=' . $englisha13pageerrors . '.');
 
 
+
+$a14lessonpages = [
+    [
+        'idnumber' => 'UDO-ENG-A1-U04-L01',
+        'name' => 'A1.4 · Lección 1 — Food and drink vocabulary',
+        'intro' => 'Vocabulario de alimentos, bebidas y comidas.',
+        'html' => <<<'HTML'
+<h2>Lesson 1 — Food and drink vocabulary</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> reconocer alimentos y bebidas frecuentes y hablar de comidas sencillas.</p>
+<h3>1. Food groups</h3>
+<table><thead><tr><th>Group</th><th>English examples</th><th>Spanish</th></tr></thead><tbody>
+<tr><td>Fruit</td><td>apple, banana, orange, pear</td><td>manzana, banano, naranja, pera</td></tr>
+<tr><td>Vegetables</td><td>carrot, tomato, potato, onion</td><td>zanahoria, tomate, papa, cebolla</td></tr>
+<tr><td>Protein</td><td>chicken, fish, egg, beans</td><td>pollo, pescado, huevo, fríjoles</td></tr>
+<tr><td>Grains</td><td>bread, rice, pasta</td><td>pan, arroz, pasta</td></tr>
+<tr><td>Dairy</td><td>milk, cheese, yogurt</td><td>leche, queso, yogur</td></tr>
+<tr><td>Drinks</td><td>water, coffee, tea, juice</td><td>agua, café, té, jugo</td></tr>
+</tbody></table>
+<h3>2. Meals</h3>
+<table><thead><tr><th>Meal</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+<tr><td>breakfast</td><td>desayuno</td><td>I have eggs for breakfast.</td></tr>
+<tr><td>lunch</td><td>almuerzo</td><td>We eat rice for lunch.</td></tr>
+<tr><td>dinner</td><td>cena</td><td>They have soup for dinner.</td></tr>
+<tr><td>snack</td><td>refrigerio</td><td>I have a banana as a snack.</td></tr>
+</tbody></table>
+<h3>3. Useful food adjectives</h3>
+<p><em>sweet</em> = dulce; <em>salty</em> = salado; <em>spicy</em> = picante; <em>hot</em> = caliente; <em>cold</em> = frío; <em>fresh</em> = fresco; <em>delicious</em> = delicioso. Examples: <em>The tea is hot. The apple is sweet. The soup is spicy.</em></p>
+<h3>4. Say what you like</h3>
+<ul><li><em>I like rice and chicken.</em></li><li><em>She likes apples.</em></li><li><em>We don't like very spicy food.</em></li></ul>
+<p>Para este nivel, puedes usar frases cortas: <em>I like…</em>, <em>I don't like…</em>, <em>My favourite food is…</em>. No necesitas explicar dietas ni información médica personal.</p>
+<h3>5. Guided practice</h3>
+<ol><li>Name two fruits and two vegetables in English.</li><li>Which meal is usually eaten in the morning: breakfast or dinner?</li><li>Complete: Water is a ______. (drink / vegetable)</li><li>Choose the adjective for food with a lot of chilli: sweet / spicy / cold.</li><li>Write one sentence about a food you like.</li></ol>
+<h3>6. Independent practice</h3>
+<p>Make a simple menu for one day. Write one food and one drink for breakfast, lunch and dinner. Add three adjectives, for example <em>fresh, hot</em> and <em>sweet</em>. You may invent the menu.</p>
+<h3>7. Check your learning</h3>
+<p>Can you name at least ten foods and four drinks? Can you name the three main meals? Practise saying the words aloud and mark any words you need to review.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U04-L02',
+        'name' => 'A1.4 · Lección 2 — Countable and uncountable nouns',
+        'intro' => 'Diferenciar nombres contables e incontables.',
+        'html' => <<<'HTML'
+<h2>Lesson 2 — Countable and uncountable nouns</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> reconocer si un alimento se cuenta como unidades o se expresa como una cantidad no individualizada.</p>
+<h3>1. Countable nouns</h3>
+<p>Los sustantivos contables pueden contarse como unidades. Tienen singular y plural: <em>one apple, two apples; one egg, three eggs; a sandwich, two sandwiches</em>.</p>
+<table><thead><tr><th>Singular</th><th>Plural</th><th>Example</th></tr></thead><tbody>
+<tr><td>apple</td><td>apples</td><td>one apple, two apples</td></tr>
+<tr><td>banana</td><td>bananas</td><td>three bananas</td></tr>
+<tr><td>egg</td><td>eggs</td><td>six eggs</td></tr>
+<tr><td>sandwich</td><td>sandwiches</td><td>two sandwiches</td></tr>
+<tr><td>tomato</td><td>tomatoes</td><td>four tomatoes</td></tr>
+</tbody></table>
+<h3>2. Uncountable nouns</h3>
+<p>Los sustantivos incontables se presentan como una sustancia o cantidad general y normalmente no llevan plural en estos usos: <em>water, milk, rice, bread, cheese, coffee</em>. Decimos <em>some water</em>, no “two waters” cuando hablamos de agua en general.</p>
+<table><thead><tr><th>Uncountable noun</th><th>Correct phrase</th><th>Not for general quantity</th></tr></thead><tbody>
+<tr><td>water</td><td>some water</td><td>two waters</td></tr>
+<tr><td>rice</td><td>some rice</td><td>three rices</td></tr>
+<tr><td>bread</td><td>some bread</td><td>two breads</td></tr>
+<tr><td>milk</td><td>some milk</td><td>many milk</td></tr>
+<tr><td>cheese</td><td>some cheese</td><td>many cheese</td></tr>
+</tbody></table>
+<h3>3. Count a portion or container</h3>
+<p>Para contar una cantidad de algo incontable, podemos contar el recipiente o la porción: <em>a glass of water</em>, <em>two bottles of milk</em>, <em>a cup of coffee</em>, <em>a piece of cheese</em>, <em>two slices of bread</em>.</p>
+<h3>4. A / an with singular countable nouns</h3>
+<p>Usa <em>a</em> o <em>an</em> con un sustantivo contable singular: <em>a banana</em>, <em>an apple</em>, <em>a sandwich</em>, <em>an egg</em>. La elección depende del sonido inicial, no solo de la letra.</p>
+<h3>5. Guided practice</h3>
+<ol><li>Is rice countable or uncountable in “some rice”?</li><li>Choose: one apple / one apples.</li><li>Choose: a milk / some milk.</li><li>Complete: two ______ of bread. (slices / milks)</li><li>Complete: ______ orange. (a / an)</li></ol>
+<h3>6. Independent practice</h3>
+<p>Divide these words into two columns: <em>apple, water, egg, rice, bread, banana, milk, sandwich, cheese, tomato</em>. Then write five correct phrases, including two container phrases such as <em>a glass of water</em>.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U04-L03',
+        'name' => 'A1.4 · Lección 3 — A, an and some',
+        'intro' => 'Artículos a/an y cuantificador some para pedir y describir comida.',
+        'html' => <<<'HTML'
+<h2>Lesson 3 — A, an and some</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> elegir <em>a</em>, <em>an</em> o <em>some</em> en expresiones frecuentes de alimentos y bebidas.</p>
+<h3>1. A and an</h3>
+<p>Usa <em>a</em> delante de un sonido consonántico: <em>a banana, a sandwich, a coffee</em>. Usa <em>an</em> delante de un sonido vocálico: <em>an apple, an egg, an orange</em>.</p>
+<table><thead><tr><th>A</th><th>An</th></tr></thead><tbody>
+<tr><td>a tomato</td><td>an apple</td></tr>
+<tr><td>a banana</td><td>an orange</td></tr>
+<tr><td>a sandwich</td><td>an egg</td></tr>
+<tr><td>a glass</td><td>an onion</td></tr>
+</tbody></table>
+<h3>2. Some with plural countable nouns</h3>
+<p>Usa <em>some</em> con sustantivos contables plurales cuando no indicas el número exacto: <em>some apples, some eggs, some bananas</em>.</p>
+<h3>3. Some with uncountable nouns</h3>
+<p>Usa también <em>some</em> con sustantivos incontables: <em>some water, some rice, some bread, some milk</em>. No agregues una terminación plural a estos sustantivos en este uso.</p>
+<h3>4. Requests and offers</h3>
+<p>En peticiones corteses afirmativas, <em>some</em> es habitual: <em>Can I have some water, please?</em> También puedes pedir una unidad: <em>Can I have an apple?</em> o <em>I'd like a sandwich, please.</em></p>
+<h3>5. Quick comparison</h3>
+<table><thead><tr><th>Phrase</th><th>Why?</th></tr></thead><tbody>
+<tr><td>a banana</td><td>one singular countable noun</td></tr>
+<tr><td>an orange</td><td>one singular countable noun with a vowel sound</td></tr>
+<tr><td>some bananas</td><td>plural countable noun, number not specified</td></tr>
+<tr><td>some juice</td><td>uncountable noun</td></tr>
+</tbody></table>
+<h3>6. Guided practice</h3>
+<ol><li>Choose: a / an egg.</li><li>Choose: a / an tomato.</li><li>Complete: Can I have ______ water, please?</li><li>Complete: There are ______ apples on the table.</li><li>Correct: I'd like an sandwich.</li></ol>
+<h3>7. Independent practice</h3>
+<p>Write eight shopping-list phrases: three with <em>a</em>, two with <em>an</em> and three with <em>some</em>. Include at least two plural countable nouns and two uncountable nouns.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U04-L04',
+        'name' => 'A1.4 · Lección 4 — How much and how many',
+        'intro' => 'Preguntas por cantidades y precios.',
+        'html' => <<<'HTML'
+<h2>Lesson 4 — How much and how many</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> preguntar por la cantidad de alimentos y por el precio de un producto.</p>
+<h3>1. How many with countable plural nouns</h3>
+<p>Usa <em>How many</em> para preguntar por un número de unidades: <em>How many apples do you need?</em> — <em>Three apples.</em> / <em>How many eggs are there?</em> — <em>Six.</em></p>
+<h3>2. How much with uncountable nouns</h3>
+<p>Usa <em>How much</em> para preguntar por una cantidad de algo incontable: <em>How much rice do you want?</em> — <em>A little, please.</em> / <em>How much water do we need?</em> — <em>Some water.</em></p>
+<table><thead><tr><th>Question</th><th>Word</th><th>Reason</th></tr></thead><tbody>
+<tr><td>How many apples?</td><td>many</td><td>apples can be counted</td></tr>
+<tr><td>How many sandwiches?</td><td>many</td><td>sandwiches can be counted</td></tr>
+<tr><td>How much milk?</td><td>much</td><td>milk is uncountable here</td></tr>
+<tr><td>How much bread?</td><td>much</td><td>bread is uncountable here</td></tr>
+</tbody></table>
+<h3>3. How much for a price</h3>
+<p><em>How much is it?</em> pregunta el precio de un producto singular. <em>How much are they?</em> pregunta el precio de varios productos. Ejemplos: <em>How much is the coffee? It's three dollars.</em> — <em>How much are the apples? They're two dollars.</em></p>
+<h3>4. Answer with quantities</h3>
+<p>En respuestas sencillas puedes usar un número para contables: <em>How many eggs? — Four.</em> Para incontables puedes responder con una cantidad general: <em>How much juice? — Some, please.</em> También puedes indicar un recipiente: <em>A glass of water, please.</em></p>
+<h3>5. Guided practice</h3>
+<ol><li>How ______ oranges are there? (much / many)</li><li>How ______ milk do you want? (much / many)</li><li>Complete: How much ______ the sandwich?</li><li>Choose: How much are it? / How much is it?</li><li>Write one question about apples and one about rice.</li></ol>
+<h3>6. Independent practice</h3>
+<p>Imagine you are shopping. Write six questions: two with <em>How many</em>, two with <em>How much</em> for quantities, and two about prices. Add a short answer to each question. Use fictional prices.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U04-L05',
+        'name' => 'A1.4 · Lección 5 — Ordering politely',
+        'intro' => 'Pedir alimentos y bebidas con fórmulas corteses.',
+        'html' => <<<'HTML'
+<h2>Lesson 5 — Ordering politely</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> pedir comida y bebida, preguntar qué ofrece un lugar y agradecer de manera cortés.</p>
+<h3>1. Useful expressions</h3>
+<table><thead><tr><th>Expression</th><th>Use</th><th>Example</th></tr></thead><tbody>
+<tr><td>Can I have…?</td><td>ask for something</td><td>Can I have a tea, please?</td></tr>
+<tr><td>I'd like…</td><td>say what you want politely</td><td>I'd like a sandwich, please.</td></tr>
+<tr><td>Anything else?</td><td>ask if the customer wants more</td><td>Anything else? — Some water, please.</td></tr>
+<tr><td>How much is it?</td><td>ask for the price</td><td>How much is it? — Five dollars.</td></tr>
+<tr><td>Here you are.</td><td>give an item or payment</td><td>Here you are. — Thank you.</td></tr>
+<tr><td>Thank you / You're welcome</td><td>show politeness</td><td>Thank you. — You're welcome.</td></tr>
+</tbody></table>
+<h3>2. A café conversation</h3>
+<table><thead><tr><th>Speaker</th><th>Dialogue</th></tr></thead><tbody>
+<tr><td>Server</td><td>Hello. Can I help you?</td></tr>
+<tr><td>Customer</td><td>Yes, can I have a coffee and a cheese sandwich, please?</td></tr>
+<tr><td>Server</td><td>Of course. Anything else?</td></tr>
+<tr><td>Customer</td><td>A glass of water, please. How much is it?</td></tr>
+<tr><td>Server</td><td>It's seven dollars fifty.</td></tr>
+<tr><td>Customer</td><td>Here you are.</td></tr>
+<tr><td>Server</td><td>Thank you. Have a nice day!</td></tr>
+</tbody></table>
+<h3>3. Can I have or I'd like?</h3>
+<p>Las dos expresiones sirven para pedir de manera cortés. <em>Can I have a tea, please?</em> pregunta si puedes recibirlo. <em>I'd like a tea, please.</em> expresa lo que deseas. Añadir <em>please</em> ayuda a que la petición suene amable.</p>
+<h3>4. Clarify an order</h3>
+<ul><li><em>Anything else?</em> — <em>No, thank you.</em></li><li><em>For here or to go?</em> — <em>To go, please.</em></li><li><em>Would you like water?</em> — <em>Yes, please.</em></li></ul>
+<p>En este nivel, concéntrate en entender las expresiones principales y responder con frases breves.</p>
+<h3>5. Guided practice</h3>
+<ol><li>Complete: Can I ______ a coffee, please?</li><li>What can the server say to ask if the customer wants more?</li><li>Choose the polite request: Give me water / Can I have some water, please?</li><li>Complete: Here you are. — ______ you.</li><li>Write a two-line exchange ordering a drink.</li></ol>
+<h3>6. Independent practice</h3>
+<p>Write a dialogue of six to eight lines. Include a greeting, one drink, one food item, a question about the price, a payment or delivery phrase, and a thank-you. You can invent all menu items and prices.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U04-L06',
+        'name' => 'A1.4 · Lección 6 — Menus, numbers and prices',
+        'intro' => 'Leer menús sencillos, números y precios.',
+        'html' => <<<'HTML'
+<h2>Lesson 6 — Menus, numbers and prices</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> localizar alimentos, bebidas y precios en un menú sencillo.</p>
+<h3>1. Numbers and prices</h3>
+<table><thead><tr><th>Number</th><th>English</th><th>Number</th><th>English</th></tr></thead><tbody>
+<tr><td>13</td><td>thirteen</td><td>30</td><td>thirty</td></tr>
+<tr><td>14</td><td>fourteen</td><td>40</td><td>forty</td></tr>
+<tr><td>15</td><td>fifteen</td><td>50</td><td>fifty</td></tr>
+<tr><td>16</td><td>sixteen</td><td>60</td><td>sixty</td></tr>
+<tr><td>17</td><td>seventeen</td><td>70</td><td>seventy</td></tr>
+<tr><td>18</td><td>eighteen</td><td>80</td><td>eighty</td></tr>
+<tr><td>19</td><td>nineteen</td><td>90</td><td>ninety</td></tr>
+<tr><td>20</td><td>twenty</td><td>100</td><td>one hundred</td></tr>
+</tbody></table>
+<p>Presta atención a la diferencia entre <em>thirteen</em> (13) y <em>thirty</em> (30), y entre <em>fifteen</em> (15) y <em>fifty</em> (50). La sílaba tónica suele ayudarte a distinguirlos.</p>
+<h3>2. Read a menu</h3>
+<table><thead><tr><th>Café Sol</th><th>Price</th></tr></thead><tbody>
+<tr><td>Coffee</td><td>$3.00</td></tr>
+<tr><td>Tea</td><td>$2.00</td></tr>
+<tr><td>Cheese sandwich</td><td>$5.00</td></tr>
+<tr><td>Chicken soup</td><td>$4.50</td></tr>
+<tr><td>Apple juice</td><td>$2.50</td></tr>
+<tr><td>Water</td><td>Free</td></tr>
+</tbody></table>
+<h3>3. Ask and answer about the menu</h3>
+<ul><li><em>How much is the tea?</em> — <em>It's two dollars.</em></li><li><em>How much is the soup?</em> — <em>It's four dollars fifty.</em></li><li><em>Is the water free?</em> — <em>Yes, it is.</em></li><li><em>Can I have the cheese sandwich, please?</em> — <em>Of course.</em></li></ul>
+<h3>4. Read for details</h3>
+<p>Primero localiza el nombre del producto. Después busca su precio en la misma fila. No confundas el precio de una bebida con el de un plato. Si el menú dice <em>free</em>, el producto no tiene costo.</p>
+<h3>5. Guided practice</h3>
+<ol><li>How much is the coffee?</li><li>Which item costs four dollars fifty?</li><li>Is water free or five dollars?</li><li>Write 30 and 13 in English.</li><li>Which is more expensive: tea or a cheese sandwich?</li></ol>
+<h3>6. Independent practice</h3>
+<p>Create a menu with five items and realistic fictional prices. Write three questions and answers about the menu. Include one item that is free and one price with fifty cents.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U04-L07',
+        'name' => 'A1.4 · Lección 7 — Read, listen, order and integrate',
+        'intro' => 'Integración de vocabulario, cantidades, precios y conversación en un café.',
+        'html' => <<<'HTML'
+<h2>Lesson 7 — Read, listen, order and integrate</h2>
+<p><strong>Tiempo orientativo:</strong> 90–110 minutos. <strong>Resultado:</strong> comprender un menú y realizar un pedido sencillo utilizando cantidades y precios.</p>
+<h3>1. Reading — The Green Café</h3>
+<blockquote><p>The Green Café opens at seven in the morning. It serves breakfast and lunch. For breakfast, customers can have eggs, bread, fruit and coffee. A cup of coffee costs three dollars. Tea costs two dollars. A cheese sandwich costs five dollars, and a bowl of soup costs four dollars fifty. The café also has water. Water is free. The menu has some vegetarian options, but customers can ask the staff about the ingredients. On Saturdays, the café is busy, so customers sometimes wait for a table.</p></blockquote>
+<h3>2. Reading comprehension</h3>
+<ol><li>What time does the café open?</li><li>Which meals does it serve?</li><li>How much is a cup of coffee?</li><li>How much is a cheese sandwich?</li><li>Is water free?</li><li>When is the café busy?</li><li>Can customers ask about ingredients?</li></ol>
+<p>Responde con oraciones breves en inglés y verifica cada respuesta en el texto.</p>
+<h3>3. Listening — At the café</h3>
+<p>Abre la página principal de la unidad A1.4 y reproduce el diálogo de audio. Escucha una vez sin leer, luego anota los productos y el precio. En la tercera escucha repite las peticiones corteses y las respuestas del servidor.</p>
+<p><!-- UDO_A14_OVERVIEW_LINK --></p>
+<p>El audio es una práctica de comprensión, no una evaluación calificada por sí solo.</p>
+<h3>4. Writing — A café order</h3>
+<p>Escribe un diálogo de <strong>6–8 líneas</strong>. Pide una bebida y un alimento, pregunta el precio y agradece. Usa al menos una petición cortés (<em>Can I have…?</em> o <em>I'd like…</em>), una forma entre <em>a/an/some</em> y una cantidad o precio. Puedes inventar el menú y los precios.</p>
+<h3>5. Revising your dialogue</h3>
+<ul><li>¿Tiene entre seis y ocho líneas?</li><li>¿Incluí un saludo y una petición cortés?</li><li>¿Pedí una bebida y un alimento?</li><li>¿Usé a/an/some correctamente?</li><li>¿Pregunté el precio y agradecí?</li><li>¿Los precios y números se entienden?</li></ul>
+<h3>6. Speaking — individual practice</h3>
+<p>Practica un juego de roles de 45–60 segundos. Actúa como cliente: saluda, pide una bebida y un alimento, pregunta cuánto cuesta y agradece. Puedes imaginar las respuestas del camarero. Esta práctica oral es de autoestudio y no una calificación oral certificable.</p>
+<h3>7. Unit project and assessment</h3>
+<p>Crea un menú pequeño con cinco productos y sus precios. Después escribe un pedido de seis a ocho líneas y practícalo oralmente. Completa el banco de práctica A1.4 y la evaluación objetiva complementaria. El logro integral A1 sigue dependiendo de las evidencias de las cuatro destrezas en la evaluación final del nivel.</p>
+HTML,
+    ],
+];
+
+$englisha14overviewcm = $DB->get_record('course_modules', [
+    'course' => $englishcourse->id,
+    'idnumber' => 'UDO-ENG-A1-U04',
+], 'id', IGNORE_MISSING);
+if ($englisha14overviewcm) {
+    $englisha14url = $CFG->wwwroot . '/mod/page/view.php?id=' . (int)$englisha14overviewcm->id;
+    $englisha14link = '<p><a href="' . s($englisha14url) . '">Abrir la página principal de A1.4 y escuchar el diálogo de Listening</a>.</p>';
+    $a14lessonpages[6]['html'] = str_replace('<!-- UDO_A14_OVERVIEW_LINK -->', $englisha14link, $a14lessonpages[6]['html']);
+}
+
+$englisha14pagescreated = 0;
+$englisha14pagesupdated = 0;
+$englisha14pageerrors = 0;
+foreach ($a14lessonpages as $lesson) {
+    $idnumber = $lesson['idnumber'];
+    $marker = '<!-- UDO_A14_CONTENT_' . substr($idnumber, -3) . '_V1 -->';
+    $existingcm = $DB->get_record('course_modules', [
+        'course' => $englishcourse->id,
+        'idnumber' => $idnumber,
+    ], 'id,instance', IGNORE_MISSING);
+
+    if (!$existingcm) {
+        $moduleinfo = (object)[
+            'modulename' => 'page',
+            'module' => (int)$englishpagemodule->id,
+            'course' => (int)$englishcourse->id,
+            'section' => 4,
+            'name' => $lesson['name'],
+            'intro' => $lesson['intro'],
+            'introformat' => FORMAT_HTML,
+            'content' => $marker . "\n" . $lesson['html'],
+            'contentformat' => FORMAT_HTML,
+            'display' => RESOURCELIB_DISPLAY_AUTO,
+            'printintro' => 0,
+            'printlastmodified' => 0,
+            'revision' => 1,
+            'legacyfiles' => 0,
+            'visible' => 1,
+            'visibleoncoursepage' => 1,
+            'completion' => COMPLETION_VIEWED,
+            'completionview' => 1,
+            'completionexpected' => 0,
+            'cmidnumber' => $idnumber,
+            'groupmode' => 0,
+            'groupingid' => 0,
+            'showdescription' => 0,
+        ];
+        try {
+            add_moduleinfo($moduleinfo, $englishcourse);
+            $englisha14pagescreated++;
+        } catch (Throwable $e) {
+            $englisha14pageerrors++;
+            mtrace('udo: unable to create A1.4 lesson page ' . $idnumber . ': ' . $e->getMessage());
+            continue;
+        }
+    } else {
+        $existingpage = $DB->get_record('page', ['id' => $existingcm->instance], '*', IGNORE_MISSING);
+        if ($existingpage && strpos((string)$existingpage->content, $marker) === false) {
+            // Preserve any previously authored page content and append this version once.
+            $existingpage->content = rtrim((string)$existingpage->content) . "\n\n" . $marker . "\n" . $lesson['html'];
+            $existingpage->revision = (int)$existingpage->revision + 1;
+            $existingpage->timemodified = time();
+            $DB->update_record('page', $existingpage);
+            $englisha14pagesupdated++;
+        }
+    }
+}
+
+$englisha14indexmarker = '<!-- UDO_A1_4_LESSON_INDEX_V1 -->';
+$englisha14basecm = $DB->get_record('course_modules', [
+    'course' => $englishcourse->id,
+    'idnumber' => 'UDO-ENG-A1-U04',
+], 'id,instance', IGNORE_MISSING);
+if ($englisha14basecm) {
+    $englisha14basepage = $DB->get_record('page', ['id' => $englisha14basecm->instance], '*', IGNORE_MISSING);
+    if ($englisha14basepage && strpos((string)$englisha14basepage->content, $englisha14indexmarker) === false) {
+        $links = '';
+        foreach ($a14lessonpages as $lesson) {
+            $lessoncm = $DB->get_record('course_modules', [
+                'course' => $englishcourse->id,
+                'idnumber' => $lesson['idnumber'],
+            ], 'id', IGNORE_MISSING);
+            if ($lessoncm) {
+                $url = $CFG->wwwroot . '/mod/page/view.php?id=' . (int)$lessoncm->id;
+                $links .= '<li><a href="' . s($url) . '">' . format_string($lesson['name']) . '</a></li>';
+            }
+        }
+        if ($links !== '') {
+            $englisha14basepage->content = rtrim((string)$englisha14basepage->content)
+                . "\n\n" . $englisha14indexmarker
+                . '<h3>Ruta completa de la unidad A1.4</h3><p>Estudia las siete lecciones en orden, escucha el diálogo y completa las actividades de práctica y evaluación.</p><ol>'
+                . $links . '</ol>';
+            $englisha14basepage->revision = (int)$englisha14basepage->revision + 1;
+            $englisha14basepage->timemodified = time();
+            $DB->update_record('page', $englisha14basepage);
+            $englisha14pagesupdated++;
+        }
+    }
+}
+if ($englisha14pagescreated > 0 || $englisha14pagesupdated > 0) {
+    rebuild_course_cache($englishcourse->id, true);
+}
+mtrace('udo: A1.4 seven-lesson sequence ensured; created=' . $englisha14pagescreated
+    . '; appended=' . $englisha14pagesupdated
+    . '; errors=' . $englisha14pageerrors . '.');
+
+
 // Enrol the existing site administrator as a student in this pilot so it appears
 // on the administrator's Area personal page. Public self-enrolment stays disabled.
 $englishadmin = $DB->get_record('user', [
