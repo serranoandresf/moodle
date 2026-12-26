@@ -1210,3 +1210,181 @@ function udo_english_a1_build_a15_assessments(stdClass $course): array {
     rebuild_course_cache($course->id, true);
     return $results;
 }
+
+/**
+ * Source-aligned written assessment package for A1.6 — I can… and my free time.
+ * The practice bank contains 50 multiple-choice and 10 short-answer items.
+ * The final objective quiz is supplementary and does not change level gates.
+ */
+function udo_english_a1_a16_question_sets(): array {
+    return [
+        'practice' => [
+            ["What does free time mean?", ["time when you are not working or studying", "the time for breakfast", "a school subject"], 0, "Free time is time when you are not working or studying."],
+            ["Which two days are usually the weekend?", ["Saturday and Sunday", "Monday and Tuesday", "Wednesday and Thursday"], 0, "The weekend is Saturday and Sunday."],
+            ["Which verb goes with football?", ["play", "listen", "read"], 0, "We say play football."],
+            ["Choose the correct phrase.", ["listen to music", "hear to music", "listen music"], 0, "The phrase is listen to music."],
+            ["What does dance mean?", ["bailar", "cantar", "nadar"], 0, "Dance means bailar."],
+            ["What does swim mean?", ["nadar", "cocinar", "leer"], 0, "Swim means nadar."],
+            ["Which activity means cocinar?", ["cook", "sing", "watch"], 0, "Cook means cocinar."],
+            ["Choose the correct sentence.", ["I can swim.", "I can to swim.", "I cans swim."], 0, "Use can + the base form of the verb."],
+            ["Choose the correct sentence.", ["She can sing.", "She cans sing.", "She can sings."], 0, "Can is the same for all subjects and takes a base verb."],
+            ["Choose the correct negative.", ["He can't drive.", "He don't can drive.", "He can't drives."], 0, "Use can't + base verb."],
+            ["After can, use the verb in the ___.", ["base form", "past form", "third-person form"], 0, "The verb after can stays in the base form."],
+            ["Choose the correct question.", ["Can you cook?", "Do can you cook?", "Can you to cook?"], 0, "Put can before the subject in a question."],
+            ["Choose the correct short answer: Can you dance? (yes)", ["Yes, I can.", "Yes, I do.", "Yes, I am."], 0, "Repeat can in the short answer."],
+            ["Choose the correct short answer: Can they swim? (no)", ["No, they can't.", "No, they don't.", "No, they aren't."], 0, "Repeat can't in the negative short answer."],
+            ["Which sentence is correct?", ["We can play chess.", "We can plays chess.", "We can to play chess."], 0, "Use can + base verb."],
+            ["Which sentence is correct?", ["I can't sing, but I can dance.", "I can't to sing, but I can dancing.", "I don't can sing, but I can dance."], 0, "Use can't/can followed by a base verb."],
+            ["Complete: I like ______ books.", ["reading", "read", "reads"], 0, "Like can be followed by a verb ending in -ing."],
+            ["Complete: She loves ______.", ["dancing", "dance", "dances"], 0, "Love can be followed by a verb ending in -ing."],
+            ["Choose the correct sentence.", ["They like listening to music.", "They likes listening to music.", "They like listen to music."], 0, "Use like + verb-ing with they."],
+            ["Choose the correct sentence.", ["He likes playing football.", "He like playing football.", "He likes play football."], 0, "Use likes with he and playing after likes."],
+            ["What is the -ing form of swim?", ["swimming", "swiming", "swimings"], 0, "Double the final consonant: swim becomes swimming."],
+            ["What is the -ing form of dance?", ["dancing", "danceing", "dances"], 0, "Remove the silent e and add -ing: dancing."],
+            ["What is the -ing form of read?", ["reading", "readed", "reads"], 0, "Add -ing to read: reading."],
+            ["What is the -ing form of listen?", ["listening", "listent", "listens"], 0, "Add -ing to listen: listening."],
+            ["Choose the correct negative preference.", ["I don't like running.", "I doesn't like running.", "I don't likes running."], 0, "Use don't like with I."],
+            ["Choose the correct negative preference.", ["She doesn't like cooking.", "She don't like cooking.", "She doesn't likes cooking."], 0, "Use doesn't like with she; the main verb stays in base form."],
+            ["Choose the correct question.", ["Do you like swimming?", "Does you like swimming?", "Do you likes swimming?"], 0, "Use do with you and the base form like."],
+            ["Choose the correct short answer: Does he like music? (yes)", ["Yes, he does.", "Yes, he do.", "Yes, he is."], 0, "Use does in the short answer."],
+            ["Complete the invitation: Do you want ___ watch a movie?", ["to", "at", "on"], 0, "Use want to + base verb."],
+            ["Choose the correct suggestion.", ["Let's go for a walk.", "Let's goes for a walk.", "Let's to go for a walk."], 0, "After Let's, use the base verb."],
+            ["Choose the correct question about availability.", ["Are you free on Saturday?", "Do you free on Saturday?", "Are you free at Saturday?"], 0, "Use be + free and on with a day."],
+            ["Choose the polite invitation.", ["Would you like to play chess?", "Would you like play chess?", "Would you like playing chess?"], 0, "Use would like to + base verb."],
+            ["Choose a friendly acceptance.", ["That sounds fun!", "Go away!", "I never talk to you."], 0, "That sounds fun is a positive response."],
+            ["Choose a polite decline.", ["Sorry, I can't.", "No. Stop asking.", "You are wrong."], 0, "Sorry, I can't is a polite short decline."],
+            ["Choose the correct time expression.", ["at seven o'clock", "on seven o'clock", "in seven o'clock"], 0, "Use at before clock times."],
+            ["Choose the correct day expression.", ["on Saturday", "at Saturday", "in Saturday"], 0, "Use on before days of the week."],
+            ["Which phrase means el sábado y domingo?", ["the weekend", "the weekday", "the morning"], 0, "The weekend is Saturday and Sunday."],
+            ["Complete: Let's meet ___ six o'clock.", ["at", "on", "in"], 0, "Use at with a clock time."],
+            ["Complete: We can watch a film ___ the weekend.", ["at", "in", "to"], 0, "At the weekend is common in British English; on the weekend is common in US English."],
+            ["Which question asks for the hour?", ["What time?", "What day?", "What activity?"], 0, "What time asks for the hour."],
+            ["Choose the best way to confirm a plan.", ["Saturday at seven. See you then!", "Yesterday at maybe.", "Where are you from?"], 0, "Repeat the day and time to confirm the plan."],
+            ["In the audio dialogue, what does Alex like doing?", ["playing football and listening to music", "cooking and driving", "singing and swimming"], 0, "Alex says he likes playing football and listening to music."],
+            ["In the audio dialogue, what can't Alex do?", ["sing", "dance", "play football"], 0, "Alex says: I can't sing, but I can dance."],
+            ["In the audio dialogue, what does the friend invite Alex to do?", ["watch a movie", "play chess", "go swimming"], 0, "The invitation is to watch a movie on Saturday."],
+            ["In the audio dialogue, what time is the movie plan?", ["seven o'clock", "six o'clock", "half past eight"], 0, "The dialogue says at seven o'clock."],
+            ["In Sam's message, what can Sam do?", ["cook", "drive a bus", "speak Japanese"], 0, "Sam writes: I can cook."],
+            ["In Sam's message, what does Sam love?", ["music", "football", "swimming"], 0, "Sam writes: I love music."],
+            ["When is Sam's party?", ["this Saturday", "next Monday", "Sunday morning"], 0, "The message says this Saturday."],
+            ["What time does Sam invite Nina?", ["six o'clock", "seven o'clock", "nine o'clock"], 0, "Sam asks Nina to come at six o'clock."],
+            ["Can Nina bring a friend?", ["Yes, she can.", "No, she can't.", "The message says nothing."], 0, "Sam says: You can bring a friend."],
+            ["Complete: She ___ dance, but she can't sing.", ["can"], 0, "Use can to express an ability.", "shortanswer"],
+            ["Complete: I ___ swim. I don't know how.", ["can't"], 0, "Use can't to express an ability you do not have.", "shortanswer"],
+            ["Complete: I like ___ football. (play)", ["playing"], 0, "Use the -ing form after like in this structure.", "shortanswer"],
+            ["Complete: They love ___ to music. (listen)", ["listening"], 0, "Use the -ing form after love.", "shortanswer"],
+            ["Complete: Do you want ___ watch a movie?", ["to"], 0, "Use want to + base verb.", "shortanswer"],
+            ["Complete: Let's ___ for a walk.", ["go"], 0, "Use the base verb after Let's.", "shortanswer"],
+            ["Complete: We meet ___ Saturday.", ["on"], 0, "Use on with a day of the week.", "shortanswer"],
+            ["Complete: The film starts ___ seven o'clock.", ["at"], 0, "Use at with a clock time.", "shortanswer"],
+            ["Complete: What ___ is the movie?", ["time"], 0, "What time asks for the hour.", "shortanswer"],
+            ["Complete: Saturday and Sunday are the ___.", ["weekend"], 0, "Weekend means Saturday and Sunday.", "shortanswer"],
+        ],
+        'final' => [
+            ["Which phrase means tiempo libre?", ["free time", "weekend", "homework"], 0, "Free time is time when you are not working or studying."],
+            ["Choose the correct sentence.", ["She can dance.", "She cans dance.", "She can to dance."], 0, "Use can + base verb for all subjects."],
+            ["Choose the correct negative.", ["I can't drive.", "I don't can drive.", "I can't drives."], 0, "Use can't + base verb."],
+            ["Choose the correct question.", ["Can they cook?", "Do can they cook?", "Can they to cook?"], 0, "Put can before the subject."],
+            ["Choose the correct short answer: Can he swim? (yes)", ["Yes, he can.", "Yes, he does.", "Yes, he is."], 0, "Repeat can in the short answer."],
+            ["Complete: I like ___.", ["reading", "read", "reads"], 0, "Use the -ing form after like in this structure."],
+            ["Choose the correct sentence.", ["He loves listening to music.", "He love listening to music.", "He loves listen to music."], 0, "Use loves with he and listening after loves."],
+            ["Choose the correct negative preference.", ["She doesn't like running.", "She don't like running.", "She doesn't likes running."], 0, "Use doesn't like with she."],
+            ["Choose the correct invitation.", ["Do you want to watch a movie?", "Do you want watching a movie?", "Does you want to watch a movie?"], 0, "Use Do you want to + base verb."],
+            ["Choose the correct suggestion.", ["Let's play football.", "Let's plays football.", "Let's to play football."], 0, "Use the base verb after Let's."],
+            ["Choose the correct polite invitation.", ["Would you like to go for a walk?", "Would you like go for a walk?", "Would you like going for a walk?"], 0, "Use would like to + base verb."],
+            ["Choose the correct time expression.", ["at seven o'clock", "on seven o'clock", "in seven o'clock"], 0, "Use at with a clock time."],
+            ["Choose the correct day expression.", ["on Sunday", "at Sunday", "in Sunday"], 0, "Use on with a day."],
+            ["Choose a friendly decline.", ["Sorry, I can't.", "No. Go away.", "Stop speaking."], 0, "Sorry, I can't is polite."],
+            ["In the audio, what does Alex like?", ["playing football and listening to music", "singing and cooking", "reading and swimming"], 0, "Alex says he likes football and music."],
+            ["In the audio, what can Alex do?", ["dance", "sing", "drive"], 0, "Alex says he can dance."],
+            ["In the audio, what time is the movie?", ["seven o'clock", "six o'clock", "eight o'clock"], 0, "The speakers plan to meet at seven."],
+            ["In Sam's message, when is the party?", ["this Saturday", "next Tuesday", "Sunday night"], 0, "Sam says the party is this Saturday."],
+            ["In Sam's message, what time should Nina come?", ["six o'clock", "seven o'clock", "ten o'clock"], 0, "Sam invites Nina to come at six o'clock."],
+            ["What is a good way to confirm a plan?", ["Saturday at seven. See you then!", "Maybe yesterday.", "I don't know your name."], 0, "Repeat the day and time to confirm the plan."],
+        ],
+    ];
+}
+
+/**
+ * Ensure the A1.6 supplementary quizzes without rebuilding any existing attempts.
+ * These quizzes do not alter the existing A1 level completion criteria.
+ */
+function udo_english_a1_build_a16_assessments(stdClass $course): array {
+    global $DB, $USER;
+
+    if (!function_exists('udo_english_a1_build_one_quiz')) {
+        throw new coding_exception('The shared Moodle quiz builder is not loaded for A1.6.');
+    }
+
+    $sets = udo_english_a1_a16_question_sets();
+    $specs = [
+        'practice' => [
+            'idnumber' => 'UDO-ENG-A1-A16-Q-PRACTICE',
+            'name' => 'A1.6 — Banco de práctica (50 preguntas + 10 respuestas breves)',
+            'intro' => '<p>Práctica formativa de I can… and my free time. Incluye 50 preguntas de selección múltiple y 10 respuestas breves sobre habilidades, preferencias, actividades, invitaciones, días y horas. No sustituye la evaluación integral del nivel A1.</p>',
+            'passmark' => null,
+            'perpage' => 5,
+        ],
+        'final' => [
+            'idnumber' => 'UDO-ENG-A1-A16-Q-FINAL',
+            'name' => 'A1.6 — Evaluación objetiva complementaria (20 preguntas)',
+            'intro' => '<p>Evaluación escrita complementaria de I can… and my free time. La referencia provisional de pilotaje es 80/100 (16 de 20). Esta prueba no mide por sí sola Listening, Speaking ni el dominio integral del nivel A1. Los umbrales requieren calibración y aprobación académica.</p>',
+            'passmark' => 80,
+            'perpage' => 5,
+        ],
+    ];
+
+    $previoususer = $USER;
+    $USER = get_admin();
+    $results = [];
+    try {
+        foreach ($specs as $key => $spec) {
+            $questions = $sets[$key];
+            $existingcm = $DB->get_record('course_modules', [
+                'course' => $course->id,
+                'idnumber' => $spec['idnumber'],
+            ], 'id,instance', IGNORE_MISSING);
+
+            if ($existingcm) {
+                // Never rebuild a quiz that may contain real student attempts.
+                $existingquiz = $DB->get_record('quiz', ['id' => $existingcm->instance], 'id', MUST_EXIST);
+                $actual = (int)$DB->count_records('quiz_slots', ['quizid' => $existingquiz->id]);
+                if ($actual !== count($questions)) {
+                    throw new coding_exception(
+                        'A1.6 quiz ' . $spec['idnumber'] . ' has ' . $actual
+                        . ' questions; expected ' . count($questions)
+                        . '. Existing attempts and slots were not changed.'
+                    );
+                }
+                $results[$key] = ['cmid' => (int)$existingcm->id, 'questions' => $actual, 'created' => false];
+                continue;
+            }
+
+            $built = udo_english_a1_build_one_quiz(
+                $course,
+                6,
+                $spec['idnumber'],
+                $spec['name'],
+                $spec['intro'],
+                $questions,
+                $spec['passmark'],
+                $spec['perpage']
+            );
+            if ((int)$built['questions'] !== count($questions)) {
+                throw new coding_exception(
+                    'A1.6 quiz ' . $spec['idnumber'] . ' imported '
+                    . $built['questions'] . ' questions; expected ' . count($questions)
+                    . '. Do not publish this activity until the question bank is repaired.'
+                );
+            }
+            $results[$key] = ['cmid' => (int)$built['cmid'], 'questions' => (int)$built['questions'], 'created' => true];
+            mtrace('udo: A1.6 ' . $key . ' quiz ready; questions=' . $built['questions']
+                . '; pass=' . ($spec['passmark'] === null ? 'attempt recorded' : $spec['passmark'] . '%') . '.');
+        }
+    } finally {
+        $USER = $previoususer;
+    }
+
+    rebuild_course_cache($course->id, true);
+    return $results;
+}
