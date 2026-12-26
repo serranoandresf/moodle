@@ -48,6 +48,20 @@ function udo_english_a1_attach_listening_audio(stdClass $course): array {
 
         $context = context_module::instance((int)$cm->id);
         
+        $storedfile = $fs->get_file($context->id, 'mod_page', 'content', 0, '/', $item['filename']);
+
+        if (!$storedfile) {
+            $fs->create_file_from_pathname([
+                'contextid' => $context->id,
+                'component' => 'mod_page',
+                'filearea' => 'content',
+                'itemid' => 0,
+                'filepath' => '/',
+                'filename' => $item['filename'],
+            ], $sourcepath);
+            $filescreated++;
+        }
+
         if ($unit === 4) {
             // The original dialogue total did not match the published menu ($3 coffee + $5 sandwich + free water).
             // Store a versioned corrected recording and point the existing player to it without recreating the activity.
@@ -61,20 +75,6 @@ function udo_english_a1_attach_listening_audio(stdClass $course): array {
                 $DB->update_record('page', $page);
                 $pagesupdated++;
             }
-        }
-
-$storedfile = $fs->get_file($context->id, 'mod_page', 'content', 0, '/', $item['filename']);
-
-        if (!$storedfile) {
-            $fs->create_file_from_pathname([
-                'contextid' => $context->id,
-                'component' => 'mod_page',
-                'filearea' => 'content',
-                'itemid' => 0,
-                'filepath' => '/',
-                'filename' => $item['filename'],
-            ], $sourcepath);
-            $filescreated++;
         }
 
         $marker = '<!-- UDO_A1_AUDIO_U' . sprintf('%02d', $unit) . ' -->';
