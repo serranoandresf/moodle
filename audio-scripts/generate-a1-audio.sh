@@ -53,12 +53,12 @@ A|Does your brother work?
 B|Yes, he does. He works in a hotel.
 DIALOGUE
 
-make_dialogue udo_a1_u04_dialogue <<'DIALOGUE'
+make_dialogue udo_a1_u04_dialogue_v2 <<'DIALOGUE'
 A|Hello. Can I help you?
 B|Yes, can I have a coffee and a cheese sandwich, please?
 A|Anything else?
 B|A glass of water, please. How much is it?
-A|It's seven dollars fifty.
+A|It's eight dollars.
 B|Here you are.
 A|Thank you.
 DIALOGUE

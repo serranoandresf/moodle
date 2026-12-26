@@ -11,7 +11,7 @@ function udo_english_a1_attach_listening_audio(stdClass $course): array {
         1 => ['idnumber' => 'UDO-ENG-A1-U01', 'filename' => 'udo_a1_u01_dialogue.mp3'],
         2 => ['idnumber' => 'UDO-ENG-A1-U02', 'filename' => 'udo_a1_u02_dialogue.mp3'],
         3 => ['idnumber' => 'UDO-ENG-A1-U03', 'filename' => 'udo_a1_u03_dialogue.mp3'],
-        4 => ['idnumber' => 'UDO-ENG-A1-U04', 'filename' => 'udo_a1_u04_dialogue.mp3'],
+        4 => ['idnumber' => 'UDO-ENG-A1-U04', 'filename' => 'udo_a1_u04_dialogue_v2.mp3'],
         5 => ['idnumber' => 'UDO-ENG-A1-U05', 'filename' => 'udo_a1_u05_dialogue.mp3'],
         6 => ['idnumber' => 'UDO-ENG-A1-U06', 'filename' => 'udo_a1_u06_dialogue.mp3'],
     ];
@@ -47,6 +47,7 @@ function udo_english_a1_attach_listening_audio(stdClass $course): array {
         }
 
         $context = context_module::instance((int)$cm->id);
+        
         $storedfile = $fs->get_file($context->id, 'mod_page', 'content', 0, '/', $item['filename']);
 
         if (!$storedfile) {
@@ -59,6 +60,21 @@ function udo_english_a1_attach_listening_audio(stdClass $course): array {
                 'filename' => $item['filename'],
             ], $sourcepath);
             $filescreated++;
+        }
+
+        if ($unit === 4) {
+            // The original dialogue total did not match the published menu ($3 coffee + $5 sandwich + free water).
+            // Store a versioned corrected recording and point the existing player to it without recreating the activity.
+            $legacyurl = '@@PLUGINFILE@@/udo_a1_u04_dialogue.mp3';
+            $correctedurl = '@@PLUGINFILE@@/' . $item['filename'];
+            if (str_contains((string)$page->content, $legacyurl)
+                    && !str_contains((string)$page->content, $correctedurl)) {
+                $page->content = str_replace($legacyurl, $correctedurl, (string)$page->content);
+                $page->revision = (int)$page->revision + 1;
+                $page->timemodified = time();
+                $DB->update_record('page', $page);
+                $pagesupdated++;
+            }
         }
 
         $marker = '<!-- UDO_A1_AUDIO_U' . sprintf('%02d', $unit) . ' -->';
