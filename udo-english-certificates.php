@@ -258,7 +258,7 @@ function umi_english_certificate_ensure_academic_approval(
             'assignfeedback_comments_enabled' => 1,
             'assignfeedback_file_enabled' => 0,
             'assignfeedback_editpdf_enabled' => 0,
-            'visible' => 1,
+            'visible' => 0,
             'visibleoncoursepage' => 1,
             'cmidnumber' => $idnumber,
             'groupmode' => 0,
@@ -317,13 +317,18 @@ function umi_english_certificate_ensure_academic_approval(
 
     foreach ([
         'availability' => $availabilityjson,
-        'visible' => 1,
+        'visible' => 0,
         'visibleoncoursepage' => 1,
         'completion' => COMPLETION_TRACKING_AUTOMATIC,
         'completiongradeitemnumber' => 0,
         'completionpassgrade' => 1,
     ] as $field => $value) {
         $DB->set_field('course_modules', $field, $value, ['id' => $cm->id]);
+    }
+
+    $approvalcm = $DB->get_record('course_modules', ['id' => $cm->id], '*', MUST_EXIST);
+    if ((int)$approvalcm->visible !== 0 || (int)$approvalcm->visibleoncoursepage !== 1) {
+        throw new coding_exception('Academic approval must be hidden from learners and retained in the teacher course view: ' . $idnumber);
     }
 
     $gradeitem = \grade_item::fetch([
@@ -336,7 +341,7 @@ function umi_english_certificate_ensure_academic_approval(
         throw new coding_exception('Could not find academic approval grade item for ' . $idnumber);
     }
     // This is an internal approval flag, not part of the student's course score.
-    // Hide it from learner grade reports and set its aggregation weight to zero.
+    // Keep the activity off the learner course page and hide its grade item from learner reports.
     $gradeitem->grademax = 100;
     $gradeitem->gradepass = 100;
     $gradeitem->aggregationcoef = 0.0;
@@ -669,6 +674,7 @@ function umi_english_build_completion_certificates(): void {
                 . '; template elements created=' . $elementscreated
                 . '; academic sign-off CMID=' . $approvalcmid
                 . '; sign-off pass mark=100/100 (authorised reviewer only)'
+                . '; reviewer gate hidden from learners=yes'
                 . '; automatic issuance=enabled; public verification=enabled; email=disabled.');
             umi_english_certificate_refresh_course_copy($course, $spec['idnumber'], $spec['title']);
         }

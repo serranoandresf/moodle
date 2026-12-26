@@ -394,7 +394,9 @@ function umi_english_apply_quality_gates(): void {
             'itemtype' => 'mod', 'itemmodule' => 'assign',
             'iteminstance' => $approval->id, 'itemnumber' => 0,
         ]);
-        if (!$approvalgrade
+        if ((int)$approvalcm->visible !== 0
+            || (int)$approvalcm->visibleoncoursepage !== 1
+            || !$approvalgrade
             || abs((float)$approvalgrade->gradepass - 100.0) > 0.001
             || (float)$approvalgrade->aggregationcoef !== 0.0
             || (int)$approvalgrade->weightoverride !== 1
