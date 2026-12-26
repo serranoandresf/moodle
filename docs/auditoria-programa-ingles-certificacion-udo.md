@@ -29,7 +29,7 @@ Cada nivel dispone de seis páginas de unidad, seis cuestionarios formativos de 
 
 Cada nivel tiene recursos de audio sintético para práctica auditiva. Son medios de entrenamiento y no una muestra validada externamente, no prueban diversidad de acentos y no bastan para declarar dominio de Listening. A1 incluye además una prueba de logro objetiva de 15 preguntas (Listening, Reading y uso del idioma), una prueba formativa de revisión de 20 preguntas y actividades finales separadas de Writing y Speaking. A2–C2 tienen una evaluación objetiva final de 15 preguntas, además de Writing final y Speaking final con revisión docente.
 
-La configuración técnica de progresión aplica 70% en cuestionarios de unidad, 75% en la prueba objetiva de logro y 70% en tareas abiertas calificadas por docente (11,2/16 en las rúbricas activas). La finalización de cada curso usa agregación ALL. Los exámenes finales se limitan a un intento y usan retroalimentación diferida. Estos umbrales provienen de la propuesta curricular fuente y continúan pendientes de adopción formal por UDO.
+La configuración técnica de progresión aplica 70% en cuestionarios de unidad y 70% en tareas abiertas calificadas por docente (11,2/16 en las rúbricas activas). La finalización de cada curso usa agregación ALL. **Hallazgo de implementación al corte:** A1 sí limita su prueba objetiva final a un intento y 75%; los constructores A2–C2 desplegados permiten intentos ilimitados y completan el cuestionario por presentación, sin exigir 75%. Por tanto, el umbral global descrito en el estándar académico no estaba aplicado de forma uniforme en producción. Se prepara una corrección aislada; no está desplegada. Los umbrales continúan pendientes de adopción formal por UDO.
 
 Hay una actividad de certificado para cada nivel. La emisión queda condicionada por los requisitos del curso y por una aprobación académica manual oculta del informe de notas, con marca 100/100 y peso cero. La verificación pública por código único/QR está habilitada; el envío por correo está deshabilitado. No hay evidencia de certificados emitidos en el despliegue. La plantilla corresponde a una credencial interna de finalización, no a una certificación externa de competencia MCER.
 
@@ -246,3 +246,262 @@ Una segunda lectura de los bancos GIFT comprobó los bloques completos en format
 Un recuento bruto del carácter '=' no es equivalente a contar respuestas correctas, ya que GIFT permite alternativas aceptadas en preguntas cortas y el texto de retroalimentación puede incluir ese signo. Los reactivos MCQ presentan un único marcador de respuesta correcta en la estructura revisada. La revisión semántica humana y la importación real siguen pendientes.
 
 Informe técnico: `docs/auditoria-bancos-gift-a1-udo.md`.
+
+## 13. Actualización normativa — Ley 2630 de 2026 — corte 13 de diciembre de 2026
+
+Se incorpora la Ley 2630 de 2026, promulgada y vigente desde el 27 de agosto de 2026, que crea la Política Pública Nacional de Multilingüismo (PPNM).
+
+### Efectos relevantes para el proyecto UDO
+
+1. **Comisión Asesora nacional.** Los artículos 10 a 13 ordenan crear una comisión permanente adscrita al marco institucional de la PPNM, establecen su composición y le asignan, entre otras, la definición de parámetros técnicos de calidad y la creación de mecanismos de registro y acompañamiento de proyectos.
+2. **Nueva norma técnica.** El artículo 14 dispone que la Comisión definirá parámetros de calidad y que ICONTEC los adoptará mediante una nueva Norma Técnica Colombiana. El parágrafo primero fija un plazo máximo de seis meses desde la entrada en vigor de la ley para formular, diseñar y aplicar la norma: fecha límite calculada, 27 de febrero de 2027. El parágrafo segundo dispone que la NTC 5580 pierde vigencia cuando se adopte la nueva norma; no establece que la NTC 5580 haya quedado derogada automáticamente el 27 de agosto de 2026.
+3. **Registro de resultados e instituciones.** El artículo 21 ordena a la Comisión crear, en el Plan Quinquenal, mecanismos para registrar resultados de certificaciones y registrar instituciones particulares que tengan programas de formación en lenguas.
+4. **Registro del proyecto de formación.** El artículo 23 dispone que todos los proyectos de formación en lenguas que se presenten en Colombia, públicos o privados, deben registrarse ante la Comisión Asesora y seguir los lineamientos de calidad legales, de la Comisión y del MEN. Este requisito debe incluirse como puerta jurídica previa a la oferta del proyecto.
+
+### Comprobación de fuentes y límites de la revisión
+
+- El texto oficial de la Ley 2630 de 2026 se consultó en el Gestor Normativo de Función Pública y en el sistema jurídico público de Bogotá.
+- La página del MEN sobre el Sistema de Calidad ETDH, cuya fecha de actualización publicada es 29 de abril de 2025, todavía enumera NTC 5580. Esa página es anterior a la Ley 2630 y no demuestra por sí sola cuál será el régimen aplicable después de adoptarse la nueva norma.
+- A 13 de diciembre de 2026, las búsquedas en las fuentes oficiales indexadas consultadas no permitieron localizar un acto posterior de instalación/conformación de la Comisión, un acta pública de inicio de funciones, un procedimiento operativo de registro de proyectos o la adopción de la nueva Norma Técnica. Esto es una **brecha de evidencia**, no prueba de inexistencia de dichos actos. Se requiere confirmación documental directa del MEN y de ICONTEC antes de cerrar este punto.
+
+### Decisión de auditoría
+
+**Estado: BLOQUEADO / PENDIENTE DE CONFIRMACIÓN OFICIAL.** No se presentará como cumplido el registro del proyecto UDO ante la Comisión ni la conformidad con la nueva Norma Técnica mientras no existan el procedimiento, la evidencia de registro y la norma adoptada aplicable. La NTC 5580 se conserva en el expediente únicamente como referencia normativa existente, condicionada a la adopción de la nueva norma y a la validación de la ruta jurídica concreta.
+
+### Fuentes oficiales
+
+- Ley 2630 de 2026, Gestor Normativo de Función Pública: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=278556
+- Ley 2630 de 2026, Sistema Jurídico de Bogotá: https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=194114
+- MEN, Sistema de Calidad ETDH (página con actualización anterior a la Ley 2630): https://www.mineducacion.gov.co/portal/micrositios-superior/Educacion-para-el-Trabajo-y-el-Desarrollo-Humano/Sistema-de-Calidad/
+
+
+## 14. Pruebas de humo públicas de producción — 13 de diciembre de 2026
+
+Se ejecutaron solicitudes públicas de solo lectura al dominio Railway de Moodle, sin iniciar sesión, enviar formularios ni modificar datos:
+
+| Prueba | Resultado observado | Interpretación |
+|---|---|---|
+| `/login/index.php` | La página se cargó; título «Entrar al sitio \| UDO», idioma español y formulario de acceso visibles | Aprobada como comprobación pública de disponibilidad y renderizado |
+| `/healthz` | Respuesta de texto `ok` | Aprobada como health check de infraestructura |
+| `/course/index.php` | El extractor público devolvió `login_required` | Acceso protegido; comportamiento esperado sin sesión |
+| `/course/view.php?id=3` | El extractor público devolvió `login_required` | No demuestra fallo del curso; requiere cuenta autenticada para probarlo |
+| `/lib/javascript.php/1797087714/lib/requirejs/require.min.js` | Se recibió el contenido JavaScript de RequireJS 2.3.7 | Recurso básico servido correctamente |
+
+La página de acceso publica selector de idioma español/inglés y enlace a la página de resumen de privacidad. Los registros HTTP de Railway para las 24 horas anteriores a la consulta mostraron 367 solicitudes, 273 respuestas 2xx, 44 respuestas 3xx, 50 respuestas 4xx y **cero respuestas 5xx**. El uso máximo de memoria de Moodle en ese periodo fue aproximadamente 0,235 GB sobre un límite observado de 1 GB.
+
+Los 404 vistos en registros corresponden a rutas de módulos JavaScript incompletas o inexistentes y a solicitudes a `/favicon.ico`; la URL de favicon anunciada por Moodle es una ruta de imagen de tema distinta. La prueba correcta del archivo RequireJS devuelve JavaScript. No hay base suficiente para clasificar esos 404 como un fallo funcional del curso.
+
+**Limitación esencial:** estas comprobaciones no autentican a un usuario ni ejecutan matrícula, navegación de lecciones, reproducción de audio, envío de Writing, evaluación Speaking, cálculo de finalización o emisión de credencial. TC-01 a TC-11 del protocolo de aceptación siguen sin poder marcarse como ejecutados integralmente. Se necesita una cuenta de estudiante ordinaria y una de docente independientes; no se utilizó la cuenta global `admin` como sustituto de ellas.
+
+Fuente de evidencia técnica: página pública de Moodle, solicitudes de solo lectura y métricas/registros de Railway consultados el 13-12-2026.
+
+
+## 15. Discrepancia en las evaluaciones objetivas finales A2–C2 — 13 de diciembre de 2026
+
+La comparación directa entre el estándar `docs/umi-assessment-certification-controls-v1.md`, el constructor A1 y los constructores A2, B1, B2, C1 y C2 detectó un desfase:
+
+| Componente | A1 desplegado | A2–C2 desplegado al corte |
+|---|---|---|
+| Preguntas objetivas finales | 15 | 15 por nivel |
+| Intentos | 1 | Ilimitados (`attempts=0`) |
+| Nota mínima objetiva | 75/100 | Sin umbral de aprobación |
+| Finalización del cuestionario | Por nota aprobatoria | Por presentación/realización |
+| Retroalimentación | Diferida | Diferida |
+
+La consecuencia es académicamente importante: en A2–C2, la actividad objetiva final no bloquea por sí sola la finalización por una nota insuficiente. Las rúbricas de Writing/Speaking y la aprobación académica manual siguen siendo puertas separadas, pero no sustituyen el componente objetivo que el estándar describe.
+
+### Corrección preparada, aún no desplegada
+
+La rama `fix/final-assessment-gates-a2-c2` modifica los cinco constructores para establecer nota mínima de 75/100, finalización por calificación aprobatoria y retroalimentación diferida. Para cursos sin intentos reales previos, aplica un único intento. **No elimina, reinicia ni reescribe intentos existentes:** si hay intentos no-preview, conserva la configuración de reintentos de ese curso y registra un aviso para una migración versionada posterior. Esto evita bloquear a estudiantes o alterar evidencia histórica.
+
+### Condición obligatoria previa a desplegar
+
+Antes de aprobar e incorporar el cambio a producción, debe confirmarse el número de intentos no-preview por cuestionario final A2–C2 y decidirse una migración académica/versionada para cualquier curso con evidencia histórica. No se debe borrar intentos, bajar notas ni cambiar versiones de preguntas que tengan intentos asociados. La rama de corrección no está fusionada ni desplegada y no ha modificado la base de datos de producción.
+
+El Dockerfile contiene comprobaciones `php -l` de los cinco constructores; la inspección de código confirma que los nuevos controles de integridad exigen 75/100 y la finalización por nota, pero no se ejecutó una nueva construcción de Railway para esta rama. La validación funcional con cuentas independientes de estudiante y docente sigue pendiente.
+
+## 16. Auditoría estática de emisión y verificación pública del certificado — 13 de diciembre de 2026
+
+Se revisó el constructor institucional, el arranque de Railway y el código exacto del plugin Custom Certificate incluido en el Dockerfile.
+
+### Configuración y compatibilidad verificadas en el código
+
+- El Dockerfile fija el plugin `mdjnelson/moodle-mod_customcert` en el commit `0bb261441e65cb020e2361aea234482f0850409e`; su `version.php` identifica la versión **5.2.14**, compatible con Moodle 5.2.
+- El constructor de certificados configura `issueautomatically=1`, `verifyany=1`, envíos por correo desactivados y restricciones de disponibilidad que exigen las actividades requeridas, incluidas las calificaciones de Writing/Speaking y la marca interna de aprobación académica.
+- El entrypoint de producción ejecuta `moodle cron` en un ciclo de 60 segundos. El servicio de emisión del plugin contempla expresamente la opción `issueautomatically` incluso cuando no se habilita el envío al estudiante; filtra matrículas, permisos y disponibilidad antes de crear el registro de expedición.
+- El changelog de la rama del plugin fija que la versión 5.2.11 corrigió un bloqueo de emisión automática causado por las condiciones de finalización de la propia actividad. La versión incluida 5.2.14 es posterior a esa corrección.
+
+Esto valida la coherencia estática de la configuración y de la ruta de ejecución. **No demuestra que la tarea haya emitido ya un certificado en producción ni que un PDF real se haya descargado o verificado.**
+
+### Qué comprueba el QR y qué datos revela
+
+El elemento QR del plugin construye una URL de `verify_certificate.php` que incluye el código único de emisión y el contexto de la actividad. Como cada actividad UDO se configura con `verifyany=1`, esa ruta específica permite la verificación anónima, sin iniciar sesión.
+
+La respuesta pública del plugin muestra el nombre completo de la persona, el curso, el nombre de la credencial y la fecha de emisión; además, incluye un enlace al perfil Moodle de la persona. Por tanto, escanear el QR supone publicar esos datos a cualquier tercero que obtenga el documento o el enlace. Antes de emitir credenciales reales, UDO debe aprobar el aviso de privacidad, la base jurídica/autorización aplicable, la minimización de los datos mostrados y el procedimiento para revocar o corregir una emisión errónea.
+
+### Limitación de la consulta manual por código
+
+La configuración global `customcert/verifyallcertificates` del plugin tiene valor predeterminado `0` y no se establece en el constructor UDO. En consecuencia, la ruta genérica del sitio para consultar cualquier certificado no queda habilitada anónimamente. El QR sí lleva al contexto específico del certificado y permite la validación; sin embargo, el código impreso aislado no ofrece al tercero una ruta general de consulta si no conoce la URL/contexto de la actividad. La frase de la plantilla que promete verificación «mediante el código o el código QR» requiere una prueba de uso y, si procede, una aclaración del canal manual antes de publicar el PDF.
+
+### Pruebas pendientes para cerrar el control
+
+1. En entorno aislado y sin datos personales reales, completar el recorrido con un usuario estudiante ordinario: todas las evidencias, calificaciones docentes y aprobación autorizada.
+2. Ejecutar/esperar la tarea programada y comprobar que se crea exactamente un registro de emisión y que el PDF contiene código y QR válidos.
+3. Escanear el QR desde una sesión anónima y verificar resultado positivo; probar un código alterado y uno inexistente, ambos con resultado negativo.
+4. Probar por separado la consulta manual del código y ajustar el texto/URL del certificado para que no prometa un flujo que no esté disponible al tercero.
+5. Confirmar qué campos personales ve el público y aprobar formalmente su divulgación antes de una emisión real.
+
+**Estado:** configuración de emisión y QR coherente por inspección estática; privacidad y claridad del canal manual requieren decisión institucional; emisión real, descarga PDF y comprobación anónima permanecen **Not run**. No se cambió producción, no se emitieron certificados, no se activó correo y no se habilitó ningún servicio de pago.
+
+Fuentes técnicas contrastadas:
+- Dockerfile y `udo-english-certificates.php` del repositorio UDO.
+- Entry point `railway-entrypoint.sh`, que ejecuta cron cada 60 segundos.
+- Plugin Custom Certificate, commit fijado en el Dockerfile: [version.php](https://github.com/mdjnelson/moodle-mod_customcert/blob/0bb261441e65cb020e2361aea234482f0850409e/version.php), [verify_certificate.php](https://github.com/mdjnelson/moodle-mod_customcert/blob/0bb261441e65cb020e2361aea234482f0850409e/verify_certificate.php), [QR element](https://github.com/mdjnelson/moodle-mod_customcert/blob/0bb261441e65cb020e2361aea234482f0850409e/element/qrcode/classes/element.php) y [changelog](https://github.com/mdjnelson/moodle-mod_customcert/blob/0bb261441e65cb020e2361aea234482f0850409e/CHANGES.md).
+
+## 17. Bloqueo de emisión automática y revisión de integración de propuestas — 13 de diciembre de 2026
+
+### Hallazgo confirmado en el plugin fijado
+
+La inspección del commit exacto de Custom Certificate 5.2.14 usado por el Dockerfile revela una diferencia entre el servicio de emisión y su consulta de selección:
+
+- El servicio `certificate_issuer_service` sabe crear una emisión cuando `issueautomatically=1`.
+- Sin embargo, `certificate_repository::list_for_issuance_run()` selecciona las actividades programadas solo cuando hay correo a estudiantes, correo a docentes o destinatarios externos. Su `WHERE` no incluye `c.issueautomatically`.
+- UDO desactiva todos los envíos de correo. Por ello, el valor `issueautomatically=1` por sí solo **no garantiza que la actividad entre en el lote de emisión automática**.
+
+La rama de integración de audio/Speaking (#40) incluye `scripts/patch-customcert-automatic-issuance.php`, que modifica la consulta para incluir `c.issueautomatically = :issueautomatically` y añade el parámetro correspondiente. También añade en el servicio de emisión directa una comprobación de `uservisible` y `available` calculada para el estudiante destinatario, no para el administrador que pueda estar operando la sesión. El parche valida los patrones upstream esperados, admite la forma ya parcheada y falla de forma cerrada si el código fijado cambia. El Dockerfile ejecuta PHP lint sobre el script y los dos servicios modificados.
+
+**Estado:** corrección de código preparada, pero no ejecutada ni probada en una construcción/instancia Moodle. Hasta demostrar una emisión real sin correo, no marcar la emisión automática como aceptada.
+
+### Protección de la aprobación académica
+
+La misma rama #40 incorpora `local_udogradeguard`, un complemento local que observa los eventos de calificación de Assignment y del libro de calificaciones. Para los seis identificadores de aprobación UDO:
+
+- exige un calificador distinto del estudiante;
+- exige la capacidad `local/udogradeguard:approve`;
+- comprueba las recalificaciones de sistema contra el registro del calificador original;
+- retira la nota inválida del Assignment y del libro de calificaciones y deja incompleta la actividad de aprobación.
+
+La capacidad se concede por defecto a los arquetipos **Manager** y **Editing teacher**. Esto separa las cuentas y evita la autoaprobación, pero no restringe la autorización a una persona o grupo de coordinación específicamente nombrado. Si la política institucional exige solo coordinación académica, habrá que limitar y asignar explícitamente esa capacidad. El complemento no almacena datos de perfil adicionales; sí modifica notas inválidas y requiere pruebas de eventos, calificaciones bloqueadas, recálculos y finalización. El README de la propia rama exige esas pruebas y no se encontró un conjunto específico de pruebas automatizadas del complemento en los archivos revisados.
+
+### Comparación y decisión de integración
+
+| Propuesta | Aporte que se conserva | Riesgo o pendiente |
+|---|---|---|
+| PR #43 — [evaluación y evidencia histórica](https://github.com/serranoandresf/moodle/pull/43) | Protege intentos, notas, escalas, configuración de finalización y textos de tareas ya usados; identifica cuestionarios que no coinciden con bancos fuente y los etiqueta como práctica provisional; incluye aprobación académica oculta. | No incorpora por sí sola Speaking final asincrónico ni el parche del programador de Custom Certificate. |
+| PR #40 — [audio local y Speaking asincrónico](https://github.com/serranoandresf/moodle/pull/40) | Agrega audio local, entrega de un único archivo Speaking, compuerta de separación de funciones y los dos arreglos del plugin de certificados descritos arriba. | Su controlador central modifica escalas, condiciones y configuración de actividades sin la protección histórica completa de #43; necesita integrar esa protección antes de aceptar una actualización sobre cursos usados. |
+| PR #45 — [solo umbral objetivo A2–C2](https://github.com/serranoandresf/moodle/pull/45) | Corrige 75/100 en los cinco exámenes objetivos finales. | Se solapa con #43 y es menos amplio; no debe incorporarse separadamente sin resolver la política histórica de #43. |
+| PR #38 — [ocultar compuerta interna](https://github.com/serranoandresf/moodle/pull/38) | Corrige la visibilidad de la aprobación académica. | Su finalidad ya aparece cubierta en #40 y #43; evitar integrar el mismo cambio dos veces. |
+
+**Ruta de revisión recomendada:** utilizar #43 como referencia de preservación de evidencia académica; trasladar desde #40 únicamente el Speaking asincrónico, los audios suplementarios locales, la restricción de emisión directa del certificado y el filtro `issueautomatically`, preservando las salvaguardas históricas y el control de aprobación. La política de permisos de coordinación deberá aprobarse y probarse por separado. No integrar PR #45 ni #38 como cambios paralelos si el contenido ya está contemplado en la rama resultante.
+
+### Condiciones antes de aceptar o desplegar
+
+1. Resolver conflictos de los constructores y el controlador central sin reescribir entregas, intentos, notas ni umbrales de cursos con evidencia histórica.
+2. Ejecutar PHP lint y construcción completa de imagen en un entorno gratuito/aislado; el Dockerfile revisado declara esas comprobaciones, pero no se han ejecutado para esta integración.
+3. Probar con cuentas distintas la aprobación propia, la aprobación por docente autorizado, la edición directa desde el libro de calificaciones, la recalificación de sistema y la calificación bloqueada.
+4. Probar emisión automática con todos los correos desactivados; comprobar que se crea una sola emisión por estudiante elegible y que la actividad no se puede emitir antes de las condiciones de disponibilidad.
+5. Probar Speaking asincrónico desde escritorio y móvil; comprobar que la entrega del archivo no completa la actividad hasta recibir nota docente aprobatoria.
+6. Revisar privacidad y retención de archivos de voz, así como los datos personales que expone la verificación pública QR (sección 16).
+
+**Estado de liberación:** no hay fusión, despliegue, cambio de base de datos, emisión real de certificado ni gasto nuevo asociados a esta revisión. Las cuatro propuestas relacionadas permanecen en borrador y main/producción no se modificaron.
+
+## 18. Cotejo estático de los 24 audios suplementarios — 13 de diciembre de 2026
+
+Se cotejaron los nombres de archivo declarados por `udo-english-additional-audio.php` contra las llamadas `make_dialogue` de `audio-scripts/generate-expanded-audio.sh`:
+
+| Comprobación | Resultado |
+|---|---:|
+| Archivos MP3 solicitados por el adjuntador Moodle | 24 |
+| Archivos producidos por las llamadas del generador | 24 |
+| Nombres no encontrados en el generador | 0 |
+| Nombres generados sin destino de adjunto | 0 |
+
+Cada llamada del generador escribe el MP3 en `/usr/local/share/udo-audio` y ejecuta `test -s` sobre el resultado. El Dockerfile ejecuta dicho generador ampliado junto con los seis generadores de nivel durante la construcción de imagen y después desinstala los binarios `espeak-ng` y `ffmpeg` para no incorporarlos como dependencias del runtime final.
+
+El constructor `udo-english-a1.php` ejecuta secuencialmente los constructores A1–C2, luego carga `udo-english-additional-audio.php` y llama a `umi_english_attach_supplemental_audio()`. El adjuntador identifica cursos, unidades y páginas por identificadores estables; usa marcadores HTML por pista, conserva el contenido ya escrito y no sustituye un archivo almacenado cuyo hash sea diferente. En ese caso registra el recurso como omitido y exige una nueva versión de archivo para evitar reescrituras silenciosas.
+
+Los 24 audios se presentan expresamente como **práctica complementaria generada por síntesis local**. No son voces humanas, grabaciones fuente validadas, ni pueden utilizarse para declarar aprobado Listening/Speaking estandarizado. Se conservan como apoyo didáctico únicamente, en tanto no exista aprobación acústica/editorial externa.
+
+**Estado:** correspondencia estática 24/24; secuencia de llamada y política de no sobrescritura verificadas en código. La generación real, carga a Moodle, reproducción en escritorio/móvil y revisión pedagógica aún no se han ejecutado en una nueva imagen ni en sesiones de usuario.
+
+No se añadió ningún proveedor de voz, API externa, servicio de transcripción ni suscripción. No se ejecutó una construcción ni un despliegue en esta revisión.
+
+## 19. QA pedagógica de rúbricas para Speaking asincrónico — 13 de diciembre de 2026
+
+La propuesta #40 contiene una verificación central de las rúbricas de Speaking: normaliza el texto y rechaza los términos `interaction`, `turn-taking`, `spontaneous` y `discussion`, además de exigir un criterio de cumplimiento de tarea. La revisión de los descriptores detectó que C2 todavía incluía “spontaneity” en el criterio de fluidez, una cualidad asociada a interacción inmediata y no directamente observable en el monólogo grabado. La comprobación anterior buscaba “spontaneous” y no detectaba esa variante nominal.
+
+Se corrigió la rama #40 (no producción) en el commit `3f70e4f98139ca982bb78c419bd6c15fce7fcefc`:
+- El descriptor ahora valora transiciones, ritmo y énfasis en lugar de espontaneidad.
+- El control busca la raíz `spontane`, por lo que detecta tanto “spontaneous” como “spontaneity”.
+- La verificación estática posterior confirmó que el descriptor antiguo desapareció y que el control nuevo está presente.
+
+### Precaución histórica pendiente
+
+La rutina de actualización de rúbrica asincrónica conserva identificadores de criterios y niveles, pero si Moodle detecta instancias de calificación ya existentes y es necesario cambiar la definición, actualmente lanza una excepción para no reescribir esas calificaciones. La protección contra regraduación es correcta; sin embargo, una excepción no gestionada durante `moodle udo-configure` puede interrumpir la configuración del arranque. Antes de integrar #40 se debe transformar ese caso en una ruta explícita de preservación: mantener el Speaking histórico y su rúbrica actuales, registrar el bloqueo de migración y reservar la configuración asincrónica para cohortes/actividades sin evidencia previa. El controlador central debe respetar exactamente esa excepción, como condición de preservación señalada en #43.
+
+**Estado:** corrección textual y del verificador en rama #40; verificación por inspección estática. No se ejecutó PHP lint ni el flujo de rúbricas en Moodle. La integración con preservación histórica sigue pendiente.
+
+## 20. Alcance de los filtros del programador de Custom Certificate
+
+Se revisó también el método de selección de estudiantes de Custom Certificate 5.2.14. Antes de crear una emisión automática, el servicio de la versión fijada ya:
+- limita los candidatos a personas activamente matriculadas (fuera de la página principal del sitio);
+- exige las capacidades `mod/customcert:receiveissue` y `mod/customcert:view`;
+- aplica los filtros de disponibilidad de Moodle al estudiante;
+- verifica que el certificado y la plantilla tengan elementos y que el estudiante no esté suspendido.
+
+Por tanto, el parche de #40 a `certificate_repository` no sustituye esos controles: hace que las actividades con emisión automática y correo desactivado lleguen a procesarse. El segundo cambio en `certificate_issue_service` extiende el control de disponibilidad a la ruta de emisión directa, especialmente importante cuando el actor que pulsa el enlace es un administrador y el destinatario del certificado es ese mismo usuario.
+
+Cuando no hay destinatarios de correo configurados, el servicio de email no invoca `email_to_user` para estudiantes, docentes ni terceros. La ruta de proceso aun así genera y marca como procesado el registro de emisión; el PDF se obtiene por la funcionalidad de descarga del certificado. Esto no requiere un servicio externo de correo ni una plataforma SaaS de certificación.
+
+**Implicación operativa:** la prueba de aceptación debe confirmar los dos caminos por separado: (a) cron crea una única emisión elegible sin enviar correos; y (b) el endpoint manual/directo rechaza a un usuario que aún no satisface la disponibilidad del certificado, incluso cuando accede con privilegios de administración. La inspección estática no sustituye esas pruebas.
+
+## 21. Auditoría de respaldo y restauración — 13 de diciembre de 2026
+
+### Cobertura del respaldo
+
+El script `moodle-backup` produce un archivo por día de la semana con:
+- un volcado PostgreSQL en formato custom (`pg_dump -Fc`);
+- el directorio `/var/moodledata`, incluidos los archivos del curso y entregas;
+- exclusión de cachés, sesiones, temporales, papelera, bloqueos y archivo temporal de mantenimiento.
+
+El objeto se sube al bucket S3/Railway ya configurado. La clave por día de semana limita el histórico a las últimas siete ejecuciones exitosas de cada ciclo semanal; no se ha propuesto ampliar la retención para evitar costos adicionales. El entrypoint programa el respaldo diario a las 03:00 UTC cuando están disponibles las variables S3. Una falla se registra y no detiene Moodle, pero el script no genera una alerta externa.
+
+### Riesgo detectado en la restauración
+
+El script `moodle-restore` reemplaza la base de datos y los archivos del sitio. Antes de hacerlo:
+1. extrae `database.dump`, pero no verifica previamente la integridad completa del archivo tar ni que el árbol `moodledata/filedir` esté incluido;
+2. no ejecuta `pg_restore --list` para validar el volcado antes de borrar el esquema público;
+3. no exige una variable de confirmación explícita para una operación destructiva.
+
+Después ejecuta `DROP SCHEMA public CASCADE`, restaura el dump, elimina el contenido existente de `/var/moodledata` y extrae el directorio respaldado. Un archivo incompleto o dañado puede, por tanto, fallar después de que el destino haya sido borrado.
+
+**No ejecutar `moodle-restore` sobre producción como prueba.** La rutina es destructiva y no se ha llevado a cabo ninguna restauración controlada.
+
+### Controles propuestos antes de declarar recuperabilidad
+
+- Añadir prevalidación íntegra de `tar -tzf`, contenido `database.dump`, directorio `moodledata/filedir` y `pg_restore --list`, todo antes de escribir la página de mantenimiento o modificar datos.
+- Exigir una confirmación por ejecución, por ejemplo `MOODLE_RESTORE_CONFIRM=YES`, además del nombre/día de backup.
+- Probar una restauración aislada, con la misma versión de Moodle/código, validando login, cursos, actividades, entregas, intentos y archivos.
+- Registrar fecha, hash del archivo, versión de código y resultado de restauración en un informe de recuperación.
+- Mantener el bucket y la retención actuales; no añadir un servicio, almacenamiento ni una ampliación paga como parte de esta mejora.
+
+**Estado:** respaldo lógico y de archivos preparado y subida nocturna confirmada previamente; alcance revisado estáticamente. Integridad de una copia descargada, prevalidación mejorada y restauración de ensayo permanecen **Not run**. No se modificó el bucket, el volumen, la base de datos ni la configuración de Railway.
+
+## 22. Propuesta de endurecimiento de restauración
+
+Se abrió [PR #46 — Hardеn Moodle restore with explicit confirmation and preflight validation](https://github.com/serranoandresf/moodle/pull/46), en la rama `fix/restore-preflight-safety`, como cambio separado del código académico.
+
+La propuesta requiere confirmación explícita por ejecución, valida el manifiesto gzip/tar, limita las rutas permitidas, exige un dump raíz y el árbol `moodledata/filedir`, verifica que el volcado PostgreSQL se pueda listar antes de la sección destructiva y agrega `bash -n` al build.
+
+Pruebas locales de la rutina de prevalidación:
+- Bash syntax: PASS.
+- Manifiesto válido: PASS.
+- Rechazo de recorrido `..`: PASS.
+- Rechazo de rutas superiores no esperadas: PASS.
+- Rechazo por ausencia de `moodledata/filedir`: PASS.
+
+La propuesta sigue en borrador; no se ejecutó la restauración, no se probó la restauración PostgreSQL completa, no se construyó la imagen y no se modificó producción. Un ensayo aislado de recuperación sigue siendo obligatorio para demostrar recuperabilidad.
+La revisión final también restringe la fuente remota a los nombres de día de tres letras usados por el respaldo semanal (`Mon`–`Sun`); los demás valores se rechazan antes de descargar o restaurar. Se añadieron pruebas locales de aceptación de los siete días y rechazo de valores inválidos.
+También se generó un archivo de prueba con el mismo orden de miembros que produce el comando de `moodle-backup`; su manifiesto fue aceptado. Un archivo deliberadamente truncado fue rechazado por `tar -tzf`. La rama #46 permanece separada de producción.
+
+

@@ -129,3 +129,35 @@ Fuentes oficiales:
 - Circular ETDH: https://www.medellin.edu.co/wp-content/uploads/2025/07/CIRCULAR-NUMERO-202060000240-ETDH-1.pdf
 - Trámites y servicios: https://www.medellin.edu.co/secretaria/atencion-al-ciudadano/tramites-y-servicios/
 - Decreto 923 de 2024: https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=245116
+
+## 10. Actualización de ruta jurídica — Ley 2630 de 2026 — corte 13 de diciembre de 2026
+
+La Ley 2630 de 2026, vigente desde el 27 de agosto de 2026, crea la Política Pública Nacional de Multilingüismo y añade nuevas obligaciones para proyectos de formación en lenguas.
+
+### Puertas adicionales para UDO
+
+| Puerta | Requisito | Estado al 13-12-2026 |
+|---|---|---|
+| PPNM-1 | Confirmar acto de creación, composición e instalación de la Comisión Asesora nacional | Pendiente de confirmación documental ante MEN |
+| PPNM-2 | Obtener el procedimiento y canal oficial para registrar el proyecto de formación lingüística UDO, conforme al artículo 23 | Pendiente; no hay constancia de radicación |
+| PPNM-3 | Registrar el proyecto de formación en lenguas ante la Comisión Asesora y conservar acuse/acto/constancia aplicable | Bloqueado por falta de procedimiento y expediente de registro |
+| PPNM-4 | Verificar los parámetros y la nueva Norma Técnica Colombiana que adopte ICONTEC, conforme al artículo 14 | Pendiente; la ley fija máximo seis meses desde 27-08-2026 (fecha límite calculada: 27-02-2027) |
+| PPNM-5 | Revisar el Plan Quinquenal y los mecanismos de seguimiento y registro previstos en artículos 13 y 21 | Pendiente de publicación y de definición operativa |
+
+### NTC 5580: precisión sobre su vigencia
+
+El artículo 14, parágrafo segundo, de la Ley 2630 establece que la NTC 5580 perderá vigencia **una vez adoptada la nueva Norma Técnica**. Por ello, no debe afirmarse que la NTC 5580 quedó derogada por la sola promulgación de la Ley 2630. La página del MEN sobre Sistema de Calidad ETDH que lista la NTC 5580 aparece actualizada el 29 de abril de 2025, fecha anterior a la ley; se conserva como fuente histórica y no como confirmación de la situación normativa posterior.
+
+### Resultado de la búsqueda pública
+
+En las búsquedas realizadas a 13 de diciembre de 2026 en las fuentes oficiales públicas consultadas no se localizó un acto de instalación de la Comisión, un procedimiento operativo para radicar proyectos ni la nueva NTC adoptada. No se concluye que tales actos no existan: se registra una brecha de evidencia que exige confirmación directa y documental del MEN y de ICONTEC.
+
+### Instrucción de cumplimiento
+
+No radicar, publicar, ofrecer ni presentar el programa como registrado o certificado basándose únicamente en esta revisión. El expediente debe identificar al titular legal y la ruta IES/ETDH aplicable, solicitar el procedimiento vigente a la autoridad competente, registrar el proyecto conforme al artículo 23 y ajustar el currículo/controles a la nueva Norma Técnica cuando sea adoptada. Esta adición no sustituye concepto jurídico ni crea por sí misma una solicitud oficial.
+
+### Fuentes oficiales
+
+- Ley 2630 de 2026, Función Pública: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=278556
+- Ley 2630 de 2026, Sistema Jurídico de Bogotá: https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=194114
+- MEN, Sistema de Calidad ETDH (actualización publicada 29-04-2025): https://www.mineducacion.gov.co/portal/micrositios-superior/Educacion-para-el-Trabajo-y-el-Desarrollo-Humano/Sistema-de-Calidad/
