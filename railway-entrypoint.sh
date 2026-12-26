@@ -57,11 +57,59 @@ for i in $(seq 90); do
   sleep 2
 done
 
+# A successful migration marker means the database must remain present and
+# fully installed. Fail closed instead of silently creating an empty campus if the
+# remote database is accidentally reset or its credentials point elsewhere.
+if [ -e "$data/.udo-restore-complete" ]; then
+  if [ "$(q "select to_regclass('public.mdl_config') is not null")" != t ] ||
+     [ "$(q "select count(*) from public.mdl_config where name = 'rolesactive' and value = '1'")" = 0 ]; then
+    echo "railway: refusing startup; restore marker exists but the Moodle database is missing or incomplete"
+    exit 1
+  fi
+fi
+
+# Optional one-time restore for the free-tier migration. This is deliberately
+# restricted to Supabase's IPv4 shared Session pooler, port 5432, with SSL.
+# It also refuses any non-empty public schema before replacing it.
+if [ -n "${MOODLE_RESTORE_BACKUP:-}" ] && [ ! -e "$data/.udo-restore-complete" ]; then
+  case "${PGHOST:-}" in
+    *.pooler.supabase.com) ;;
+    *) echo "railway: refusing restore; PGHOST must be the Supabase shared pooler"; exit 1 ;;
+  esac
+  if [ "${PGPORT:-}" != "5432" ] || [ "${PGSSLMODE:-}" != "require" ]; then
+    echo "railway: refusing restore; PGPORT must be 5432 and PGSSLMODE must be require"
+    exit 1
+  fi
+  if [ "$(q "select to_regclass('public.mdl_config') is not null")" = t ]; then
+    echo "railway: refusing MOODLE_RESTORE_BACKUP because the destination already contains Moodle data"
+    exit 1
+  fi
+  public_objects=$(q "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r','p','v','m','S','f')")
+  if [ "$public_objects" != "0" ]; then
+    echo "railway: refusing restore; the destination public schema is not empty ($public_objects relations found)"
+    exit 1
+  fi
+  echo "railway: restoring Moodle backup ${MOODLE_RESTORE_BACKUP} into the verified empty Supabase destination"
+  export MOODLE_RESTORE_REQUIRE_EMPTY=1
+  moodle-restore "$MOODLE_RESTORE_BACKUP"
+  if [ "$(q "select to_regclass('public.mdl_config') is not null")" != t ] ||
+     [ "$(q "select count(*) from public.mdl_config where name = 'rolesactive' and value = '1'")" = 0 ] ||
+     [ ! -d "$data/filedir" ]; then
+    echo "railway: restore verification failed; leaving maintenance mode enabled"
+    exit 1
+  fi
+  install -o www-data -m 600 /dev/null "$data/.udo-restore-complete"
+fi
+
 # Moodle marks the install finished (rolesactive) at its very end. Tables without it
 # are an install that was cut short, a redeploy during the first boot: no data yet,
 # so clear them and start over.
-if [ "$(q "select to_regclass('mdl_config') is not null")" = t ] &&
-   [ "$(q "select count(*) from mdl_config where name = 'rolesactive' and value = '1'")" = 0 ]; then
+if [ "$(q "select to_regclass('public.mdl_config') is not null")" = t ] &&
+   [ "$(q "select count(*) from public.mdl_config where name = 'rolesactive' and value = '1'")" = 0 ]; then
+  if [ -e "$data/.udo-restore-complete" ]; then
+    echo "railway: refusing to clear an incomplete database after a completed restore; investigate the backup"
+    exit 1
+  fi
   echo "railway: an earlier install did not finish; clearing it and starting over"
   q "select format('drop table %I cascade;', tablename) from pg_tables
      where schemaname = 'public' and tablename like 'mdl\_%'" | psql -q -v ON_ERROR_STOP=1 >/dev/null
