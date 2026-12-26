@@ -876,6 +876,277 @@ HTML,
     ],
 ];
 
+
+$a13lessonpages = [
+    [
+        'idnumber' => 'UDO-ENG-A1-U03-L01',
+        'name' => 'A1.3 · Lección 1 — Daily routine vocabulary',
+        'intro' => 'Vocabulario de rutinas y acciones cotidianas.',
+        'html' => <<<'HTML'
+<h2>Lesson 1 — Daily routine vocabulary</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> reconocer y describir actividades habituales y ordenar una rutina sencilla.</p>
+<h3>1. Everyday actions</h3>
+<table><thead><tr><th>English</th><th>Español</th><th>Example</th></tr></thead><tbody>
+<tr><td>wake up</td><td>despertarse</td><td>I wake up at six.</td></tr>
+<tr><td>get up</td><td>levantarse de la cama</td><td>I get up at six fifteen.</td></tr>
+<tr><td>get dressed</td><td>vestirse</td><td>She gets dressed quickly.</td></tr>
+<tr><td>brush my teeth</td><td>cepillarme los dientes</td><td>I brush my teeth after breakfast.</td></tr>
+<tr><td>have breakfast</td><td>desayunar</td><td>We have breakfast at seven.</td></tr>
+<tr><td>leave home</td><td>salir de casa</td><td>They leave home at eight.</td></tr>
+<tr><td>start work / class</td><td>empezar a trabajar / clase</td><td>Class starts at nine.</td></tr>
+<tr><td>have lunch</td><td>almorzar</td><td>He has lunch at noon.</td></tr>
+<tr><td>finish work</td><td>terminar de trabajar</td><td>I finish work at five.</td></tr>
+<tr><td>get home</td><td>llegar a casa</td><td>She gets home at six.</td></tr>
+<tr><td>relax</td><td>descansar</td><td>We relax in the evening.</td></tr>
+<tr><td>go to bed</td><td>irse a dormir</td><td>They go to bed at ten.</td></tr>
+</tbody></table>
+<h3>2. Wake up and get up are different</h3>
+<p><em>Wake up</em> is the moment you stop sleeping. <em>Get up</em> is the moment you leave your bed. You can say: <em>I wake up at 6:00, but I get up at 6:15.</em></p>
+<h3>3. Build a simple routine</h3>
+<p>Use a subject + action + extra information: <em>I have breakfast at seven.</em> Add a time with <em>at</em> or a part of the day with <em>in</em>: <em>She studies at 8:00. He exercises in the evening.</em></p>
+<table><thead><tr><th>Time</th><th>Person</th><th>Routine</th></tr></thead><tbody>
+<tr><td>6:00</td><td>Leo</td><td>wakes up</td></tr>
+<tr><td>6:30</td><td>Leo</td><td>has breakfast</td></tr>
+<tr><td>7:15</td><td>Leo</td><td>leaves home</td></tr>
+<tr><td>8:00</td><td>Leo</td><td>starts work</td></tr>
+<tr><td>5:00</td><td>Leo</td><td>finishes work</td></tr>
+<tr><td>10:00</td><td>Leo</td><td>goes to bed</td></tr>
+</tbody></table>
+<h3>4. Guided practice</h3>
+<ol><li>Which action means to stop sleeping: wake up or get dressed?</li><li>Complete: I have ______ at 7:00. (breakfast / bed)</li><li>Put in order: go to bed / wake up / have lunch.</li><li>Choose: She (get / gets) home at six.</li><li>Write the time you usually wake up and the time you go to bed.</li></ol>
+<h3>5. Independent practice</h3>
+<p>Create a six-step timetable for a typical weekday. Include six action verbs and at least four times. Write complete sentences, for example: <em>First, I get up at 6:30. Then I have breakfast.</em> You may invent the routine.</p>
+<h3>6. Check your learning</h3>
+<p>Can you distinguish <em>wake up</em> from <em>get up</em>? Can you use at least eight routine verbs? Can you say when three activities happen? Return to the vocabulary table and practise aloud if you are unsure.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U03-L02',
+        'name' => 'A1.3 · Lección 2 — Present simple: I, you, we and they',
+        'intro' => 'Oraciones afirmativas con sujetos I, you, we y they.',
+        'html' => <<<'HTML'
+<h2>Lesson 2 — Present simple: I, you, we and they</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> construir afirmaciones sencillas sobre hábitos con I, you, we y they.</p>
+<h3>1. When do we use the present simple?</h3>
+<p>Usamos el <em>present simple</em> para hábitos, rutinas y hechos que se repiten. No describe necesariamente lo que ocurre en este mismo segundo.</p>
+<ul><li><em>I study English every day.</em></li><li><em>We have lunch at one.</em></li><li><em>They work from Monday to Friday.</em></li></ul>
+<h3>2. Affirmative structure</h3>
+<table><thead><tr><th>Subject</th><th>Verb</th><th>Example</th></tr></thead><tbody>
+<tr><td>I</td><td>base form</td><td>I work in the morning.</td></tr>
+<tr><td>You</td><td>base form</td><td>You study after lunch.</td></tr>
+<tr><td>We</td><td>base form</td><td>We walk to school.</td></tr>
+<tr><td>They</td><td>base form</td><td>They finish at five.</td></tr>
+</tbody></table>
+<p>Con <em>I, you, we</em> y <em>they</em>, el verbo principal conserva su forma base: <em>work, study, have, go, watch</em>. No agregues <em>-s</em> en estos sujetos.</p>
+<h3>3. Sentence order</h3>
+<p>El orden básico es <strong>subject + verb + complement + time</strong>: <em>We study English at night.</em> También puedes empezar con una expresión de tiempo: <em>On Saturdays, I play football.</em></p>
+<h3>4. Useful time expressions</h3>
+<table><thead><tr><th>Expression</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+<tr><td>every day</td><td>todos los días</td><td>I read every day.</td></tr>
+<tr><td>on weekdays</td><td>entre semana</td><td>We work on weekdays.</td></tr>
+<tr><td>on weekends</td><td>los fines de semana</td><td>They relax on weekends.</td></tr>
+<tr><td>after breakfast</td><td>después del desayuno</td><td>You study after breakfast.</td></tr>
+<tr><td>at night</td><td>por la noche</td><td>I read at night.</td></tr>
+</tbody></table>
+<h3>5. Guided practice</h3>
+<ol><li>Choose: I (work / works) at home.</li><li>Complete: We ______ English on Mondays. (study)</li><li>Choose: They (has / have) lunch at noon.</li><li>Order: every day / I / English / study.</li><li>Correct: You goes to school by bus.</li></ol>
+<h3>6. Independent practice</h3>
+<p>Write six true or imaginary sentences about a weekday. Use <em>I</em> at least three times and include <em>we</em> or <em>they</em> in two sentences. Include two time expressions such as <em>every day</em>, <em>on weekdays</em> or <em>at night</em>.</p>
+<h3>7. Self-check</h3>
+<p>Underline each subject and circle the main verb. Check that verbs after <em>I, you, we</em> and <em>they</em> do not have an unnecessary <em>-s</em>. Read your six sentences aloud at a steady pace.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U03-L03',
+        'name' => 'A1.3 · Lección 3 — He, she and it: the third-person -s',
+        'intro' => 'Cambios ortográficos del presente simple en tercera persona.',
+        'html' => <<<'HTML'
+<h2>Lesson 3 — He, she and it: the third-person -s</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> describir las rutinas de otra persona usando correctamente la tercera persona singular.</p>
+<h3>1. The basic rule</h3>
+<p>Con <em>he, she</em> e <em>it</em> (o un nombre singular como <em>Mia</em>), normalmente añadimos <strong>-s</strong> al verbo: <em>I work</em> → <em>She works</em>; <em>they read</em> → <em>He reads</em>.</p>
+<h3>2. Spelling rules</h3>
+<table><thead><tr><th>Verb ending</th><th>Rule</th><th>Example</th></tr></thead><tbody>
+<tr><td>Most verbs</td><td>add -s</td><td>work → works; read → reads</td></tr>
+<tr><td>-s, -sh, -ch, -x, -z</td><td>add -es</td><td>watch → watches; finish → finishes</td></tr>
+<tr><td>consonant + y</td><td>change y to -ies</td><td>study → studies; try → tries</td></tr>
+<tr><td>vowel + y</td><td>add -s</td><td>play → plays; enjoy → enjoys</td></tr>
+<tr><td>irregular forms</td><td>learn the form</td><td>have → has; go → goes; do → does</td></tr>
+</tbody></table>
+<h3>3. Compare the subjects</h3>
+<table><thead><tr><th>I / We / They</th><th>He / She</th></tr></thead><tbody>
+<tr><td>I get up at six.</td><td>She gets up at six.</td></tr>
+<tr><td>We study English.</td><td>He studies English.</td></tr>
+<tr><td>They watch television.</td><td>She watches television.</td></tr>
+<tr><td>I have breakfast.</td><td>He has breakfast.</td></tr>
+<tr><td>We go to work.</td><td>She goes to work.</td></tr>
+</tbody></table>
+<h3>4. Pronunciation of the ending</h3>
+<p>La terminación escrita <em>-s</em> puede sonar de distintas maneras: /s/ en <em>works</em>, /z/ en <em>plays</em> y /ɪz/ en <em>watches</em>. Escucha o lee cada palabra en voz alta sin añadir una sílaba innecesaria a <em>works</em> o <em>plays</em>.</p>
+<h3>5. Guided practice</h3>
+<ol><li>She ______ (work) in a school.</li><li>My brother ______ (study) at night.</li><li>He ______ (watch) a film on Friday.</li><li>Mia ______ (go) to bed at ten.</li><li>Choose: My father (have / has) breakfast at seven.</li><li>Correct: Ana play tennis every Saturday.</li></ol>
+<h3>6. Independent practice</h3>
+<p>Choose a fictional person and write eight sentences about the person's routine. Use at least five different verbs, including one verb ending in <em>-ch</em> or <em>-sh</em>, one ending in consonant + <em>y</em>, and <em>have</em> or <em>go</em>.</p>
+<h3>7. Check before you continue</h3>
+<p>Review the subject first. If the subject is <em>he, she, it</em> or one person's name, check the verb ending. Do not apply the third-person <em>-s</em> to <em>I, you, we</em> or <em>they</em>.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U03-L04',
+        'name' => 'A1.3 · Lección 4 — Negative routines with do not and does not',
+        'intro' => 'Negaciones con do not / does not y verbo base.',
+        'html' => <<<'HTML'
+<h2>Lesson 4 — Negative routines with do not and does not</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> expresar hábitos que no ocurren usando <em>don't</em> y <em>doesn't</em>.</p>
+<h3>1. Make a negative sentence</h3>
+<p>Para negar una rutina usamos <strong>subject + don't / doesn't + base verb</strong>. <em>Don't</em> acompaña a <em>I, you, we, they</em>; <em>doesn't</em> acompaña a <em>he, she, it</em>.</p>
+<table><thead><tr><th>Subject</th><th>Negative</th><th>Example</th></tr></thead><tbody>
+<tr><td>I / you</td><td>don't + base verb</td><td>I don't work on Sunday.</td></tr>
+<tr><td>we / they</td><td>don't + base verb</td><td>They don't eat breakfast late.</td></tr>
+<tr><td>he / she / it</td><td>doesn't + base verb</td><td>She doesn't drive to work.</td></tr>
+</tbody></table>
+<h3>2. The verb returns to its base form</h3>
+<p>La marca de tercera persona está en <em>doesn't</em>, no en el verbo principal. Por eso decimos <strong>He doesn't work</strong>, no “He doesn't works”. Del mismo modo: <em>She doesn't study</em>, <em>My brother doesn't go</em> y <em>It doesn't rain</em>.</p>
+<h3>3. Full and contracted forms</h3>
+<table><thead><tr><th>Full form</th><th>Contraction</th><th>Example</th></tr></thead><tbody>
+<tr><td>do not</td><td>don't</td><td>We don't work at night.</td></tr>
+<tr><td>does not</td><td>doesn't</td><td>He doesn't work at night.</td></tr>
+</tbody></table>
+<p>Las dos formas son correctas. Las contracciones son habituales en conversaciones y escritura informal. En un texto formal sencillo puedes usar <em>do not</em> o <em>does not</em>.</p>
+<h3>4. Correct the common mistakes</h3>
+<ul><li>Incorrect: <em>She doesn't gets up early.</em> Correct: <em>She doesn't get up early.</em></li><li>Incorrect: <em>They doesn't study.</em> Correct: <em>They don't study.</em></li><li>Incorrect: <em>He don't work.</em> Correct: <em>He doesn't work.</em></li></ul>
+<h3>5. Guided practice</h3>
+<ol><li>Make negative: I watch television in the morning.</li><li>Complete: She ______ (not / get up) late.</li><li>Complete: We ______ (not / have) lunch at ten.</li><li>Choose: My sister (don't / doesn't) work on Sundays.</li><li>Correct: He doesn't goes to school by bus.</li></ol>
+<h3>6. Independent practice</h3>
+<p>Write five positive routine sentences and then change each one into a negative sentence. Use at least two sentences with <em>doesn't</em> and three with <em>don't</em>. Make sure the main verb is in the base form after both auxiliaries.</p>
+<h3>7. Self-check</h3>
+<p>Before submitting your practice, ask: Who is the subject? Do I need <em>don't</em> or <em>doesn't</em>? Is the main verb in its base form? Read each negative sentence aloud.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U03-L05',
+        'name' => 'A1.3 · Lección 5 — Questions and short answers with do and does',
+        'intro' => 'Preguntas yes/no y preguntas de información sobre rutinas.',
+        'html' => <<<'HTML'
+<h2>Lesson 5 — Questions and short answers with do and does</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> preguntar por hábitos y responder con frases cortas y claras.</p>
+<h3>1. Yes / no questions</h3>
+<p>Para preguntar sobre rutinas, coloca <em>do</em> o <em>does</em> antes del sujeto:</p>
+<table><thead><tr><th>Question</th><th>Short answer: yes</th><th>Short answer: no</th></tr></thead><tbody>
+<tr><td>Do you study English?</td><td>Yes, I do.</td><td>No, I don't.</td></tr>
+<tr><td>Do they work on Friday?</td><td>Yes, they do.</td><td>No, they don't.</td></tr>
+<tr><td>Does she get up early?</td><td>Yes, she does.</td><td>No, she doesn't.</td></tr>
+<tr><td>Does he have lunch at home?</td><td>Yes, he does.</td><td>No, he doesn't.</td></tr>
+</tbody></table>
+<h3>2. Remember the base form</h3>
+<p>Después de <em>does</em>, el verbo principal no lleva <em>-s</em>: <em>Does he work?</em>, no “Does he works?”. Después de <em>doesn't</em> ocurre lo mismo. El auxiliar ya indica la tercera persona.</p>
+<h3>3. Ask for information</h3>
+<table><thead><tr><th>Question word</th><th>Use</th><th>Example</th></tr></thead><tbody>
+<tr><td>What time</td><td>hora exacta</td><td>What time do you start work?</td></tr>
+<tr><td>When</td><td>momento o día</td><td>When does she study?</td></tr>
+<tr><td>How often</td><td>frecuencia</td><td>How often do they exercise?</td></tr>
+<tr><td>Where</td><td>lugar</td><td>Where does he work?</td></tr>
+</tbody></table>
+<h3>4. A short conversation</h3>
+<table><thead><tr><th>Speaker</th><th>Dialogue</th></tr></thead><tbody>
+<tr><td>A</td><td>What time do you get up, Sara?</td></tr>
+<tr><td>B</td><td>I get up at six thirty.</td></tr>
+<tr><td>A</td><td>Do you have breakfast at home?</td></tr>
+<tr><td>B</td><td>Yes, I do. I have breakfast at seven.</td></tr>
+<tr><td>A</td><td>Does your brother get up early?</td></tr>
+<tr><td>B</td><td>No, he doesn't. He gets up at eight.</td></tr>
+<tr><td>A</td><td>When does he start work?</td></tr>
+<tr><td>B</td><td>He starts at nine.</td></tr>
+</tbody></table>
+<h3>5. Guided practice</h3>
+<ol><li>______ you work on Saturday? (Do / Does)</li><li>______ your sister study English? (Do / Does)</li><li>Answer: Does he work at night? (no)</li><li>Complete: What time ______ they finish?</li><li>Correct: Does she gets up at seven?</li></ol>
+<h3>6. Independent practice</h3>
+<p>Write six questions to interview a fictional classmate about a normal day. Include two yes/no questions, one <em>What time</em> question, one <em>When</em> question and one <em>How often</em> question. Write a short answer after each one.</p>
+<h3>7. Check your questions</h3>
+<p>Check the order: question word (when needed) + do/does + subject + base verb. In short answers, repeat the correct auxiliary: <em>Yes, she does</em> or <em>No, they don't</em>.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U03-L06',
+        'name' => 'A1.3 · Lección 6 — Time, frequency and sequence',
+        'intro' => 'La hora, expresiones de frecuencia, preposiciones y conectores.',
+        'html' => <<<'HTML'
+<h2>Lesson 6 — Time, frequency and sequence</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> indicar cuándo ocurre una rutina, con qué frecuencia y en qué orden.</p>
+<h3>1. Tell the time</h3>
+<table><thead><tr><th>Digital time</th><th>English</th></tr></thead><tbody>
+<tr><td>6:00</td><td>six o'clock</td></tr>
+<tr><td>6:15</td><td>quarter past six</td></tr>
+<tr><td>6:30</td><td>half past six</td></tr>
+<tr><td>6:45</td><td>quarter to seven</td></tr>
+<tr><td>7:10</td><td>ten past seven</td></tr>
+<tr><td>7:50</td><td>ten to eight</td></tr>
+</tbody></table>
+<p>En inglés cotidiano también puedes decir <em>six fifteen</em> o <em>six forty-five</em>. Asegúrate de distinguir <em>quarter past</em> (15 minutos después) de <em>quarter to</em> (15 minutos antes de la hora siguiente).</p>
+<h3>2. At, on and in</h3>
+<table><thead><tr><th>Preposition</th><th>Use</th><th>Example</th></tr></thead><tbody>
+<tr><td>at</td><td>hora exacta y momentos fijados</td><td>at 7:30; at noon; at night</td></tr>
+<tr><td>on</td><td>días y fechas</td><td>on Monday; on Fridays</td></tr>
+<tr><td>in</td><td>partes del día y meses</td><td>in the morning; in the evening</td></tr>
+</tbody></table>
+<h3>3. Adverbs of frequency</h3>
+<table><thead><tr><th>Adverb</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+<tr><td>always</td><td>siempre</td><td>I always have breakfast.</td></tr>
+<tr><td>usually</td><td>normalmente</td><td>She usually walks to work.</td></tr>
+<tr><td>often</td><td>a menudo</td><td>We often study together.</td></tr>
+<tr><td>sometimes</td><td>a veces</td><td>They sometimes cook at home.</td></tr>
+<tr><td>never</td><td>nunca</td><td>He never works on Sunday.</td></tr>
+</tbody></table>
+<p>Los adverbios de frecuencia suelen ir antes del verbo principal: <em>I usually study at night.</em> Con el verbo <em>be</em>, normalmente van después: <em>She is always busy.</em></p>
+<h3>4. How often?</h3>
+<p>Para responder puedes usar <em>every day</em>, <em>once a week</em>, <em>twice a month</em> o <em>three times a week</em>: <em>How often do you exercise? — I exercise three times a week.</em></p>
+<h3>5. Put activities in order</h3>
+<ul><li><em>First</em> — primero.</li><li><em>Then</em> — luego.</li><li><em>After that</em> — después de eso.</li><li><em>Finally</em> — finalmente.</li></ul>
+<p>Ejemplo: <em>First, I get up. Then I take a shower. After that, I have breakfast. Finally, I leave home.</em></p>
+<h3>6. Guided practice</h3>
+<ol><li>Choose: My class starts (at / on) 8:00.</li><li>Choose: We study English (in / on) Tuesday.</li><li>Choose: I brush my teeth every day / never. Select the phrase that means todos los días.</li><li>Put in order: finally / first / then.</li><li>Complete: She ______ reads before bed. (usually / usual)</li><li>Write one sentence with <em>twice a week</em>.</li></ol>
+<h3>7. Independent practice</h3>
+<p>Write a short paragraph of six sentences about your week. Include an exact time, one day with <em>on</em>, one part of the day with <em>in</em>, two frequency expressions and at least two sequence words.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U03-L07',
+        'name' => 'A1.3 · Lección 7 — Read, listen, write and speak',
+        'intro' => 'Integración de las cuatro destrezas con una rutina diaria.',
+        'html' => <<<'HTML'
+<h2>Lesson 7 — Read, listen, write and speak</h2>
+<p><strong>Tiempo orientativo:</strong> 90–110 minutos. <strong>Resultado:</strong> comprender y describir una rutina completa utilizando el presente simple.</p>
+<h3>1. Reading — Rosa's weekday</h3>
+<blockquote><p>On weekdays, Rosa gets up at six. First, she drinks some water and gets dressed. She has breakfast at six thirty and leaves home at seven. She works in a small library. Her shift starts at eight and finishes at four. At lunch, she talks with her colleagues. She usually studies English for thirty minutes after dinner. She doesn't study on Tuesday because she visits her grandmother. On Saturday, she gets up later and goes for a walk. She never works on Sunday.</p></blockquote>
+<h3>2. Reading comprehension</h3>
+<ol><li>What time does Rosa get up?</li><li>What does she do before breakfast?</li><li>Where does she work?</li><li>What time does her shift finish?</li><li>How long does she usually study English?</li><li>Why doesn't she study on Tuesday?</li><li>What does she do on Saturday?</li><li>Does she work on Sunday?</li></ol>
+<p>Responde con oraciones cortas en inglés y vuelve al texto para localizar la evidencia de cada respuesta.</p>
+<h3>3. Listening — A normal day</h3>
+<p>Abre la página principal de la unidad 3 y reproduce el diálogo de audio. Escucha una vez sin leer; en la segunda escucha, anota horas y actividades; en la tercera, pausa después de cada intervención y repite en voz alta. Después responde: What time does Mia get up? What time does she have breakfast? Does she work on Saturday? Where does her brother work?</p>
+<p><!-- UDO_A13_OVERVIEW_LINK --></p>
+<p>El audio es material de práctica. La reproducción por sí sola no constituye una calificación ni demuestra dominio de Listening.</p>
+<h3>4. Writing — My normal day</h3>
+<p>Escribe un texto de <strong>50–70 palabras</strong> sobre un día normal. Incluye al menos cuatro actividades y tres horas o expresiones de frecuencia. Utiliza el presente simple y conectores como <em>first, then</em> y <em>after that</em>. Puedes inventar la rutina para proteger tu privacidad.</p>
+<h3>5. Revising your writing</h3>
+<ul><li>¿Mi texto tiene entre 50 y 70 palabras?</li><li>¿Usé el presente simple?</li><li>¿Añadí -s o -es con he/she/it?</li><li>¿Usé don't/doesn't con el verbo base?</li><li>¿Incluí tres horas o expresiones de frecuencia?</li><li>¿Utilicé conectores para ordenar las actividades?</li></ul>
+<h3>6. Speaking — individual practice</h3>
+<p>Habla durante 45–60 segundos sobre una rutina real o inventada. Incluye la hora a la que te levantas, cuatro actividades, dos expresiones de tiempo y una frase negativa. Practica primero con cinco palabras clave; después intenta hablar sin leer un texto completo. Esta es una práctica de autoestudio, no una evaluación oral calificada.</p>
+<h3>7. Unit project</h3>
+<p>Prepara una pequeña agenda de lunes a viernes con hora de inicio, dos actividades y hora de finalización. Escribe una descripción de 50–70 palabras y practica presentarla oralmente. Después realiza el banco de práctica A1.3 y la evaluación objetiva complementaria. El logro integral A1 sigue requiriendo las evidencias de Listening, Reading, Writing y Speaking previstas en la evaluación de nivel.</p>
+HTML,
+    ],
+];
+
+$englisha13overviewcm = $DB->get_record('course_modules', [
+    'course' => $englishcourse->id,
+    'idnumber' => 'UDO-ENG-A1-U03',
+], 'id', IGNORE_MISSING);
+if ($englisha13overviewcm) {
+    $englisha13url = $CFG->wwwroot . '/mod/page/view.php?id=' . (int)$englisha13overviewcm->id;
+    $englisha13link = '<p><a href="' . s($englisha13url) . '">Abrir la página principal de A1.3 y escuchar el diálogo de Listening</a>.</p>';
+    $a13lessonpages[6]['html'] = str_replace('<!-- UDO_A13_OVERVIEW_LINK -->', $englisha13link, $a13lessonpages[6]['html']);
+}
+
 $englisha12pagescreated = 0;
 $englisha12pagesupdated = 0;
 $englisha12pageerrors = 0;
@@ -971,6 +1242,104 @@ if ($englisha12pagescreated > 0 || $englisha12pagesupdated > 0) {
 mtrace('udo: A1.2 seven-lesson sequence ensured; created=' . $englisha12pagescreated
     . '; appended=' . $englisha12pagesupdated
     . '; errors=' . $englisha12pageerrors . '.');
+
+
+$englisha13pagescreated = 0;
+$englisha13pagesupdated = 0;
+$englisha13pageerrors = 0;
+foreach ($a13lessonpages as $lesson) {
+    $idnumber = $lesson['idnumber'];
+    $marker = '<!-- UDO_A13_CONTENT_' . substr($idnumber, -3) . '_V1 -->';
+    $existingcm = $DB->get_record('course_modules', [
+        'course' => $englishcourse->id,
+        'idnumber' => $idnumber,
+    ], 'id,instance', IGNORE_MISSING);
+
+    if (!$existingcm) {
+        $moduleinfo = (object)[
+            'modulename' => 'page',
+            'module' => (int)$englishpagemodule->id,
+            'course' => (int)$englishcourse->id,
+            'section' => 3,
+            'name' => $lesson['name'],
+            'intro' => $lesson['intro'],
+            'introformat' => FORMAT_HTML,
+            'content' => $marker . "\n" . $lesson['html'],
+            'contentformat' => FORMAT_HTML,
+            'display' => RESOURCELIB_DISPLAY_AUTO,
+            'printintro' => 0,
+            'printlastmodified' => 0,
+            'revision' => 1,
+            'legacyfiles' => 0,
+            'visible' => 1,
+            'visibleoncoursepage' => 1,
+            'completion' => COMPLETION_VIEWED,
+            'completionview' => 1,
+            'completionexpected' => 0,
+            'cmidnumber' => $idnumber,
+            'groupmode' => 0,
+            'groupingid' => 0,
+            'showdescription' => 0,
+        ];
+        try {
+            add_moduleinfo($moduleinfo, $englishcourse);
+            $englisha13pagescreated++;
+        } catch (Throwable $e) {
+            $englisha13pageerrors++;
+            mtrace('udo: unable to create A1.3 lesson page ' . $idnumber . ': ' . $e->getMessage());
+            continue;
+        }
+    } else {
+        $existingpage = $DB->get_record('page', ['id' => $existingcm->instance], '*', IGNORE_MISSING);
+        if ($existingpage && strpos((string)$existingpage->content, $marker) === false) {
+            // Append the versioned lesson; preserve any previously authored page content.
+            $existingpage->content = rtrim((string)$existingpage->content) . "\n\n" . $marker . "\n" . $lesson['html'];
+            $existingpage->revision = (int)$existingpage->revision + 1;
+            $existingpage->timemodified = time();
+            $DB->update_record('page', $existingpage);
+            $englisha13pagesupdated++;
+        }
+    }
+}
+
+$englisha13indexmarker = '<!-- UDO_A1_3_LESSON_INDEX_V1 -->';
+$englisha13basecm = $DB->get_record('course_modules', [
+    'course' => $englishcourse->id,
+    'idnumber' => 'UDO-ENG-A1-U03',
+], 'id,instance', IGNORE_MISSING);
+if ($englisha13basecm) {
+    $englisha13basepage = $DB->get_record('page', ['id' => $englisha13basecm->instance], '*', IGNORE_MISSING);
+    if ($englisha13basepage && strpos((string)$englisha13basepage->content, $englisha13indexmarker) === false) {
+        $links = '';
+        foreach ($a13lessonpages as $lesson) {
+            $lessoncm = $DB->get_record('course_modules', [
+                'course' => $englishcourse->id,
+                'idnumber' => $lesson['idnumber'],
+            ], 'id', IGNORE_MISSING);
+            if ($lessoncm) {
+                $url = $CFG->wwwroot . '/mod/page/view.php?id=' . (int)$lessoncm->id;
+                $links .= '<li><a href="' . s($url) . '">' . format_string($lesson['name']) . '</a></li>';
+            }
+        }
+        if ($links !== '') {
+            $englisha13basepage->content = rtrim((string)$englisha13basepage->content)
+                . "\n\n" . $englisha13indexmarker
+                . '<h3>Ruta completa de la unidad A1.3</h3><p>Estudia las siete lecciones en orden, escucha el diálogo y completa las actividades de práctica y evaluación.</p><ol>'
+                . $links . '</ol>';
+            $englisha13basepage->revision = (int)$englisha13basepage->revision + 1;
+            $englisha13basepage->timemodified = time();
+            $DB->update_record('page', $englisha13basepage);
+            $englisha13pagesupdated++;
+        }
+    }
+}
+if ($englisha13pagescreated > 0 || $englisha13pagesupdated > 0) {
+    rebuild_course_cache($englishcourse->id, true);
+}
+mtrace('udo: A1.3 seven-lesson sequence ensured; created=' . $englisha13pagescreated
+    . '; appended=' . $englisha13pagesupdated
+    . '; errors=' . $englisha13pageerrors . '.');
+
 
 // Enrol the existing site administrator as a student in this pilot so it appears
 // on the administrator's Area personal page. Public self-enrolment stays disabled.
