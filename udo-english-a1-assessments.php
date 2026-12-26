@@ -675,4 +675,184 @@ function udo_english_a1_build_a12_assessments(stdClass $course): array {
 
     rebuild_course_cache($course->id, true);
     return $results;
+
+/**
+ * Source-aligned written assessment package for A1.3 — My day.
+ * The practice bank contains 50 multiple-choice and 10 short-answer items.
+ * The 20-item objective quiz is supplementary and does not change level gates.
+ */
+function udo_english_a1_a13_question_sets(): array {
+    return [
+        'practice' => [
+            ["What does wake up mean?", ["stop sleeping", "leave home", "go to bed"], 0, "Wake up means to stop sleeping."],
+            ["What does get up mean?", ["leave your bed", "start work", "have lunch"], 0, "Get up means to leave your bed."],
+            ["What does get dressed mean?", ["put on your clothes", "brush your teeth", "prepare dinner"], 0, "Get dressed means to put on your clothes."],
+            ["Which phrase means desayunar?", ["have breakfast", "have lunch", "go to bed"], 0, "Have breakfast means desayunar."],
+            ["Which phrase means irse a dormir?", ["go to bed", "get home", "get up"], 0, "Go to bed means to go to sleep."],
+            ["Choose the correct meaning of leave home.", ["salir de casa", "llegar a casa", "limpiar la casa"], 0, "Leave home means to go out from your home."],
+            ["If you finish work at five, you stop working at ___.", ["5:00", "6:00", "7:00"], 0, "Finish means to stop an activity."],
+            ["What does every day mean?", ["todos los días", "una vez al mes", "los domingos"], 0, "Every day means each day."],
+            ["On weekdays usually refers to ___.", ["Monday to Friday", "Saturday and Sunday", "only Sunday"], 0, "Weekdays are the usual working or school days."],
+            ["Choose the correct preposition: I start work ___ 8:00.", ["at", "on", "in"], 0, "Use at with an exact time."],
+            ["Choose the correct preposition: We study English ___ Monday.", ["on", "at", "in"], 0, "Use on with days of the week."],
+            ["Choose the correct expression: I read ___ the evening.", ["in", "on", "at"], 0, "Use in with parts of the day such as the evening."],
+            ["6:15 is ___.", ["quarter past six", "quarter to six", "half past six"], 0, "Quarter past means 15 minutes after the hour."],
+            ["6:30 is ___.", ["half past six", "quarter past six", "quarter to seven"], 0, "Half past means 30 minutes after the hour."],
+            ["6:45 is ___.", ["quarter to seven", "quarter past seven", "half past six"], 0, "Quarter to seven means 15 minutes before seven."],
+            ["Complete: I ___ up at six.", ["get", "gets", "getting"], 0, "Use the base form with I."],
+            ["Complete: We ___ English every day.", ["study", "studies", "studying"], 0, "Use the base form with we."],
+            ["Complete: They ___ lunch at noon.", ["have", "has", "having"], 0, "Use have with they."],
+            ["Complete: You ___ work at nine.", ["start", "starts", "starting"], 0, "Use the base form with you."],
+            ["Choose the correct sentence.", ["I work in the morning.", "I works in the morning.", "I working in the morning."], 0, "The present simple uses the base form with I."],
+            ["Complete: My sister ___ up at seven.", ["gets", "get", "getting"], 0, "Add -s to the verb with a singular third-person subject."],
+            ["Complete: He ___ television after dinner.", ["watches", "watch", "watching"], 0, "Add -es to verbs ending in -ch."],
+            ["Complete: Ana ___ English at night.", ["studies", "study", "studys"], 0, "Change consonant + y to -ies."],
+            ["Complete: My father ___ to work by bus.", ["goes", "go", "gos"], 0, "Go changes to goes with he or she."],
+            ["Complete: My brother ___ breakfast at home.", ["has", "have", "haves"], 0, "Have changes to has with he or she."],
+            ["Choose the correct sentence.", ["I don't work on Sunday.", "I doesn't work on Sunday.", "I not work on Sunday."], 0, "Use don't with I, you, we and they."],
+            ["Choose the correct sentence.", ["She doesn't study at night.", "She don't study at night.", "She doesn't studies at night."], 0, "Use doesn't with she and keep the main verb in its base form."],
+            ["Complete: They ___ watch television in the morning.", ["don't", "doesn't", "isn't"], 0, "They takes don't."],
+            ["After doesn't, the main verb is in the ___.", ["base form", "third-person form", "past form"], 0, "Doesn't already marks the third person."],
+            ["Which sentence is correct?", ["He doesn't work late.", "He doesn't works late.", "He don't works late."], 0, "Use doesn't + base verb."],
+            ["Choose the correct question.", ["Do you study English?", "Does you study English?", "Are you study English?"], 0, "Use do with you."],
+            ["Choose the correct question.", ["Does she get up early?", "Do she get up early?", "Does she gets up early?"], 0, "Use does with she and the base form get."],
+            ["Choose the correct short answer: Does he work here? (yes)", ["Yes, he does.", "Yes, he do.", "Yes, he is."], 0, "The short answer repeats does."],
+            ["Choose the correct short answer: Do they study on Friday? (no)", ["No, they don't.", "No, they doesn't.", "No, they aren't."], 0, "The short answer repeats do."],
+            ["Which question asks for an exact hour?", ["What time do you start?", "How often do you start?", "Where do you start?"], 0, "What time asks for a specific time."],
+            ["Which question asks about frequency?", ["How often do you exercise?", "What time do you exercise?", "Where do you exercise?"], 0, "How often asks how frequently something happens."],
+            ["Choose the correct expression.", ["once a week", "one time in week", "one a week times"], 0, "Once a week means one time each week."],
+            ["Choose the correct expression.", ["twice a month", "two time month", "twice in month every"], 0, "Twice a month means two times each month."],
+            ["Choose the correct word order.", ["I usually study at night.", "I study usually at night.", "Usually I am study at night."], 0, "Frequency adverbs usually go before the main verb."],
+            ["Choose the correct sentence with be.", ["She is always busy.", "She always is busy.", "She busy is always."], 0, "With be, the frequency adverb usually follows the verb."],
+            ["What does never mean?", ["nunca", "a menudo", "normalmente"], 0, "Never means at no time."],
+            ["What does sometimes mean?", ["a veces", "siempre", "nunca"], 0, "Sometimes means on some occasions."],
+            ["Choose the correct sequence word for primero.", ["first", "then", "finally"], 0, "First introduces the first activity."],
+            ["Choose the correct sequence word for luego.", ["then", "never", "usually"], 0, "Then introduces the next activity."],
+            ["Choose the correct sequence word for finalmente.", ["finally", "first", "often"], 0, "Finally introduces the last activity."],
+            ["Mia gets up at 6:30 and has breakfast at 7:00. What does she do first?", ["She gets up.", "She has breakfast.", "She starts work."], 0, "The dialogue says she gets up at 6:30."],
+            ["Mia starts work at eight. What time does she start?", ["8:00", "7:00", "6:30"], 0, "She says: I start work at eight."],
+            ["Does Mia work on Saturday?", ["No, she doesn't.", "Yes, she does.", "The dialogue does not say."], 0, "Mia says she does not work on Saturday."],
+            ["Where does Mia's brother work?", ["in a hotel", "in a school", "in a library"], 0, "The dialogue says her brother works in a hotel."],
+            ["Choose the correct routine sentence.", ["He goes to bed at ten.", "He go to bed at ten.", "He going to bed at ten."], 0, "Use goes with he."],
+            ["Choose the correct sentence about a weekly habit.", ["We often study together.", "We often studies together.", "We often studying together."], 0, "Use the base form with we."],
+            ["Complete: I ___ (get up) at six.", ["get up"], 0, "Use the base form with I.", "shortanswer"],
+            ["Complete: She ___ (study) English every day.", ["studies"], 0, "Change consonant + y to -ies.", "shortanswer"],
+            ["Complete: They ___ breakfast at seven.", ["have"], 0, "Use have with they.", "shortanswer"],
+            ["Complete: He ___ (watch) television after dinner.", ["watches"], 0, "Add -es to watch.", "shortanswer"],
+            ["Complete: We ___ work on Sundays.", ["don't"], 0, "Use don't with we.", "shortanswer"],
+            ["Complete: ___ your sister work on Saturday?", ["Does"], 0, "Use does with your sister.", "shortanswer"],
+            ["Complete: What time ___ you start work?", ["do"], 0, "Use do with you.", "shortanswer"],
+            ["Complete: My class begins ___ 8:00.", ["at"], 0, "Use at with an exact time.", "shortanswer"],
+            ["Complete: We study English ___ Monday.", ["on"], 0, "Use on with a day.", "shortanswer"],
+            ["Complete: First I wake up. ___ I have breakfast.", ["Then"], 0, "Then introduces the next action.", "shortanswer"],
+        ],
+        'final' => [
+            ["What does get dressed mean?", ["put on your clothes", "leave your home", "go to sleep"], 0, "Get dressed means to put on your clothes."],
+            ["Complete: I ___ home at seven.", ["leave", "leaves", "leaving"], 0, "Use the base form with I."],
+            ["Complete: My friends ___ English after dinner.", ["study", "studies", "studying"], 0, "Use the base form with my friends."],
+            ["Complete: She ___ books before bed.", ["reads", "read", "reading"], 0, "Add -s with she."],
+            ["Complete: My father ___ to work at eight.", ["goes", "go", "going"], 0, "Go changes to goes with he."],
+            ["Choose the correct negative.", ["He doesn't work on Sunday.", "He don't work on Sunday.", "He doesn't works on Sunday."], 0, "Use doesn't + base verb with he."],
+            ["Choose the correct negative.", ["They don't get up late.", "They doesn't get up late.", "They don't gets up late."], 0, "Use don't + base verb with they."],
+            ["After doesn't, choose the correct verb form.", ["work", "works", "working"], 0, "The main verb stays in the base form."],
+            ["Choose the correct question.", ["Does your brother study English?", "Do your brother study English?", "Does your brother studies English?"], 0, "Use does with a singular third-person subject."],
+            ["Choose the correct short answer: Do you work on Friday? (yes)", ["Yes, I do.", "Yes, I does.", "Yes, I am."], 0, "The short answer repeats do."],
+            ["Which question asks for an exact time?", ["What time does the class start?", "How often does the class start?", "Where does the class start?"], 0, "What time asks for an exact hour."],
+            ["Which question asks how frequently someone exercises?", ["How often do you exercise?", "What time do you exercise?", "When do you exercise today?"], 0, "How often asks about frequency."],
+            ["Choose the correct preposition: The meeting starts ___ 9:00.", ["at", "on", "in"], 0, "Use at with an exact time."],
+            ["Choose the correct preposition: I visit my aunt ___ Friday.", ["on", "at", "in"], 0, "Use on with a day."],
+            ["Choose the correct expression: She reads ___ the morning.", ["in", "on", "at"], 0, "Use in with parts of the day."],
+            ["7:30 is ___.", ["half past seven", "quarter to seven", "quarter past seven"], 0, "Half past seven means 7:30."],
+            ["Choose the correct frequency sentence.", ["I usually walk to work.", "I walk usually to work.", "I usually walking to work."], 0, "The adverb usually goes before the main verb."],
+            ["Which word introduces the last activity in a routine?", ["finally", "first", "then"], 0, "Finally signals the last step."],
+            ["Read: Rosa's shift starts at eight and finishes at four. When does she finish?", ["at four", "at eight", "at six"], 0, "The reading says she finishes at four."],
+            ["Read: Rosa doesn't study on Tuesday because she visits her grandmother. Why doesn't she study?", ["She visits her grandmother.", "She works on Sunday.", "She gets up at six."], 0, "The text gives her visit as the reason."],
+        ],
+    ];
+}
+
+/**
+ * Ensure the A1.3 supplementary quizzes without rebuilding any existing attempts.
+ * These quizzes do not alter the existing A1 level completion criteria.
+ */
+function udo_english_a1_build_a13_assessments(stdClass $course): array {
+    global $DB, $USER;
+
+    if (!function_exists('udo_english_a1_build_one_quiz')) {
+        throw new coding_exception('The shared Moodle quiz builder is not loaded for A1.3.');
+    }
+
+    $sets = udo_english_a1_a13_question_sets();
+    $specs = [
+        'practice' => [
+            'idnumber' => 'UDO-ENG-A1-A13-Q-PRACTICE',
+            'name' => 'A1.3 — Banco de práctica (50 preguntas + 10 respuestas breves)',
+            'intro' => '<p>Práctica formativa de la unidad My day. Incluye 50 preguntas de selección múltiple y 10 respuestas breves sobre rutinas, presente simple, preguntas, horas y frecuencia. No sustituye la evaluación integral del nivel A1.</p>',
+            'passmark' => null,
+            'perpage' => 5,
+        ],
+        'final' => [
+            'idnumber' => 'UDO-ENG-A1-A13-Q-FINAL',
+            'name' => 'A1.3 — Evaluación objetiva complementaria (20 preguntas)',
+            'intro' => '<p>Evaluación escrita complementaria de la unidad My day. La referencia provisional de pilotaje es 80/100 (16 de 20). Esta prueba no mide por sí sola Listening, Speaking ni el dominio integral del nivel A1. Los umbrales requieren calibración y aprobación académica.</p>',
+            'passmark' => 80,
+            'perpage' => 5,
+        ],
+    ];
+
+    $previoususer = $USER;
+    $USER = get_admin();
+    $results = [];
+    try {
+        foreach ($specs as $key => $spec) {
+            $questions = $sets[$key];
+            $existingcm = $DB->get_record('course_modules', [
+                'course' => $course->id,
+                'idnumber' => $spec['idnumber'],
+            ], 'id,instance', IGNORE_MISSING);
+
+            if ($existingcm) {
+                // Never rebuild a quiz that may contain real student attempts.
+                $existingquiz = $DB->get_record('quiz', ['id' => $existingcm->instance], 'id', MUST_EXIST);
+                $actual = (int)$DB->count_records('quiz_slots', ['quizid' => $existingquiz->id]);
+                if ($actual !== count($questions)) {
+                    throw new coding_exception(
+                        'A1.3 quiz ' . $spec['idnumber'] . ' has ' . $actual
+                        . ' questions; expected ' . count($questions)
+                        . '. Existing attempts and slots were not changed.'
+                    );
+                }
+                $results[$key] = ['cmid' => (int)$existingcm->id, 'questions' => $actual, 'created' => false];
+                continue;
+            }
+
+            $built = udo_english_a1_build_one_quiz(
+                $course,
+                3,
+                $spec['idnumber'],
+                $spec['name'],
+                $spec['intro'],
+                $questions,
+                $spec['passmark'],
+                $spec['perpage']
+            );
+            if ((int)$built['questions'] !== count($questions)) {
+                throw new coding_exception(
+                    'A1.3 quiz ' . $spec['idnumber'] . ' imported '
+                    . $built['questions'] . ' questions; expected ' . count($questions)
+                    . '. Do not publish this activity until the question bank is repaired.'
+                );
+            }
+            $results[$key] = ['cmid' => (int)$built['cmid'], 'questions' => (int)$built['questions'], 'created' => true];
+            mtrace('udo: A1.3 ' . $key . ' quiz ready; questions=' . $built['questions']
+                . '; pass=' . ($spec['passmark'] === null ? 'attempt recorded' : $spec['passmark'] . '%') . '.');
+        }
+    } finally {
+        $USER = $previoususer;
+    }
+
+    rebuild_course_cache($course->id, true);
+    return $results;
+}
+
 }
