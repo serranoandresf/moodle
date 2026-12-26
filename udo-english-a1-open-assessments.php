@@ -137,7 +137,7 @@ function udo_english_a1_rubric_criteria(string $type): array {
         [
             'Task fulfilment and communication',
             [
-                'No recording or no assessable spoken evidence.',
+                'No assessable spoken performance is available for evaluation.',
                 'Very limited response; the task is not meaningfully completed.',
                 'Some requested information is communicated, but key parts are missing.',
                 'Most requested information is communicated understandably.',
@@ -520,6 +520,50 @@ function udo_english_a1_ensure_rubric(int $cmid, string $type, int $unit, string
     $manager->set_active_method('rubric');
     $controller = $manager->get_controller('rubric');
     if ($controller->get_definition(true)) {
+        // Clarify the legacy A1 zero-band wording without changing rubric IDs, scores or
+        // any historical grading fillings. Moodle reports text-only rubric edits as level 1.
+        if ($level === 'A1' && $type === 'speaking') {
+            $editingdefinition = $controller->get_definition_for_editing();
+            $updateddescriptors = 0;
+            foreach ($editingdefinition->rubric['criteria'] as &$criterion) {
+                foreach ($criterion['levels'] as &$rubriclevel) {
+                    if (($rubriclevel['definition'] ?? '') === 'No recording or no assessable spoken evidence.') {
+                        $rubriclevel['definition'] = 'No assessable spoken performance is available for evaluation.';
+                        $updateddescriptors++;
+                    }
+                }
+                unset($rubriclevel);
+            }
+            unset($criterion);
+            if ($updateddescriptors > 1) {
+                throw new coding_exception('Unexpected duplicate legacy recording descriptor in the A1 Speaking rubric.');
+            }
+            if ($updateddescriptors === 1) {
+                $previoususer = $USER;
+                $USER = get_admin();
+                try {
+                    $changelevel = $controller->update_or_check_rubric($editingdefinition, $USER->id, false);
+                    if ($changelevel !== 1) {
+                        throw new coding_exception('A1 Speaking rubric wording migration is not a text-only change.');
+                    }
+                    $controller->update_definition($editingdefinition, $USER->id);
+                } finally {
+                    $USER = $previoususer;
+                }
+                $refresheddefinition = $controller->get_definition(true);
+                $newwordingfound = false;
+                foreach ($refresheddefinition->rubric_criteria ?? [] as $criterion) {
+                    foreach ($criterion['levels'] ?? [] as $rubriclevel) {
+                        if (($rubriclevel['definition'] ?? '') === 'No assessable spoken performance is available for evaluation.') {
+                            $newwordingfound = true;
+                        }
+                    }
+                }
+                if (!$newwordingfound) {
+                    throw new coding_exception('A1 Speaking rubric wording migration did not persist.');
+                }
+            }
+        }
         return false;
     }
 

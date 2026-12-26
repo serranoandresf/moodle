@@ -222,42 +222,59 @@ function udo_english_a1_ensure_final_skill_assignment(
     }
 
     $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', MUST_EXIST);
+    $historicalevidence = $DB->record_exists('assign_submission', ['assignment' => $assignment->id])
+        || $DB->record_exists('assign_grades', ['assignment' => $assignment->id]);
     $changes = false;
-    if ((string)$assignment->name !== $name) {
-        $assignment->name = $name;
-        $changes = true;
-    }
-    if ((string)$assignment->intro !== $intro || (int)$assignment->introformat !== FORMAT_HTML) {
-        $assignment->intro = $intro;
-        $assignment->introformat = FORMAT_HTML;
-        $changes = true;
-    }
-    if ((int)$assignment->nosubmissions !== ($onlinetext ? 0 : 1)) {
-        $assignment->nosubmissions = $onlinetext ? 0 : 1;
-        $changes = true;
-    }
-    if ((float)$assignment->grade !== 16.0) {
-        $assignment->grade = 16;
-        $changes = true;
-    }
-    if ($changes) {
-        $assignment->timemodified = time();
-        $DB->update_record('assign', $assignment);
+    if (!$historicalevidence) {
+        if ((string)$assignment->name !== $name) {
+            $assignment->name = $name;
+            $changes = true;
+        }
+        if ((string)$assignment->intro !== $intro || (int)$assignment->introformat !== FORMAT_HTML) {
+            $assignment->intro = $intro;
+            $assignment->introformat = FORMAT_HTML;
+            $changes = true;
+        }
+        if ((int)$assignment->nosubmissions !== ($onlinetext ? 0 : 1)) {
+            $assignment->nosubmissions = $onlinetext ? 0 : 1;
+            $changes = true;
+        }
+        if ((float)$assignment->grade !== 16.0) {
+            $assignment->grade = 16;
+            $changes = true;
+        }
+        if ($changes) {
+            $assignment->timemodified = time();
+            $DB->update_record('assign', $assignment);
+        }
+
+        udo_english_a1_set_assignment_plugin((int)$assignment->id, 'onlinetext', $onlinetext);
+        udo_english_a1_set_assignment_plugin((int)$assignment->id, 'file', false);
+    } else if ((string)$assignment->name !== $name || (string)$assignment->intro !== $intro) {
+        // Keep the task wording attached to historical submissions/grades. The academic
+        // sign-off checklist will hold the certificate until any source-task mismatch
+        // has been reviewed and reconciled without rewriting learner evidence.
+        mtrace('udo: ' . $idnumber . ' has historical submission/grade evidence; task title and instructions preserved pending controlled academic migration.');
     }
 
-    udo_english_a1_set_assignment_plugin((int)$assignment->id, 'onlinetext', $onlinetext);
-    udo_english_a1_set_assignment_plugin((int)$assignment->id, 'file', false);
-
+    $historicalcompletion = (object)[
+        'completion' => (int)$cm->completion,
+        'completiongradeitemnumber' => $cm->completiongradeitemnumber,
+        'completionpassgrade' => (int)$cm->completionpassgrade,
+    ];
     $DB->set_field('course_modules', 'visible', 1, ['id' => $cm->id]);
     $DB->set_field('course_modules', 'visibleoncoursepage', 1, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
-    
-    $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $cm->id]);
-    if ((int)$assignment->completionsubmit !== 0) {
-        $assignment->completionsubmit = 0;
-        $assignment->timemodified = time();
-        $DB->update_record('assign', $assignment);
+    if (!$historicalevidence) {
+        $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $cm->id]);
+        if ((int)$assignment->completionsubmit !== 0) {
+            $assignment->completionsubmit = 0;
+            $assignment->timemodified = time();
+            $DB->update_record('assign', $assignment);
+        }
+    } else {
+        mtrace('udo: HOLD REVIEW — ' . $idnumber . ' has historical submissions/grades; completion settings preserved pending controlled reconciliation.');
     }
     require_once($CFG->libdir . '/gradelib.php');
     $gradeitem = \grade_item::fetch([
@@ -269,9 +286,38 @@ function udo_english_a1_ensure_final_skill_assignment(
     if (!$gradeitem) {
         throw new coding_exception('Missing final ' . $type . ' grade item for ' . $idnumber);
     }
-    $gradeitem->grademax = 16;
-    $gradeitem->gradepass = 11.2;
-    $gradeitem->update('UMI curriculum-source open-task pass threshold; institutional ratification pending.');
+    $historicalgradeitem = (object)[
+        'grademax' => $gradeitem->grademax,
+        'gradepass' => $gradeitem->gradepass,
+    ];
+    if (!$historicalevidence) {
+        $gradeitem->grademax = 16;
+        $gradeitem->gradepass = 11.2;
+        $gradeitem->update('UMI curriculum-source open-task pass threshold; institutional ratification pending.');
+    } else if (abs((float)$historicalgradeitem->grademax - 16.0) > 0.001
+            || abs((float)$historicalgradeitem->gradepass - 11.2) > 0.001
+            || (int)$assignment->completionsubmit !== 0
+            || $historicalcompletion->completion !== COMPLETION_TRACKING_AUTOMATIC
+            || (int)$historicalcompletion->completiongradeitemnumber !== 0
+            || $historicalcompletion->completionpassgrade !== 1) {
+        mtrace('udo: HOLD REVIEW — ' . $idnumber . ' historical grade scale/pass threshold/completion policy differs from current curriculum settings.');
+    }
+    $assignmentcheck = $DB->get_record('assign', ['id' => $assignment->id], 'id,completionsubmit', MUST_EXIST);
+    $cmcheck = $DB->get_record('course_modules', ['id' => $cm->id],
+        'id,completion,completiongradeitemnumber,completionpassgrade', MUST_EXIST);
+    $gradecheck = \grade_item::fetch([
+        'itemtype' => 'mod', 'itemmodule' => 'assign',
+        'iteminstance' => (int)$assignment->id, 'itemnumber' => 0,
+    ]);
+    if ($historicalevidence
+        && ((int)$assignmentcheck->completionsubmit !== (int)$assignment->completionsubmit
+            || (int)$cmcheck->completion !== $historicalcompletion->completion
+            || (int)$cmcheck->completiongradeitemnumber !== (int)$historicalcompletion->completiongradeitemnumber
+            || (int)$cmcheck->completionpassgrade !== $historicalcompletion->completionpassgrade
+            || (string)$gradecheck->grademax !== (string)$historicalgradeitem->grademax
+            || (string)$gradecheck->gradepass !== (string)$historicalgradeitem->gradepass)) {
+        throw new coding_exception('Historical final skill grading/completion settings changed during redeployment: ' . $idnumber);
+    }
 
     try {
         udo_english_a1_ensure_rubric((int)$cm->id, $type, 0, $level);
@@ -360,17 +406,24 @@ function udo_english_a1_verify_final_skill_assessment(
         'course' => $course->id,
     ], '*', MUST_EXIST);
     $quiz = $DB->get_record('quiz', ['id' => $quizcm->instance], '*', MUST_EXIST);
-    $assert('final quiz has 15 questions', (int)$DB->count_records('quiz_slots', ['quizid' => $quiz->id]) === 15);
-    $assert('final quiz is 20 minutes', (int)$quiz->timelimit === 1200);
-    $assert('final quiz puts all items on one page', (int)$quiz->questionsperpage === 0);
+    $assert('A1 provisional objective practice has 15 questions', (int)$DB->count_records('quiz_slots', ['quizid' => $quiz->id]) === 15);
+    $assert('A1 objective quiz is explicitly labelled provisional against the 40-item source blueprint',
+        str_contains((string)$quiz->name, 'provisional')
+        && str_contains((string)$quiz->intro, 'NO ES EL EXAMEN INTEGRADO FUENTE')
+        && str_contains((string)$quiz->intro, '40 preguntas'));
+    $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
+    $assert('A1 quiz uses the 20-minute source default before first attempt; historical timing is preserved',
+        $historicalattempts > 0 || (int)$quiz->timelimit === 1200);
+    $assert('A1 quiz uses one page before first attempt; historical pagination is preserved',
+        $historicalattempts > 0 || (int)$quiz->questionsperpage === 0);
     $quizgrade = \grade_item::fetch([
         'itemtype' => 'mod',
         'itemmodule' => 'quiz',
         'iteminstance' => (int)$quiz->id,
         'itemnumber' => 0,
     ]);
-    $assert('final level exam is limited to one controlled attempt', (int)$quiz->attempts === 1
-        && (int)$quiz->completionminattempts === 0);
+    $assert('A1 controlled-attempt defaults are set before first use; historical policy is preserved',
+        $historicalattempts > 0 || ((int)$quiz->attempts === 1 && (int)$quiz->completionminattempts === 0));
     $assert('final level exam requires a 75/100 passing grade', $quizgrade
         && abs((float)$quizgrade->gradepass - 75.0) < 0.001
         && (int)$quizcm->completiongradeitemnumber === 0
@@ -658,23 +711,31 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
     );
     udo_english_a1_attach_final_language_heading((int)$languagequestion->id);
     $quiz = $DB->get_record('quiz', ['id' => $quizinfo['quizid']], '*', MUST_EXIST);
-    $quiz->questionsperpage = 0;
-    $quiz->timelimit = 20 * 60;
-    // Certification-style capstone: one controlled attempt, deferred feedback,
-    // and no answer-key disclosure during/immediately after the attempt.
-    $quiz->attempts = 1;
-    $quiz->preferredbehaviour = 'deferredfeedback';
-    $quiz->shuffleanswers = 1;
-    $quiz->completionminattempts = 0;
-    $quiz->completionattemptsexhausted = 0;
-    foreach (['attempt', 'correctness', 'marks', 'specificfeedback', 'generalfeedback',
-        'rightanswer', 'overallfeedback'] as $reviewfield) {
-        foreach (['during', 'immediately', 'open', 'closed'] as $when) {
-            $field = $reviewfield . $when;
-            if (property_exists($quiz, $field)) {
-                $quiz->{$field} = 0;
+    $quiz->name = 'Práctica objetiva A1 provisional — pendiente del examen fuente integrado';
+    $quiz->intro = '<p><strong>PRÁCTICA OBJETIVA A1 PROVISIONAL — NO ES EL EXAMEN INTEGRADO FUENTE.</strong> Este cuestionario contiene 15 preguntas objetivas. El paquete curricular define una prueba integrada de 40 preguntas y dos tareas de escritura; las actividades fuente de Listening/Speaking también tienen condiciones de evidencia separadas. Por ello este bloque no sustituye ni acredita por sí solo el examen integrado A1. El audio sintético de práctica no equivale a una grabación fuente validada.</p><p>La nota automática es una referencia de práctica. La finalización del curso sigue dependiendo de las tareas calificadas por el docente y de la aprobación académica final.</p>';
+    $quiz->introformat = FORMAT_HTML;
+    $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
+    if ($historicalattempts === 0) {
+        $quiz->questionsperpage = 0;
+        $quiz->timelimit = 20 * 60;
+        // Certification-style default: one controlled attempt, deferred feedback,
+        // and no answer-key disclosure during/immediately after the first attempt.
+        $quiz->attempts = 1;
+        $quiz->preferredbehaviour = 'deferredfeedback';
+        $quiz->shuffleanswers = 1;
+        $quiz->completionminattempts = 0;
+        $quiz->completionattemptsexhausted = 0;
+        foreach (['attempt', 'correctness', 'marks', 'specificfeedback', 'generalfeedback',
+            'rightanswer', 'overallfeedback'] as $reviewfield) {
+            foreach (['during', 'immediately', 'open', 'closed'] as $when) {
+                $field = $reviewfield . $when;
+                if (property_exists($quiz, $field)) {
+                    $quiz->{$field} = 0;
+                }
             }
         }
+    } else {
+        mtrace('udo: A1 objective quiz time, attempt and review policy preserved because historical attempts exist.');
     }
     $quiz->timemodified = time();
     $DB->update_record('quiz', $quiz);
