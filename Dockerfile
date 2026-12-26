@@ -74,6 +74,7 @@ RUN printf '%s\n' 'RemoteIPHeader X-Real-IP' 'RemoteIPInternalProxy 100.64.0.0/1
 	a2enmod remoteip >/dev/null; a2enconf remoteip >/dev/null
 
 COPY --chmod=0755 moodle moodle-backup moodle-restore /usr/local/bin/
+RUN bash -n /usr/local/bin/moodle-restore
 COPY udo-configure.php /var/www/moodle/admin/cli/udo-configure.php
 COPY udo-english-a1.php /var/www/moodle/admin/cli/udo-english-a1.php
 COPY udo-english-a1-audio.php /var/www/moodle/admin/cli/udo-english-a1-audio.php

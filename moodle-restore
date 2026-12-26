@@ -1,21 +1,71 @@
 #!/bin/bash
 # Restore a backup made by moodle-backup, replacing the database and the data
-# directory. Visitors see the maintenance page meanwhile.
-#   moodle-restore Mon                        # from the bucket
-#   moodle-restore /tmp/moodle-Mon.tar.gz     # from a file
+# directory. This is intentionally destructive and requires an explicit per-run
+# confirmation. Visitors see the maintenance page while data is being replaced.
+#   MOODLE_RESTORE_CONFIRM=YES moodle-restore Mon
+#   MOODLE_RESTORE_CONFIRM=YES moodle-restore /tmp/moodle-Mon.tar.gz
 set -euo pipefail
 
-src=${1:?usage: moodle-restore <Mon|Tue|...|Sun|/path/to/moodle-Day.tar.gz>}
+if [ "${MOODLE_RESTORE_CONFIRM:-}" != "YES" ]; then
+  echo "moodle-restore: refused; this replaces the live database and moodledata. Re-run with MOODLE_RESTORE_CONFIRM=YES after confirming the target and backup." >&2
+  exit 2
+fi
+
+src=${1:?usage: MOODLE_RESTORE_CONFIRM=YES moodle-restore <Mon|Tue|...|Sun|/path/to/moodle-Day.tar.gz>}
 data=/var/moodledata
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 if [ ! -f "$src" ]; then
+  case "$src" in
+    Mon|Tue|Wed|Thu|Fri|Sat|Sun) ;;
+    *)
+      echo "moodle-restore: source must be a local archive or a three-letter weekday (Mon-Sun)." >&2
+      exit 2
+      ;;
+  esac
   curl -fsS --aws-sigv4 "aws:amz:${S3_REGION:-auto}:s3" -u "$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY" \
     -o "$tmp/backup.tar.gz" "https://$S3_BUCKET.${S3_ENDPOINT#https://}/moodle-$src.tar.gz"
   src=$tmp/backup.tar.gz
 fi
-tar -xzf "$src" -C "$tmp" database.dump
 
+# Read and validate the complete archive before touching the database or volume.
+# tar -tzf reads the entire gzip stream, so truncation/checksum errors fail here.
+tar -tzf "$src" > "$tmp/archive.list"
+rootdbcount=$(awk '$0 == "database.dump" { count++ } END { print count + 0 }' "$tmp/archive.list")
+if [ "$rootdbcount" -ne 1 ]; then
+  echo "moodle-restore: backup must contain exactly one database.dump at its root." >&2
+  exit 1
+fi
+if ! grep -Eq '^moodledata/filedir(/|$)' "$tmp/archive.list"; then
+  echo "moodle-restore: backup does not contain moodledata/filedir." >&2
+  exit 1
+fi
+if grep -Eq '(^/|(^|/)\.\.(/|$))' "$tmp/archive.list"; then
+  echo "moodle-restore: backup contains an absolute or parent-traversal path; refusing extraction." >&2
+  exit 1
+fi
+if ! awk '
+  $0 == "database.dump" || $0 == "moodledata" || $0 == "moodledata/" || index($0, "moodledata/") == 1 { next }
+  { invalid = 1 }
+  END { exit invalid }
+' "$tmp/archive.list"; then
+  echo "moodle-restore: backup contains unexpected top-level paths; refusing extraction." >&2
+  exit 1
+fi
+
+tar -xzf "$src" -C "$tmp" database.dump
+if [ ! -s "$tmp/database.dump" ]; then
+  echo "moodle-restore: database.dump is empty or missing." >&2
+  exit 1
+fi
+pg_restore --list "$tmp/database.dump" > "$tmp/restore-list.txt"
+if [ ! -s "$tmp/restore-list.txt" ]; then
+  echo "moodle-restore: PostgreSQL dump validation returned no archive entries." >&2
+  exit 1
+fi
+: "${PGDATABASE:?PGDATABASE is not set}"
+
+# All archive and database-dump checks above finish before the destructive steps.
 install -o www-data -m 644 /usr/local/share/railway/maintenance.html "$data/climaintenance.html"
 psql -q -v ON_ERROR_STOP=1 -c 'set client_min_messages = warning' -c 'drop schema public cascade' -c 'create schema public'
 pg_restore --no-owner --exit-on-error -d "$PGDATABASE" "$tmp/database.dump"
