@@ -2323,6 +2323,368 @@ mtrace('udo: A1.6 seven-lesson sequence ensured; created=' . $englisha16pagescre
     . '; errors=' . $englisha16pageerrors . '.');
 
 
+
+$a11lessonpages = [
+    [
+        'idnumber' => 'UDO-ENG-A1-U01-L01',
+        'name' => 'A1.1 · Lección 1 — Greetings and classroom English',
+        'intro' => 'Saludar, despedirse y utilizar expresiones básicas de clase.',
+        'html' => <<<'HTML'
+<h2>Lesson 1 — Greetings and classroom English</h2>
+<p><strong>Tiempo orientativo:</strong> 45–60 minutos. <strong>Resultado:</strong> saludar, despedirte y utilizar expresiones sencillas para participar en una clase de inglés.</p>
+<h3>1. Greetings</h3>
+<table><thead><tr><th>English</th><th>Español</th><th>When to use it</th></tr></thead><tbody>
+<tr><td>Hello! / Hi!</td><td>¡Hola!</td><td>greeting someone</td></tr>
+<tr><td>Good morning.</td><td>Buenos días.</td><td>in the morning</td></tr>
+<tr><td>Good afternoon.</td><td>Buenas tardes.</td><td>in the afternoon</td></tr>
+<tr><td>Good evening.</td><td>Buenas noches (al saludar).</td><td>in the evening</td></tr>
+<tr><td>How are you?</td><td>¿Cómo estás?</td><td>asking about someone</td></tr>
+<tr><td>I'm fine, thanks.</td><td>Estoy bien, gracias.</td><td>answering politely</td></tr>
+<tr><td>Nice to meet you.</td><td>Mucho gusto.</td><td>meeting someone for the first time</td></tr>
+<tr><td>Goodbye. / See you.</td><td>Adiós. / Hasta luego.</td><td>saying goodbye</td></tr>
+</tbody></table>
+<h3>2. Polite words</h3>
+<ul><li><em>Please</em> — por favor.</li><li><em>Thank you</em> — gracias.</li><li><em>You're welcome</em> — de nada.</li><li><em>Excuse me</em> — disculpe / con permiso.</li><li><em>Sorry</em> — lo siento / perdón.</li></ul>
+<h3>3. Classroom English</h3>
+<table><thead><tr><th>Expression</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Open your book.</td><td>Abre tu libro.</td></tr>
+<tr><td>Listen and repeat.</td><td>Escucha y repite.</td></tr>
+<tr><td>Read the text.</td><td>Lee el texto.</td></tr>
+<tr><td>Write your name.</td><td>Escribe tu nombre.</td></tr>
+<tr><td>Work in pairs.</td><td>Trabajen en parejas.</td></tr>
+<tr><td>Can you repeat, please?</td><td>¿Puede repetir, por favor?</td></tr>
+<tr><td>How do you say ... in English?</td><td>¿Cómo se dice ... en inglés?</td></tr>
+<tr><td>I don't understand.</td><td>No entiendo.</td></tr>
+</tbody></table>
+<h3>4. A first conversation</h3>
+<table><thead><tr><th>Speaker</th><th>Dialogue</th></tr></thead><tbody>
+<tr><td>A</td><td>Hello! Good morning.</td></tr>
+<tr><td>B</td><td>Good morning. How are you?</td></tr>
+<tr><td>A</td><td>I'm fine, thank you. And you?</td></tr>
+<tr><td>B</td><td>Very well, thanks. Nice to meet you.</td></tr>
+<tr><td>A</td><td>Nice to meet you, too. Goodbye!</td></tr>
+</tbody></table>
+<h3>5. Guided practice</h3>
+<ol><li>Which greeting is common in the morning?</li><li>Complete: How are ______? (you / your)</li><li>Choose a polite word before asking for help: please / goodbye.</li><li>How do you say “No entiendo” in English?</li><li>Write a greeting and a polite goodbye.</li></ol>
+<h3>6. Independent practice</h3>
+<p>Write a six-line conversation between two new classmates. Include a greeting, a question about how someone is, a polite expression and a goodbye. You may invent both names.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U01-L02',
+        'name' => 'A1.1 · Lección 2 — The alphabet and spelling names',
+        'intro' => 'Reconocer las letras y deletrear nombres de forma clara.',
+        'html' => <<<'HTML'
+<h2>Lesson 2 — The alphabet and spelling names</h2>
+<p><strong>Tiempo orientativo:</strong> 45–60 minutos. <strong>Resultado:</strong> reconocer las letras del alfabeto inglés y pedir o dar el deletreo de un nombre.</p>
+<h3>1. The English alphabet</h3>
+<p><strong>A B C D E F G H I J K L M N O P Q R S T U V W X Y Z</strong></p>
+<table><thead><tr><th>Letter</th><th>Letter name (approximate guide)</th><th>Letter</th><th>Letter name (approximate guide)</th></tr></thead><tbody>
+<tr><td>A</td><td>/eɪ/</td><td>N</td><td>/en/</td></tr>
+<tr><td>B</td><td>/biː/</td><td>O</td><td>/əʊ/ (UK), /oʊ/ (US)</td></tr>
+<tr><td>C</td><td>/siː/</td><td>P</td><td>/piː/</td></tr>
+<tr><td>D</td><td>/diː/</td><td>Q</td><td>/kjuː/</td></tr>
+<tr><td>E</td><td>/iː/</td><td>R</td><td>/ɑːr/ (US)</td></tr>
+<tr><td>F</td><td>/ef/</td><td>S</td><td>/es/</td></tr>
+<tr><td>G</td><td>/dʒiː/</td><td>T</td><td>/tiː/</td></tr>
+<tr><td>H</td><td>/eɪtʃ/</td><td>U</td><td>/juː/</td></tr>
+<tr><td>I</td><td>/aɪ/</td><td>V</td><td>/viː/</td></tr>
+<tr><td>J</td><td>/dʒeɪ/</td><td>W</td><td>/ˈdʌbəljuː/</td></tr>
+<tr><td>K</td><td>/keɪ/</td><td>X</td><td>/eks/</td></tr>
+<tr><td>L</td><td>/el/</td><td>Y</td><td>/waɪ/</td></tr>
+<tr><td>M</td><td>/em/</td><td>Z</td><td>/zed/ (UK), /ziː/ (US)</td></tr>
+</tbody></table>
+<p>Las pronunciaciones entre barras son una guía fonética, no una transcripción de sonidos del español. Escucha el audio del alfabeto si está disponible y repite cada letra.</p>
+<h3>2. Ask someone to spell a name</h3>
+<ul><li><em>How do you spell your name?</em></li><li><em>Can you spell that, please?</em></li><li><em>It's A-N-A.</em></li><li><em>How do you spell your surname?</em></li></ul>
+<h3>3. Useful pairs to distinguish</h3>
+<p>Practica pares que pueden sonar parecidos: <em>B / V</em>, <em>E / I</em>, <em>G / J</em>, <em>A / H</em> y <em>M / N</em>. Pronuncia la letra por su nombre y deja una pequeña pausa entre letras.</p>
+<h3>4. Spelling a sample name</h3>
+<p><em>My name is Sara. S-A-R-A.</em> — <em>My surname is Brown. B-R-O-W-N.</em></p>
+<h3>5. Guided practice</h3>
+<ol><li>Which letter comes after C?</li><li>Which letter is pronounced /aɪ/?</li><li>Choose the correct question: How do you spell your name? / How you spell name?</li><li>Spell the sample name TOM.</li><li>Write the letters in the word BOOK.</li></ol>
+<h3>6. Independent practice</h3>
+<p>Choose a fictional first name and surname. Write each one in normal spelling and then in capital letters separated by hyphens. Practise spelling both aloud, slowly and clearly.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U01-L03',
+        'name' => 'A1.1 · Lección 3 — Personal information and introductions',
+        'intro' => 'Vocabulario y preguntas para compartir datos personales básicos.',
+        'html' => <<<'HTML'
+<h2>Lesson 3 — Personal information and introductions</h2>
+<p><strong>Tiempo orientativo:</strong> 45–60 minutos. <strong>Resultado:</strong> comprender y formular preguntas básicas sobre nombre, procedencia, ocupación y edad.</p>
+<h3>1. Key words</h3>
+<table><thead><tr><th>English</th><th>Español</th><th>Example</th></tr></thead><tbody>
+<tr><td>first name</td><td>nombre</td><td>My first name is Ana.</td></tr>
+<tr><td>surname / last name</td><td>apellido</td><td>My surname is Lopez.</td></tr>
+<tr><td>country</td><td>país</td><td>Colombia is a country.</td></tr>
+<tr><td>city</td><td>ciudad</td><td>I am from Bogotá.</td></tr>
+<tr><td>nationality</td><td>nacionalidad</td><td>I am Colombian.</td></tr>
+<tr><td>student</td><td>estudiante</td><td>I'm a student.</td></tr>
+<tr><td>teacher</td><td>profesor/a</td><td>She is a teacher.</td></tr>
+<tr><td>job / occupation</td><td>trabajo / ocupación</td><td>What is your job?</td></tr>
+<tr><td>age</td><td>edad</td><td>How old are you?</td></tr>
+</tbody></table>
+<h3>2. Questions for an introduction</h3>
+<table><thead><tr><th>Question</th><th>Possible answer</th></tr></thead><tbody>
+<tr><td>What's your name?</td><td>My name is Daniel.</td></tr>
+<tr><td>Where are you from?</td><td>I'm from Colombia.</td></tr>
+<tr><td>What city are you from?</td><td>I'm from Cali.</td></tr>
+<tr><td>What do you do?</td><td>I'm a student.</td></tr>
+<tr><td>How old are you?</td><td>I'm 22 years old.</td></tr>
+</tbody></table>
+<h3>3. Share only what is appropriate</h3>
+<p>En actividades de clase puedes utilizar un nombre y datos ficticios. La edad es opcional. No escribas números de identificación, teléfonos personales, direcciones ni información sensible en el ejercicio.</p>
+<h3>4. A short profile</h3>
+<blockquote><p>Hello! My name is Lena Fischer. I am 22 years old. I am from Germany, but I am in London now. I am a student. My teacher is Mr Brown. He is from Scotland.</p></blockquote>
+<h3>5. Guided practice</h3>
+<ol><li>Which question asks for a name?</li><li>Complete: I am ______ Colombia. (from / at)</li><li>Choose: How old are you? / How many are you?</li><li>Complete: I'm ______ student. (a / an)</li><li>Write one question and one answer about someone's country.</li></ol>
+<h3>6. Independent practice</h3>
+<p>Create a fictional profile with a first name, surname, country or city, and occupation. Add an age only if you wish. Write four short sentences using <em>My name is…</em>, <em>I am from…</em> and <em>I am a…</em>.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U01-L04',
+        'name' => 'A1.1 · Lección 4 — Verb to be: affirmative forms',
+        'intro' => 'Construir oraciones afirmativas con am, is y are.',
+        'html' => <<<'HTML'
+<h2>Lesson 4 — Verb to be: affirmative forms</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> utilizar <em>am, is</em> y <em>are</em> para presentarse y describir información básica.</p>
+<h3>1. Subject pronouns</h3>
+<table><thead><tr><th>Pronoun</th><th>Español</th><th>Form of be</th><th>Example</th></tr></thead><tbody>
+<tr><td>I</td><td>yo</td><td>am</td><td>I am Ana.</td></tr>
+<tr><td>you</td><td>tú / usted / ustedes</td><td>are</td><td>You are a student.</td></tr>
+<tr><td>he</td><td>él</td><td>is</td><td>He is from Peru.</td></tr>
+<tr><td>she</td><td>ella</td><td>is</td><td>She is a teacher.</td></tr>
+<tr><td>it</td><td>eso / ello</td><td>is</td><td>It is a book.</td></tr>
+<tr><td>we</td><td>nosotros</td><td>are</td><td>We are classmates.</td></tr>
+<tr><td>they</td><td>ellos</td><td>are</td><td>They are from Brazil.</td></tr>
+</tbody></table>
+<h3>2. Affirmative structure</h3>
+<p>El orden es <strong>subject + am/is/are + complement</strong>: <em>I am a student.</em> / <em>She is from Colombia.</em> / <em>They are friends.</em></p>
+<h3>3. Contractions</h3>
+<table><thead><tr><th>Full form</th><th>Contraction</th></tr></thead><tbody>
+<tr><td>I am</td><td>I'm</td></tr>
+<tr><td>You are</td><td>You're</td></tr>
+<tr><td>He is</td><td>He's</td></tr>
+<tr><td>She is</td><td>She's</td></tr>
+<tr><td>It is</td><td>It's</td></tr>
+<tr><td>We are</td><td>We're</td></tr>
+<tr><td>They are</td><td>They're</td></tr>
+</tbody></table>
+<h3>4. Occupations and nationalities</h3>
+<p>Use <em>a/an</em> before a singular job: <em>I'm a teacher. She's a student. He is an engineer.</em> Nationalities use capital letters: <em>Colombian, Brazilian, German, Canadian</em>.</p>
+<h3>5. Guided practice</h3>
+<ol><li>I ______ from Colombia. (am / is / are)</li><li>She ______ a teacher. (am / is / are)</li><li>They ______ students. (am / is / are)</li><li>Write the contraction for we are.</li><li>Correct: He are from Canada.</li></ol>
+<h3>6. Independent practice</h3>
+<p>Write six affirmative sentences. Use at least four different subject pronouns and include a name, a country, an occupation and a simple description.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U01-L05',
+        'name' => 'A1.1 · Lección 5 — Verb to be: negatives and contractions',
+        'intro' => 'Negar información con am not, isn’t y aren’t.',
+        'html' => <<<'HTML'
+<h2>Lesson 5 — Verb to be: negatives and contractions</h2>
+<p><strong>Tiempo orientativo:</strong> 45–60 minutos. <strong>Resultado:</strong> negar una información sencilla y elegir la forma correcta de <em>to be</em>.</p>
+<h3>1. Negative forms</h3>
+<table><thead><tr><th>Subject</th><th>Full negative</th><th>Contraction</th></tr></thead><tbody>
+<tr><td>I</td><td>I am not</td><td>I'm not</td></tr>
+<tr><td>you / we / they</td><td>are not</td><td>aren't</td></tr>
+<tr><td>he / she / it</td><td>is not</td><td>isn't</td></tr>
+</tbody></table>
+<h3>2. Examples</h3>
+<ul><li><em>I'm not a teacher. I'm a student.</em></li><li><em>He isn't from Brazil. He's from Canada.</em></li><li><em>They aren't classmates. They are teachers.</em></li></ul>
+<h3>3. Do not use do or does with be</h3>
+<p>Para negar con <em>to be</em>, no agregues <em>don't</em> o <em>doesn't</em>: <em>She isn't a student</em>, no “She doesn't be a student”.</p>
+<h3>4. Correct the information</h3>
+<p><em>I'm not from Italy. I'm from Colombia.</em> — <em>He isn't 30. He is 20.</em> Una oración negativa puede ir seguida de una corrección afirmativa.</p>
+<h3>5. Guided practice</h3>
+<ol><li>She ______ a doctor. (isn't / aren't)</li><li>We ______ from Spain. (isn't / aren't)</li><li>Choose: I'm not / I aren't a teacher.</li><li>Correct: They isn't students.</li><li>Change to negative: He is from Peru.</li></ol>
+<h3>6. Independent practice</h3>
+<p>Write four pairs of sentences. In each pair, write one negative sentence and then correct the information with an affirmative sentence. Use <em>I'm not, isn't</em> and <em>aren't</em>.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U01-L06',
+        'name' => 'A1.1 · Lección 6 — Questions and short answers with be',
+        'intro' => 'Formar preguntas con am/is/are y responder brevemente.',
+        'html' => <<<'HTML'
+<h2>Lesson 6 — Questions and short answers with be</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> preguntar por identidad, procedencia y ocupación y responder de forma breve.</p>
+<h3>1. Change the word order</h3>
+<p>En una pregunta de sí/no, coloca <em>am/is/are</em> antes del sujeto: <em>You are from Colombia.</em> → <em>Are you from Colombia?</em> / <em>She is a teacher.</em> → <em>Is she a teacher?</em></p>
+<table><thead><tr><th>Question</th><th>Yes answer</th><th>No answer</th></tr></thead><tbody>
+<tr><td>Are you a student?</td><td>Yes, I am.</td><td>No, I'm not.</td></tr>
+<tr><td>Is he from Canada?</td><td>Yes, he is.</td><td>No, he isn't.</td></tr>
+<tr><td>Is she a teacher?</td><td>Yes, she is.</td><td>No, she isn't.</td></tr>
+<tr><td>Are they friends?</td><td>Yes, they are.</td><td>No, they aren't.</td></tr>
+</tbody></table>
+<h3>2. Information questions</h3>
+<table><thead><tr><th>Question word</th><th>Question</th><th>Answer</th></tr></thead><tbody>
+<tr><td>What</td><td>What's your name?</td><td>My name is Ana.</td></tr>
+<tr><td>Where</td><td>Where are you from?</td><td>I'm from Colombia.</td></tr>
+<tr><td>How old</td><td>How old are you?</td><td>I'm 22 years old.</td></tr>
+<tr><td>Who</td><td>Who is she?</td><td>She's my teacher.</td></tr>
+</tbody></table>
+<h3>3. Short answers</h3>
+<p>En una respuesta corta, repite el verbo auxiliar adecuado: <em>Are you ready? — Yes, I am.</em> / <em>Is he a student? — No, he isn't.</em> Evita responder “Yes, I are” o “No, she don't”.</p>
+<h3>4. Be careful with the subject</h3>
+<p>En la pregunta <em>Are you from Brazil?</em>, la respuesta personal normalmente usa <em>I</em>: <em>Yes, I am</em> o <em>No, I'm not</em>.</p>
+<h3>5. Guided practice</h3>
+<ol><li>______ you a student? (Am / Is / Are)</li><li>______ she from Germany? (Am / Is / Are)</li><li>Answer: Are they teachers? (yes)</li><li>Answer: Is he from Peru? (no)</li><li>Put in order: old / how / you / are?</li></ol>
+<h3>6. Independent practice</h3>
+<p>Write five questions for a new classmate. Include name, country, city, age (optional) and occupation. Write a short answer after each question using the correct form of <em>to be</em>.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U01-L07',
+        'name' => 'A1.1 · Lección 7 — Numbers and a complete introduction',
+        'intro' => 'Números del 0 al 20, formulario sencillo y presentación integrada.',
+        'html' => <<<'HTML'
+<h2>Lesson 7 — Numbers and a complete introduction</h2>
+<p><strong>Tiempo orientativo:</strong> 75–90 minutos. <strong>Resultado:</strong> reconocer números del 0 al 20, completar un perfil ficticio y realizar una presentación básica.</p>
+<h3>1. Numbers from 0 to 20</h3>
+<table><thead><tr><th>Number</th><th>Word</th><th>Number</th><th>Word</th></tr></thead><tbody>
+<tr><td>0</td><td>zero</td><td>11</td><td>eleven</td></tr>
+<tr><td>1</td><td>one</td><td>12</td><td>twelve</td></tr>
+<tr><td>2</td><td>two</td><td>13</td><td>thirteen</td></tr>
+<tr><td>3</td><td>three</td><td>14</td><td>fourteen</td></tr>
+<tr><td>4</td><td>four</td><td>15</td><td>fifteen</td></tr>
+<tr><td>5</td><td>five</td><td>16</td><td>sixteen</td></tr>
+<tr><td>6</td><td>six</td><td>17</td><td>seventeen</td></tr>
+<tr><td>7</td><td>seven</td><td>18</td><td>eighteen</td></tr>
+<tr><td>8</td><td>eight</td><td>19</td><td>nineteen</td></tr>
+<tr><td>9</td><td>nine</td><td>20</td><td>twenty</td></tr>
+<tr><td>10</td><td>ten</td><td></td><td></td></tr>
+</tbody></table>
+<p>Escucha y repite los números. Presta atención a <em>thirteen</em> y <em>fifteen</em>, que pueden confundirse al principio.</p>
+<h3>2. Read a simple profile</h3>
+<table><thead><tr><th>Field</th><th>Sample information</th></tr></thead><tbody>
+<tr><td>First name</td><td>Lena</td></tr>
+<tr><td>Surname</td><td>Fischer</td></tr>
+<tr><td>Country</td><td>Germany</td></tr>
+<tr><td>City now</td><td>London</td></tr>
+<tr><td>Occupation</td><td>Student</td></tr>
+<tr><td>Age</td><td>22 (optional practice)</td></tr>
+</tbody></table>
+<h3>3. Reading comprehension</h3>
+<ol><li>What is her first name?</li><li>What is her surname?</li><li>Where is she from?</li><li>Where is she now?</li><li>Is she a teacher?</li><li>How old is she?</li></ol>
+<p>Responde usando el perfil anterior. La respuesta debe poder comprobarse con la información escrita.</p>
+<h3>4. Listening — Meeting a new classmate</h3>
+<p>Abre la página principal de A1.1 y reproduce el diálogo. En la primera escucha identifica los nombres. En la segunda, anota los países y ocupaciones. En la tercera, repite el deletreo de S-A-R-A.</p>
+<p><!-- UDO_A11_OVERVIEW_LINK --></p>
+<p>El audio es un apoyo de práctica; escucharlo no genera por sí solo una calificación de Listening.</p>
+<h3>5. Writing — My introduction</h3>
+<p>Escribe una presentación de <strong>40–50 palabras</strong>. Incluye tu nombre, país o ciudad, edad (opcional) y si eres estudiante o cuál es tu ocupación. Usa un saludo y una frase de despedida. Puedes utilizar datos ficticios. No incluyas teléfono, dirección, número de identidad ni información personal sensible.</p>
+<h3>6. Speaking — individual practice</h3>
+<p>Practica una presentación de 30–45 segundos. Di hola, presenta tu nombre, di de dónde eres y que eres estudiante o describe tu ocupación. Termina de forma amable. Puedes leer tus notas primero y después hablar usando solo palabras clave. Esta es una práctica de autoestudio, no una calificación oral.</p>
+<h3>7. Unit project and assessment</h3>
+<p>Completa un perfil ficticio, deletrea un nombre, escribe una presentación de 40–50 palabras y practícala en voz alta. Después realiza el banco de práctica A1.1 y su evaluación objetiva complementaria. El logro integral del nivel A1 requiere además las evidencias de las cuatro destrezas y la evaluación final prevista para todo el nivel.</p>
+HTML,
+    ],
+];
+
+$englisha11overviewcm = $DB->get_record('course_modules', [
+    'course' => $englishcourse->id,
+    'idnumber' => 'UDO-ENG-A1-U01',
+], 'id', IGNORE_MISSING);
+if ($englisha11overviewcm) {
+    $englisha11url = $CFG->wwwroot . '/mod/page/view.php?id=' . (int)$englisha11overviewcm->id;
+    $englisha11link = '<p><a href="' . s($englisha11url) . '">Abrir la página principal de A1.1 y escuchar el diálogo de presentación</a>.</p>';
+    $a11lessonpages[6]['html'] = str_replace('<!-- UDO_A11_OVERVIEW_LINK -->', $englisha11link, $a11lessonpages[6]['html']);
+}
+$englisha11pagescreated = 0;
+$englisha11pagesupdated = 0;
+$englisha11pageerrors = 0;
+foreach ($a11lessonpages as $lesson) {
+    $idnumber = $lesson['idnumber'];
+    $marker = '<!-- UDO_A11_CONTENT_' . substr($idnumber, -3) . '_V1 -->';
+    $existingcm = $DB->get_record('course_modules', [
+        'course' => $englishcourse->id,
+        'idnumber' => $idnumber,
+    ], 'id,instance', IGNORE_MISSING);
+    if (!$existingcm) {
+        $moduleinfo = (object)[
+            'modulename' => 'page',
+            'module' => (int)$englishpagemodule->id,
+            'course' => (int)$englishcourse->id,
+            'section' => 1,
+            'name' => $lesson['name'],
+            'intro' => $lesson['intro'],
+            'introformat' => FORMAT_HTML,
+            'content' => $marker . "\n" . $lesson['html'],
+            'contentformat' => FORMAT_HTML,
+            'display' => RESOURCELIB_DISPLAY_AUTO,
+            'printintro' => 0,
+            'printlastmodified' => 0,
+            'revision' => 1,
+            'legacyfiles' => 0,
+            'visible' => 1,
+            'visibleoncoursepage' => 1,
+            'completion' => COMPLETION_VIEWED,
+            'completionview' => 1,
+            'completionexpected' => 0,
+            'cmidnumber' => $idnumber,
+            'groupmode' => 0,
+            'groupingid' => 0,
+            'showdescription' => 0,
+        ];
+        try {
+            add_moduleinfo($moduleinfo, $englishcourse);
+            $englisha11pagescreated++;
+        } catch (Throwable $e) {
+            $englisha11pageerrors++;
+            mtrace('udo: unable to create A1.1 lesson page ' . $idnumber . ': ' . $e->getMessage());
+            continue;
+        }
+    } else {
+        $existingpage = $DB->get_record('page', ['id' => $existingcm->instance], '*', IGNORE_MISSING);
+        if ($existingpage && strpos((string)$existingpage->content, $marker) === false) {
+            $existingpage->content = rtrim((string)$existingpage->content) . "\n\n" . $marker . "\n" . $lesson['html'];
+            $existingpage->revision = (int)$existingpage->revision + 1;
+            $existingpage->timemodified = time();
+            $DB->update_record('page', $existingpage);
+            $englisha11pagesupdated++;
+        }
+    }
+}
+$englisha11indexmarker = '<!-- UDO_A1_1_LESSON_INDEX_V1 -->';
+if ($englisha11overviewcm) {
+    $englisha11basepage = $DB->get_record('page', ['id' => $englisha11overviewcm->instance], '*', IGNORE_MISSING);
+    if ($englisha11basepage && strpos((string)$englisha11basepage->content, $englisha11indexmarker) === false) {
+        $links = '';
+        foreach ($a11lessonpages as $lesson) {
+            $lessoncm = $DB->get_record('course_modules', [
+                'course' => $englishcourse->id,
+                'idnumber' => $lesson['idnumber'],
+            ], 'id', IGNORE_MISSING);
+            if ($lessoncm) {
+                $url = $CFG->wwwroot . '/mod/page/view.php?id=' . (int)$lessoncm->id;
+                $links .= '<li><a href="' . s($url) . '">' . format_string($lesson['name']) . '</a></li>';
+            }
+        }
+        if ($links !== '') {
+            $englisha11basepage->content = rtrim((string)$englisha11basepage->content)
+                . "\n\n" . $englisha11indexmarker
+                . '<h3>Ruta completa de la unidad A1.1</h3><p>Estudia las siete lecciones en orden, escucha el diálogo y completa las actividades de práctica y evaluación.</p><ol>'
+                . $links . '</ol>';
+            $englisha11basepage->revision = (int)$englisha11basepage->revision + 1;
+            $englisha11basepage->timemodified = time();
+            $DB->update_record('page', $englisha11basepage);
+            $englisha11pagesupdated++;
+        }
+    }
+}
+if ($englisha11pagescreated > 0 || $englisha11pagesupdated > 0) {
+    rebuild_course_cache($englishcourse->id, true);
+}
+mtrace('udo: A1.1 seven-lesson sequence ensured; created=' . $englisha11pagescreated
+    . '; appended=' . $englisha11pagesupdated
+    . '; errors=' . $englisha11pageerrors . '.');
+
+
 // Enrol the existing site administrator as a student in this pilot so it appears
 // on the administrator's Area personal page. Public self-enrolment stays disabled.
 $englishadmin = $DB->get_record('user', [
