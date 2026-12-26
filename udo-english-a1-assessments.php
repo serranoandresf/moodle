@@ -569,7 +569,7 @@ function udo_english_a1_a12_question_sets(): array {
             ['Write the plural of child.', ['children'], 0, 'This plural is irregular.', 'shortanswer'],
             ['Write the plural of family.', ['families'], 0, 'Consonant + y changes to -ies.', 'shortanswer'],
             ['Complete: ___ you have a sister?', ['Do'], 0, 'You uses do for questions with have.', 'shortanswer'],
-            ['Complete: Ana___ brother is Tom.', ['Ana’s', 'Ana\'s'], 0, 'Add apostrophe + s to a singular owner. =Ana\'s#Add apostrophe + s to a singular owner.', 'shortanswer'],
+            ['Complete: Ana___ brother is Tom.', ['Ana’s', 'Ana\'s'], 0, 'Use apostrophe + s after the singular name Ana.', 'shortanswer'],
             ['Complete: My brothers ___ friendly.', ['are'], 0, 'Plural subject brothers uses are.', 'shortanswer'],
         ],
         'final' => [
