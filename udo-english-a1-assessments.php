@@ -1388,3 +1388,181 @@ function udo_english_a1_build_a16_assessments(stdClass $course): array {
     rebuild_course_cache($course->id, true);
     return $results;
 }
+
+/**
+ * Source-aligned written assessment package for A1.1 — Hello! Nice to meet you.
+ * The practice bank contains 50 multiple-choice and 10 short-answer items.
+ * The final objective quiz is supplementary and does not change level gates.
+ */
+function udo_english_a1_a11_question_sets(): array {
+    return [
+        'practice' => [
+            ["Which greeting is suitable at any time of day?", ["Hello!", "Good night!", "Yesterday!"], 0, "Hello is a general greeting."],
+            ["Which greeting is common in the morning?", ["Good morning.", "Good evening.", "Goodbye."], 0, "Good morning is used in the morning."],
+            ["Which expression is a polite way to say goodbye?", ["See you.", "Nice to meet you.", "Thank you."], 0, "See you is a friendly way to say goodbye."],
+            ["Choose the correct reply to How are you?", ["I'm fine, thanks.", "I'm from Canada.", "My name is Tom."], 0, "I'm fine, thanks answers How are you?."],
+            ["What does Nice to meet you mean?", ["Mucho gusto.", "Hasta mañana.", "Por favor."], 0, "Nice to meet you is said when meeting someone for the first time."],
+            ["Choose the polite word to make a request.", ["please", "goodbye", "surname"], 0, "Please makes a request polite."],
+            ["What does Thank you mean?", ["gracias", "perdón", "buenos días"], 0, "Thank you means gracias."],
+            ["Which classroom expression asks for repetition?", ["Can you repeat, please?", "Open your book.", "Good evening."], 0, "Can you repeat, please? asks someone to say it again."],
+            ["Which expression means No entiendo?", ["I don't understand.", "I am not a teacher.", "How old are you?"], 0, "I don't understand means No entiendo."],
+            ["What does surname mean?", ["apellido", "nombre", "país"], 0, "Surname means family name or apellido."],
+            ["Which question asks for a first name?", ["What's your name?", "Where are you from?", "How old are you?"], 0, "What's your name? asks for a name."],
+            ["Choose the correct question about origin.", ["Where are you from?", "How are you from?", "What old are you?"], 0, "Where are you from? asks about a person's country or place of origin."],
+            ["Which question asks about age?", ["How old are you?", "What is your city?", "How do you spell?"], 0, "How old are you? asks about age."],
+            ["Choose the correct sentence for age.", ["I am 22 years old.", "I have 22 years old.", "I am have 22."], 0, "In English, age uses the verb to be."],
+            ["Choose the correct occupation phrase.", ["I am a student.", "I am student a.", "I have student."], 0, "Use a before a singular occupation beginning with a consonant sound."],
+            ["Which word means ciudad?", ["city", "country", "surname"], 0, "City means ciudad."],
+            ["Which word means país?", ["country", "teacher", "phone"], 0, "Country means país."],
+            ["Choose the correct article.", ["an engineer", "a engineer", "some engineer"], 0, "Engineer begins with a vowel sound, so use an."],
+            ["Choose the correct article.", ["a teacher", "an teacher", "the teacher a"], 0, "Teacher begins with a consonant sound, so use a."],
+            ["Which sentence is correct?", ["I'm from Colombia.", "I'm at Colombia.", "I from am Colombia."], 0, "Use I'm from to say where you come from."],
+            ["Complete: I ___ Ana.", ["am", "is", "are"], 0, "Use am with I."],
+            ["Complete: You ___ a student.", ["are", "am", "is"], 0, "Use are with you."],
+            ["Complete: He ___ from Canada.", ["is", "am", "are"], 0, "Use is with he."],
+            ["Complete: She ___ a teacher.", ["is", "are", "am"], 0, "Use is with she."],
+            ["Complete: We ___ classmates.", ["are", "is", "am"], 0, "Use are with we."],
+            ["Complete: They ___ from Brazil.", ["are", "is", "am"], 0, "Use are with they."],
+            ["Choose the correct contraction of I am.", ["I'm", "I's", "I're"], 0, "I am contracts to I'm."],
+            ["Choose the correct contraction of she is.", ["She's", "She're", "She'am"], 0, "She is contracts to She's."],
+            ["Choose the correct contraction of they are.", ["They're", "They's", "They'am"], 0, "They are contracts to They're."],
+            ["Choose the correct negative.", ["I am not a teacher.", "I is not a teacher.", "I are not a teacher."], 0, "Use am not with I."],
+            ["Choose the correct negative.", ["He isn't from Peru.", "He aren't from Peru.", "He don't be from Peru."], 0, "Use isn't with he."],
+            ["Choose the correct negative.", ["They aren't students.", "They isn't students.", "They doesn't students."], 0, "Use aren't with they."],
+            ["Complete: She ___ a doctor. (negative)", ["isn't", "aren't", "am not"], 0, "Use isn't with she."],
+            ["Complete: We ___ from Spain. (negative)", ["aren't", "isn't", "doesn't"], 0, "Use aren't with we."],
+            ["Which form is correct?", ["I'm not tired.", "I aren't tired.", "I isn't tired."], 0, "I'm not is the standard contraction for I am not."],
+            ["Choose the correct question.", ["Are you a student?", "You are a student?", "Do you are a student?"], 0, "Put are before you in a yes/no question."],
+            ["Choose the correct question.", ["Is she from Germany?", "Are she from Germany?", "Does she is from Germany?"], 0, "Use is before she."],
+            ["Choose the correct question.", ["Am I late?", "I am late?", "Do I am late?"], 0, "Put am before I in a question."],
+            ["Choose the correct short answer: Are you ready? (yes)", ["Yes, I am.", "Yes, I are.", "Yes, I do."], 0, "The personal short answer uses I am."],
+            ["Choose the correct short answer: Is he a teacher? (no)", ["No, he isn't.", "No, he aren't.", "No, he don't."], 0, "Repeat isn't with he."],
+            ["Choose the correct short answer: Are they friends? (yes)", ["Yes, they are.", "Yes, they is.", "Yes, they do."], 0, "Repeat are with they."],
+            ["Which letter comes after C?", ["D", "B", "E"], 0, "D comes after C in the alphabet."],
+            ["Which letter is pronounced /aɪ/?", ["I", "E", "A"], 0, "The letter I is pronounced /aɪ/."],
+            ["Which letter comes before M?", ["L", "N", "K"], 0, "L comes before M."],
+            ["Choose the correct spelling of the number 13.", ["thirteen", "thirty", "three"], 0, "Thirteen is 13."],
+            ["Choose the correct spelling of the number 15.", ["fifteen", "fifty", "five"], 0, "Fifteen is 15."],
+            ["What number is twenty?", ["20", "12", "2"], 0, "Twenty is 20."],
+            ["Choose the correct spelling of 0.", ["zero", "one", "ten"], 0, "Zero is 0."],
+            ["Which is the correct spelling of the name Sara?", ["S-A-R-A", "S-E-R-A", "S-A-R-E"], 0, "Sara is spelled S-A-R-A."],
+            ["Choose the best response: How do you spell your name?", ["A-N-A.", "I'm fine.", "I'm from Peru."], 0, "Spell the name by saying each letter."],
+            ["Complete: Good ______. It is 9:00 a.m.", ["morning", "evening", "night"], 0, "Good morning is used in the morning."],
+            ["Complete: My name ___ Lena.", ["is", "am", "are"], 0, "Use is with my name."],
+            ["Complete: I am ___ Colombia.", ["from", "at", "on"], 0, "Use from to say where you come from."],
+            ["Complete: She ___ a student.", ["is", "are", "am"], 0, "Use is with she.", "shortanswer"],
+            ["Complete: We ___ friends.", ["are"], 0, "Use are with we.", "shortanswer"],
+            ["Complete: I ___ from Brazil.", ["am"], 0, "Use am with I.", "shortanswer"],
+            ["Write the contraction for I am.", ["I'm"], 0, "I am contracts to I'm.", "shortanswer"],
+            ["Complete: He ___ not a teacher.", ["is"], 0, "He is not uses is.", "shortanswer"],
+            ["Complete: ___ you from Canada?", ["Are"], 0, "Use Are before you in a yes/no question.", "shortanswer"],
+            ["Write the English word for 12.", ["twelve"], 0, "Twelve is 12.", "shortanswer"],
+            ["Complete: How ___ are you?", ["old"], 0, "The question is How old are you?.", "shortanswer"],
+            ["Write the English word for apellido.", ["surname", "last name"], 0, "Surname or last name means apellido.", "shortanswer"],
+        ],
+        'final' => [
+            ["Choose a general greeting.", ["Hello!", "Goodbye!", "Thank you."], 0, "Hello is a general greeting."],
+            ["Which question asks for a name?", ["What's your name?", "Where are you from?", "How old are you?"], 0, "What's your name? asks for a name."],
+            ["Choose the correct phrase about origin.", ["I'm from Colombia.", "I'm Colombia.", "I have from Colombia."], 0, "Use I'm from + place."],
+            ["Complete: I ___ a student.", ["am", "is", "are"], 0, "Use am with I."],
+            ["Complete: She ___ from Germany.", ["is", "are", "am"], 0, "Use is with she."],
+            ["Complete: They ___ classmates.", ["are", "is", "am"], 0, "Use are with they."],
+            ["Choose the correct contraction.", ["We're", "We's", "We'am"], 0, "We are contracts to We're."],
+            ["Choose the correct negative.", ["He isn't a teacher.", "He aren't a teacher.", "He don't a teacher."], 0, "Use isn't with he."],
+            ["Choose the correct question.", ["Are you from Peru?", "You are from Peru?", "Do you are from Peru?"], 0, "Place are before you in the question."],
+            ["Choose the correct short answer: Is she a student? (yes)", ["Yes, she is.", "Yes, she are.", "Yes, she do."], 0, "Repeat is with she."],
+            ["What does surname mean?", ["apellido", "nombre", "edad"], 0, "Surname means apellido."],
+            ["Which question asks for age?", ["How old are you?", "How are you from?", "What is your age old?"], 0, "How old are you? asks about age."],
+            ["Choose the correct occupation phrase.", ["an engineer", "a engineer", "some engineer"], 0, "Engineer begins with a vowel sound."],
+            ["Which letter comes after R?", ["S", "Q", "T"], 0, "S comes after R."],
+            ["How do you spell the number 15?", ["fifteen", "fifty", "five"], 0, "Fifteen is 15."],
+            ["What number is zero?", ["0", "10", "20"], 0, "Zero is 0."],
+            ["Read: Lena is from Germany and is in London now. Where is Lena now?", ["London", "Germany", "Scotland"], 0, "The profile says she is in London now."],
+            ["Read: Mr Brown is from Scotland. Who is from Scotland?", ["Lena's teacher", "Lena", "Lena's friend"], 0, "Mr Brown is Lena's teacher."],
+            ["Choose the polite classroom request.", ["Can you repeat, please?", "Repeat now!", "You repeat."], 0, "Can you repeat, please? is polite."],
+            ["Choose the best closing.", ["Goodbye. See you!", "How old are you?", "I am from Peru."], 0, "Goodbye and See you are ways to finish a conversation."],
+        ],
+    ];
+}
+
+/**
+ * Ensure the A1.1 supplementary quizzes without rebuilding any existing attempts.
+ * These quizzes do not alter the existing A1 level completion criteria.
+ */
+function udo_english_a1_build_a11_assessments(stdClass $course): array {
+    global $DB, $USER;
+
+    if (!function_exists('udo_english_a1_build_one_quiz')) {
+        throw new coding_exception('The shared Moodle quiz builder is not loaded for A1.1.');
+    }
+
+    $sets = udo_english_a1_a11_question_sets();
+    $specs = [
+        'practice' => [
+            'idnumber' => 'UDO-ENG-A1-A11-Q-PRACTICE',
+            'name' => 'A1.1 — Banco de práctica (50 preguntas + 10 respuestas breves)',
+            'intro' => '<p>Práctica formativa de Hello! Nice to meet you. Incluye 50 preguntas de selección múltiple y 10 respuestas breves sobre saludos, alfabeto, información personal y verbo to be. Puedes repetir la práctica y revisar la retroalimentación. No certifica por sí sola el nivel A1.</p>',
+            'passmark' => null,
+            'perpage' => 5,
+        ],
+        'final' => [
+            'idnumber' => 'UDO-ENG-A1-A11-Q-FINAL',
+            'name' => 'A1.1 — Evaluación objetiva complementaria (20 preguntas)',
+            'intro' => '<p>Evaluación escrita complementaria de Hello! Nice to meet you. La referencia provisional de pilotaje es 80/100 (16 de 20). No mide por sí sola Listening, Speaking ni el dominio integral del nivel A1. Los umbrales requieren calibración y aprobación académica.</p>',
+            'passmark' => 80,
+            'perpage' => 5,
+        ],
+    ];
+
+    $previoususer = $USER;
+    $USER = get_admin();
+    $results = [];
+    try {
+        foreach ($specs as $key => $spec) {
+            $questions = $sets[$key];
+            $existingcm = $DB->get_record('course_modules', [
+                'course' => $course->id,
+                'idnumber' => $spec['idnumber'],
+            ], 'id,instance', IGNORE_MISSING);
+            if ($existingcm) {
+                // Never rebuild a quiz that may contain real student attempts.
+                $existingquiz = $DB->get_record('quiz', ['id' => $existingcm->instance], 'id', MUST_EXIST);
+                $actual = (int)$DB->count_records('quiz_slots', ['quizid' => $existingquiz->id]);
+                if ($actual !== count($questions)) {
+                    throw new coding_exception(
+                        'A1.1 quiz ' . $spec['idnumber'] . ' has ' . $actual
+                        . ' questions; expected ' . count($questions)
+                        . '. Existing attempts and slots were not changed.'
+                    );
+                }
+                $results[$key] = ['cmid' => (int)$existingcm->id, 'questions' => $actual, 'created' => false];
+                continue;
+            }
+            $built = udo_english_a1_build_one_quiz(
+                $course,
+                1,
+                $spec['idnumber'],
+                $spec['name'],
+                $spec['intro'],
+                $questions,
+                $spec['passmark'],
+                $spec['perpage']
+            );
+            if ((int)$built['questions'] !== count($questions)) {
+                throw new coding_exception(
+                    'A1.1 quiz ' . $spec['idnumber'] . ' imported '
+                    . $built['questions'] . ' questions; expected ' . count($questions)
+                    . '. Do not publish this activity until the question bank is repaired.'
+                );
+            }
+            $results[$key] = ['cmid' => (int)$built['cmid'], 'questions' => (int)$built['questions'], 'created' => true];
+            mtrace('udo: A1.1 ' . $key . ' quiz ready; questions=' . $built['questions']
+                . '; pass=' . ($spec['passmark'] === null ? 'attempt recorded' : $spec['passmark'] . '%') . '.');
+        }
+    } finally {
+        $USER = $previoususer;
+    }
+
+    rebuild_course_cache($course->id, true);
+    return $results;
+}
