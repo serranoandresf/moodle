@@ -1791,6 +1791,17 @@ try {
 }
 
 
+
+try {
+    $a14assessmentresult = udo_english_a1_build_a14_assessments($englishcourse);
+    mtrace('udo: A1.4 supplementary quizzes ensured; practice=' . $a14assessmentresult['practice']['questions']
+        . '; final=' . $a14assessmentresult['final']['questions'] . '.');
+} catch (Throwable $e) {
+    mtrace('udo: A1.4 assessment builder failed safely: ' . get_class($e) . ': ' . $e->getMessage());
+    mtrace($e->getTraceAsString());
+}
+
+
 // Add six Writing submissions with teacher rubrics and six Speaking self-practice pages; final oral achievement requires live teacher observation.
 require_once(__DIR__ . '/udo-english-a1-open-assessments.php');
 try {
