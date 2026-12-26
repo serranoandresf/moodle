@@ -338,7 +338,7 @@ HTML,
 </tbody></table>
 <p><em>Bread, water, milk</em> y <em>rice</em> son incontables en estos ejemplos: usa <em>some bread</em> o <em>a glass of water</em>. Para pedir de forma cortés, usa <em>Can I have…?</em> o <em>I'd like…</em>.</p>
 <h3>Dialogue — At the café</h3>
-<blockquote><p>A: Hello. Can I help you?<br>B: Yes, can I have a coffee and a cheese sandwich, please?<br>A: Anything else?<br>B: A glass of water, please. How much is it?<br>A: It's seven dollars fifty.<br>B: Here you are.<br>A: Thank you.</p></blockquote>
+<blockquote><p>A: Hello. Can I help you?<br>B: Yes, can I have a coffee and a cheese sandwich, please?<br>A: Anything else?<br>B: A glass of water, please. How much is it?<br>A: It's eight dollars.<br>B: Here you are.<br>A: Thank you.</p></blockquote>
 <h3>Reading — Café Sol menu</h3>
 <blockquote><p>Café Sol is open every day. Coffee costs three dollars. Tea costs two dollars. A cheese sandwich is five dollars. We have fresh bread and apple juice. Water is free.</p></blockquote>
 <h3>Practice</h3>
@@ -1497,7 +1497,7 @@ HTML,
 <tr><td>Customer</td><td>Yes, can I have a coffee and a cheese sandwich, please?</td></tr>
 <tr><td>Server</td><td>Of course. Anything else?</td></tr>
 <tr><td>Customer</td><td>A glass of water, please. How much is it?</td></tr>
-<tr><td>Server</td><td>It's seven dollars fifty.</td></tr>
+<tr><td>Server</td><td>It's eight dollars.</td></tr>
 <tr><td>Customer</td><td>Here you are.</td></tr>
 <tr><td>Server</td><td>Thank you. Have a nice day!</td></tr>
 </tbody></table>
