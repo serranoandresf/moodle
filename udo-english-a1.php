@@ -1995,6 +1995,334 @@ mtrace('udo: A1.5 seven-lesson sequence ensured; created=' . $englisha15pagescre
     . '; errors=' . $englisha15pageerrors . '.');
 
 
+
+$a16lessonpages = [
+    [
+        'idnumber' => 'UDO-ENG-A1-U06-L01',
+        'name' => 'A1.6 · Lección 1 — Free-time activities',
+        'intro' => 'Vocabulario de pasatiempos, deportes y actividades recreativas.',
+        'html' => <<<'HTML'
+<h2>Lesson 1 — Free-time activities</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> nombrar actividades de tiempo libre y expresar preferencias sencillas.</p>
+<h3>1. Hobbies and activities</h3>
+<table><thead><tr><th>English</th><th>Español</th><th>Example</th></tr></thead><tbody>
+<tr><td>play football</td><td>jugar fútbol</td><td>I play football on Saturday.</td></tr>
+<tr><td>play chess</td><td>jugar ajedrez</td><td>We play chess after class.</td></tr>
+<tr><td>listen to music</td><td>escuchar música</td><td>She listens to music at home.</td></tr>
+<tr><td>read books</td><td>leer libros</td><td>I read books in my free time.</td></tr>
+<tr><td>watch movies</td><td>ver películas</td><td>They watch movies at the weekend.</td></tr>
+<tr><td>dance</td><td>bailar</td><td>He likes dancing.</td></tr>
+<tr><td>sing</td><td>cantar</td><td>She can sing.</td></tr>
+<tr><td>swim</td><td>nadar</td><td>I swim on Sundays.</td></tr>
+<tr><td>cook</td><td>cocinar</td><td>We cook together.</td></tr>
+<tr><td>take photos</td><td>tomar fotografías</td><td>He takes photos in the park.</td></tr>
+<tr><td>ride a bicycle</td><td>montar bicicleta</td><td>They ride bicycles at the weekend.</td></tr>
+<tr><td>go for a walk</td><td>salir a caminar</td><td>We go for a walk in the afternoon.</td></tr>
+</tbody></table>
+<h3>2. Free time and the weekend</h3>
+<p><em>Free time</em> is time when you are not working or studying. The <em>weekend</em> is Saturday and Sunday. Useful phrases include <em>after school</em>, <em>in the evening</em>, <em>on Saturday</em> and <em>at the weekend</em>.</p>
+<h3>3. Say what you like</h3>
+<ul><li><em>I like music.</em></li><li><em>I love football.</em></li><li><em>She likes movies.</em></li><li><em>They don't like chess.</em></li></ul>
+<p>En la siguiente lección aprenderás la estructura <em>like/love + verb-ing</em>, por ejemplo <em>I like swimming</em>.</p>
+<h3>4. Ask about free time</h3>
+<p><em>What do you do in your free time?</em> — <em>I listen to music and read books.</em> / <em>What does Alex like?</em> — <em>He likes playing football.</em></p>
+<h3>5. Guided practice</h3>
+<ol><li>Name two activities you can do at home.</li><li>Which phrase means escuchar música?</li><li>Which two days are the weekend?</li><li>Complete: I play ______. (football / music)</li><li>Write one activity you like and one you do not like.</li></ol>
+<h3>6. Independent practice</h3>
+<p>Create a list of six free-time activities. Put a star next to two activities you like and a circle around one activity you do not like. Write three simple sentences about your choices.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U06-L02',
+        'name' => 'A1.6 · Lección 2 — Can and can't for ability',
+        'intro' => 'Expresar habilidades y limitaciones con can/can’t.',
+        'html' => <<<'HTML'
+<h2>Lesson 2 — Can and can't for ability</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> decir qué habilidades tienes o no tienes y preguntar por las habilidades de otra persona.</p>
+<h3>1. Affirmative form</h3>
+<p>Usa <em>can</em> para expresar una habilidad: <strong>subject + can + base verb</strong>. La forma es igual para todas las personas: <em>I can swim. She can sing. They can cook.</em></p>
+<h3>2. Negative form</h3>
+<p>Usa <em>can't</em> (cannot) para decir que no puedes hacer algo: <em>I can't drive. He can't dance. We can't speak Japanese.</em></p>
+<table><thead><tr><th>Subject</th><th>Affirmative</th><th>Negative</th></tr></thead><tbody>
+<tr><td>I</td><td>I can swim.</td><td>I can't drive.</td></tr>
+<tr><td>She</td><td>She can sing.</td><td>She can't cook.</td></tr>
+<tr><td>They</td><td>They can dance.</td><td>They can't fly.</td></tr>
+</tbody></table>
+<h3>3. Important: use the base verb</h3>
+<p>Después de <em>can</em> o <em>can't</em>, usa el verbo en su forma base. No agregues <em>to</em> ni <em>-s</em>: <em>She can swim</em>, no “She can to swim” ni “She cans swim”.</p>
+<h3>4. Questions and short answers</h3>
+<p>Coloca <em>can</em> antes del sujeto: <em>Can you cook?</em> — <em>Yes, I can.</em> / <em>No, I can't.</em> / <em>Can Alex dance?</em> — <em>Yes, he can.</em></p>
+<h3>5. Be positive and respectful</h3>
+<p>Las habilidades son distintas para cada persona. Puedes responder con sinceridad: <em>I can draw, but I can't sing.</em> No necesitas revelar información personal; puedes inventar las respuestas para practicar.</p>
+<h3>6. Guided practice</h3>
+<ol><li>She ______ swim. (can / cans)</li><li>I ______ drive. I don't have a licence. (can / can't)</li><li>Complete: Can you ______? (cook / to cook)</li><li>Answer: Can they dance? (yes)</li><li>Correct: He can to play chess.</li></ol>
+<h3>7. Independent practice</h3>
+<p>Write six sentences about fictional or real abilities: three with <em>can</em> and three with <em>can't</em>. Use at least five different base verbs. Then write two questions beginning with <em>Can you…?</em></p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U06-L03',
+        'name' => 'A1.6 · Lección 3 — Like and love + verb-ing',
+        'intro' => 'Hablar de preferencias con verbos terminados en -ing.',
+        'html' => <<<'HTML'
+<h2>Lesson 3 — Like and love + verb-ing</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> expresar actividades favoritas con <em>like/love + verb-ing</em>.</p>
+<h3>1. The basic structure</h3>
+<p>Después de <em>like</em> o <em>love</em>, puedes usar un verbo terminado en <em>-ing</em>: <em>I like swimming. She loves reading. We like playing football.</em></p>
+<table><thead><tr><th>Base verb</th><th>-ing form</th><th>Example</th></tr></thead><tbody>
+<tr><td>play</td><td>playing</td><td>I like playing chess.</td></tr>
+<tr><td>read</td><td>reading</td><td>He loves reading.</td></tr>
+<tr><td>listen</td><td>listening</td><td>They like listening to music.</td></tr>
+<tr><td>swim</td><td>swimming</td><td>She likes swimming.</td></tr>
+<tr><td>dance</td><td>dancing</td><td>We love dancing.</td></tr>
+<tr><td>cook</td><td>cooking</td><td>I like cooking.</td></tr>
+</tbody></table>
+<h3>2. Spelling reminders</h3>
+<ul><li>Usually add <em>-ing</em>: read → reading; play → playing; listen → listening.</li><li>For many verbs ending in silent <em>-e</em>, remove the <em>e</em>: dance → dancing; write → writing.</li><li>For some short consonant-vowel-consonant verbs, double the final consonant: swim → swimming.</li></ul>
+<h3>3. He, she and it</h3>
+<p>Con <em>he, she</em> o un nombre singular, añade <em>-s</em> a <em>like/love</em>: <em>I like reading</em> pero <em>She likes reading</em>; <em>They love dancing</em> pero <em>He loves dancing</em>.</p>
+<h3>4. Negative preferences</h3>
+<p>Usa <em>don't like</em> con I/you/we/they y <em>doesn't like</em> con he/she/it: <em>I don't like running.</em> / <em>She doesn't like cooking.</em></p>
+<h3>5. Ask about preferences</h3>
+<p><em>Do you like swimming?</em> — <em>Yes, I do.</em> / <em>No, I don't.</em> — <em>Does he like football?</em> — <em>Yes, he does.</em></p>
+<h3>6. Guided practice</h3>
+<ol><li>Complete: I like ______ (read).</li><li>Complete: She likes ______ (dance).</li><li>Choose: He (like / likes) listening to music.</li><li>Choose: They (love / loves) playing football.</li><li>Correct: I like swim.</li></ol>
+<h3>7. Independent practice</h3>
+<p>Write five sentences about free-time activities. Use <em>like</em> twice, <em>love</em> once, and one negative sentence. Include at least three different <em>-ing</em> forms.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U06-L04',
+        'name' => 'A1.6 · Lección 4 — Invitations and suggestions',
+        'intro' => 'Invitar, aceptar y rechazar planes de forma amable.',
+        'html' => <<<'HTML'
+<h2>Lesson 4 — Invitations and suggestions</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> invitar a alguien a una actividad de tiempo libre y responder de manera amable.</p>
+<h3>1. Make an invitation</h3>
+<table><thead><tr><th>Expression</th><th>Use</th><th>Example</th></tr></thead><tbody>
+<tr><td>Do you want to…?</td><td>invite someone</td><td>Do you want to watch a movie?</td></tr>
+<tr><td>Would you like to…?</td><td>polite invitation</td><td>Would you like to play chess?</td></tr>
+<tr><td>Let's…</td><td>suggest an activity together</td><td>Let's go for a walk.</td></tr>
+<tr><td>Are you free…?</td><td>ask about availability</td><td>Are you free on Saturday?</td></tr>
+</tbody></table>
+<h3>2. Accept an invitation</h3>
+<ul><li><em>Yes, great!</em></li><li><em>That sounds fun.</em></li><li><em>Sure. What time?</em></li><li><em>I'd love to.</em></li></ul>
+<h3>3. Decline politely</h3>
+<ul><li><em>Sorry, I can't.</em></li><li><em>I'm busy on Saturday.</em></li><li><em>Maybe another day.</em></li></ul>
+<p>No necesitas explicar motivos personales. Una respuesta breve y amable es suficiente.</p>
+<h3>4. Use the infinitive after want to</h3>
+<p>Después de <em>want to</em>, usa el verbo base: <em>Do you want to watch a movie?</em> No digas “Do you want watching a movie?” en esta estructura.</p>
+<h3>5. Mini-dialogue</h3>
+<table><thead><tr><th>Speaker</th><th>Dialogue</th></tr></thead><tbody>
+<tr><td>A</td><td>Are you free on Saturday?</td></tr>
+<tr><td>B</td><td>Yes, I am. Why?</td></tr>
+<tr><td>A</td><td>Do you want to watch a movie?</td></tr>
+<tr><td>B</td><td>Yes, great! What time?</td></tr>
+<tr><td>A</td><td>At seven o'clock.</td></tr>
+</tbody></table>
+<h3>6. Guided practice</h3>
+<ol><li>Complete: Do you want ___ play football? (to / at)</li><li>Choose a polite acceptance: That sounds fun / Go away.</li><li>Choose a polite decline: Sorry, I can't / No, never speak to me.</li><li>Complete: Let's ______ a walk. (go / goes)</li><li>Write one invitation for Saturday.</li></ol>
+<h3>7. Independent practice</h3>
+<p>Write a conversation of six lines. Invite a friend to one activity, ask about a day and time, and include an acceptance or polite decline. You may invent the friend and plan.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U06-L05',
+        'name' => 'A1.6 · Lección 5 — Days, times and weekend plans',
+        'intro' => 'Organizar actividades y expresar días y horas.',
+        'html' => <<<'HTML'
+<h2>Lesson 5 — Days, times and weekend plans</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> indicar cuándo se realiza una actividad y confirmar un plan sencillo.</p>
+<h3>1. Days and weekend expressions</h3>
+<table><thead><tr><th>Expression</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+<tr><td>on Monday</td><td>el lunes</td><td>I study on Monday.</td></tr>
+<tr><td>on Saturday</td><td>el sábado</td><td>We play football on Saturday.</td></tr>
+<tr><td>on Sunday</td><td>el domingo</td><td>She reads on Sunday.</td></tr>
+<tr><td>at the weekend</td><td>el fin de semana (uso británico)</td><td>They go swimming at the weekend.</td></tr>
+<tr><td>on the weekend</td><td>el fin de semana (uso estadounidense)</td><td>We watch movies on the weekend.</td></tr>
+</tbody></table>
+<h3>2. Use at for a clock time</h3>
+<p>Usa <em>at</em> antes de la hora: <em>at six o'clock, at half past seven, at 8:15</em>. Ejemplo: <em>Let's meet at seven o'clock.</em></p>
+<h3>3. Ask about a plan</h3>
+<ul><li><em>What day?</em> — <em>On Saturday.</em></li><li><em>What time?</em> — <em>At seven o'clock.</em></li><li><em>Where?</em> — <em>At the cinema.</em></li></ul>
+<h3>4. Confirm the plan</h3>
+<p>Repite la información importante: <em>Great. Saturday at seven. See you then!</em> Si necesitas cambiar el plan, puedes decir: <em>Sorry, can we meet on Sunday?</em></p>
+<h3>5. Simple weekly plan</h3>
+<table><thead><tr><th>Day</th><th>Plan</th><th>Time</th></tr></thead><tbody>
+<tr><td>Friday</td><td>read a book</td><td>at 6:00</td></tr>
+<tr><td>Saturday</td><td>watch a movie</td><td>at 7:00</td></tr>
+<tr><td>Sunday</td><td>go for a walk</td><td>at 9:00</td></tr>
+</tbody></table>
+<h3>6. Guided practice</h3>
+<ol><li>Choose: We meet (at / on) seven o'clock.</li><li>Choose: She plays football (at / on) Saturday.</li><li>Complete: What ______? — At six o'clock. (time / day)</li><li>Complete: Let's meet ______ the weekend. (at / in)</li><li>Write a day and time for an imaginary plan.</li></ol>
+<h3>7. Independent practice</h3>
+<p>Create a three-day weekend plan with one activity and one time for each day. Write four sentences using <em>on</em> with days and <em>at</em> with clock times.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U06-L06',
+        'name' => 'A1.6 · Lección 6 — Understand a message and a plan',
+        'intro' => 'Leer mensajes breves, identificar planes y responder invitaciones.',
+        'html' => <<<'HTML'
+<h2>Lesson 6 — Understand a message and a plan</h2>
+<p><strong>Tiempo orientativo:</strong> 60–75 minutos. <strong>Resultado:</strong> identificar actividad, día, hora y respuesta en una invitación sencilla.</p>
+<h3>1. Read a short message</h3>
+<blockquote><p>Hi Nina! This is Sam. I can cook and I love music. This Saturday I have a small party at my house. Can you come at six o'clock? You can bring a friend. Please write back.</p></blockquote>
+<h3>2. Find the key information</h3>
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody>
+<tr><td>Who writes the message?</td><td>Sam</td></tr>
+<tr><td>Who receives it?</td><td>Nina</td></tr>
+<tr><td>When is the party?</td><td>This Saturday</td></tr>
+<tr><td>What time?</td><td>At six o'clock</td></tr>
+<tr><td>Can Nina bring a friend?</td><td>Yes, she can.</td></tr>
+</tbody></table>
+<h3>3. Reply to the invitation</h3>
+<p>Una respuesta breve puede aceptar o rechazar amablemente: <em>Hi Sam. Thanks for the invitation. Yes, I can come on Saturday at six. See you!</em> / <em>Sorry, I can't come on Saturday. Maybe another day.</em></p>
+<h3>4. Listening — Weekend plans</h3>
+<p>Abre la página principal de A1.6 y reproduce el diálogo de audio. Escucha para identificar qué actividades le gustan a Alex, qué puede hacer y qué plan propone su amigo. En una segunda escucha, anota el día y la hora.</p>
+<p><!-- UDO_A16_OVERVIEW_LINK --></p>
+<p>El audio es una práctica de comprensión. Escucharlo no genera por sí solo una calificación ni demuestra el dominio oral.</p>
+<h3>5. Guided practice</h3>
+<ol><li>Who sends the message?</li><li>What day is the party?</li><li>What time does Sam invite Nina?</li><li>Can Nina bring a friend?</li><li>In the audio, what does Alex like doing?</li><li>At what time do the speakers plan to watch a movie?</li></ol>
+<h3>6. Independent practice</h3>
+<p>Write a short reply to Sam. Accept the invitation and repeat the day and time, or decline politely and suggest another day. Use a greeting and a closing.</p>
+HTML,
+    ],
+    [
+        'idnumber' => 'UDO-ENG-A1-U06-L07',
+        'name' => 'A1.6 · Lección 7 — Read, listen, write and speak',
+        'intro' => 'Integración de habilidades, preferencias e invitaciones de fin de semana.',
+        'html' => <<<'HTML'
+<h2>Lesson 7 — Read, listen, write and speak</h2>
+<p><strong>Tiempo orientativo:</strong> 90–110 minutos. <strong>Resultado:</strong> describir actividades favoritas, expresar habilidades e invitar a una persona a un plan sencillo.</p>
+<h3>1. Reading — A weekend with Alex</h3>
+<blockquote><p>Alex has free time on Saturday and Sunday. He likes playing football and listening to music. He can dance, but he can't sing. On Saturday morning, he plays football with two friends. In the evening, he wants to watch a movie. His friend Maya loves reading and can cook very well. Alex sends her a message: “Do you want to watch a movie on Saturday at seven?” Maya replies: “Yes, great! See you at the cinema.”</p></blockquote>
+<h3>2. Reading comprehension</h3>
+<ol><li>When does Alex have free time?</li><li>Which two activities does he like?</li><li>What can he do?</li><li>What can't he do?</li><li>What does Maya love?</li><li>What time is the movie plan?</li><li>Where will they meet?</li></ol>
+<p>Responde en inglés con frases breves y vuelve al texto para encontrar la evidencia.</p>
+<h3>3. Listening — Weekend plans</h3>
+<p>Reproduce el diálogo desde la página principal de A1.6. Primero escucha sin leer; después anota dos actividades que le gustan a Alex, una habilidad y la hora del plan. Escucha una vez más y repite las frases de invitación.</p>
+<p><!-- UDO_A16_OVERVIEW_LINK --></p>
+<h3>4. Writing — An invitation</h3>
+<p>Escribe un mensaje corto de <strong>40–60 palabras</strong> invitando a un amigo a una actividad de tiempo libre durante el fin de semana. Di qué te gusta hacer, qué puedes o no puedes hacer, el día y la hora, y formula una pregunta. Puedes inventar el amigo y el plan.</p>
+<h3>5. Revising your message</h3>
+<ul><li>¿Mi mensaje tiene entre 40 y 60 palabras?</li><li>¿Incluí saludo e invitación?</li><li>¿Dije una actividad que me gusta?</li><li>¿Usé can o can't con el verbo base?</li><li>¿Incluí día y hora?</li><li>¿Terminé con una pregunta o una despedida?</li></ul>
+<h3>6. Speaking — individual practice</h3>
+<p>Habla durante 45–60 segundos sobre dos actividades de tiempo libre. Di qué te gusta, qué puedes o no puedes hacer y cómo invitarías a un amigo a realizar algo el fin de semana. Puedes usar notas propias; esta práctica es de autoestudio y no constituye una nota oral certificable.</p>
+<h3>7. Unit project and assessment</h3>
+<p>Prepara un plan imaginario para el sábado o domingo. Escribe una invitación de 40–60 palabras y practica presentarla en voz alta. Después realiza el banco de práctica A1.6 y la evaluación objetiva complementaria. El logro integral A1 todavía requiere las evidencias de Reading, Listening, Writing y Speaking en la evaluación final de nivel.</p>
+HTML,
+    ],
+];
+
+$englisha16overviewcm = $DB->get_record('course_modules', [
+    'course' => $englishcourse->id,
+    'idnumber' => 'UDO-ENG-A1-U06',
+], 'id', IGNORE_MISSING);
+if ($englisha16overviewcm) {
+    $englisha16url = $CFG->wwwroot . '/mod/page/view.php?id=' . (int)$englisha16overviewcm->id;
+    $englisha16link = '<p><a href="' . s($englisha16url) . '">Abrir la página principal de A1.6 y escuchar el diálogo de Listening</a>.</p>';
+    $a16lessonpages[5]['html'] = str_replace('<!-- UDO_A16_OVERVIEW_LINK -->', $englisha16link, $a16lessonpages[5]['html']);
+    $a16lessonpages[6]['html'] = str_replace('<!-- UDO_A16_OVERVIEW_LINK -->', $englisha16link, $a16lessonpages[6]['html']);
+}
+
+$englisha16pagescreated = 0;
+$englisha16pagesupdated = 0;
+$englisha16pageerrors = 0;
+foreach ($a16lessonpages as $lesson) {
+    $idnumber = $lesson['idnumber'];
+    $marker = '<!-- UDO_A16_CONTENT_' . substr($idnumber, -3) . '_V1 -->';
+    $existingcm = $DB->get_record('course_modules', [
+        'course' => $englishcourse->id,
+        'idnumber' => $idnumber,
+    ], 'id,instance', IGNORE_MISSING);
+
+    if (!$existingcm) {
+        $moduleinfo = (object)[
+            'modulename' => 'page',
+            'module' => (int)$englishpagemodule->id,
+            'course' => (int)$englishcourse->id,
+            'section' => 6,
+            'name' => $lesson['name'],
+            'intro' => $lesson['intro'],
+            'introformat' => FORMAT_HTML,
+            'content' => $marker . "\n" . $lesson['html'],
+            'contentformat' => FORMAT_HTML,
+            'display' => RESOURCELIB_DISPLAY_AUTO,
+            'printintro' => 0,
+            'printlastmodified' => 0,
+            'revision' => 1,
+            'legacyfiles' => 0,
+            'visible' => 1,
+            'visibleoncoursepage' => 1,
+            'completion' => COMPLETION_VIEWED,
+            'completionview' => 1,
+            'completionexpected' => 0,
+            'cmidnumber' => $idnumber,
+            'groupmode' => 0,
+            'groupingid' => 0,
+            'showdescription' => 0,
+        ];
+        try {
+            add_moduleinfo($moduleinfo, $englishcourse);
+            $englisha16pagescreated++;
+        } catch (Throwable $e) {
+            $englisha16pageerrors++;
+            mtrace('udo: unable to create A1.6 lesson page ' . $idnumber . ': ' . $e->getMessage());
+            continue;
+        }
+    } else {
+        $existingpage = $DB->get_record('page', ['id' => $existingcm->instance], '*', IGNORE_MISSING);
+        if ($existingpage && strpos((string)$existingpage->content, $marker) === false) {
+            // Preserve previously authored page content and append this version once.
+            $existingpage->content = rtrim((string)$existingpage->content) . "\n\n" . $marker . "\n" . $lesson['html'];
+            $existingpage->revision = (int)$existingpage->revision + 1;
+            $existingpage->timemodified = time();
+            $DB->update_record('page', $existingpage);
+            $englisha16pagesupdated++;
+        }
+    }
+}
+
+$englisha16indexmarker = '<!-- UDO_A1_6_LESSON_INDEX_V1 -->';
+$englisha16basecm = $DB->get_record('course_modules', [
+    'course' => $englishcourse->id,
+    'idnumber' => 'UDO-ENG-A1-U06',
+], 'id,instance', IGNORE_MISSING);
+if ($englisha16basecm) {
+    $englisha16basepage = $DB->get_record('page', ['id' => $englisha16basecm->instance], '*', IGNORE_MISSING);
+    if ($englisha16basepage && strpos((string)$englisha16basepage->content, $englisha16indexmarker) === false) {
+        $links = '';
+        foreach ($a16lessonpages as $lesson) {
+            $lessoncm = $DB->get_record('course_modules', [
+                'course' => $englishcourse->id,
+                'idnumber' => $lesson['idnumber'],
+            ], 'id', IGNORE_MISSING);
+            if ($lessoncm) {
+                $url = $CFG->wwwroot . '/mod/page/view.php?id=' . (int)$lessoncm->id;
+                $links .= '<li><a href="' . s($url) . '">' . format_string($lesson['name']) . '</a></li>';
+            }
+        }
+        if ($links !== '') {
+            $englisha16basepage->content = rtrim((string)$englisha16basepage->content)
+                . "\n\n" . $englisha16indexmarker
+                . '<h3>Ruta completa de la unidad A1.6</h3><p>Estudia las siete lecciones en orden, escucha el diálogo y completa las actividades de práctica y evaluación.</p><ol>'
+                . $links . '</ol>';
+            $englisha16basepage->revision = (int)$englisha16basepage->revision + 1;
+            $englisha16basepage->timemodified = time();
+            $DB->update_record('page', $englisha16basepage);
+            $englisha16pagesupdated++;
+        }
+    }
+}
+if ($englisha16pagescreated > 0 || $englisha16pagesupdated > 0) {
+    rebuild_course_cache($englishcourse->id, true);
+}
+mtrace('udo: A1.6 seven-lesson sequence ensured; created=' . $englisha16pagescreated
+    . '; appended=' . $englisha16pagesupdated
+    . '; errors=' . $englisha16pageerrors . '.');
+
+
 // Enrol the existing site administrator as a student in this pilot so it appears
 // on the administrator's Area personal page. Public self-enrolment stays disabled.
 $englishadmin = $DB->get_record('user', [
