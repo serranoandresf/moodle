@@ -854,3 +854,186 @@ function udo_english_a1_build_a13_assessments(stdClass $course): array {
     rebuild_course_cache($course->id, true);
     return $results;
 }
+
+/**
+ * Source-aligned written assessment package for A1.4 — Food and shopping.
+ * The practice bank contains 50 multiple-choice and 10 short-answer items.
+ * The final objective quiz is supplementary and does not change level gates.
+ */
+function udo_english_a1_a14_question_sets(): array {
+    return [
+        'practice' => [
+            ["Which word is a fruit?", ["apple", "carrot", "chicken"], 0, "An apple is a fruit."],
+            ["Which word is a vegetable?", ["potato", "banana", "cheese"], 0, "A potato is a vegetable."],
+            ["Which word is a drink?", ["water", "bread", "rice"], 0, "Water is a drink."],
+            ["Which meal do people usually eat in the morning?", ["breakfast", "dinner", "lunch"], 0, "Breakfast is the morning meal."],
+            ["What does snack mean?", ["a small amount of food between meals", "the evening meal", "a drink only"], 0, "A snack is a small amount of food between meals."],
+            ["Which adjective means picante?", ["spicy", "sweet", "cold"], 0, "Spicy means picante."],
+            ["Which adjective means dulce?", ["sweet", "salty", "fresh"], 0, "Sweet means dulce."],
+            ["Choose the correct countable singular phrase.", ["one egg", "one eggs", "some egg"], 0, "Egg is countable: one egg."],
+            ["Choose the correct plural.", ["two bananas", "two banana", "two bananes"], 0, "Add -s to banana to make the plural bananas."],
+            ["Which noun is usually uncountable in this unit?", ["rice", "apple", "sandwich"], 0, "Rice is usually uncountable in this use."],
+            ["Which noun is usually uncountable in this unit?", ["milk", "egg", "tomato"], 0, "Milk is uncountable in this use."],
+            ["Choose the correct phrase.", ["some bread", "a bread", "many bread"], 0, "Bread is uncountable here; use some bread."],
+            ["Choose the correct container phrase.", ["a glass of water", "a water of glass", "a glass waters"], 0, "A glass of water names one container of water."],
+            ["Choose the correct portion phrase.", ["two slices of bread", "two breads of slice", "two slice bread"], 0, "Use slices to count portions of bread."],
+            ["Complete: I have ___ apple.", ["an", "a", "some"], 0, "Use an before the vowel sound in apple."],
+            ["Complete: She wants ___ banana.", ["a", "an", "some"], 0, "Use a before the consonant sound in banana."],
+            ["Complete: Can I have ___ water, please?", ["some", "a", "an"], 0, "Use some with an uncountable noun in this request."],
+            ["Complete: There are ___ oranges in the bag.", ["some", "an", "a"], 0, "Use some with plural countable nouns."],
+            ["Choose the correct phrase.", ["an egg", "a egg", "some egg"], 0, "Use an before the vowel sound in egg."],
+            ["Choose the correct phrase.", ["a sandwich", "an sandwich", "some sandwich"], 0, "Use a before the consonant sound in sandwich."],
+            ["How ___ apples do you need?", ["many", "much", "old"], 0, "Use how many with countable plural nouns."],
+            ["How ___ milk do you want?", ["much", "many", "often"], 0, "Use how much with uncountable nouns."],
+            ["Choose the correct question about eggs.", ["How many eggs do you want?", "How much eggs do you want?", "How often eggs do you want?"], 0, "Eggs are countable, so use how many."],
+            ["Choose the correct question about rice.", ["How much rice do you want?", "How many rice do you want?", "How old rice do you want?"], 0, "Rice is uncountable, so use how much."],
+            ["Choose the correct question about one sandwich price.", ["How much is the sandwich?", "How many is the sandwich?", "How much are the sandwich?"], 0, "Use How much is it? for the price of one item."],
+            ["Choose the correct question about two apples' price.", ["How much are the apples?", "How much is the apples?", "How many are the apples?"], 0, "Use are with the plural noun apples."],
+            ["Choose the polite request.", ["Can I have some water, please?", "Give water now.", "Water for me."], 0, "Can I have… please? is a polite request."],
+            ["Complete: I'd ___ a sandwich, please.", ["like", "likes", "liking"], 0, "The expression is I'd like."],
+            ["What does Anything else? mean in a café?", ["Would you like something more?", "What is your name?", "Where do you live?"], 0, "The server asks if the customer wants another item."],
+            ["What does Here you are mean when serving a customer?", ["This is the item or payment.", "The café is closed.", "The price is too high."], 0, "Here you are is said when giving something to someone."],
+            ["Choose the correct reply to Thank you.", ["You're welcome.", "Good morning yesterday.", "How much?"], 0, "You're welcome is a polite reply to Thank you."],
+            ["Choose the correct spelling of 13.", ["thirteen", "thirty", "three"], 0, "Thirteen is 13."],
+            ["Choose the correct spelling of 30.", ["thirty", "thirteen", "three"], 0, "Thirty is 30."],
+            ["Choose the correct spelling of 15.", ["fifteen", "fifty", "five"], 0, "Fifteen is 15."],
+            ["Choose the correct spelling of 50.", ["fifty", "fifteen", "five"], 0, "Fifty is 50."],
+            ["In the Café Sol menu, how much is coffee?", ["three dollars", "two dollars", "five dollars"], 0, "The Café Sol menu says coffee costs three dollars."],
+            ["In the Café Sol menu, how much is tea?", ["two dollars", "three dollars", "five dollars"], 0, "The Café Sol menu says tea costs two dollars."],
+            ["In the Café Sol menu, how much is a cheese sandwich?", ["five dollars", "three dollars", "free"], 0, "The Café Sol menu says a cheese sandwich costs five dollars."],
+            ["In the Café Sol menu, what is free?", ["water", "coffee", "a sandwich"], 0, "The Café Sol menu says water is free."],
+            ["A coffee costs $3 and a sandwich costs $5. Water is free. What is the total?", ["eight dollars", "seven dollars fifty", "ten dollars"], 0, "Three plus five is eight; free water adds no cost."],
+            ["In The Green Café reading, what time does the café open?", ["seven in the morning", "nine at night", "twelve at noon"], 0, "The reading says the café opens at seven in the morning."],
+            ["In The Green Café reading, how much is a cup of coffee?", ["three dollars", "two dollars", "five dollars"], 0, "The reading says a cup of coffee costs three dollars."],
+            ["In The Green Café reading, how much is the soup?", ["four dollars fifty", "three dollars", "five dollars"], 0, "The reading says soup costs four dollars fifty."],
+            ["In The Green Café reading, when is the café busy?", ["on Saturdays", "on Mondays only", "every night"], 0, "The reading says the café is busy on Saturdays."],
+            ["Which phrase is correct for an uncountable drink?", ["some apple juice", "an apple juice", "many apple juice"], 0, "Apple juice is uncountable in this general expression."],
+            ["Which phrase is correct for one serving of coffee?", ["a cup of coffee", "a coffee of cup", "some cup coffees"], 0, "A cup of coffee counts the container or serving."],
+            ["Choose the correct sentence.", ["I'd like an orange, please.", "I'd like a orange, please.", "I'd like some orange, please."], 0, "Orange begins with a vowel sound, so use an."],
+            ["Choose the correct sentence.", ["How much is it?", "How many is it?", "How much it is?"], 0, "How much is it? is the correct price question."],
+            ["Choose the correct sentence.", ["Can I have a tea, please?", "Can I have an tea, please?", "Can I have many tea, please?"], 0, "A tea can mean one serving; use a before the consonant sound."],
+            ["Choose the correct sentence.", ["There are some apples.", "There is some apples.", "There are an apples."], 0, "Use there are with the plural noun apples."],
+            ["Which menu question is polite?", ["Can I see the menu, please?", "Give menu.", "Menu now."], 0, "Can I… please? is a polite request."],
+            ["Complete: I ___ some rice for lunch.", ["have", "has", "having"], 0, "Use have with I."],
+            ["Complete: Can I have ___ eggs, please?", ["some", "an", "a"], 0, "Use some with plural countable nouns in this request."],
+            ["Complete: How much ___ the apples?", ["are", "is", "am"], 0, "Apples is plural, so use are."],
+            ["Complete: The coffee is three dollars and the tea is two dollars. The total is ___ dollars.", ["five"], 0, "Three plus two is five.", "shortanswer"],
+            ["Complete: One apple; two ___.", ["apples"], 0, "Add -s to make the regular plural.", "shortanswer"],
+            ["Complete: I would like ___ egg, please.", ["an"], 0, "Use an before egg.", "shortanswer"],
+            ["Complete: Can I have ___ water, please?", ["some"], 0, "Use some with uncountable water.", "shortanswer"],
+            ["Complete: How ___ bananas do you need?", ["many"], 0, "Use how many with countable plural nouns.", "shortanswer"],
+            ["Complete: How ___ milk do you want?", ["much"], 0, "Use how much with uncountable nouns.", "shortanswer"],
+            ["Complete: A cup of coffee costs three ___.", ["dollars"], 0, "Dollars is the plural currency word after three.", "shortanswer"],
+            ["Complete: Thank you. — You're ___.", ["welcome"], 0, "You're welcome is a polite response.", "shortanswer"],
+            ["Write 30 in English.", ["thirty"], 0, "Thirty is the correct spelling of 30.", "shortanswer"],
+            ["Complete: I'd ___ a sandwich, please.", ["like"], 0, "The expression is I'd like.", "shortanswer"],
+            ["Complete: The water is ___. It costs nothing.", ["free"], 0, "Free means that there is no cost.", "shortanswer"],
+        ],
+        'final' => [
+            ["Which word is a vegetable?", ["carrot", "banana", "milk"], 0, "A carrot is a vegetable."],
+            ["Which meal is usually eaten in the evening?", ["dinner", "breakfast", "snack"], 0, "Dinner is the evening meal."],
+            ["Choose the correct phrase.", ["some rice", "a rice", "many rice"], 0, "Rice is uncountable in this use."],
+            ["Choose the correct phrase.", ["an apple", "a apple", "some apple"], 0, "Use an before the vowel sound in apple."],
+            ["Choose the correct phrase.", ["a sandwich", "an sandwich", "some sandwich"], 0, "Use a before the consonant sound in sandwich."],
+            ["Complete: Can I have ___ juice, please?", ["some", "a", "an"], 0, "Use some with an uncountable noun."],
+            ["How ___ eggs do we need?", ["many", "much", "old"], 0, "Use how many with countable plural nouns."],
+            ["How ___ bread do you want?", ["much", "many", "often"], 0, "Use how much with uncountable nouns."],
+            ["Choose the correct price question.", ["How much is the tea?", "How many is the tea?", "How much the tea is?"], 0, "Use How much is…? to ask for a price."],
+            ["Choose the polite request.", ["I'd like a coffee, please.", "Coffee now.", "Give me coffee."], 0, "I'd like… please is a polite request."],
+            ["What does Anything else? ask?", ["Do you want another item?", "Where is the café?", "What time is it?"], 0, "The server asks whether the customer wants more."],
+            ["How much is the cheese sandwich on the Café Sol menu?", ["five dollars", "three dollars", "free"], 0, "The menu lists the sandwich at five dollars."],
+            ["What is free on the Café Sol menu?", ["water", "tea", "coffee"], 0, "Water is free on the menu."],
+            ["A coffee costs $3, a sandwich costs $5 and water is free. What is the total?", ["eight dollars", "seven dollars fifty", "nine dollars"], 0, "Three plus five plus zero equals eight."],
+            ["Which number is thirty?", ["30", "13", "15"], 0, "Thirty is 30; thirteen is 13."],
+            ["In The Green Café reading, how much is a cheese sandwich?", ["five dollars", "three dollars", "two dollars"], 0, "The reading says a cheese sandwich costs five dollars."],
+            ["In The Green Café reading, when is the café busy?", ["on Saturdays", "on Sundays only", "on Tuesday mornings"], 0, "The reading says the café is busy on Saturdays."],
+            ["Which sentence is correct?", ["There are some apples.", "There is some apples.", "There are an apples."], 0, "Use there are with a plural countable noun."],
+            ["Choose the correct phrase for one serving of water.", ["a glass of water", "a water of glass", "a glass waters"], 0, "A glass of water counts the container."],
+            ["Choose the correct reply to Thank you.", ["You're welcome.", "How many?", "Good night yesterday."], 0, "You're welcome is the natural polite response."],
+        ],
+    ];
+}
+
+/**
+ * Ensure the A1.4 supplementary quizzes without rebuilding any existing attempts.
+ * These quizzes do not alter the existing A1 level completion criteria.
+ */
+function udo_english_a1_build_a14_assessments(stdClass $course): array {
+    global $DB, $USER;
+
+    if (!function_exists('udo_english_a1_build_one_quiz')) {
+        throw new coding_exception('The shared Moodle quiz builder is not loaded for A1.4.');
+    }
+
+    $sets = udo_english_a1_a14_question_sets();
+    $specs = [
+        'practice' => [
+            'idnumber' => 'UDO-ENG-A1-A14-Q-PRACTICE',
+            'name' => 'A1.4 — Banco de práctica (50 preguntas + 10 respuestas breves)',
+            'intro' => '<p>Práctica formativa de Food and shopping. Incluye 50 preguntas de selección múltiple y 10 respuestas breves sobre alimentos, bebidas, cantidades, peticiones corteses, números y precios. No sustituye la evaluación integral del nivel A1.</p>',
+            'passmark' => null,
+            'perpage' => 5,
+        ],
+        'final' => [
+            'idnumber' => 'UDO-ENG-A1-A14-Q-FINAL',
+            'name' => 'A1.4 — Evaluación objetiva complementaria (20 preguntas)',
+            'intro' => '<p>Evaluación escrita complementaria de Food and shopping. La referencia provisional de pilotaje es 80/100 (16 de 20). Esta prueba no mide por sí sola Listening, Speaking ni el dominio integral del nivel A1. Los umbrales requieren calibración y aprobación académica.</p>',
+            'passmark' => 80,
+            'perpage' => 5,
+        ],
+    ];
+
+    $previoususer = $USER;
+    $USER = get_admin();
+    $results = [];
+    try {
+        foreach ($specs as $key => $spec) {
+            $questions = $sets[$key];
+            $existingcm = $DB->get_record('course_modules', [
+                'course' => $course->id,
+                'idnumber' => $spec['idnumber'],
+            ], 'id,instance', IGNORE_MISSING);
+
+            if ($existingcm) {
+                // Never rebuild a quiz that may contain real student attempts.
+                $existingquiz = $DB->get_record('quiz', ['id' => $existingcm->instance], 'id', MUST_EXIST);
+                $actual = (int)$DB->count_records('quiz_slots', ['quizid' => $existingquiz->id]);
+                if ($actual !== count($questions)) {
+                    throw new coding_exception(
+                        'A1.4 quiz ' . $spec['idnumber'] . ' has ' . $actual
+                        . ' questions; expected ' . count($questions)
+                        . '. Existing attempts and slots were not changed.'
+                    );
+                }
+                $results[$key] = ['cmid' => (int)$existingcm->id, 'questions' => $actual, 'created' => false];
+                continue;
+            }
+
+            $built = udo_english_a1_build_one_quiz(
+                $course,
+                4,
+                $spec['idnumber'],
+                $spec['name'],
+                $spec['intro'],
+                $questions,
+                $spec['passmark'],
+                $spec['perpage']
+            );
+            if ((int)$built['questions'] !== count($questions)) {
+                throw new coding_exception(
+                    'A1.4 quiz ' . $spec['idnumber'] . ' imported '
+                    . $built['questions'] . ' questions; expected ' . count($questions)
+                    . '. Do not publish this activity until the question bank is repaired.'
+                );
+            }
+            $results[$key] = ['cmid' => (int)$built['cmid'], 'questions' => (int)$built['questions'], 'created' => true];
+            mtrace('udo: A1.4 ' . $key . ' quiz ready; questions=' . $built['questions']
+                . '; pass=' . ($spec['passmark'] === null ? 'attempt recorded' : $spec['passmark'] . '%') . '.');
+        }
+    } finally {
+        $USER = $previoususer;
+    }
+
+    rebuild_course_cache($course->id, true);
+    return $results;
+}
