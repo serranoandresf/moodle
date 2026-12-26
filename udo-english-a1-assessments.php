@@ -735,7 +735,6 @@ function udo_english_a1_a13_question_sets(): array {
             ["Does Mia work on Saturday?", ["No, she doesn't.", "Yes, she does.", "The dialogue does not say."], 0, "Mia says she does not work on Saturday."],
             ["Where does Mia's brother work?", ["in a hotel", "in a school", "in a library"], 0, "The dialogue says her brother works in a hotel."],
             ["Choose the correct routine sentence.", ["He goes to bed at ten.", "He go to bed at ten.", "He going to bed at ten."], 0, "Use goes with he."],
-            ["Choose the correct sentence about a weekly habit.", ["We often study together.", "We often studies together.", "We often studying together."], 0, "Use the base form with we."],
             ["Complete: I ___ (get up) at six.", ["get up"], 0, "Use the base form with I.", "shortanswer"],
             ["Complete: She ___ (study) English every day.", ["studies"], 0, "Change consonant + y to -ies.", "shortanswer"],
             ["Complete: They ___ breakfast at seven.", ["have"], 0, "Use have with they.", "shortanswer"],
