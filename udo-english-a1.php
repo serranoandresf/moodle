@@ -2771,6 +2771,15 @@ try {
 }
 
 try {
+    $a11assessmentresult = udo_english_a1_build_a11_assessments($englishcourse);
+    mtrace('udo: A1.1 supplementary quizzes ensured; practice=' . $a11assessmentresult['practice']['questions']
+        . '; final=' . $a11assessmentresult['final']['questions'] . '.');
+} catch (Throwable $e) {
+    mtrace('udo: A1.1 assessment builder failed safely: ' . get_class($e) . ': ' . $e->getMessage());
+    mtrace($e->getTraceAsString());
+}
+
+try {
     $a12assessmentresult = udo_english_a1_build_a12_assessments($englishcourse);
     mtrace('udo: A1.2 source-aligned quizzes ensured; practice=' . $a12assessmentresult['practice']['questions']
         . '; final=' . $a12assessmentresult['final']['questions'] . '.');
