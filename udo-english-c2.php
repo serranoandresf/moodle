@@ -20,7 +20,7 @@ function udo_english_c2_unit_pages(): array {
 <li><strong>Unit 36 — Specialised texts and exam mastery:</strong> textos densos de investigación, economía y derecho; estructuras nominales complejas y cláusulas participiales.</li>
 </ol>
 <h3>Cómo estudiar</h3><ol><li>Aprende las palabras por connotación, colocación y registro; registra por qué un sinónimo no siempre es intercambiable.</li><li>Escucha los audios a velocidad normal y observa sarcasmo, ironía, intención y matices de tono.</li><li>Lee textos extensos y especializados; distingue afirmaciones, inferencias y reservas.</li><li>Practica paráfrasis a nivel de oración y párrafo sin cambiar datos ni postura del autor.</li><li>Completa el cuestionario y la tarea Writing; practica Speaking en voz alta y con retroalimentación docente al final.</li></ol>
-<h3>Evaluación</h3><p>El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking. La prueba de logro EX-C2-1 tiene 45 minutos de referencia: Listening (8), Reading (10), lenguaje y datos (8), Writing (14) y Speaking (5). Hay además un simulacro independiente EX-C2-2 con tareas de escritura y TOEFL. La rúbrica y los umbrales son pilotos académicos; no se emite certificado oficial ni se garantiza puntuación de un examen externo.</p>
+<h3>Evaluación</h3><p>El documento curricular define EX-C2-1 en 45 minutos: Listening (8), Reading (10), Language/data (8), Writing (14) y Speaking (5). En esta instalación, el cuestionario objetivo disponible es solo una práctica provisional: su banco de 15 preguntas no coincide aún con el GIFT fuente, que contiene Q05–Q15. Q01–Q04 requieren los audios AU01/AU02; el paquete no los incluye como archivos de audio y deben grabarse, aprobarse e importarse. Los audios que hoy se adjuntan en Moodle son diálogos sintéticos sobre un tren y un panel de revisión; no reproducen AU01 (planificación de una presentación sobre lenguaje claro en documentos legales) ni AU02 (clase sobre el efecto placebo). El reproductor permite repetición y no existe aprobación editorial. Hasta completar banco, audios y aceptación académica, esta práctica no es un examen estandarizado y no acredita Listening ni una decisión formal de nivel. La tarea final de Writing conserva la fuente sobre resiliencia de los jóvenes. Speaking final se ofrece en formato asincrónico como una grabación de aproximadamente cinco minutos: decisión sobre cómo asignar un presupuesto limitado a servicios públicos, considerando costes de oportunidad, efectos en distintos grupos y evidencia que puede hacerte revisar la recomendación. El docente escucha el audio y lo califica mediante rúbrica; la carga no aprueba por sí sola. Esta propuesta adapta el estímulo a la modalidad asincrónica y su equivalencia con la tarea fuente debe ratificarse académicamente antes de decisiones formales. EX-C2-2 es un simulacro separado. El curso puede emitir un certificado institucional de finalización solo tras todos los requisitos y la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.</p>
 HTML
         ],
         1 => [
@@ -255,6 +255,33 @@ function udo_english_c2_ensure_page(stdClass $course, int $section, array $page)
         'idnumber' => $page['idnumber'],
     ], '*', IGNORE_MISSING);
     if ($cm) {
+        udo_english_a1_ensure_lesson_view_completion($course, $cm);
+        if ($page['idnumber'] === 'UDO-ENG-C2-GUIDE') {
+            $existingpage = $DB->get_record('page', ['id' => $cm->instance], '*', IGNORE_MISSING);
+            if ($existingpage && udo_english_a1_open_course_has_historical_evidence($course)) {
+                mtrace('udo: HOLD REVIEW — historical C2 guide page content preserved; copy migration requires a versioned page; page=' . $page['idnumber'] . '.');
+            } else if ($existingpage) {
+                $newguidecopy = 'El documento curricular define EX-C2-1 en 45 minutos: Listening (8), Reading (10), Language/data (8), Writing (14) y Speaking (5). En esta instalación, el cuestionario objetivo disponible es solo una práctica provisional: su banco de 15 preguntas no coincide aún con el GIFT fuente, que contiene Q05–Q15. Q01–Q04 requieren los audios AU01/AU02; el paquete no los incluye como archivos de audio y deben grabarse, aprobarse e importarse. Los audios que hoy se adjuntan en Moodle son diálogos sintéticos sobre un tren y un panel de revisión; no reproducen AU01 (planificación de una presentación sobre lenguaje claro en documentos legales) ni AU02 (clase sobre el efecto placebo). El reproductor permite repetición y no existe aprobación editorial. Hasta completar banco, audios y aceptación académica, esta práctica no es un examen estandarizado y no acredita Listening ni una decisión formal de nivel. La tarea final de Writing conserva la fuente sobre resiliencia de los jóvenes. Speaking final se ofrece en formato asincrónico como una grabación de aproximadamente cinco minutos: decisión sobre cómo asignar un presupuesto limitado a servicios públicos, considerando costes de oportunidad, efectos en distintos grupos y evidencia que puede hacerte revisar la recomendación. El docente escucha el audio y lo califica mediante rúbrica; la carga no aprueba por sí sola. Esta propuesta adapta el estímulo a la modalidad asincrónica y su equivalencia con la tarea fuente debe ratificarse académicamente antes de decisiones formales. EX-C2-2 es un simulacro separado. El curso puede emitir una constancia institucional de finalización solo tras todos los requisitos y la aprobación académica final; no es una certificación oficial MCER/CEFR, IELTS ni TOEFL.';
+                $updatedcontent = preg_replace(
+                    '/<p>(?:El nivel incluye seis cuestionarios de unidad, tareas Writing con rúbricas C2 y prácticas Speaking|El documento curricular define EX-C2-1 en 45 minutos)\\..*?<\\/p>/s',
+                    '<p>' . $newguidecopy . '</p>',
+                    (string)$existingpage->content,
+                    -1,
+                    $paragraphsreplaced
+                );
+                if ($paragraphsreplaced > 1) {
+                    throw new coding_exception('Unexpected duplicate legacy C2 guide assessment paragraphs.');
+                }
+                if ($updatedcontent !== (string)$existingpage->content) {
+                    $existingpage->content = $updatedcontent;
+                    $existingpage->contentformat = FORMAT_HTML;
+                    $existingpage->revision = (int)$existingpage->revision + 1;
+                    $existingpage->timemodified = time();
+                    $DB->update_record('page', $existingpage);
+                    rebuild_course_cache($course->id, true);
+                }
+            }
+        }
         return false;
     }
 
@@ -276,7 +303,7 @@ function udo_english_c2_ensure_page(stdClass $course, int $section, array $page)
         'legacyfiles' => 0,
         'visible' => 1,
         'visibleoncoursepage' => 1,
-        'completion' => COMPLETION_VIEWED,
+        'completion' => COMPLETION_TRACKING_AUTOMATIC,
         'completionview' => 1,
         'completionexpected' => 0,
         'cmidnumber' => $page['idnumber'],
@@ -328,6 +355,20 @@ function udo_english_c2_attach_unit_audio(stdClass $course): array {
             continue;
         }
         $context = context_module::instance((int)$cm->id);
+        $marker = '<!-- UDO_C2_AUDIO_U' . sprintf('%02d', $unit) . ' -->';
+        if (udo_english_a1_page_has_historical_evidence($course, $cm)) {
+            $storedhistoricalfile = $fs->get_file($context->id, 'mod_page', 'content', 0, '/', $item['filename']);
+            $expectedfilename = s($item['filename']);
+            if (!str_contains((string)$page->content, $marker)
+                    || !str_contains((string)$page->content, '<source src="@@PLUGINFILE@@/' . $expectedfilename . '"')
+                    || !str_contains((string)$page->content, '<a href="@@PLUGINFILE@@/' . $expectedfilename . '">')
+                    || !$storedhistoricalfile
+                    || $storedhistoricalfile->is_directory()) {
+                mtrace('udo: HOLD REVIEW — historical C2 lesson page preserved; missing audio/content requires a versioned page migration; unit=' . $unit . '.');
+                $skipped++;
+            }
+            continue;
+        }
         if (!$fs->get_file($context->id, 'mod_page', 'content', 0, '/', $item['filename'])) {
             $fs->create_file_from_pathname([
                 'contextid' => $context->id,
@@ -339,7 +380,6 @@ function udo_english_c2_attach_unit_audio(stdClass $course): array {
             ], $source);
             $created++;
         }
-        $marker = '<!-- UDO_C2_AUDIO_U' . sprintf('%02d', $unit) . ' -->';
         if (!str_contains((string)$page->content, $marker)) {
             $filename = s($item['filename']);
             $audiohtml = $marker
@@ -466,6 +506,9 @@ function udo_english_c2_attach_question_audio(
 ): void {
     global $CFG, $DB;
     require_once($CFG->dirroot . '/lib/filelib.php');
+    if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'C2 Listening audio')) {
+        return;
+    }
     $source = '/usr/local/share/udo-audio/' . $filename;
     if (!is_readable($source) || filesize($source) < 1000) {
         throw new moodle_exception('C2 listening audio is missing or invalid: ' . $filename);
@@ -491,11 +534,14 @@ function udo_english_c2_attach_question_audio(
         $DB->update_record('question', $question);
     }
 }
-function udo_english_c2_attach_final_reading(int $questionid): void {
+function udo_english_c2_attach_final_reading(int $cmid, int $questionid): void {
     global $DB;
     $question=$DB->get_record('question',['id'=>$questionid],'*',MUST_EXIST);
     $marker='<!-- UDO_C2_ACHIEVEMENT_READING -->';
     if(!str_contains((string)$question->questiontext,$marker)) {
+        if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'C2 Reading passage')) {
+            return;
+        }
         $html=$marker
             . '<section><h3>Reading — Reconsidering access to museum collections</h3>'
             . '<p><strong>Paragraph A.</strong> Museums have traditionally treated conservation and public access as competing aims. Fragile objects require stable conditions, restricted light and careful handling, while visitors understandably expect to see the collections for which institutions are responsible.</p>'
@@ -513,12 +559,15 @@ function udo_english_c2_attach_final_reading(int $questionid): void {
         $DB->update_record('question',$question);
     }
 }
-function udo_english_c2_attach_final_language_heading(int $questionid): void {
+function udo_english_c2_attach_final_language_heading(int $cmid, int $questionid): void {
     global $DB;
 
     $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
     $marker = '<!-- UDO_C2_ACHIEVEMENT_LANGUAGE -->';
     if (!str_contains((string)$question->questiontext, $marker)) {
+        if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'C2 Language heading')) {
+            return;
+        }
         $html = $marker
             . '<section class="udo-c2-achievement-language">'
             . '<h3>Language use — Grammar and everyday English</h3>'
@@ -543,6 +592,23 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
     $getcm = static function(string $idnumber) use ($DB,$course): stdClass {
         return $DB->get_record('course_modules',['course'=>$course->id,'idnumber'=>$idnumber],'*',MUST_EXIST);
     };
+    $guidecm=$getcm('UDO-ENG-C2-GUIDE');
+    $guidepage=$DB->get_record('page',['id'=>$guidecm->instance],'*',MUST_EXIST);
+    $assert('C2 guide discloses provisional objective bank, missing source audio and final task alignment',
+        str_contains((string)$guidepage->content,'práctica provisional')
+        && str_contains((string)$guidepage->content,'GIFT fuente')
+        && str_contains((string)$guidepage->content,'AU01/AU02')
+        && str_contains((string)$guidepage->content,'resiliencia de los jóvenes')
+        && str_contains((string)$guidepage->content,'presupuesto limitado')
+        && str_contains((string)$guidepage->content,'costes de oportunidad')
+        && str_contains((string)$guidepage->content,'equivalencia con la tarea fuente debe ratificarse académicamente')
+        && str_contains((string)$guidepage->content,'EX-C2-1 en 45 minutos')
+        && str_contains((string)$guidepage->content,'Reading (10)')
+        && str_contains((string)$guidepage->content,'Language/data (8)')
+        && str_contains((string)$guidepage->content,'Writing (14)')
+        && str_contains((string)$guidepage->content,'Speaking (5)')
+        && str_contains((string)$guidepage->content,'no acredita Listening')
+        && str_contains((string)$guidepage->content,'no es una certificación oficial MCER/CEFR, IELTS ni TOEFL'));
     $rubricready = static function(int $cmid): bool {
         $manager = get_grading_manager(context_module::instance($cmid),'mod_assign','submissions');
         return (bool)$manager->get_controller('rubric')->get_definition(true);
@@ -558,10 +624,13 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
         foreach($required as $id) if(!in_array((int)$id,$actual,true)) return false;
         return true;
     };
-    $pluginvalue=static function(int $assignmentid,string $plugin) use ($DB): string {
-        return (string)$DB->get_field('assign_plugin_config','value',[
-            'assignment'=>$assignmentid,'subtype'=>'assignsubmission','plugin'=>$plugin,'name'=>'enabled',
-        ],IGNORE_MISSING);
+    $pluginvalue = static function(int $assignmentid, string $plugin, string $name = 'enabled') use ($DB): string {
+        return (string)$DB->get_field('assign_plugin_config', 'value', [
+            'assignment' => $assignmentid,
+            'subtype' => 'assignsubmission',
+            'plugin' => $plugin,
+            'name' => $name,
+        ], IGNORE_MISSING);
     };
 
     $assert('course is the separate UDO C2 pilot',(string)$course->idnumber==='UDO-ENG-C2');
@@ -601,11 +670,11 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
         $unitquizcmids[$unit]=(int)$quizcm->id;$allcoursecmids[]=(int)$quizcm->id;
 
         $writingcm=$getcm('UDO-ENG-C2-U'.$unitid.'-WRITING');
+        // The post-build quality gate switches completion from receipt to teacher-awarded grade.
         $writing=$DB->get_record('assign',['id'=>$writingcm->instance],'*',MUST_EXIST);
         $assert('unit '.$unit.' Writing accepts online text only',
             $pluginvalue((int)$writing->id,'onlinetext')==='1'
-            && $pluginvalue((int)$writing->id,'file')==='0'
-            && (int)$writing->completionsubmit===1);
+            && $pluginvalue((int)$writing->id,'file')==='0');
         $assert('unit '.$unit.' has active C2 rubric',$rubricready((int)$writingcm->id));
         $unitwritingcmids[$unit]=(int)$writingcm->id;$allcoursecmids[]=(int)$writingcm->id;
 
@@ -626,10 +695,18 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
     $finalcm=$getcm('UDO-ENG-C2-Q-ACHIEVEMENT');
     $finalquiz=$DB->get_record('quiz',['id'=>$finalcm->instance],'*',MUST_EXIST);
     $assert('C2 achievement quiz has 15 objective questions',(int)$DB->count_records('quiz_slots',['quizid'=>$finalquiz->id])===15);
-    $assert('C2 achievement quiz is 28 minutes, one page and unlimited attempts',
-        (int)$finalquiz->timelimit===1680 && (int)$finalquiz->questionsperpage===0 && (int)$finalquiz->attempts===0);
-    $assert('C2 objective capstone completes on attempt, not an unapproved pass grade',
-        (int)$finalquiz->completionminattempts===1 && $finalcm->completiongradeitemnumber===null && (int)$finalcm->completionpassgrade===0);
+    $assert('C2 objective quiz is visibly provisional until source bank and audio alignment',
+        str_contains((string)$finalquiz->name,'provisional')
+        && str_contains((string)$finalquiz->intro,'NO ES EX-C2-1 ESTANDARIZADA')
+        && str_contains((string)$finalquiz->intro,'no acredita Listening')
+        && str_contains((string)$finalquiz->intro,'tren y un panel de revisión'));
+    $objectiveattemptcount=$DB->count_records('quiz_attempts',['quiz'=>$finalquiz->id]);
+    $assert('C2 objective time limit is 26 minutes before any attempt; historical attempts are preserved',
+        $objectiveattemptcount>0 || (int)$finalquiz->timelimit===26*60);
+    $historicalattempts=$DB->count_records('quiz_attempts',['quiz'=>$finalquiz->id]);
+    $assert('C2 completion defaults apply before first use; existing completion policy is preserved',
+        $historicalattempts>0 || ((int)$finalquiz->completionminattempts===1
+            && $finalcm->completiongradeitemnumber===null && (int)$finalcm->completionpassgrade===0));
 
     $question=static function(string $name) use ($DB,$build): stdClass {
         return $DB->get_record_sql(
@@ -671,30 +748,61 @@ function udo_english_c2_verify_integrity(stdClass $course, array $build): array 
 
     $finalwritingcm=$getcm('UDO-ENG-C2-FINAL-WRITING');
     $finalwriting=$DB->get_record('assign',['id'=>$finalwritingcm->instance],'*',MUST_EXIST);
-    $assert('final Writing accepts online text only',
-        $pluginvalue((int)$finalwriting->id,'onlinetext')==='1'
-        && $pluginvalue((int)$finalwriting->id,'file')==='0'
-        && (int)$finalwriting->nosubmissions===0);
-    $assert('final Writing has active C2 rubric and grading completion',
-        $rubricready((int)$finalwritingcm->id) && $finalwritingcm->completiongradeitemnumber!==null);
+    $writinghistory = udo_english_a1_cm_has_historical_evidence($finalwritingcm);
+    $assert('final Writing accepts online text for new cohorts; historical task mode is preserved',
+        $writinghistory || ($pluginvalue((int)$finalwriting->id,'onlinetext')==='1'
+            && $pluginvalue((int)$finalwriting->id,'file')==='0'
+            && (int)$finalwriting->nosubmissions===0));
+    $assert('C2 source Writing task is applied before first evidence; historic task text is preserved',
+        $writinghistory || (str_contains((string)$finalwriting->intro,'C2 achievement task')
+            && str_contains((string)$finalwriting->intro,'al menos 200 palabras')
+            && str_contains((string)$finalwriting->intro,'less resilient than earlier generations')
+            && str_contains((string)$finalwriting->intro,'14 min')
+            && !str_contains((string)$finalwriting->intro,'public libraries are no longer necessary')));
+    $assert('final Writing has an active rubric; historical completion policy is preserved',
+        $rubricready((int)$finalwritingcm->id)
+        && ($writinghistory || $finalwritingcm->completiongradeitemnumber!==null));
     $assert('final Writing waits for all unit evidence and objective quiz',
         $hasrequirements((int)$finalwritingcm->id,array_merge($core,[(int)$finalcm->id])));
 
     $finalspeakingcm=$getcm('UDO-ENG-C2-FINAL-SPEAKING');
     $finalspeaking=$DB->get_record('assign',['id'=>$finalspeakingcm->instance],'*',MUST_EXIST);
-    $assert('final Speaking is teacher observed without text or file uploads',
-        (int)$finalspeaking->nosubmissions===1
+    $speakinghistory = udo_english_a1_cm_has_historical_evidence($finalspeakingcm);
+    $speakingfiles=$pluginvalue((int)$finalspeaking->id,'file','maxfilesubmissions');
+    $speakingtypes=$pluginvalue((int)$finalspeaking->id,'file','filetypeslist');
+    $speakingsize=$pluginvalue((int)$finalspeaking->id,'file','maxsubmissionsizebytes');
+    $asyncspeaking=(int)$finalspeaking->nosubmissions===0
         && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
-        && $pluginvalue((int)$finalspeaking->id,'file')==='0');
-    $assert('final Speaking has active C2 rubric and grading completion',
-        $rubricready((int)$finalspeakingcm->id) && $finalspeakingcm->completiongradeitemnumber!==null);
+        && $pluginvalue((int)$finalspeaking->id,'file')==='1'
+        && $speakingfiles==='1' && $speakingtypes==='.mp3,.m4a,.ogg'
+        && (int)$speakingsize>0 && (int)$speakingsize<=10*1024*1024;
+    if(!$speakinghistory && $asyncspeaking)$asyncspeaking=$speakingsize===(string)udo_english_a1_speaking_file_limit_bytes($course);
+    $legacyspeaking=(int)$finalspeaking->nosubmissions===1
+        && $pluginvalue((int)$finalspeaking->id,'onlinetext')==='0'
+        && $pluginvalue((int)$finalspeaking->id,'file')==='0';
+    $assert('final Speaking accepts one audio file for new cohorts; historical task modality is preserved',
+        $speakinghistory?($asyncspeaking||$legacyspeaking):$asyncspeaking);
+    $assert('C2 asynchronous Speaking task matches the source budget decision and requires teacher review',
+        $speakinghistory || (str_contains((string)$finalspeaking->intro,'C2 asynchronous audio assessment')
+            && str_contains((string)$finalspeaking->intro,'presupuesto limitado')
+            && str_contains((string)$finalspeaking->intro,'costes de oportunidad')
+            && str_contains((string)$finalspeaking->intro,'evidencia adicional podría hacerte revisar tu postura')
+            && str_contains((string)$finalspeaking->intro,'El docente escuchará el archivo')
+            && str_contains((string)$finalspeaking->intro,'No se requiere una sesión en directo')
+            && str_contains((string)$finalspeaking->intro,'La entrega no equivale por sí sola a aprobación')));
+    $assert('final Speaking has an active rubric; historical completion policy is preserved',
+        $rubricready((int)$finalspeakingcm->id)
+        && ($speakinghistory || $finalspeakingcm->completiongradeitemnumber!==null));
     $assert('final Speaking waits for final Writing grading',
         $hasrequirements((int)$finalspeakingcm->id,array_merge($core,[(int)$finalcm->id,(int)$finalwritingcm->id])));
 
     $allcoursecmids=array_merge($allcoursecmids,[(int)$finalcm->id,(int)$finalwritingcm->id,(int)$finalspeakingcm->id]);
     foreach($allcoursecmids as $cmid) {
-        $assert('C2 activity has course completion criterion '.$cmid,
-            (bool)completion_criteria_activity::fetch(['course'=>$course->id,'moduleinstance'=>$cmid]));
+        $criterion=completion_criteria_activity::fetch(['course'=>$course->id,'moduleinstance'=>$cmid]);
+        $activitycm=$DB->get_record('course_modules',['id'=>$cmid],'*',MUST_EXIST);
+        $historicalactivity=udo_english_a1_cm_has_historical_evidence($activitycm);
+        $assert('C2 activity has a completion criterion or is held with historical evidence '.$cmid,
+            (bool)$criterion || $historicalactivity);
     }
     return ['passed'=>count(array_filter($checks)),'total'=>count($checks),'questiontypes'=>$typed,'checks'=>$checks];
 }
@@ -723,7 +831,7 @@ function udo_english_c2_build_course(): void {
         $course=create_course((object)[
             'category'=>$categoryid,'fullname'=>'Inglés C2 — Comunicación independiente (piloto)',
             'shortname'=>'UDO-ENG-C2','idnumber'=>'UDO-ENG-C2',
-            'summary'=>'<p>Curso piloto C2 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas C2, seis páginas Speaking y una prueba de logro de cuatro destrezas.</p><p>Writing se revisa mediante rúbrica docente y Speaking se observa en directo. Las rúbricas son provisionales; el curso no emite certificados ni acredita oficialmente nivel MCER, IELTS o TOEFL.</p>',
+            'summary'=>'<p>Curso piloto C2 con seis unidades completas, audios de práctica, seis cuestionarios, seis tareas Writing con rúbricas C2, seis páginas Speaking de práctica y una prueba de logro de cuatro destrezas.</p><p>Writing y Speaking finales requieren revisión docente. Speaking se entrega como un audio de aproximadamente cinco minutos y se califica asincrónicamente mediante rúbrica; la carga no concede aprobación automática. La consigna adaptada de Speaking y su equivalencia con la tarea fuente siguen pendientes de ratificación académica. El curso no emite certificados oficiales ni acredita nivel MCER, IELTS o TOEFL.</p>',
             'summaryformat'=>FORMAT_HTML,'format'=>'topics','numsections'=>7,
             'visible'=>1,'enablecompletion'=>1,'showcompletionconditions'=>1,
         ]);
@@ -736,6 +844,10 @@ function udo_english_c2_build_course(): void {
         if($changed){$course->timemodified=time();$DB->update_record('course',$course);}
     }
     $course=get_course($course->id);
+    udo_english_a1_open_update_course_summary_copy($course, [
+        'Writing se revisa mediante rúbrica docente y Speaking se observa en directo.'
+            => 'Writing y Speaking finales requieren revisión docente. Speaking se entrega como un audio de aproximadamente cinco minutos y se califica asincrónicamente mediante rúbrica; la carga no concede aprobación automática. La consigna adaptada de Speaking y su equivalencia con la tarea fuente siguen pendientes de ratificación académica.',
+    ]);
     course_create_sections_if_missing($course->id,[1,2,3,4,5,6,7]);
 
     // Private student-role enrolment for the site's admin; public self-registration remains disabled.
@@ -811,13 +923,23 @@ function udo_english_c2_build_course(): void {
 
         $finalquestions=udo_english_c2_final_questions();
         $final=udo_english_a1_build_one_quiz(
-            $course,7,'UDO-ENG-C2-Q-ACHIEVEMENT','Prueba de logro C2 — Listening, Reading y Language',
-            '<p>Prueba de logro C2 basada en EX-C2-1. Tiempo total de referencia: 45 minutos: Listening (10 min), Reading (10 min) y uso del idioma (8 min) en este cuestionario; Writing (12 min) y Speaking docente (5 min) en las actividades siguientes. Los dos audios aparecen en las preguntas 1 y 4; el texto de lectura y sus párrafos aparecen en la pregunta 6.</p><p>El cuestionario permite intentos de práctica y registra su realización. No constituye por sí solo una decisión oficial de nivel ni una certificación.</p>',
+            $course,7,'UDO-ENG-C2-Q-ACHIEVEMENT','Práctica objetiva C2 provisional — pendiente de EX-C2-1',
+            '<p><strong>PRÁCTICA OBJETIVA C2 PROVISIONAL — NO ES EX-C2-1 ESTANDARIZADA.</strong> Este banco de 15 preguntas aún no coincide con el GIFT fuente EX-C2-1, que contiene Q05–Q15. Q01–Q04 dependen de AU01/AU02; el paquete fuente no incluye estos archivos de audio: deben grabarse, aprobarse e importarse. Los audios que hoy se adjuntan en Moodle son diálogos sintéticos sobre un tren y un panel de revisión; no reproducen AU01 (presentación sobre lenguaje claro en documentos legales) ni AU02 (clase sobre el efecto placebo). El reproductor permite repetición y no existe aprobación editorial. Por tanto, este cuestionario no acredita Listening ni una decisión formal de nivel C2.</p><p>El blueprint fuente EX-C2-1 suma 45 minutos: Listening (8), Reading (10), Language/data (8), Writing (14) y Speaking docente (5). Esta práctica registra su realización y sirve para repaso hasta completar la alineación del banco, los audios y la aceptación académica.</p>',
             $finalquestions,null,0
         );
         if((int)$final['questions']!==15)throw new coding_exception('C2 achievement quiz must have 15 questions.');
         $quizrecord=$DB->get_record('quiz',['id'=>$final['quizid']],'*',MUST_EXIST);
-        $quizrecord->timelimit=28*60;$quizrecord->attempts=0;$quizrecord->questionsperpage=0;$quizrecord->timemodified=time();
+        $quizrecord->name='Práctica objetiva C2 provisional — pendiente de EX-C2-1';
+        $quizrecord->intro='<p><strong>PRÁCTICA OBJETIVA C2 PROVISIONAL — NO ES EX-C2-1 ESTANDARIZADA.</strong> Este banco de 15 preguntas aún no coincide con el GIFT fuente EX-C2-1, que contiene Q05–Q15. Q01–Q04 dependen de AU01/AU02; el paquete fuente no incluye estos archivos de audio: deben grabarse, aprobarse e importarse. Los audios que hoy se adjuntan en Moodle son diálogos sintéticos sobre un tren y un panel de revisión; no reproducen AU01 (presentación sobre lenguaje claro en documentos legales) ni AU02 (clase sobre el efecto placebo). El reproductor permite repetición y no existe aprobación editorial. Por tanto, este cuestionario no acredita Listening ni una decisión formal de nivel C2.</p><p>El blueprint fuente EX-C2-1 suma 45 minutos: Listening (8), Reading (10), Language/data (8), Writing (14) y Speaking docente (5). Esta práctica registra su realización y sirve para repaso hasta completar la alineación del banco, los audios y la aceptación académica.</p>';
+        $quizrecord->introformat=FORMAT_HTML;
+        $objectiveattemptcount=$DB->count_records('quiz_attempts',['quiz'=>$quizrecord->id]);
+        if($objectiveattemptcount===0) {
+            $quizrecord->timelimit=26*60;
+        } else if((int)$quizrecord->timelimit!==26*60) {
+            mtrace('udo: C2 objective quiz time limit preserved because historical attempts exist; reconcile timing only after a controlled attempt/grade migration.');
+        }
+        // Do not reset existing attempt policy, pagination, attempts, grades or question slots.
+        $quizrecord->timemodified=time();
         $DB->update_record('quiz',$quizrecord);
 
         foreach([
@@ -836,26 +958,26 @@ function udo_english_c2_build_course(): void {
              JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
              WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
             ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-C2-Q-ACHIEVEMENT_Q06'],MUST_EXIST);
-        udo_english_c2_attach_final_reading((int)$readingquestion->id);
+        udo_english_c2_attach_final_reading((int)$final['cmid'], (int)$readingquestion->id);
         $languagequestion=$DB->get_record_sql(
             "SELECT q.* FROM {question} q JOIN {question_versions} qv ON qv.questionid=q.id
              JOIN {question_bank_entries} qbe ON qbe.id=qv.questionbankentryid
              WHERE qbe.questioncategoryid=:categoryid AND qv.version=1 AND q.name=:questionname",
             ['categoryid'=>$final['categoryid'],'questionname'=>'UDO-ENG-C2-Q-ACHIEVEMENT_Q09'],MUST_EXIST);
-        udo_english_c2_attach_final_language_heading((int)$languagequestion->id);
+        udo_english_c2_attach_final_language_heading((int)$final['cmid'], (int)$languagequestion->id);
 
         $core=array_merge(array_values($quizcmids),array_values($writingcmids));
         udo_english_a1_apply_completion_restriction((int)$final['cmid'],$core);
 
         $finalwriting=udo_english_a1_ensure_final_skill_assignment(
             $course,7,'writing','UDO-ENG-C2-FINAL-WRITING','Writing — Prueba de logro C2',
-            '<h2>Writing — C2 achievement task (12 min)</h2><p>Escribe un ensayo de al menos 200 palabras: “Some people believe that public libraries are no longer necessary because information is available online. To what extent do you agree or disagree?” Usa registro formal, al menos dos expresiones de hedging, una topic sentence nominalizada y una oración hendida o una inversión. Desarrolla razones, ejemplos y una conclusión.</p><p>Entrega el texto en el editor de Moodle. El docente revisará la respuesta con la rúbrica C2 piloto y dejará comentarios. No adjuntes archivos.</p>',
+            '<h2>Writing — C2 achievement task (14 min)</h2><p><strong>Tiempo de referencia:</strong> 14 minutos. Escribe un ensayo de al menos 200 palabras sobre esta pregunta de EX-C2-1: <em>“Many people believe that young people today are less resilient than earlier generations. To what extent do you agree or disagree?”</em></p><p>Presenta una postura matizada, razones y ejemplos, y reconoce una perspectiva contraria. Usa vocabulario preciso y variado, al menos dos recursos de hedging, una paráfrasis de la pregunta y un recurso retórico controlado. Evita la repetición y las afirmaciones absolutas sin sustento.</p><p>Entrega el texto en el editor de Moodle. El docente aplicará la rúbrica piloto C2 y dejará comentarios. No adjuntes archivos.</p>',
             'C2'
         );
         udo_english_a1_apply_completion_restriction((int)$finalwriting['cmid'],array_merge($core,[(int)$final['cmid']]));
         $finalspeaking=udo_english_a1_ensure_final_skill_assignment(
-            $course,7,'speaking','UDO-ENG-C2-FINAL-SPEAKING','Speaking — Prueba oral C2 (observación docente)',
-            '<h2>Speaking — C2 live oral assessment (5 min)</h2><p>En una sesión en directo con un docente, describe un servicio público importante de tu ciudad (por ejemplo, una biblioteca, un hospital o el transporte público). Explica cómo lo utiliza la gente, qué problemas tiene y por qué importa a la comunidad. Después responde: ¿deberían los gobiernos gastar más en servicios públicos aunque suban los impuestos?</p><p>El docente observará fluidez, desarrollo, interacción, inteligibilidad, vocabulario académico, hedging, nominalización y control de estructuras C2, y registrará la rúbrica C2 y comentarios en Moodle. No se solicitan ni se aceptan archivos de voz.</p><p>La rúbrica es piloto y no constituye una certificación oficial.</p>',
+            $course,7,'speaking','UDO-ENG-C2-FINAL-SPEAKING','Speaking — Prueba oral C2 (audio asincrónico)',
+            '<h2>Speaking — C2 asynchronous audio assessment</h2><p><strong>Tiempo de referencia:</strong> 5 minutos. Una ciudad dispone de un presupuesto limitado y debe decidir entre ampliar servicios universales de biblioteca, financiar programas focalizados de alfabetización digital o combinar ambas vías. Presenta una recomendación, compara los efectos en distintos grupos, evalúa los costes de oportunidad y responde a la objeción más sólida. Concluye indicando qué evidencia adicional podría hacerte revisar tu postura.</p><p>Utiliza hedging preciso, nominalización, estructuras complejas y vocabulario académico especializado. El docente escuchará el archivo y aplicará la rúbrica C2 en Moodle, valorando fluidez, desarrollo crítico, inteligibilidad, precisión léxica y control gramatical. No se requiere una sesión en directo.</p><p>Sube un único audio MP3, M4A u OGG de máximo 10 MB; Moodle puede mostrar un límite menor según la configuración del sitio. No envíes video, transcripción ni datos sensibles. La entrega no equivale por sí sola a aprobación. La rúbrica es piloto y no constituye una certificación oficial.</p>',
             'C2'
         );
         udo_english_a1_apply_completion_restriction((int)$finalspeaking['cmid'],

@@ -17,7 +17,7 @@ RUN set -eux; \
 		| awk '/=>/ { so = $(NF-1); if (index(so, "/usr/local/") == 1) { next }; gsub("^/(usr/)?", "", so); printf "*%s\n", so }' \
 		| sort -u | xargs -r dpkg-query --search | cut -d: -f1 | sort -u | xargs -rt apt-mark manual; \
 	apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false; \
-	apt-get install -y --no-install-recommends ghostscript postgresql-client espeak-ng ffmpeg; \
+	apt-get install -y --no-install-recommends ghostscript postgresql-client espeak-ng ffmpeg util-linux; \
 	rm -rf /var/lib/apt/lists/*; \
 	php -m | grep -qx sodium; php -m | grep -qx intl
 
@@ -40,8 +40,21 @@ RUN set -eux; \
 	rm -rf /usr/local/bin/composer /tmp/composer
 COPY config.php /var/www/moodle/
 COPY plugins/ /var/www/moodle/public/
+COPY scripts/patch-customcert-automatic-issuance.php /tmp/patch-customcert-automatic-issuance.php
 # Pin the stable Moodle 5.2 Custom Certificate plugin release used for verifiable PDFs.
-RUN set -eux; mkdir -p /var/www/moodle/public/mod/customcert; curl -fLsS "https://github.com/mdjnelson/moodle-mod_customcert/archive/0bb261441e65cb020e2361aea234482f0850409e.tar.gz" | tar -xz --strip-components=1 -C /var/www/moodle/public/mod/customcert; php -l /var/www/moodle/public/mod/customcert/version.php
+# Its upstream scheduler query is patched so issueautomatically works when every
+# notification/email option is disabled, and direct issue creation checks the learner's
+# activity availability (including site-admin download requests); the patch fails closed on drift.
+RUN set -eux; \
+    mkdir -p /var/www/moodle/public/mod/customcert; \
+    curl -fLsS "https://github.com/mdjnelson/moodle-mod_customcert/archive/0bb261441e65cb020e2361aea234482f0850409e.tar.gz" | tar -xz --strip-components=1 -C /var/www/moodle/public/mod/customcert; \
+    php -l /tmp/patch-customcert-automatic-issuance.php; \
+    php /tmp/patch-customcert-automatic-issuance.php; \
+    php -l /var/www/moodle/public/mod/customcert/version.php; \
+    php -l /var/www/moodle/public/mod/customcert/classes/service/certificate_repository.php; \
+    php -l /var/www/moodle/public/mod/customcert/classes/service/certificate_issue_service.php; \
+    php -l /var/www/moodle/public/mod/customcert/classes/service/certificate_issuer_service.php; \
+    rm /tmp/patch-customcert-automatic-issuance.php
 RUN php -l /var/www/moodle/config.php
 
 # Moodle's recommended PHP settings; OPcache has to hold ~50,000 files.
@@ -71,9 +84,14 @@ COPY maintenance.html /usr/local/share/railway/
 # to the client (overwriting what the client sent). X-Forwarded-For ends in an edge
 # hop, so trusting it would log the proxy for everyone.
 RUN printf '%s\n' 'RemoteIPHeader X-Real-IP' 'RemoteIPInternalProxy 100.64.0.0/10' > /etc/apache2/conf-available/remoteip.conf; \
-	a2enmod remoteip >/dev/null; a2enconf remoteip >/dev/null
+	a2enmod remoteip status >/dev/null; a2enconf remoteip >/dev/null; \
+	grep -q 'Require local' /etc/apache2/mods-enabled/status.conf; \
+	grep -Eq '^[[:space:]]*ExtendedStatus On' /etc/apache2/mods-enabled/status.conf; \
+	apache2ctl -M | grep -q status_module; \
+	apache2ctl -t
 
 COPY --chmod=0755 moodle moodle-backup moodle-restore /usr/local/bin/
+RUN command -v flock && bash -n /usr/local/bin/moodle-restore && bash -n /usr/local/bin/moodle-backup
 COPY udo-configure.php /var/www/moodle/admin/cli/udo-configure.php
 COPY udo-english-a1.php /var/www/moodle/admin/cli/udo-english-a1.php
 COPY udo-english-a1-audio.php /var/www/moodle/admin/cli/udo-english-a1-audio.php
@@ -87,15 +105,18 @@ COPY udo-english-c1.php /var/www/moodle/admin/cli/udo-english-c1.php
 COPY udo-english-c2.php /var/www/moodle/admin/cli/udo-english-c2.php
 COPY udo-english-certificates.php /var/www/moodle/admin/cli/udo-english-certificates.php
 COPY udo-english-certification-quality.php /var/www/moodle/admin/cli/udo-english-certification-quality.php
-RUN php -l /var/www/moodle/admin/cli/udo-configure.php && php -l /var/www/moodle/admin/cli/udo-english-certificates.php && php -l /var/www/moodle/admin/cli/udo-english-a1.php && php -l /var/www/moodle/admin/cli/udo-english-a1-audio.php && php -l /var/www/moodle/admin/cli/udo-english-a1-open-assessments.php && php -l /var/www/moodle/admin/cli/udo-english-a1-assessments.php && php -l /var/www/moodle/admin/cli/udo-english-a1-final-assessment.php && php -l /var/www/moodle/admin/cli/udo-english-a2.php && php -l /var/www/moodle/admin/cli/udo-english-b1.php && php -l /var/www/moodle/admin/cli/udo-english-b2.php && php -l /var/www/moodle/admin/cli/udo-english-c1.php && php -l /var/www/moodle/admin/cli/udo-english-certification-quality.php && php -l /var/www/moodle/admin/cli/udo-english-c2.php
+COPY udo-english-additional-audio.php /var/www/moodle/admin/cli/udo-english-additional-audio.php
+RUN php -l /var/www/moodle/admin/cli/udo-configure.php && php -l /var/www/moodle/admin/cli/udo-english-certificates.php && php -l /var/www/moodle/admin/cli/udo-english-a1.php && php -l /var/www/moodle/admin/cli/udo-english-a1-audio.php && php -l /var/www/moodle/admin/cli/udo-english-a1-open-assessments.php && php -l /var/www/moodle/admin/cli/udo-english-a1-assessments.php && php -l /var/www/moodle/admin/cli/udo-english-a1-final-assessment.php && php -l /var/www/moodle/admin/cli/udo-english-a2.php && php -l /var/www/moodle/admin/cli/udo-english-b1.php && php -l /var/www/moodle/admin/cli/udo-english-b2.php && php -l /var/www/moodle/admin/cli/udo-english-c1.php && php -l /var/www/moodle/admin/cli/udo-english-certification-quality.php && php -l /var/www/moodle/admin/cli/udo-english-c2.php && php -l /var/www/moodle/admin/cli/udo-english-additional-audio.php && php -l /var/www/moodle/public/local/udogradeguard/version.php && php -l /var/www/moodle/public/local/udogradeguard/db/events.php && php -l /var/www/moodle/public/local/udogradeguard/db/access.php && php -l /var/www/moodle/public/local/udogradeguard/classes/observer.php && php -l /var/www/moodle/public/local/udogradeguard/lang/en/local_udogradeguard.php && php -l /var/www/moodle/public/local/udogradeguard/lang/es/local_udogradeguard.php
 COPY --chmod=0755 railway-entrypoint.sh /railway-entrypoint.sh
+RUN bash -n /railway-entrypoint.sh
 COPY audio-scripts/generate-a1-audio.sh /usr/local/share/udo-audio/generate-a1-audio.sh
 COPY audio-scripts/generate-a2-audio.sh /usr/local/share/udo-audio/generate-a2-audio.sh
 COPY audio-scripts/generate-b1-audio.sh /usr/local/share/udo-audio/generate-b1-audio.sh
 COPY audio-scripts/generate-b2-audio.sh /usr/local/share/udo-audio/generate-b2-audio.sh
 COPY audio-scripts/generate-c1-audio.sh /usr/local/share/udo-audio/generate-c1-audio.sh
 COPY audio-scripts/generate-c2-audio.sh /usr/local/share/udo-audio/generate-c2-audio.sh
-RUN set -eux; chmod 0755 /usr/local/share/udo-audio/generate-a1-audio.sh /usr/local/share/udo-audio/generate-a2-audio.sh /usr/local/share/udo-audio/generate-b1-audio.sh /usr/local/share/udo-audio/generate-b2-audio.sh /usr/local/share/udo-audio/generate-c1-audio.sh /usr/local/share/udo-audio/generate-c2-audio.sh; /usr/local/share/udo-audio/generate-a1-audio.sh; /usr/local/share/udo-audio/generate-a2-audio.sh; /usr/local/share/udo-audio/generate-b1-audio.sh; /usr/local/share/udo-audio/generate-b2-audio.sh; /usr/local/share/udo-audio/generate-c1-audio.sh; /usr/local/share/udo-audio/generate-c2-audio.sh; apt-get purge -y --auto-remove espeak-ng ffmpeg; rm -rf /var/lib/apt/lists/*; for f in /usr/local/share/udo-audio/udo_a1_u0*_dialogue.mp3; do test -s "$f"; done; test -s /usr/local/share/udo-audio/udo_a1_achievement_phone_call.mp3; for f in /usr/local/share/udo-audio/udo_a2_u*_dialogue.mp3; do test -s "$f"; done; test -s /usr/local/share/udo-audio/udo_a2_achievement_travel_booking.mp3; for f in /usr/local/share/udo-audio/udo_b1_u*_dialogue.mp3; do test -s "$f"; done; test -s /usr/local/share/udo-audio/udo_b1_achievement_volunteer.mp3; test -s /usr/local/share/udo-audio/udo_b1_achievement_bus.mp3; for f in /usr/local/share/udo-audio/udo_b2_u*_dialogue.mp3; do test -s "$f"; done; test -s /usr/local/share/udo-audio/udo_b2_achievement_map.mp3; test -s /usr/local/share/udo-audio/udo_b2_achievement_gardens.mp3; for f in /usr/local/share/udo-audio/udo_c1_u*_dialogue.mp3; do test -s "$f"; done; test -s /usr/local/share/udo-audio/udo_c1_achievement_garden.mp3; test -s /usr/local/share/udo-audio/udo_c1_achievement_tax.mp3; for f in /usr/local/share/udo-audio/udo_c2_u*_dialogue.mp3; do test -s "$f"; done; test -s /usr/local/share/udo-audio/udo_c2_achievement_train.mp3; test -s /usr/local/share/udo-audio/udo_c2_achievement_panel.mp3
+COPY audio-scripts/generate-expanded-audio.sh /usr/local/share/udo-audio/generate-expanded-audio.sh
+RUN set -eux; chmod 0755 /usr/local/share/udo-audio/generate-a1-audio.sh /usr/local/share/udo-audio/generate-a2-audio.sh /usr/local/share/udo-audio/generate-b1-audio.sh /usr/local/share/udo-audio/generate-b2-audio.sh /usr/local/share/udo-audio/generate-c1-audio.sh /usr/local/share/udo-audio/generate-c2-audio.sh; /usr/local/share/udo-audio/generate-a1-audio.sh; /usr/local/share/udo-audio/generate-a2-audio.sh; /usr/local/share/udo-audio/generate-b1-audio.sh; /usr/local/share/udo-audio/generate-b2-audio.sh; /usr/local/share/udo-audio/generate-c1-audio.sh; /usr/local/share/udo-audio/generate-c2-audio.sh; bash /usr/local/share/udo-audio/generate-expanded-audio.sh; apt-get purge -y --auto-remove espeak-ng ffmpeg; rm -rf /var/lib/apt/lists/*; for f in /usr/local/share/udo-audio/udo_a1_u0*_dialogue.mp3; do test -s "$f"; done; test -s /usr/local/share/udo-audio/udo_a1_achievement_phone_call.mp3; for f in /usr/local/share/udo-audio/udo_a2_u*_dialogue.mp3; do test -s "$f"; done; test -s /usr/local/share/udo-audio/udo_a2_achievement_travel_booking.mp3; for f in /usr/local/share/udo-audio/udo_b1_u*_dialogue.mp3; do test -s "$f"; done; test -s /usr/local/share/udo-audio/udo_b1_achievement_volunteer.mp3; test -s /usr/local/share/udo-audio/udo_b1_achievement_bus.mp3; for f in /usr/local/share/udo-audio/udo_b2_u*_dialogue.mp3; do test -s "$f"; done; test -s /usr/local/share/udo-audio/udo_b2_achievement_map.mp3; test -s /usr/local/share/udo-audio/udo_b2_achievement_gardens.mp3; for f in /usr/local/share/udo-audio/udo_c1_u*_dialogue.mp3; do test -s "$f"; done; test -s /usr/local/share/udo-audio/udo_c1_achievement_garden.mp3; test -s /usr/local/share/udo-audio/udo_c1_achievement_tax.mp3; for f in /usr/local/share/udo-audio/udo_c2_u*_dialogue.mp3; do test -s "$f"; done; test -s /usr/local/share/udo-audio/udo_c2_achievement_train.mp3; test -s /usr/local/share/udo-audio/udo_c2_achievement_panel.mp3
 WORKDIR /var/www/moodle
 ENTRYPOINT ["/railway-entrypoint.sh"]
 # The PHP image stops Apache with SIGWINCH; the entrypoint handles SIGTERM, which is

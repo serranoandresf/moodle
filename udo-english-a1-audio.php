@@ -3,6 +3,17 @@
 // Audio is generated during the Docker build from the matching dialogue scripts.
 // This operation is idempotent and never replaces existing page content or files.
 
+/**
+ * Detect course/module completion history before changing a lesson page or file area.
+ * Moodle's completion records are retained as learner evidence across rebuilds.
+ */
+function udo_english_a1_page_has_historical_evidence(stdClass $course, stdClass $cm): bool {
+    global $DB;
+
+    return $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+        || $DB->record_exists('course_completions', ['course' => (int)$course->id]);
+}
+
 function udo_english_a1_attach_listening_audio(stdClass $course): array {
     global $CFG, $DB;
     require_once($CFG->dirroot . '/lib/filelib.php');
@@ -47,6 +58,20 @@ function udo_english_a1_attach_listening_audio(stdClass $course): array {
         }
 
         $context = context_module::instance((int)$cm->id);
+        $marker = '<!-- UDO_A1_AUDIO_U' . sprintf('%02d', $unit) . ' -->';
+        if (udo_english_a1_page_has_historical_evidence($course, $cm)) {
+            $storedhistoricalfile = $fs->get_file($context->id, 'mod_page', 'content', 0, '/', $item['filename']);
+            $expectedfilename = s($item['filename']);
+            if (!str_contains((string)$page->content, $marker)
+                    || !str_contains((string)$page->content, '<source src="@@PLUGINFILE@@/' . $expectedfilename . '"')
+                    || !str_contains((string)$page->content, '<a href="@@PLUGINFILE@@/' . $expectedfilename . '">')
+                    || !$storedhistoricalfile
+                    || $storedhistoricalfile->is_directory()) {
+                mtrace('udo: HOLD REVIEW — historical A1 lesson retained; missing audio/content requires a versioned page migration; unit=' . $unit . '.');
+                $skipped++;
+            }
+            continue;
+        }
         $storedfile = $fs->get_file($context->id, 'mod_page', 'content', 0, '/', $item['filename']);
 
         if (!$storedfile) {
@@ -61,7 +86,6 @@ function udo_english_a1_attach_listening_audio(stdClass $course): array {
             $filescreated++;
         }
 
-        $marker = '<!-- UDO_A1_AUDIO_U' . sprintf('%02d', $unit) . ' -->';
         if (!str_contains((string)$page->content, $marker)) {
             $filename = s($item['filename']);
             $audiohtml = $marker . "

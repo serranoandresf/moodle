@@ -41,6 +41,10 @@ function udo_english_a1_attach_final_quiz_audio(int $cmid, int $questionid): voi
     }
 
     $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
+    if (udo_english_a1_question_source_change_blocked(
+        $cmid, $questionid, '<!-- UDO_A1_ACHIEVEMENT_LISTENING_AUDIO -->', 'A1 Listening audio')) {
+        return;
+    }
     $fs = get_file_storage();
     $stored = $fs->get_file($context->id, 'question', 'questiontext', $questionid, '/', $filename);
     if (!$stored) {
@@ -72,12 +76,15 @@ function udo_english_a1_attach_final_quiz_audio(int $cmid, int $questionid): voi
         $DB->update_record('question', $question);
     }
 }
-function udo_english_a1_attach_final_reading_passage(int $questionid): void {
+function udo_english_a1_attach_final_reading_passage(int $cmid, int $questionid): void {
     global $DB;
 
     $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
     $marker = '<!-- UDO_A1_ACHIEVEMENT_READING_PASSAGE -->';
     if (!str_contains((string)$question->questiontext, $marker)) {
+        if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'A1 Reading passage')) {
+            return;
+        }
         $readinghtml = $marker
             . '<section class="udo-a1-achievement-reading">'
             . '<h3>Reading — A message from Tom</h3>'
@@ -90,12 +97,15 @@ function udo_english_a1_attach_final_reading_passage(int $questionid): void {
     }
 }
 
-function udo_english_a1_attach_final_language_heading(int $questionid): void {
+function udo_english_a1_attach_final_language_heading(int $cmid, int $questionid): void {
     global $DB;
 
     $question = $DB->get_record('question', ['id' => $questionid], '*', MUST_EXIST);
     $marker = '<!-- UDO_A1_ACHIEVEMENT_LANGUAGE_SECTION -->';
     if (!str_contains((string)$question->questiontext, $marker)) {
+        if (udo_english_a1_question_source_change_blocked($cmid, $questionid, $marker, 'A1 Language heading')) {
+            return;
+        }
         $heading = $marker
             . '<section class="udo-a1-achievement-language">'
             . '<h3>Language use — Grammar and everyday expressions</h3>'
@@ -133,6 +143,59 @@ function udo_english_a1_set_assignment_plugin(
     }
 }
 
+function udo_english_a1_set_assignment_plugin_value(
+    int $assignmentid,
+    string $plugin,
+    string $name,
+    string $value
+): void {
+    global $DB;
+
+    $params = [
+        'assignment' => $assignmentid,
+        'subtype' => 'assignsubmission',
+        'plugin' => $plugin,
+        'name' => $name,
+    ];
+    $record = $DB->get_record('assign_plugin_config', $params, '*', IGNORE_MISSING);
+    if ($record) {
+        if ((string)$record->value !== $value) {
+            $record->value = $value;
+            $DB->update_record('assign_plugin_config', $record);
+        }
+    } else {
+        $record = (object)$params;
+        $record->value = $value;
+        $DB->insert_record('assign_plugin_config', $record);
+    }
+}
+
+function udo_english_a1_speaking_file_limit_bytes(stdClass $course): int {
+    global $CFG;
+
+    // Use a valid Moodle select option no larger than 10 MiB. Assignment submission
+    // settings use the same get_max_upload_sizes() choices when teachers edit a task.
+    $options = get_max_upload_sizes(
+        (int)$CFG->maxbytes,
+        (int)$course->maxbytes,
+        (int)get_config('assignsubmission_file', 'maxbytes')
+    );
+    $allowed = [];
+    foreach (array_keys($options) as $bytes) {
+        $bytes = (int)$bytes;
+        if ($bytes > 0 && $bytes <= 10 * 1024 * 1024) {
+            $allowed[] = $bytes;
+        }
+    }
+    if (!$allowed) {
+        throw new coding_exception(
+            'Moodle has no valid compressed-audio upload option at or below 10 MiB. '
+            . 'Set a compatible site/course upload limit before enabling final Speaking submissions.'
+        );
+    }
+    return max($allowed);
+}
+
 function udo_english_a1_ensure_final_skill_assignment(
     stdClass $course,
     int $section,
@@ -153,9 +216,13 @@ function udo_english_a1_ensure_final_skill_assignment(
         'idnumber' => $idnumber,
     ], '*', IGNORE_MISSING);
     $onlinetext = ($type === 'writing');
+    $voiceupload = ($type === 'speaking');
+    $speakingfilesize = 0;
+    $submissionsenabled = $onlinetext || $voiceupload;
     $created = false;
 
     if (!$cm) {
+        $speakingfilesize = $voiceupload ? udo_english_a1_speaking_file_limit_bytes($course) : 0;
         $moduleinfo = (object)[
             'modulename' => 'assign',
             'module' => (int)$module->id,
@@ -167,7 +234,7 @@ function udo_english_a1_ensure_final_skill_assignment(
             'alwaysshowdescription' => 1,
             'submissiondrafts' => 0,
             'requiresubmissionstatement' => 0,
-            'nosubmissions' => $onlinetext ? 0 : 1,
+            'nosubmissions' => $submissionsenabled ? 0 : 1,
             'sendnotifications' => 0,
             'sendlatenotifications' => 0,
             'sendstudentnotifications' => 0,
@@ -186,10 +253,10 @@ function udo_english_a1_ensure_final_skill_assignment(
             'grade' => 16,
             'assignsubmission_onlinetext_enabled' => $onlinetext ? 1 : 0,
             'assignsubmission_onlinetext_wordlimit' => 0,
-            'assignsubmission_file_enabled' => 0,
-            'assignsubmission_file_maxfiles' => 0,
-            'assignsubmission_file_maxsizebytes' => 0,
-            'assignsubmission_file_filetypes' => '',
+            'assignsubmission_file_enabled' => $voiceupload ? 1 : 0,
+            'assignsubmission_file_maxfiles' => $voiceupload ? 1 : 0,
+            'assignsubmission_file_maxsizebytes' => $speakingfilesize,
+            'assignsubmission_file_filetypes' => $voiceupload ? '.mp3,.m4a,.ogg' : '',
             'assignfeedback_comments_enabled' => 1,
             'assignfeedback_file_enabled' => 0,
             'assignfeedback_editpdf_enabled' => 0,
@@ -222,42 +289,68 @@ function udo_english_a1_ensure_final_skill_assignment(
     }
 
     $assignment = $DB->get_record('assign', ['id' => $cm->instance], '*', MUST_EXIST);
+    $historicalevidence = udo_english_a1_cm_has_historical_evidence($cm);
+    if ($voiceupload && !$historicalevidence && $speakingfilesize === 0) {
+        $speakingfilesize = udo_english_a1_speaking_file_limit_bytes($course);
+    }
     $changes = false;
-    if ((string)$assignment->name !== $name) {
-        $assignment->name = $name;
-        $changes = true;
-    }
-    if ((string)$assignment->intro !== $intro || (int)$assignment->introformat !== FORMAT_HTML) {
-        $assignment->intro = $intro;
-        $assignment->introformat = FORMAT_HTML;
-        $changes = true;
-    }
-    if ((int)$assignment->nosubmissions !== ($onlinetext ? 0 : 1)) {
-        $assignment->nosubmissions = $onlinetext ? 0 : 1;
-        $changes = true;
-    }
-    if ((float)$assignment->grade !== 16.0) {
-        $assignment->grade = 16;
-        $changes = true;
-    }
-    if ($changes) {
-        $assignment->timemodified = time();
-        $DB->update_record('assign', $assignment);
+    if (!$historicalevidence) {
+        if ((string)$assignment->name !== $name) {
+            $assignment->name = $name;
+            $changes = true;
+        }
+        if ((string)$assignment->intro !== $intro || (int)$assignment->introformat !== FORMAT_HTML) {
+            $assignment->intro = $intro;
+            $assignment->introformat = FORMAT_HTML;
+            $changes = true;
+        }
+        if ((int)$assignment->nosubmissions !== ($submissionsenabled ? 0 : 1)) {
+            $assignment->nosubmissions = $submissionsenabled ? 0 : 1;
+            $changes = true;
+        }
+        if ((float)$assignment->grade !== 16.0) {
+            $assignment->grade = 16;
+            $changes = true;
+        }
+        if ($changes) {
+            $assignment->timemodified = time();
+            $DB->update_record('assign', $assignment);
+        }
+
+        udo_english_a1_set_assignment_plugin((int)$assignment->id, 'onlinetext', $onlinetext);
+        udo_english_a1_set_assignment_plugin((int)$assignment->id, 'file', $voiceupload);
+        if ($voiceupload) {
+            udo_english_a1_set_assignment_plugin_value((int)$assignment->id, 'file', 'maxfilesubmissions', '1');
+            udo_english_a1_set_assignment_plugin_value((int)$assignment->id, 'file', 'maxsubmissionsizebytes', (string)$speakingfilesize);
+            udo_english_a1_set_assignment_plugin_value((int)$assignment->id, 'file', 'filetypeslist', '.mp3,.m4a,.ogg');
+        }
+    } else if ((string)$assignment->name !== $name || (string)$assignment->intro !== $intro) {
+        // Keep the task wording attached to historical submissions/grades. The academic
+        // sign-off checklist will hold the certificate until any source-task mismatch
+        // has been reviewed and reconciled without rewriting learner evidence.
+        mtrace('udo: ' . $idnumber . ' has historical submission/grade evidence; task title and instructions preserved pending controlled academic migration.');
     }
 
-    udo_english_a1_set_assignment_plugin((int)$assignment->id, 'onlinetext', $onlinetext);
-    udo_english_a1_set_assignment_plugin((int)$assignment->id, 'file', false);
-
-    $DB->set_field('course_modules', 'visible', 1, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'visibleoncoursepage', 1, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
-    
-    $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $cm->id]);
-    if ((int)$assignment->completionsubmit !== 0) {
-        $assignment->completionsubmit = 0;
-        $assignment->timemodified = time();
-        $DB->update_record('assign', $assignment);
+    $historicalcompletion = (object)[
+        'completion' => (int)$cm->completion,
+        'completiongradeitemnumber' => $cm->completiongradeitemnumber,
+        'completionpassgrade' => (int)$cm->completionpassgrade,
+        'visible' => (int)$cm->visible,
+        'visibleoncoursepage' => (int)$cm->visibleoncoursepage,
+    ];
+    if (!$historicalevidence) {
+        $DB->set_field('course_modules', 'visible', 1, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'visibleoncoursepage', 1, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $cm->id]);
+        if ((int)$assignment->completionsubmit !== 0) {
+            $assignment->completionsubmit = 0;
+            $assignment->timemodified = time();
+            $DB->update_record('assign', $assignment);
+        }
+    } else {
+        mtrace('udo: HOLD REVIEW — ' . $idnumber . ' has historical submissions/grades; completion settings preserved pending controlled reconciliation.');
     }
     require_once($CFG->libdir . '/gradelib.php');
     $gradeitem = \grade_item::fetch([
@@ -269,19 +362,121 @@ function udo_english_a1_ensure_final_skill_assignment(
     if (!$gradeitem) {
         throw new coding_exception('Missing final ' . $type . ' grade item for ' . $idnumber);
     }
-    $gradeitem->grademax = 16;
-    $gradeitem->gradepass = 11.2;
-    $gradeitem->update('UMI curriculum-source open-task pass threshold; institutional ratification pending.');
+    $historicalgradeitem = (object)[
+        'grademax' => $gradeitem->grademax,
+        'gradepass' => $gradeitem->gradepass,
+    ];
+    if (!$historicalevidence) {
+        $gradeitem->grademax = 16;
+        $gradeitem->gradepass = 11.2;
+        $gradeitem->update('UMI curriculum-source open-task pass threshold; institutional ratification pending.');
+    } else if (abs((float)$historicalgradeitem->grademax - 16.0) > 0.001
+            || abs((float)$historicalgradeitem->gradepass - 11.2) > 0.001
+            || (int)$assignment->completionsubmit !== 0
+            || $historicalcompletion->completion !== COMPLETION_TRACKING_AUTOMATIC
+            || (int)$historicalcompletion->completiongradeitemnumber !== 0
+            || $historicalcompletion->completionpassgrade !== 1) {
+        mtrace('udo: HOLD REVIEW — ' . $idnumber . ' historical grade scale/pass threshold/completion policy differs from current curriculum settings.');
+    }
+    $assignmentcheck = $DB->get_record('assign', ['id' => $assignment->id], 'id,completionsubmit', MUST_EXIST);
+    $cmcheck = $DB->get_record('course_modules', ['id' => $cm->id],
+        'id,completion,completiongradeitemnumber,completionpassgrade,visible,visibleoncoursepage', MUST_EXIST);
+    $gradecheck = \grade_item::fetch([
+        'itemtype' => 'mod', 'itemmodule' => 'assign',
+        'iteminstance' => (int)$assignment->id, 'itemnumber' => 0,
+    ]);
+    if ($historicalevidence
+        && ((int)$assignmentcheck->completionsubmit !== (int)$assignment->completionsubmit
+            || (int)$cmcheck->completion !== $historicalcompletion->completion
+            || (int)$cmcheck->completiongradeitemnumber !== (int)$historicalcompletion->completiongradeitemnumber
+            || (int)$cmcheck->completionpassgrade !== $historicalcompletion->completionpassgrade
+            || (int)$cmcheck->visible !== $historicalcompletion->visible
+            || (int)$cmcheck->visibleoncoursepage !== $historicalcompletion->visibleoncoursepage
+            || (string)$gradecheck->grademax !== (string)$historicalgradeitem->grademax
+            || (string)$gradecheck->gradepass !== (string)$historicalgradeitem->gradepass)) {
+        throw new coding_exception('Historical final skill grading/completion settings changed during redeployment: ' . $idnumber);
+    }
 
-    try {
-        udo_english_a1_ensure_rubric((int)$cm->id, $type, 0, $level);
-    } catch (Throwable $e) {
-        mtrace('udo: A1 final ' . $type . ' rubric configuration failed: ' . $e->getMessage());
-        throw $e;
+    if (!$historicalevidence) {
+        try {
+            udo_english_a1_ensure_rubric((int)$cm->id, $type, 0, $level);
+        } catch (Throwable $e) {
+            mtrace('udo: A1 final ' . $type . ' rubric configuration failed: ' . $e->getMessage());
+            throw $e;
+        }
+    } else {
+        mtrace('udo: HOLD REVIEW — historical final ' . $type . ' rubric definition/IDs/grades preserved; no rubric migration applied; CMID=' . $cm->id);
     }
 
     rebuild_course_cache($course->id, true);
     return ['cmid' => (int)$cm->id, 'assignmentid' => (int)$assignment->id, 'created' => $created];
+}
+
+/**
+ * Detect any learner/course activity history before altering course-completion rules.
+ *
+ * @param stdClass $cm Course module record with id and module fields.
+ * @return bool
+ */
+function udo_english_a1_cm_has_historical_evidence(stdClass $cm): bool {
+    global $CFG, $DB;
+
+    $modulename = $DB->get_field('modules', 'name', ['id' => (int)$cm->module], IGNORE_MISSING);
+    $activityevidence = false;
+    if ($modulename === 'quiz') {
+        $activityevidence = $DB->record_exists('quiz_attempts', ['quiz' => (int)$cm->instance]);
+    } else if ($modulename === 'assign') {
+        $activityevidence = $DB->record_exists('assign_submission', ['assignment' => (int)$cm->instance])
+            || $DB->record_exists('assign_grades', ['assignment' => (int)$cm->instance]);
+        if (!$activityevidence) {
+            require_once($CFG->dirroot . '/grade/grading/lib.php');
+            $manager = get_grading_manager(context_module::instance((int)$cm->id), 'mod_assign', 'submissions');
+            $controller = $manager->get_controller('rubric');
+            $activityevidence = $controller && $controller->has_active_instances();
+        }
+    }
+    $gradeitem = $DB->get_record('grade_items', [
+        'itemtype' => 'mod',
+        'itemmodule' => $modulename,
+        'iteminstance' => (int)$cm->instance,
+        'itemnumber' => 0,
+    ], 'id', IGNORE_MISSING);
+    if ($gradeitem) {
+        $activityevidence = $activityevidence || $DB->record_exists_select(
+            'grade_grades',
+            'itemid = :itemid AND (rawgrade IS NOT NULL OR finalgrade IS NOT NULL)',
+            ['itemid' => (int)$gradeitem->id]
+        );
+    }
+    return $activityevidence
+        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+        || $DB->record_exists('course_modules_viewed', ['coursemoduleid' => (int)$cm->id])
+        || $DB->record_exists('course_completions', ['course' => (int)$cm->course]);
+}
+
+/**
+ * Prevent in-place question edits when an activity/course has learner history.
+ * A reviewed question-bank version migration is required for historical quizzes.
+ */
+function udo_english_a1_question_source_change_blocked(
+    int $cmid,
+    int $questionid,
+    string $marker,
+    string $label
+): bool {
+    global $DB;
+
+    $cm = get_coursemodule_from_id('quiz', $cmid, 0, false, MUST_EXIST);
+    if (!udo_english_a1_cm_has_historical_evidence($cm)) {
+        return false;
+    }
+
+    $questiontext = (string)$DB->get_field('question', 'questiontext', ['id' => $questionid], MUST_EXIST);
+    if (!str_contains($questiontext, $marker)) {
+        mtrace('udo: HOLD REVIEW — historical question version retained; ' . $label
+            . ' cannot be added in place; questionid=' . $questionid . '.');
+    }
+    return true;
 }
 
 function udo_english_a1_add_final_completion_criteria(stdClass $course, array $cmids): int {
@@ -290,50 +485,81 @@ function udo_english_a1_add_final_completion_criteria(stdClass $course, array $c
     require_once($CFG->dirroot . '/completion/criteria/completion_criteria_activity.php');
     require_once($CFG->dirroot . '/completion/completion_aggregation.php');
 
+    // Include all six lesson pages in the course's activity completion criteria.
+    $courseprefix = (string)$course->idnumber . '-';
+    for ($unit = 1; $unit <= 6; $unit++) {
+        $pageidnumber = $courseprefix . 'U' . sprintf('%02d', $unit);
+        $pagecm = $DB->get_record('course_modules', [
+            'course' => $course->id,
+            'idnumber' => $pageidnumber,
+        ], 'id', MUST_EXIST);
+        $cmids[] = (int)$pagecm->id;
+    }
+
     $created = 0;
+    $coursehistory = function_exists('udo_english_a1_open_course_has_historical_evidence')
+        ? udo_english_a1_open_course_has_historical_evidence($course)
+        : ($DB->record_exists('course_completions', ['course' => (int)$course->id])
+            || $DB->record_exists_select(
+                'course_modules_completion',
+                'coursemoduleid IN (SELECT id FROM {course_modules} WHERE course = :courseid)',
+                ['courseid' => (int)$course->id
+            ]));
     foreach (array_values(array_unique(array_map('intval', $cmids))) as $cmid) {
         $cm = $DB->get_record('course_modules', [
             'id' => $cmid,
             'course' => $course->id,
-        ], 'id, module, completion', IGNORE_MISSING);
+        ], '*', IGNORE_MISSING);
         if (!$cm) {
-            throw new coding_exception('Missing A1 final assessment activity: ' . $cmid);
-        }
-        if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
-            throw new coding_exception('A1 final assessment activity does not track automatic completion: ' . $cmid);
+            throw new coding_exception('Missing final assessment activity: ' . $cmid);
         }
 
         $criterion = completion_criteria_activity::fetch([
             'course' => $course->id,
             'moduleinstance' => $cmid,
         ]);
-        if (!$criterion) {
-            $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
-            $criterion = new completion_criteria_activity();
-            $criterion->course = $course->id;
-            $criterion->module = $modulename;
-            $criterion->moduleinstance = $cmid;
-            $criterion->insert();
-            $created++;
+        if ($criterion) {
+            continue;
         }
+
+        // Adding a criterion to a used course can recalculate a learner's historical
+        // completion status. Preserve existing course state and leave this item on hold.
+        if ($coursehistory || udo_english_a1_cm_has_historical_evidence($cm)) {
+            mtrace('udo: HOLD REVIEW — course completion criterion not added to used activity without an existing criterion; historical completion preserved; cmid=' . $cmid);
+            continue;
+        }
+
+        if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
+            throw new coding_exception('New final assessment activity does not track automatic completion: ' . $cmid);
+        }
+
+        $modulename = $DB->get_field('modules', 'name', ['id' => $cm->module], MUST_EXIST);
+        $criterion = new completion_criteria_activity();
+        $criterion->course = $course->id;
+        $criterion->module = $modulename;
+        $criterion->moduleinstance = $cmid;
+        $criterion->insert();
+        $created++;
     }
 
-    // Keep the course aggregation at ALL: all seven existing quizzes plus the
-    // objective achievement attempt and both teacher-graded capstone tasks count.
-    $overall = new completion_aggregation(['course' => $course->id, 'criteriatype' => null]);
-    $overall->setMethod(COMPLETION_AGGREGATION_ALL);
-    $overall->save();
-    $activity = new completion_aggregation([
-        'course' => $course->id,
-        'criteriatype' => COMPLETION_CRITERIA_TYPE_ACTIVITY,
-    ]);
-    $activity->setMethod(COMPLETION_AGGREGATION_ALL);
-    $activity->save();
+    if (!$coursehistory) {
+        // Establish ALL only before learners have a recorded course/activity completion.
+        $overall = new completion_aggregation(['course' => $course->id, 'criteriatype' => null]);
+        $overall->setMethod(COMPLETION_AGGREGATION_ALL);
+        $overall->save();
+        $activity = new completion_aggregation([
+            'course' => $course->id,
+            'criteriatype' => COMPLETION_CRITERIA_TYPE_ACTIVITY,
+        ]);
+        $activity->setMethod(COMPLETION_AGGREGATION_ALL);
+        $activity->save();
+    } else {
+        mtrace('udo: HOLD REVIEW — course completion aggregation preserved because existing learner completion records exist; courseid=' . $course->id);
+    }
 
     rebuild_course_cache($course->id, true);
     return $created;
 }
-
 function udo_english_a1_verify_final_skill_assessment(
     stdClass $course,
     array $build,
@@ -360,17 +586,24 @@ function udo_english_a1_verify_final_skill_assessment(
         'course' => $course->id,
     ], '*', MUST_EXIST);
     $quiz = $DB->get_record('quiz', ['id' => $quizcm->instance], '*', MUST_EXIST);
-    $assert('final quiz has 15 questions', (int)$DB->count_records('quiz_slots', ['quizid' => $quiz->id]) === 15);
-    $assert('final quiz is 20 minutes', (int)$quiz->timelimit === 1200);
-    $assert('final quiz puts all items on one page', (int)$quiz->questionsperpage === 0);
+    $assert('A1 provisional objective practice has 15 questions', (int)$DB->count_records('quiz_slots', ['quizid' => $quiz->id]) === 15);
+    $assert('A1 objective quiz is explicitly labelled provisional against the 40-item source blueprint',
+        str_contains((string)$quiz->name, 'provisional')
+        && str_contains((string)$quiz->intro, 'NO ES EL EXAMEN INTEGRADO FUENTE')
+        && str_contains((string)$quiz->intro, '40 preguntas'));
+    $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
+    $assert('A1 quiz uses the 20-minute source default before first attempt; historical timing is preserved',
+        $historicalattempts > 0 || (int)$quiz->timelimit === 1200);
+    $assert('A1 quiz uses one page before first attempt; historical pagination is preserved',
+        $historicalattempts > 0 || (int)$quiz->questionsperpage === 0);
     $quizgrade = \grade_item::fetch([
         'itemtype' => 'mod',
         'itemmodule' => 'quiz',
         'iteminstance' => (int)$quiz->id,
         'itemnumber' => 0,
     ]);
-    $assert('final level exam is limited to one controlled attempt', (int)$quiz->attempts === 1
-        && (int)$quiz->completionminattempts === 0);
+    $assert('A1 controlled-attempt defaults are set before first use; historical policy is preserved',
+        $historicalattempts > 0 || ((int)$quiz->attempts === 1 && (int)$quiz->completionminattempts === 0));
     $assert('final level exam requires a 75/100 passing grade', $quizgrade
         && abs((float)$quizgrade->gradepass - 75.0) < 0.001
         && (int)$quizcm->completiongradeitemnumber === 0
@@ -443,20 +676,22 @@ function udo_english_a1_verify_final_skill_assessment(
         'plugin' => 'file',
         'name' => 'enabled',
     ], IGNORE_MISSING);
-    $assert('final Writing accepts online text', (string)$writingtext === '1' && (int)$writing->nosubmissions === 0);
-    $assert('final Writing blocks file uploads', (string)$writingfile === '0');
+    $writinghistory = udo_english_a1_cm_has_historical_evidence($writingcm);
+    $assert('final Writing accepts online text for new cohorts; historic task mode is preserved',
+        $writinghistory || ((string)$writingtext === '1' && (string)$writingfile === '0'
+            && (int)$writing->nosubmissions === 0));
     $writinggrade = \grade_item::fetch([
         'itemtype' => 'mod',
         'itemmodule' => 'assign',
         'iteminstance' => (int)$writing->id,
         'itemnumber' => 0,
     ]);
-    $assert('final Writing requires a teacher-awarded grade, not submission alone',
-        (int)$writing->completionsubmit === 0
-        && $writinggrade
-        && abs((float)$writinggrade->gradepass - 11.2) < 0.001
-        && (int)$writingcm->completiongradeitemnumber === 0
-        && (int)$writingcm->completionpassgrade === 1);
+    $assert('final Writing has grade-based teacher approval for new cohorts; historical policy is preserved',
+        $writinggrade && ($writinghistory
+            || ((int)$writing->completionsubmit === 0
+                && abs((float)$writinggrade->gradepass - 11.2) < 0.001
+                && (int)$writingcm->completiongradeitemnumber === 0
+                && (int)$writingcm->completionpassgrade === 1)));
 
     $speakingcm = $DB->get_record('course_modules', [
         'id' => (int)$build['speakingcmid'],
@@ -475,19 +710,45 @@ function udo_english_a1_verify_final_skill_assessment(
         'plugin' => 'file',
         'name' => 'enabled',
     ], IGNORE_MISSING);
-    $assert('Speaking is an offline teacher-observed activity', (int)$speaking->nosubmissions === 1);
-    $assert('Speaking accepts no text or voice files', (string)$speakingtext === '0' && (string)$speakingfile === '0');
+    $speakinghistory = udo_english_a1_cm_has_historical_evidence($speakingcm);
+    $speakingfilecount = $DB->get_field('assign_plugin_config', 'value', [
+        'assignment' => $speaking->id, 'subtype' => 'assignsubmission',
+        'plugin' => 'file', 'name' => 'maxfilesubmissions',
+    ], IGNORE_MISSING);
+    $speakingfiletypes = $DB->get_field('assign_plugin_config', 'value', [
+        'assignment' => $speaking->id, 'subtype' => 'assignsubmission',
+        'plugin' => 'file', 'name' => 'filetypeslist',
+    ], IGNORE_MISSING);
+    $speakingfilesize = $DB->get_field('assign_plugin_config', 'value', [
+        'assignment' => $speaking->id, 'subtype' => 'assignsubmission',
+        'plugin' => 'file', 'name' => 'maxsubmissionsizebytes',
+    ], IGNORE_MISSING);
+    $asyncspeaking = (int)$speaking->nosubmissions === 0
+        && (string)$speakingtext === '0'
+        && (string)$speakingfile === '1'
+        && (string)$speakingfilecount === '1'
+        && (string)$speakingfiletypes === '.mp3,.m4a,.ogg'
+        && (int)$speakingfilesize > 0
+        && (int)$speakingfilesize <= 10 * 1024 * 1024;
+    if (!$speakinghistory && $asyncspeaking) {
+        $asyncspeaking = (string)$speakingfilesize === (string)udo_english_a1_speaking_file_limit_bytes($course);
+    }
+    $legacyspeaking = (int)$speaking->nosubmissions === 1
+        && (string)$speakingtext === '0'
+        && (string)$speakingfile === '0';
+    $assert('New Speaking activities accept one audio file; historical tasks retain their prior modality',
+        $speakinghistory ? ($asyncspeaking || $legacyspeaking) : $asyncspeaking);
     $speakinggrade = \grade_item::fetch([
         'itemtype' => 'mod',
         'itemmodule' => 'assign',
         'iteminstance' => (int)$speaking->id,
         'itemnumber' => 0,
     ]);
-    $assert('Speaking completion requires a teacher-awarded passing grade',
-        $speakinggrade
-        && abs((float)$speakinggrade->gradepass - 11.2) < 0.001
-        && (int)$speakingcm->completiongradeitemnumber === 0
-        && (int)$speakingcm->completionpassgrade === 1);
+    $assert('New Speaking requires a 11.2/16 teacher pass; historical grading policy is preserved',
+        $speakinggrade && ($speakinghistory
+            || (abs((float)$speakinggrade->gradepass - 11.2) < 0.001
+                && (int)$speakingcm->completiongradeitemnumber === 0
+                && (int)$speakingcm->completionpassgrade === 1)));
 
     foreach ([
         [(int)$writingcm->id, 'writing'],
@@ -531,7 +792,10 @@ function udo_english_a1_verify_final_skill_assessment(
             'course' => $course->id,
             'moduleinstance' => $cmid,
         ]);
-        $assert('final activity is included in course completion (' . $cmid . ')', (bool)$criterion);
+        $activitycm = $DB->get_record('course_modules', ['id' => $cmid], '*', MUST_EXIST);
+        $historicalactivity = udo_english_a1_cm_has_historical_evidence($activitycm);
+        $assert('final activity has a course-completion criterion or is held with historical evidence (' . $cmid . ')',
+            (bool)$criterion || $historicalactivity);
     }
 
     return [
@@ -641,7 +905,7 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
         ],
         MUST_EXIST
     );
-    udo_english_a1_attach_final_reading_passage((int)$readingquestion->id);
+    udo_english_a1_attach_final_reading_passage((int)$quizinfo['cmid'], (int)$readingquestion->id);
     $languagequestion = $DB->get_record_sql(
         "SELECT q.*
            FROM {question} q
@@ -656,28 +920,39 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
         ],
         MUST_EXIST
     );
-    udo_english_a1_attach_final_language_heading((int)$languagequestion->id);
+    udo_english_a1_attach_final_language_heading((int)$quizinfo['cmid'], (int)$languagequestion->id);
     $quiz = $DB->get_record('quiz', ['id' => $quizinfo['quizid']], '*', MUST_EXIST);
-    $quiz->questionsperpage = 0;
-    $quiz->timelimit = 20 * 60;
-    // Certification-style capstone: one controlled attempt, deferred feedback,
-    // and no answer-key disclosure during/immediately after the attempt.
-    $quiz->attempts = 1;
-    $quiz->preferredbehaviour = 'deferredfeedback';
-    $quiz->shuffleanswers = 1;
-    $quiz->completionminattempts = 0;
-    $quiz->completionattemptsexhausted = 0;
-    foreach (['attempt', 'correctness', 'marks', 'specificfeedback', 'generalfeedback',
-        'rightanswer', 'overallfeedback'] as $reviewfield) {
-        foreach (['during', 'immediately', 'open', 'closed'] as $when) {
-            $field = $reviewfield . $when;
-            if (property_exists($quiz, $field)) {
-                $quiz->{$field} = 0;
+    $quizcm = $DB->get_record('course_modules', [
+        'id' => (int)$quizinfo['cmid'],
+        'course' => (int)$course->id,
+    ], '*', MUST_EXIST);
+    $historicalevidence = udo_english_a1_cm_has_historical_evidence($quizcm);
+    if (!$historicalevidence) {
+        $quiz->name = 'Práctica objetiva A1 provisional — pendiente del examen fuente integrado';
+        $quiz->intro = '<p><strong>PRÁCTICA OBJETIVA A1 PROVISIONAL — NO ES EL EXAMEN INTEGRADO FUENTE.</strong> Este cuestionario contiene 15 preguntas objetivas. El paquete curricular define una prueba integrada de 40 preguntas y dos tareas de escritura; las actividades fuente de Listening/Speaking también tienen condiciones de evidencia separadas. Por ello este bloque no sustituye ni acredita por sí solo el examen integrado A1. El audio sintético de práctica no equivale a una grabación fuente validada.</p><p>La nota automática es una referencia de práctica. La finalización del curso sigue dependiendo de las tareas calificadas por el docente y de la aprobación académica final.</p>';
+        $quiz->introformat = FORMAT_HTML;
+        $quiz->questionsperpage = 0;
+        $quiz->timelimit = 20 * 60;
+        // Controlled defaults apply only before the first learner/course evidence.
+        $quiz->attempts = 1;
+        $quiz->preferredbehaviour = 'deferredfeedback';
+        $quiz->shuffleanswers = 1;
+        $quiz->completionminattempts = 0;
+        $quiz->completionattemptsexhausted = 0;
+        foreach (['attempt', 'correctness', 'marks', 'specificfeedback', 'generalfeedback',
+            'rightanswer', 'overallfeedback'] as $reviewfield) {
+            foreach (['during', 'immediately', 'open', 'closed'] as $when) {
+                $field = $reviewfield . $when;
+                if (property_exists($quiz, $field)) {
+                    $quiz->{$field} = 0;
+                }
             }
         }
+        $quiz->timemodified = time();
+        $DB->update_record('quiz', $quiz);
+    } else {
+        mtrace('udo: HOLD REVIEW — A1 objective quiz name, instructions, time, attempt and review policy preserved because historical evidence exists.');
     }
-    $quiz->timemodified = time();
-    $DB->update_record('quiz', $quiz);
 
     require_once($CFG->libdir . '/gradelib.php');
     $quizgrade = \grade_item::fetch([
@@ -689,13 +964,26 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
     if (!$quizgrade) {
         throw new coding_exception('Missing A1 level-achievement grade item.');
     }
-    $quizgrade->grademax = 100;
-    $quizgrade->gradepass = 75;
-    $quizgrade->update('UMI curriculum-source level achievement threshold; institutional ratification pending.');
+    if (!$historicalevidence) {
+        $quizgrade->grademax = 100;
+        $quizgrade->gradepass = 75;
+        $quizgrade->update('UMI curriculum-source level achievement threshold; institutional ratification pending.');
 
-    $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $quizinfo['cmid']]);
-    $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $quizinfo['cmid']]);
-    $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $quizinfo['cmid']]);
+        $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $quizinfo['cmid']]);
+        $DB->set_field('course_modules', 'completiongradeitemnumber', 0, ['id' => $quizinfo['cmid']]);
+        $DB->set_field('course_modules', 'completionpassgrade', 1, ['id' => $quizinfo['cmid']]);
+    } else {
+        $currentcm = $DB->get_record('course_modules', ['id' => (int)$quizinfo['cmid']],
+            'completion,completiongradeitemnumber,completionpassgrade', MUST_EXIST);
+        if (abs((float)$quizgrade->grademax - 100.0) > 0.001
+                || abs((float)$quizgrade->gradepass - 75.0) > 0.001
+                || (int)$currentcm->completion !== COMPLETION_TRACKING_AUTOMATIC
+                || $currentcm->completiongradeitemnumber === null
+                || (int)$currentcm->completiongradeitemnumber !== 0
+                || (int)$currentcm->completionpassgrade !== 1) {
+            mtrace('udo: HOLD REVIEW — A1 objective quiz historical grade scale, pass threshold or completion rule differs from the current curriculum source and was preserved.');
+        }
+    }
 
     // The achievement instrument opens only after all six unit quizzes, all six
     // unit Writing submissions, and the separate 20-question revision quiz.
@@ -721,17 +1009,18 @@ function udo_english_a1_build_final_skill_assessment(stdClass $course): array {
         array_merge($coreprerequisites, [(int)$quizinfo['cmid']])
     );
 
-    $speakingintro = '<h2>Speaking — A1 live oral assessment</h2>'
-        . '<p><strong>Tiempo de referencia:</strong> 5 minutos (aprox. 60 segundos de producción oral más preguntas breves del docente).</p>'
-        . '<p>En una sesión en directo con un docente, di un nombre (puedes inventarlo), tu edad (opcional), país o ciudad (puedes usar datos ficticios), y si estudias o trabajas. Después, describe tu rutina diaria con dos frases en presente simple. El docente podrá hacer dos preguntas sencillas de seguimiento.</p>'
-        . '<p><strong>Importante:</strong> esta actividad requiere observación oral por parte de un docente. Acuerda la sesión mediante la mensajería de Moodle o el canal institucional que indique el curso. El docente registrará la rúbrica y la retroalimentación directamente aquí.</p>'
-        . '<p>No se solicitan ni se aceptan archivos de voz en esta actividad. No compartas datos personales sensibles. La rúbrica es de uso piloto y no equivale a una certificación oficial.</p>';
+    $speakingintro = '<h2>Speaking — A1 asynchronous audio assessment</h2>'
+        . '<p><strong>Tiempo de referencia:</strong> 90–120 segundos. Graba una sola respuesta de audio en inglés y súbela aquí; no necesitas conectarte a una clase ni coordinar una sesión en directo.</p>'
+        . '<p>Presenta a una persona (puedes usar un nombre y datos ficticios), di de qué ciudad o país es y si estudia o trabaja. Después describe una rutina diaria con dos o tres frases en presente simple. Para completar la parte de respuesta, contesta también: What time do you start your day? What do you like about your routine?</p>'
+        . '<p><strong>Entrega:</strong> un archivo MP3, M4A u OGG de máximo 10 MB; Moodle puede mostrar un límite menor según la configuración del sitio. Solo audio; no envíes video. Usa la grabadora de tu dispositivo o cualquier herramienta local gratuita. Habla con tu voz natural; puedes consultar tus notas, pero no leas un texto completo.</p>'
+        . '<p><strong>Privacidad:</strong> puedes usar información ficticia. No incluyas dirección, teléfono, números de identificación ni datos sensibles. El archivo será revisado por un docente mediante la rúbrica y la calificación se registrará en Moodle. No se asigna aprobación automáticamente por subirlo.</p>'
+        . '<p>La rúbrica es un instrumento piloto y no constituye por sí sola una certificación oficial MCER, IELTS o TOEFL.</p>';
     $speaking = udo_english_a1_ensure_final_skill_assignment(
         $course,
         $section,
         'speaking',
         'UDO-ENG-A1-FINAL-SPEAKING',
-        'Speaking — Prueba oral A1 (observación docente)',
+        'Speaking — Prueba oral A1 (audio asincrónico)',
         $speakingintro
     );
     udo_english_a1_apply_completion_restriction(

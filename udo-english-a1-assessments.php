@@ -92,23 +92,33 @@ function udo_english_a1_question_sets(): array {
     ];
 }
 
+/** Escape text with Moodle 5.2's GIFT reserved-character rules. */
+function udo_english_a1_gift_escape(string $text): string {
+    $reserved = ['\\', '#', '=', '~', '{', '}', ':', "\n", "\r"];
+    $escaped = ['\\\\', '\#', '\=', '\~', '\{', '\}', '\:', '\n', ''];
+    return str_replace($reserved, $escaped, $text);
+}
+
 function udo_english_a1_to_gift(array $questions, string $prefix): string {
     $gift = "// UDO A1 autocorrected assessment\n";
     foreach ($questions as $index => $question) {
         [$stem, $options, $correct, $explanation] = $question;
         $type = $question[4] ?? 'multichoice';
-        $gift .= '::' . $prefix . '_Q' . sprintf('%02d', $index + 1) . ':: ' . $stem . ' {';
+        $questionname = $prefix . '_Q' . sprintf('%02d', $index + 1);
+        $gift .= '::' . udo_english_a1_gift_escape($questionname) . ':: '
+            . udo_english_a1_gift_escape((string)$stem) . ' {';
+        $safeFeedback = udo_english_a1_gift_escape((string)$explanation);
 
         if ($type === 'shortanswer') {
             foreach (array_unique($options) as $answer) {
-                $gift .= '=' . $answer . '#' . $explanation . ' ';
+                $gift .= '=' . udo_english_a1_gift_escape((string)$answer) . '#' . $safeFeedback . ' ';
             }
         } else if ($type === 'truefalse') {
-            $gift .= ($correct ? 'T' : 'F') . '#' . $explanation . ' ';
+            $gift .= ($correct ? 'T' : 'F') . '#' . $safeFeedback . ' ';
         } else {
             foreach ($options as $optionindex => $option) {
                 $marker = ($optionindex === $correct) ? '=' : '~';
-                $gift .= $marker . $option . '#' . $explanation . ' ';
+                $gift .= $marker . udo_english_a1_gift_escape((string)$option) . '#' . $safeFeedback . ' ';
             }
         }
 
@@ -220,16 +230,38 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
     }
 
     $quiz = $DB->get_record('quiz', ['id' => $cm->instance], '*', MUST_EXIST);
-    // Module-specific completion rules are stored on {quiz}, not {course_modules}.
-    $minimumattempts = $passmark === null ? 1 : 0;
-    if ((int)$quiz->completionminattempts !== $minimumattempts) {
-        $quiz->completionminattempts = $minimumattempts;
-        $quiz->completionattemptsexhausted = 0;
-        $DB->update_record('quiz', $quiz);
+    // Module settings, grade thresholds and completion state are historical
+    // evidence too: do not rewrite them merely because a quiz has no attempt row.
+    $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
+    $gradeitem = grade_item::fetch([
+        'itemtype' => 'mod',
+        'itemmodule' => 'quiz',
+        'iteminstance' => (int)$quiz->id,
+        'itemnumber' => 0,
+    ]);
+    if (!$gradeitem) {
+        throw new coding_exception('Missing grade item for assessment ' . $idnumber . '.');
     }
-    if ((int)$quiz->questionsperpage !== $questionsperpage) {
-        $quiz->questionsperpage = $questionsperpage;
+    $historicalevidence = $historicalattempts > 0
+        || $DB->record_exists('course_modules_completion', ['coursemoduleid' => (int)$cm->id])
+        || $DB->record_exists('course_completions', ['course' => (int)$course->id])
+        || $DB->record_exists_select(
+            'grade_grades',
+            'itemid = :itemid AND (finalgrade IS NOT NULL OR rawgrade IS NOT NULL)',
+            ['itemid' => (int)$gradeitem->id]
+        );
+    if (!$historicalevidence) {
+        $minimumattempts = $passmark === null ? 1 : 0;
+        if ((int)$quiz->completionminattempts !== $minimumattempts) {
+            $quiz->completionminattempts = $minimumattempts;
+            $quiz->completionattemptsexhausted = 0;
+        }
+        if ((int)$quiz->questionsperpage !== $questionsperpage) {
+            $quiz->questionsperpage = $questionsperpage;
+        }
         $DB->update_record('quiz', $quiz);
+    } else {
+        mtrace('udo: HOLD REVIEW — quiz attempt/pagination/completion/grade policy preserved because historical evidence exists: ' . $idnumber);
     }
     $quiz->cmid = (int)$cm->id;
     $context = context_module::instance($cm->id);
@@ -248,6 +280,12 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
     $expectedquestions = count($questions);
 
     if ($existingquestions === 0) {
+        if ($historicalevidence) {
+            throw new coding_exception(
+                'Assessment ' . $idnumber . ' has historical evidence but its source category is empty. '
+                . 'No questions were imported; a versioned recovery is required.'
+            );
+        }
         $giftpath = $CFG->tempdir . '/udo-a1-' . $quiz->id . '-' . $idnumber . '.gift';
         $giftcontent = udo_english_a1_to_gift($questions, $idnumber);
         if (file_put_contents($giftpath, $giftcontent, LOCK_EX) === false) {
@@ -279,40 +317,185 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
         }
     }
 
+    // Select only the exact source names for this quiz. A non-empty category is
+    // not proof that it contains this version of the source bank.
+    $expectednames = [];
+    foreach (array_keys($questions) as $index) {
+        $expectednames[] = $idnumber . '_Q' . sprintf('%02d', $index + 1);
+    }
+    if (!$expectednames) {
+        throw new coding_exception('Assessment question source is empty for ' . $idnumber . '.');
+    }
+    [$namesql, $nameparams] = $DB->get_in_or_equal($expectednames, SQL_PARAMS_NAMED, 'questionname');
     $questionrecords = $DB->get_records_sql(
-        "SELECT q.*
+        "SELECT q.*, qbe.id AS bankentryid
            FROM {question} q
            JOIN {question_versions} qv ON qv.questionid = q.id
            JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
           WHERE qbe.questioncategoryid = :categoryid
             AND qv.version = 1
             AND q.qtype IN ('multichoice', 'shortanswer', 'truefalse')
+            AND q.name $namesql
        ORDER BY q.name ASC",
-        ['categoryid' => $category->id]
+        ['categoryid' => $category->id] + $nameparams
     );
+
+    $foundnames = array_map(
+        static fn(stdClass $record): string => (string)$record->name,
+        array_values($questionrecords)
+    );
+    $sortedexpected = $expectednames;
+    sort($sortedexpected);
+    sort($foundnames);
+    if ($foundnames !== $sortedexpected) {
+        throw new coding_exception(
+            'Question bank source mismatch for ' . $idnumber . ': expected '
+            . count($expectednames) . ' exact version-1 question names, found '
+            . count($foundnames) . '. Existing banks are preserved; a versioned migration is required.'
+        );
+    }
+
+    // This builder intentionally uses the initial source version only. Detect
+    // later versions through the stable bank-entry IDs, even if a later version
+    // has been renamed since the original source was imported.
+    $bankentryids = array_values(array_unique(array_map(
+        static fn(stdClass $record): int => (int)$record->bankentryid,
+        array_values($questionrecords)
+    )));
+    [$entrysql, $entryparams] = $DB->get_in_or_equal($bankentryids, SQL_PARAMS_NAMED, 'bankentry');
+    $newerversioncount = $DB->count_records_sql(
+        "SELECT COUNT(1)
+           FROM {question_versions} qv
+          WHERE qv.questionbankentryid $entrysql
+            AND qv.version > 1",
+        $entryparams
+    );
+    if ($newerversioncount > 0) {
+        throw new coding_exception(
+            'Question bank has later versions for ' . $idnumber
+            . '; a controlled version migration is required before rebuilding.'
+        );
+    }
+
+    // Inspect current slot references before making any changes. A quiz with
+    // historical attempts may be reused only when its exact source-name/version
+    // set already matches; new questions are never appended to a used assessment.
+    $slotquery = "SELECT slot.id AS slotid, q.name, qv.version
+                    FROM {quiz_slots} slot
+                    JOIN {question_references} qr ON qr.itemid = slot.id
+                    JOIN {question_bank_entries} qbe ON qbe.id = qr.questionbankentryid
+                    JOIN (
+                        SELECT questionbankentryid, MAX(version) AS latestusableversion
+                          FROM {question_versions}
+                         WHERE status <> :draftstatus
+                      GROUP BY questionbankentryid
+                    ) latestversions ON latestversions.questionbankentryid = qbe.id
+                    JOIN {question_versions} qv
+                      ON qv.questionbankentryid = qbe.id
+                     AND (qv.version = qr.version OR (qr.version IS NULL AND qv.version = latestversions.latestusableversion))
+                    JOIN {question} q ON q.id = qv.questionid
+                   WHERE slot.quizid = :quizid
+                     AND qr.component = :component
+                     AND qr.questionarea = :questionarea
+                     AND qr.usingcontextid = :contextid
+                ORDER BY slot.slot";
+    $slotparams = [
+        'draftstatus' => 'draft',
+        'quizid' => $quiz->id,
+        'component' => 'mod_quiz',
+        'questionarea' => 'slot',
+        'contextid' => $context->id,
+    ];
+    $existingquizslotcount = $DB->count_records('quiz_slots', ['quizid' => $quiz->id]);
+    $existingquizslots = $DB->get_records_sql($slotquery, $slotparams);
+    if (count($existingquizslots) !== $existingquizslotcount) {
+        throw new coding_exception(
+            'Quiz ' . $idnumber . ' contains a slot without a standard question reference; manual review is required.'
+        );
+    }
+
+    $existingnames = [];
+    foreach ($existingquizslots as $slotrecord) {
+        $name = (string)$slotrecord->name;
+        if ((int)$slotrecord->version !== 1 || !in_array($name, $expectednames, true)) {
+            throw new coding_exception(
+                'Quiz ' . $idnumber . ' has a slot outside the expected version-1 source bank; no slots were changed.'
+            );
+        }
+        $existingnames[] = $name;
+    }
+    $sortedexisting = $existingnames;
+    sort($sortedexisting);
+    if (count($sortedexisting) !== count(array_unique($sortedexisting))) {
+        throw new coding_exception('Quiz ' . $idnumber . ' has duplicate source names in its slots.');
+    }
+    $historicalattempts = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id]);
+    $expectedexistingprefix = array_slice($expectednames, 0, count($existingnames));
+    if ($existingnames !== $expectedexistingprefix) {
+        throw new coding_exception(
+            'Quiz ' . $idnumber . ' has an existing slot order that differs from the source blueprint. '
+            . 'A versioned migration is required; no historical slots were changed.'
+        );
+    }
+    if ($historicalevidence && $existingnames !== $expectednames) {
+        throw new coding_exception(
+            'Quiz ' . $idnumber . ' has historical activity with a slot sequence that differs from the current source blueprint. '
+            . 'A versioned migration is required; no historical slots were changed.'
+        );
+    }
 
     foreach ($questionrecords as $questionrecord) {
         quiz_add_quiz_question($questionrecord->id, $quiz, 0);
     }
 
-    // Set the quiz total and pass grade after attaching the bank questions.
-    \mod_quiz\quiz_settings::create($quiz->id)->get_grade_calculator()->recompute_quiz_sumgrades();
-    $gradeitem = grade_item::fetch([
-        'itemtype' => 'mod',
-        'itemmodule' => 'quiz',
-        'iteminstance' => $quiz->id,
-        'itemnumber' => 0,
-    ]);
-    if ($gradeitem) {
-        $gradeitem->gradepass = $passmark ?? 0;
-        $gradeitem->update($passmark === null ? 'UDO A1 attempt-based completion' : 'UDO A1 unit pass mark');
+    // Verify the exact referenced source set after attaching missing items to an
+    // unused quiz. A used quiz must already have matched above.
+    $persistedquizslots = $DB->get_records_sql($slotquery, $slotparams);
+    $persistednames = array_map(
+        static fn(stdClass $record): string => (string)$record->name,
+        array_values($persistedquizslots)
+    );
+    if (count($persistedquizslots) !== $expectedquestions
+            || $persistednames !== $expectednames) {
+        throw new coding_exception(
+            'Quiz slot/source mismatch for ' . $idnumber . ': expected '
+            . $expectedquestions . ' exact question references, found ' . count($persistedquizslots)
+            . '. Historical slots were not deleted.'
+        );
     }
 
-    // Moodle activity completion now requires the defined pass grade.
-    $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
-    
-    $DB->set_field('course_modules', 'completiongradeitemnumber', $passmark === null ? null : 0, ['id' => $cm->id]);
-    $DB->set_field('course_modules', 'completionpassgrade', $passmark === null ? 0 : 1, ['id' => $cm->id]);
+    if (!$historicalevidence) {
+        // Recalculate quiz sumgrades and pass/completion only for unused activities.
+        \mod_quiz\quiz_settings::create($quiz->id)->get_grade_calculator()->recompute_quiz_sumgrades();
+        $gradeitem = grade_item::fetch([
+            'itemtype' => 'mod',
+            'itemmodule' => 'quiz',
+            'iteminstance' => $quiz->id,
+            'itemnumber' => 0,
+        ]);
+        if (!$gradeitem) {
+            throw new coding_exception('Missing grade item after quiz question setup for ' . $idnumber . '.');
+        }
+        $gradeitem->gradepass = $passmark ?? 0;
+        $gradeitem->update($passmark === null ? 'UDO A1 attempt-based completion' : 'UDO A1 unit pass mark');
+
+        $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_AUTOMATIC, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'completiongradeitemnumber', $passmark === null ? null : 0, ['id' => $cm->id]);
+        $DB->set_field('course_modules', 'completionpassgrade', $passmark === null ? 0 : 1, ['id' => $cm->id]);
+    } else {
+        $actualcompletion = $DB->get_record('course_modules', ['id' => (int)$cm->id],
+            'completion,completiongradeitemnumber,completionpassgrade', MUST_EXIST);
+        $expectedcompletionitem = $passmark === null ? null : 0;
+        $expectedcompletionpass = $passmark === null ? 0 : 1;
+        if (abs((float)$gradeitem->gradepass - (float)($passmark ?? 0)) > 0.001
+                || (int)$actualcompletion->completion !== COMPLETION_TRACKING_AUTOMATIC
+                || (string)$actualcompletion->completiongradeitemnumber !== (string)$expectedcompletionitem
+                || (int)$actualcompletion->completionpassgrade !== $expectedcompletionpass
+                || (int)$quiz->completionminattempts !== ($passmark === null ? 1 : 0)
+                || (int)$quiz->questionsperpage !== $questionsperpage) {
+            mtrace('udo: HOLD REVIEW — existing quiz grade/pass/completion policy differs from the current curriculum source and was preserved: ' . $idnumber);
+        }
+    }
     rebuild_course_cache($course->id, true);
 
     return [
@@ -326,7 +509,10 @@ function udo_english_a1_build_one_quiz(stdClass $course, int $sectionnumber, str
 }
 
 function udo_english_a1_apply_completion_restriction(int $cmid, array $requiredcmids): void {
-    global $DB;
+    global $CFG, $DB;
+
+    $cm = $DB->get_record('course_modules', ['id' => $cmid], '*', MUST_EXIST);
+    $modulename = $DB->get_field('modules', 'name', ['id' => (int)$cm->module], MUST_EXIST);
     $conditions = [];
     foreach ($requiredcmids as $requiredcmid) {
         $conditions[] = [
@@ -343,7 +529,47 @@ function udo_english_a1_apply_completion_restriction(int $cmid, array $requiredc
         'c' => $conditions,
         'showc' => array_fill(0, count($conditions), true),
     ];
-    $DB->set_field('course_modules', 'availability', json_encode($availability), ['id' => $cmid]);
+    $availabilityjson = json_encode($availability);
+
+    // Availability controls are learner-facing policy too. Do not retrofit a
+    // prerequisite chain onto an activity/course with historical learner evidence.
+    $historicalevidence = $DB->record_exists('course_modules_completion', ['coursemoduleid' => $cmid])
+        || $DB->record_exists('course_completions', ['course' => (int)$cm->course]);
+    if ($modulename === 'quiz') {
+        $historicalevidence = $historicalevidence
+            || $DB->record_exists('quiz_attempts', ['quiz' => (int)$cm->instance]);
+    } else if ($modulename === 'assign') {
+        $historicalevidence = $historicalevidence
+            || $DB->record_exists('assign_submission', ['assignment' => (int)$cm->instance])
+            || $DB->record_exists('assign_grades', ['assignment' => (int)$cm->instance]);
+        if (!$historicalevidence) {
+            require_once($CFG->dirroot . '/grade/grading/lib.php');
+            $manager = get_grading_manager(context_module::instance($cmid), 'mod_assign', 'submissions');
+            $controller = $manager->get_controller('rubric');
+            $historicalevidence = $controller && $controller->has_active_instances();
+        }
+    }
+    $gradeitem = $DB->get_record('grade_items', [
+        'itemtype' => 'mod',
+        'itemmodule' => $modulename,
+        'iteminstance' => (int)$cm->instance,
+        'itemnumber' => 0,
+    ], 'id', IGNORE_MISSING);
+    if ($gradeitem) {
+        $historicalevidence = $historicalevidence || $DB->record_exists_select(
+            'grade_grades',
+            'itemid = :itemid AND (rawgrade IS NOT NULL OR finalgrade IS NOT NULL)',
+            ['itemid' => (int)$gradeitem->id]
+        );
+    }
+
+    if ($historicalevidence) {
+        if ((string)$cm->availability !== (string)$availabilityjson) {
+            mtrace('udo: HOLD REVIEW — existing availability prerequisites preserved for historical activity; cmid=' . $cmid . '.');
+        }
+        return;
+    }
+    $DB->set_field('course_modules', 'availability', $availabilityjson, ['id' => $cmid]);
 }
 
 function udo_english_a1_ensure_course_completion(stdClass $course, array $quizcmids): void {
