@@ -1456,6 +1456,7 @@ function udo_english_a1_a11_question_sets(): array {
             ["Write the English word for 12.", ["twelve"], 0, "Twelve is 12.", "shortanswer"],
             ["Complete: How ___ are you?", ["old"], 0, "The question is How old are you?.", "shortanswer"],
             ["Write the English word for apellido.", ["surname", "last name"], 0, "Surname or last name means apellido.", "shortanswer"],
+            ["Spell the name Sara.", ["S-A-R-A"], 0, "Sara is spelled S-A-R-A.", "shortanswer"],
         ],
         'final' => [
             ["Choose a general greeting.", ["Hello!", "Goodbye!", "Thank you."], 0, "Hello is a general greeting."],
