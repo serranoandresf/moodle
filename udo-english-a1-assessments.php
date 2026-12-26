@@ -675,6 +675,7 @@ function udo_english_a1_build_a12_assessments(stdClass $course): array {
 
     rebuild_course_cache($course->id, true);
     return $results;
+}
 
 /**
  * Source-aligned written assessment package for A1.3 — My day.
@@ -853,6 +854,4 @@ function udo_english_a1_build_a13_assessments(stdClass $course): array {
 
     rebuild_course_cache($course->id, true);
     return $results;
-}
-
 }
